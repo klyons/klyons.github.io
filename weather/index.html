@@ -110,8 +110,9 @@ function showWeather(clientX,clientY){
    const dirs=['N','NE','E','SE','S','SW','W','NW'];
    const dir=dirs[Math.round(w.wind_direction_10m/45)%8];
    const html=`<b>${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}</b><br>${codes[w.weather_code]||'—'} · ${Math.round(w.temperature_2m)}°F (feels ${Math.round(w.apparent_temperature)}°)<br>Humidity ${w.relative_humidity_2m}% · Wind ${Math.round(w.wind_speed_10m)} mph ${dir}<br>Pressure ${Math.round(w.pressure_msl)} hPa`;
-   cache[key]=html;tip.innerHTML=html;}).catch(()=>tip.innerHTML='weather unavailable');
- },180);}
+   cache[key]=html;tip.innerHTML=html;}).catch(()=>{let best=null,bd=1e9;for(const p of grid){const d=(p.lat-lat)**2+(p.lon-lon)**2;if(d<bd){bd=d;best=p;}}
+   tip.innerHTML=best?`<b>${lat.toFixed(1)}°, ${lon.toFixed(1)}°</b><br>≈ ${Math.round(best.t)}°F nearby`:'weather unavailable';});
+ },400);}
 canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;last=[e.clientX,e.clientY];downAt=[e.clientX,e.clientY];});
 addEventListener('pointerup',e=>{if(dragging&&moved<6)showWeather(e.clientX,e.clientY);dragging=false;});
 canvas.addEventListener('pointermove',e=>{
