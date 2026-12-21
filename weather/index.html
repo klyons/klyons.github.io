@@ -1,65 +1,90 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather Globe — Kelly Lyons</title>
-<style>body{margin:0;font-family:Georgia,serif;color:#e8e6e1;overflow:hidden}
-#sky{position:fixed;inset:0;transition:background 2s}
+<style>body{margin:0;font-family:Georgia,serif;color:#e8e6e1;overflow-x:hidden;transition:color 2s}
+body.light{color:#1c2b3a}
+#sky{position:fixed;inset:0;transition:background 2s;z-index:-1}
 .wrap{position:relative;max-width:900px;margin:0 auto;padding:36px 24px;text-align:center}
 nav{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
-nav a{color:#cfd8e3;text-decoration:none;margin:0 14px}
+nav a{color:inherit;opacity:.82;text-decoration:none;margin:0 14px}
 h1{font-weight:400;font-size:40px;margin:28px 0 6px}
-#clock{color:#cfd8e3;font-style:italic}
-canvas{display:block;margin:10px auto;cursor:crosshair}
-#tip{position:fixed;pointer-events:none;background:rgba(5,8,14,.88);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 16px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.55;display:none;z-index:9;max-width:260px}
+#clock{opacity:.82;font-style:italic}
+canvas{display:block;margin:10px auto;cursor:crosshair;touch-action:none}
+.hint{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:rgba(5,8,14,.9);color:#e8e6e1;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 16px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.55;display:none;z-index:9;max-width:260px}
 #tip b{font-size:16px}</style></head><body>
 <div id="sky"></div><div class="wrap">
 <nav><a href="/">Home</a><a href="/monitors/">Monitors</a><a href="/weather/">Weather</a></nav>
 <h1>The Weather, Right Now</h1><div id="clock"></div>
 <canvas id="globe" width="640" height="640"></canvas>
-<p style="color:#cfd8e3">Drag to spin. Hover anywhere for live conditions. Shading is the real day/night terminator.</p>
+<p class="hint">Drag to spin. Hover — or tap — anywhere for live conditions. Shading is the real day/night terminator.</p>
 </div><div id="tip"></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script>
 const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d'),tip=document.getElementById('tip');
-const size=Math.min(640,innerWidth-40);canvas.width=size;canvas.height=size;
-const proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
-const path=d3.geoPath(proj,ctx);
-let land=null,rot=[-100,-25],dragging=false,last=null;
-function sky(){const h=new Date().getHours()+new Date().getMinutes()/60;
- const stops=[[0,'#02030a','#0a1024'],[5,'#0a1024','#2a3555'],[7,'#7fa8c9','#e8c9a0'],[12,'#6fa8d8','#cfe6f5'],[17,'#7fa8c9','#e8c9a0'],[19,'#2a3555','#0a1024'],[21,'#02030a','#0a1024'],[24,'#02030a','#0a1024']];
- for(let i=0;i<stops.length-1;i++){if(h>=stops[i][0]&&h<stops[i+1][0]){document.getElementById('sky').style.background=`linear-gradient(${stops[i][1]},${stops[i][2]})`;break}}
- document.getElementById('clock').textContent=new Date().toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit'})+' local';}
+let size,proj,path;
+function resize(){size=Math.min(640,innerWidth-40,innerHeight-220);size=Math.max(280,size);
+ canvas.width=size;canvas.height=size;
+ proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
+ path=d3.geoPath(proj,ctx);draw();}
+let land=null,rot=[100,-25],dragging=false,last=null,downAt=null,moved=0;
+// d3 rotate([lambda,phi]) centres on lon=-lambda, lat=-phi: start over the Americas.
+function hex(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
+function mix(a,b,t){const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`;}
+function sky(){const now=new Date(),h=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+ // [hour, top, bottom] — interpolated continuously, so the sky tracks the exact local time.
+ const stops=[[0,'#02030a','#0a1024'],[5,'#0a1024','#2a3555'],[6.5,'#3a4a6b','#c98f5f'],[8,'#7fa8c9','#e8c9a0'],[12,'#6fa8d8','#cfe6f5'],[16,'#7fa8c9','#d8e2ec'],[17.5,'#5a6b8f','#e0a878'],[19,'#2a3555','#0a1024'],[21,'#02030a','#0a1024'],[24,'#02030a','#0a1024']];
+ for(let i=0;i<stops.length-1;i++){if(h>=stops[i][0]&&h<stops[i+1][0]){
+  const t=(h-stops[i][0])/(stops[i+1][0]-stops[i][0]);
+  document.getElementById('sky').style.background=`linear-gradient(${mix(stops[i][1],stops[i+1][1],t)},${mix(stops[i][2],stops[i+1][2],t)})`;
+  document.body.classList.toggle('light',h>7.5&&h<17);break;}}
+ document.getElementById('clock').textContent=now.toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit',second:'2-digit'})+' local';}
 function sunPos(){const now=new Date(),start=Date.UTC(now.getUTCFullYear(),0,0),doy=(now-start)/864e5;
  const decl=-23.44*Math.cos(2*Math.PI*(doy+10)/365);
- const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
- return [180-utcH*15,decl];}
-function draw(){ctx.clearRect(0,0,size,size);proj.rotate(rot);
+ const utcH=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;
+ return [180-utcH*15,decl];} // subsolar point: where the sun is overhead
+function draw(){if(!proj)return;ctx.clearRect(0,0,size,size);proj.rotate(rot);
  const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
  g.addColorStop(0,'#2e5f8a');g.addColorStop(1,'#0d2c47');
  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=g;ctx.fill();
  if(land){ctx.beginPath();path(land);ctx.fillStyle='#3d6b4f';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
  ctx.beginPath();path(d3.geoGraticule10());ctx.strokeStyle='rgba(255,255,255,.10)';ctx.stroke();
- const night=d3.geoCircle().center(sunPos()).radius(90)();
- ctx.beginPath();path(night);ctx.fillStyle='rgba(2,4,16,.55)';ctx.fill();
+ // Night is the hemisphere centred on the ANTIPODE of the subsolar point.
+ // (Centring on the sun itself darkens daytime — the original bug.)
+ const sun=sunPos(),nightCentre=[sun[0]+180,-sun[1]];
+ for(const [radius,alpha] of [[102,.16],[96,.30],[90,.55]]){ // twilight bands, then night
+  ctx.beginPath();path(d3.geoCircle().center(nightCentre).radius(radius)());
+  ctx.fillStyle=`rgba(2,4,16,${alpha})`;ctx.fill();}
  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();}
-fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json()).then(t=>{land=topojson.feature(t,t.objects.land);draw();});
-sky();draw();setInterval(()=>{sky();draw()},60000);
-canvas.addEventListener('pointerdown',e=>{dragging=true;last=[e.clientX,e.clientY]});
-addEventListener('pointerup',()=>dragging=false);
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
+ .then(t=>{land=topojson.feature(t,t.objects.land);draw();}).catch(()=>draw());
+resize();sky();setInterval(()=>{sky();draw();},1000);
+addEventListener('resize',resize);
 let timer=null,cache={};
-canvas.addEventListener('pointermove',e=>{
- if(dragging){rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));last=[e.clientX,e.clientY];draw();tip.style.display='none';return;}
- const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+function showWeather(clientX,clientY){
+ const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;
  const c=proj.invert([x,y]);if(!c){tip.style.display='none';return;}
  const [lon,lat]=c;
- tip.style.display='block';tip.style.left=(e.clientX+16)+'px';tip.style.top=(e.clientY+16)+'px';
+ tip.style.display='block';
+ tip.style.left=Math.min(clientX+16,innerWidth-280)+'px';
+ tip.style.top=Math.min(clientY+16,innerHeight-150)+'px';
  const key=lat.toFixed(0)+','+lon.toFixed(0);
  if(cache[key]){tip.innerHTML=cache[key];return;}
- tip.innerHTML=`<b>${lat.toFixed(1)}°, ${lon.toFixed(1)}°</b><br>loading…`;
+ tip.innerHTML=`<b>${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}</b><br>loading…`;
  clearTimeout(timer);timer=setTimeout(()=>{
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl&temperature_unit=fahrenheit&wind_speed_unit=mph`)
   .then(r=>r.json()).then(d=>{const w=d.current;
    const codes={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
-   const html=`<b>${lat.toFixed(1)}°, ${lon.toFixed(1)}°</b><br>${codes[w.weather_code]||'—'} · ${Math.round(w.temperature_2m)}°F (feels ${Math.round(w.apparent_temperature)}°)<br>Humidity ${w.relative_humidity_2m}% · Wind ${Math.round(w.wind_speed_10m)} mph<br>Pressure ${Math.round(w.pressure_msl)} hPa`;
+   const dirs=['N','NE','E','SE','S','SW','W','NW'];
+   const dir=dirs[Math.round(w.wind_direction_10m/45)%8];
+   const html=`<b>${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}</b><br>${codes[w.weather_code]||'—'} · ${Math.round(w.temperature_2m)}°F (feels ${Math.round(w.apparent_temperature)}°)<br>Humidity ${w.relative_humidity_2m}% · Wind ${Math.round(w.wind_speed_10m)} mph ${dir}<br>Pressure ${Math.round(w.pressure_msl)} hPa`;
    cache[key]=html;tip.innerHTML=html;}).catch(()=>tip.innerHTML='weather unavailable');
- },180);});
-canvas.addEventListener('pointerleave',()=>tip.style.display='none');
+ },180);}
+canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;last=[e.clientX,e.clientY];downAt=[e.clientX,e.clientY];});
+addEventListener('pointerup',e=>{if(dragging&&moved<6)showWeather(e.clientX,e.clientY);dragging=false;});
+canvas.addEventListener('pointermove',e=>{
+ if(dragging){moved+=Math.abs(e.clientX-last[0])+Math.abs(e.clientY-last[1]);
+  if(moved>=6){rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));draw();tip.style.display='none';}
+  last=[e.clientX,e.clientY];return;}
+ showWeather(e.clientX,e.clientY);});
+canvas.addEventListener('pointerleave',()=>{if(!dragging)tip.style.display='none';});
 </script></body></html>
