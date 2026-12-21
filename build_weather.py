@@ -60,6 +60,29 @@ function loadGrid(){const lats=[],lons=[];
 function tempColor(t){const stops=[[-20,'#7fb2e5'],[32,'#a8d8ea'],[50,'#8fd0a8'],[68,'#f2e29a'],[86,'#f0a868'],[105,'#e05a4e']];
  for(let i=0;i<stops.length-1;i++){if(t<=stops[i+1][0])return stops[i][1];}return stops.at(-1)[1];}
 
+
+let radarImg=null;
+function loadRadar(){fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(d=>{
+ const past=d.radar.past,path=past[past.length-1].path;
+ const off=document.createElement('canvas');off.width=1024;off.height=1024;
+ const ox=off.getContext('2d');let loaded=0;
+ for(let ty=0;ty<4;ty++)for(let tx=0;tx<4;tx++){const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{ox.drawImage(im,tx*256,ty*256);if(++loaded>=14){radarImg=off;draw();}};
+  im.onerror=()=>{if(++loaded>=14){radarImg=off;draw();}};
+  im.src=`https://tilecache.rainviewer.com${path}/256/2/${tx}/${ty}/2/1_1.png`;}
+}).catch(()=>{});}
+function drawRadar(){if(!radarImg)return;
+ const step=3,img=ctx.createImageData(size,size),src=radarImg.getContext('2d').getImageData(0,0,1024,1024).data;
+ for(let y=0;y<size;y+=step)for(let x=0;x<size;x+=step){
+  const c=proj.invert([x,y]);if(!c)continue;const[lon,lat]=c;if(Math.abs(lat)>85)continue;
+  const u=(lon+180)/360*1024, v=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*1024;
+  const si=((v|0)*1024+(u|0))*4; if(src[si+3]<20)continue;
+  for(let dy=0;dy<step;dy++)for(let dx=0;dx<step;dx++){
+   const di=((y+dy)*size+(x+dx))*4;
+   img.data[di]=src[si];img.data[di+1]=src[si+1];img.data[di+2]=src[si+2];img.data[di+3]=Math.min(220,src[si+3]);}}
+ const tmp=document.createElement('canvas');tmp.width=size;tmp.height=size;
+ tmp.getContext('2d').putImageData(img,0,0);ctx.drawImage(tmp,0,0);}
+
 function draw(){if(!proj)return;ctx.clearRect(0,0,size,size);proj.rotate(rot);
  const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
  g.addColorStop(0,'#2e5f8a');g.addColorStop(1,'#0d2c47');
@@ -75,7 +98,7 @@ function draw(){if(!proj)return;ctx.clearRect(0,0,size,size);proj.rotate(rot);
  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();}
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
  .then(t=>{land=topojson.feature(t,t.objects.land);draw();}).catch(()=>draw());
-resize();sky();setInterval(()=>{sky();draw();loadGrid();setInterval(loadGrid,900000);},1000);
+resize();sky();setInterval(()=>{sky();draw();loadGrid();loadRadar();setInterval(loadRadar,600000);setInterval(loadGrid,900000);},1000);
 addEventListener('resize',resize);
 let timer=null,cache={};
 function showWeather(clientX,clientY){
