@@ -2,12 +2,13 @@
 <link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/" aria-current="page">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Energy</h1><div id="globe" class="globe"></div>
+<h2>Producing regions &amp; straits</h2><div class="grid2" id="maps"></div>
 <h2>Seasonals</h2><div class="grid2" id="seas"></div>
 <h2>Futures structure</h2><div class="grid2" id="struct"></div>
 <h2>Tanker traffic</h2><div class="grid2" id="ais"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
 <script>
 const OIL='#4aa8ff',OFF='#7fc4ff',HEAVY='#2f7fd8',CHOKE='#d6ecff',REF='#9fb0ff',TERM='#6fe3ff';
 const F=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
@@ -79,8 +80,10 @@ const TERMINALS=[
 ];
 const SHIPC={'LNG carrier':'#6fe3ff','LPG / gas carrier':'#8fb3ff'};
 fetch('/monitors/data/energy_ships.json').then(r=>r.json()).catch(()=>({vessels:[]})).then(D=>
- makeGlobe(document.getElementById('globe'),[...POINTS,...REFINERIES,...TERMINALS,
-  ...D.vessels.map(s=>shipPoint(s,{kind:'Vessel · '+s.kind,color:SHIPC[s.kind]||'#4aa8ff',rows:[['Type',s.kind],['Basis',s.basis]]}))],{rotate:[-45,-25]}));
+{const all=[...POINTS,...REFINERIES,...TERMINALS,
+  ...D.vessels.map(s=>shipPoint(s,{kind:'Vessel · '+s.kind,color:SHIPC[s.kind]||'#4aa8ff',rows:[['Type',s.kind],['Basis',s.basis]]}))];
+ makeGlobe(document.getElementById('globe'),all,{rotate:[-45,-25]});
+ mapGrid(document.getElementById('maps'),'energy',all);});
 
 const pct=v=>Charts.f(v,1);
 Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monitors/data/ais.json').then(r=>r.json())]).then(([E,A])=>{
@@ -106,6 +109,6 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
   Charts.lines(document.getElementById('ais'),{title:`${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
- document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field)`;
+ document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field) · maps: Natural Earth`;
 }).catch(e=>console.error(e));
 </script></body></html>

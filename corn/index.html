@@ -2,13 +2,13 @@
 <link rel="stylesheet" href="/site.css">
 <style>.region{margin-top:56px}.region h2{margin:0 0 10px}
 .region .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px 24px;align-items:start}
-.region-map{margin-top:18px}.region .chart{max-width:none}@media(max-width:640px){.wrap{padding:20px 10px}h1{font-size:30px}nav a{margin:0 8px}.region .row{grid-template-columns:1fr}.region-map{margin:0 auto;width:100%}canvas{max-width:100%;height:auto}}</style></head><body><div class="wrap">
+.region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}.region .row{grid-template-columns:minmax(0,1fr)}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <div id="regions"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
 <script>
 const CORN='#6fd0ff',WHEAT='#a9b8ff';
 // Crop facts per region (approximate recent-season figures; national totals where noted).
@@ -71,41 +71,17 @@ function liveRows(r){const s=r.stats,d=s.ytd_rain_mm-s.ytd_rain_hist_mm,pct=Math
   ['Last 30 days',`${s.t30_f}°F vs ${s.t30_hist_f}°F avg (${Charts.sgn(s.t30_f-s.t30_hist_f)}°)`],
   ['Days ≥95°F',`${s.days_95f} this year vs ${s.days_95f_hist} avg`]];}
 
-const CITIES=[['Kyiv',30.5,50.4],['Odesa',30.7,46.5],['Beijing',116.4,39.9],['Harbin',126.6,45.8],['Shenyang',123.4,41.8],['Paris',2.35,48.85],['Reims',4.03,49.26],['Bucharest',26.1,44.4],['Constanța',28.65,44.18],['Budapest',19.05,47.5],['Debrecen',21.63,47.53],['Milan',9.19,45.46],['Bologna',11.34,44.49],['Venice',12.34,45.44],['Chicago',-87.6,41.9],['Des Moines',-93.61,41.59],['St. Louis',-90.2,38.63],['Minneapolis',-93.27,44.98],['São Paulo',-46.6,-23.5],['Cuiabá',-56.1,-15.6],['Brasília',-47.88,-15.79],['Delhi',77.2,28.6],['Ludhiana',75.86,30.9],['Amritsar',74.87,31.63],['Moscow',37.6,55.75],['Volgograd',44.51,48.71],['Rostov',39.7,47.24],['Buenos Aires',-58.4,-34.6],['Córdoba',-64.19,-31.42],['Rosario',-60.64,-32.95],['Kansas City',-94.6,39.1],['Wichita',-97.34,37.69],['Oklahoma City',-97.52,35.47],['Winnipeg',-97.1,49.9],['Saskatoon',-106.67,52.13],['Regina',-104.62,50.45],['Calgary',-114.07,51.05],['Perth',115.86,-31.95],['Geraldton',114.6,-28.78],['Albany',117.88,-35.03]];
-function regionMap(el,r,land,pt){const W=560,H=260,size=260,dpr=Math.min(2,devicePixelRatio||1);
- const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;c.style.width='100%';c.style.height='auto';el.appendChild(c);
- const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
- const deg=r.radius_km/111.2,circle=d3.geoCircle().center([r.lon,r.lat]).radius(deg)();
- const view=d3.geoCircle().center([r.lon,r.lat]).radius(Math.max(deg*3.2,13))(); // zoomed out; common floor keeps circle size proportional to region
- const proj=d3.geoAzimuthalEqualArea().rotate([-r.lon,-r.lat]).fitExtent([[4,4],[W-4,H-4]],view);
- const path=d3.geoPath(proj,ctx);
- const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size*.75);g.addColorStop(0,'#2a5a7f');g.addColorStop(1,'#12314d');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.beginPath();path(land);ctx.fillStyle='#1d3a52';ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
- ctx.beginPath();path(d3.geoGraticule().step([5,5])());ctx.strokeStyle='rgba(255,255,255,.07)';ctx.stroke();
- ctx.beginPath();path(circle);ctx.fillStyle='rgba(80,150,230,.28)';ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle='rgba(150,200,250,.85)';ctx.stroke();
- const drawn=[];
- for(const [n,clon,clat] of CITIES){const p2=proj([clon,clat]);if(!p2||p2[0]<0||p2[0]>W||p2[1]<0||p2[1]>H)continue;
-  ctx.beginPath();ctx.arc(p2[0],p2[1],2.6,0,7);ctx.fillStyle='#bfe0ff';ctx.fill();
-  if(drawn.some(q=>Math.abs(q[0]-p2[0])<62&&Math.abs(q[1]-p2[1])<13))continue;drawn.push(p2);
-  ctx.fillStyle='rgba(200,225,250,.95)';ctx.font='11px Avenir,system-ui,sans-serif';
-  const flip=p2[0]>W-110;ctx.textAlign=flip?'right':'left';ctx.fillText(n,p2[0]+(flip?-6:6),p2[1]+4);}
- const xy=proj([r.lon,r.lat]);
- c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),dx=(e.clientX-b.left)*W/b.width-xy[0],dy=(e.clientY-b.top)*H/b.height-xy[1];
-  const inR=Math.hypot(dx,dy)<Math.abs(proj([r.lon,r.lat+deg])[1]-xy[1])+4;
-  if(!inR){Charts.hide();return;}
-  Charts.show(e,`<b>${pt.label}</b><table>${[...pt.rows,['Circle',`~${r.radius_km} km radius · climate = 5-point mean`]].map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('')}</table>`);});
- c.addEventListener('pointerleave',Charts.hide);}
-
-Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
- fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json())]).then(([C,topo])=>{
- const land=topojson.feature(topo,topo.objects.land),hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;
+fetch('/monitors/data/climate.json').then(r=>r.json()).then(C=>{
+ const hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;
  const pts=C.regions.map(r=>{const F=FACTS[r.key];return {...F,lon:r.lon,lat:r.lat,rows:[...F.rows,...liveRows(r)]};});
  makeGlobe(document.getElementById('globe'),[...pts,...EXTRA],{rotate:[-20,-30]});
  const root=document.getElementById('regions');
  C.regions.forEach((r,i)=>{const sec=document.createElement('section');sec.className='region';
-  sec.innerHTML=`<h2>${r.name}</h2><div class="row"><div class="region-map"></div></div>`;root.appendChild(sec);
-  const row=sec.querySelector('.row');regionMap(sec.querySelector('.region-map'),r,land,pts[i]);
+  sec.innerHTML=`<h2>${r.name}</h2><div class="row"></div>`;root.appendChild(sec);
+  const row=sec.querySelector('.row');const deg=r.radius_km/111.2;
+  // zoomed out; common floor keeps circle size proportional to region
+  DetailMap(row,{title:'Growing region',center:[r.lon,r.lat],radius:Math.max(deg*3.2,13),
+   region:{radius:deg,point:{...pts[i],rows:[...pts[i].rows,['Circle',`~${r.radius_km} km radius · climate = 5-point mean`]]}}});
   const common={year:C.year,hist,W:560,H:260};
   Charts.seasonal(row,{...common,...r.rain,kind:'rain',title:'Rainfall · 7-day total',unit:'mm',unitLong:'7-day rainfall',dp:1,
    foot:`Through ${fmtDate(r.last_date)} · YTD ${r.stats.ytd_rain_mm} mm vs ${r.stats.ytd_rain_hist_mm} avg`});
@@ -113,6 +89,6 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    foot:`Last 30 days ${Charts.sgn(r.stats.t30_f-r.stats.t30_hist_f)}°F vs avg · ${r.stats.days_95f} days ≥95°F`});
   if(r.ndvi)Charts.seasonal(row,{...common,...r.ndvi,xs:r.ndvi.months,kind:'ndvi',title:'Crop greenness · NDVI',unit:'',unitLong:'monthly NDVI',dp:3});
  });
- document.getElementById('src').textContent=`${C.source} · ${hist} range shaded, dashed = mean · as of ${C.as_of} · crop figures are approximate recent-season ranges`;
+ document.getElementById('src').textContent=`${C.source} · ${hist} range shaded, dashed = mean · as of ${C.as_of} · crop figures are approximate recent-season ranges · maps: Natural Earth`;
 }).catch(e=>{document.getElementById('regions').textContent='Data unavailable.';console.error(e);});
 </script></body></html>

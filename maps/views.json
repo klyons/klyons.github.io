@@ -1,0 +1,36 @@
+{
+ "energy":[
+  {"title":"US Gulf Coast & Permian","center":[-96.8,30.2],"radius":4.6},
+  {"title":"Persian Gulf & Hormuz","center":[52,27.2],"radius":4.4},
+  {"title":"North Sea & Rotterdam","center":[5,56],"radius":6},
+  {"title":"Black Sea & Caspian","center":[40,42],"radius":6.5},
+  {"title":"Suez & Red Sea","center":[38,22],"radius":11},
+  {"title":"Malacca & Singapore","center":[102.3,2.6],"radius":3.4},
+  {"title":"Korea & East China","center":[125,33],"radius":5.5},
+  {"title":"West Africa","center":[6,3],"radius":6}
+ ],
+ "chips":[
+  {"title":"Taiwan","center":[120.9,23.7],"radius":1.7},
+  {"title":"Korea & Japan","center":[130,34.8],"radius":3.4},
+  {"title":"East China","center":[118,31.2],"radius":3.8},
+  {"title":"US West","center":[-116,39.5],"radius":8},
+  {"title":"Northern Europe","center":[9.5,51.4],"radius":3.4},
+  {"title":"Southeast Asia","center":[110,8.5],"radius":9}
+ ],
+ "ships":{
+  "singapore_lane":{"title":"Singapore Strait","center":[103.93,1.28],"radius":0.42},
+  "panama_canal":{"title":"Panama Canal","center":[-79.74,9.1],"radius":0.55},
+  "bosporus":{"title":"Bosporus","center":[29.02,41.05],"radius":0.42},
+  "rotterdam_approach":{"title":"Rotterdam approach","center":[4.2,51.97],"radius":0.42},
+  "cape_of_good_hope":{"title":"Cape of Good Hope","center":[18.7,-34.4],"radius":0.95},
+  "fujairah":{"title":"Fujairah & Hormuz","center":[56.4,25.75],"radius":0.95}
+ },
+ "weather":[
+  {"title":"North America","center":[-98,41],"radius":16},
+  {"title":"South America","center":[-60,-18],"radius":21},
+  {"title":"Europe","center":[13,50],"radius":12},
+  {"title":"Middle East & South Asia","center":[64,27],"radius":16},
+  {"title":"East Asia","center":[118,34],"radius":15},
+  {"title":"Australia","center":[134,-27],"radius":17}
+ ]
+}

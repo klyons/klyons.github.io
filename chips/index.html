@@ -2,11 +2,12 @@
 <link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/" aria-current="page">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Chips</h1><div id="globe" class="globe"></div>
+<h2>Where chips are made</h2><div class="grid2" id="maps"></div>
 <h2>Export momentum · YoY, 3-month avg</h2><div class="grid2" id="yoy"></div>
 <h2>Export levels</h2><div class="grid2" id="lvl"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
 <script>
 const LOGIC='#7fd4ff',MEM='#9fb0ff',TOOL='#d6ecff',PKG='#4aa8ff';
 const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
@@ -34,7 +35,9 @@ const POINTS=[
  P(121,14.5,PKG,5,'Philippines — Laguna / Cavite','Assembly & test',[['Operators','TI, ADI, onsemi, Amkor'],['Products','Analog, power, auto chips'],['Inputs','Power, typhoons, labour']]),
 ];
 fetch('/monitors/ships.json').then(r=>r.json()).catch(()=>[]).then(S=>
- makeGlobe(document.getElementById('globe'),[...POINTS,...S.filter(s=>/Chips|memory|Containers/.test(s.cargo)).map(shipPoint)],{rotate:[-125,-25]}));
+{const all=[...POINTS,...S.filter(s=>/Chips|memory|Containers/.test(s.cargo)).map(s=>shipPoint(s))];
+ makeGlobe(document.getElementById('globe'),all,{rotate:[-125,-25]});
+ mapGrid(document.getElementById('maps'),'chips',all);});
 
 fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
  const COL={sg_electronics:'#7fd4ff',sg_ics:'#2f9bff',sg_pcs:'#c4e6ff',tw_total:'#a8c8ec',tw_parts:'#4aa8ff',tw_ict:'#8fb3ff',kr_semi:'#6fe3ff',kr_ict:'#9fb0ff'};
@@ -55,6 +58,6 @@ fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
   const box=document.createElement('div');box.className='chart';box.style.cssText='padding:14px 8px;font-size:13px';
   box.innerHTML=`<div class="t">Korea semis · memory vs system (US$)</div><table style="margin:8px 4px;border-collapse:collapse;line-height:1.9">${t}</table>`;
   document.getElementById('lvl').appendChild(box);}
- document.getElementById('src').innerHTML=Object.values(C.sources).join(' · ')+' · fab capacities are approximate public estimates';
+ document.getElementById('src').innerHTML=Object.values(C.sources).join(' · ')+' · fab capacities are approximate public estimates · maps: Natural Earth';
 }).catch(e=>console.error(e));
 </script></body></html>

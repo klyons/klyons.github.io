@@ -1,33 +1,24 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ships — Kelly Lyons</title>
 <link rel="stylesheet" href="/site.css">
 <style>.legend{font-size:12px;color:#8a8f96;margin:14px 0;letter-spacing:.06em}.legend span{margin:0 10px;white-space:nowrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-#map svg{max-width:100%;height:auto}#map circle{cursor:pointer;transition:r .15s}@media(max-width:640px){.wrap{padding:20px 10px}h1{font-size:30px}nav a{margin:0 8px}.region .row{flex-direction:column}.region-map{flex:none;margin:0 auto}canvas{max-width:100%;height:auto}}</style></head><body><div class="wrap">
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/" aria-current="page">Ships</a></nav>
-<h1>Ships</h1><div class="legend" id="legend"></div><div id="map"></div><div class="src" id="src"></div></div>
+<h1>Ships</h1><div id="globe" class="globe"></div><div class="legend" id="legend"></div>
+<h2>Straits &amp; ports</h2><div class="grid2" id="maps"></div><div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
 <script>
-const w=1060,h=560,svg=d3.select('#map').append('svg').attr('viewBox',`0 0 ${w} ${h}`);
-const proj=d3.geoNaturalEarth1().scale(190).translate([w/2,h/2+10]);
-const path=d3.geoPath(proj);
-const grad=svg.append('defs').append('radialGradient').attr('id','ocean').attr('cx','40%').attr('cy','38%').attr('r','75%');
-grad.append('stop').attr('offset','0%').attr('stop-color','#2a5a7f');grad.append('stop').attr('offset','100%').attr('stop-color','#12314d');
-svg.append('path').attr('d',path({type:'Sphere'})).attr('fill','url(#ocean)');
-Promise.all([fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json()),
- fetch('/monitors/ships.json').then(r=>r.json())]).then(([t,ships])=>{
- svg.append('path').attr('d',path(topojson.feature(t,t.objects.land))).attr('fill','#1d3a52').attr('stroke','rgba(255,255,255,.25)').attr('stroke-width',.5);
- svg.append('path').attr('d',path(d3.geoGraticule10())).attr('fill','none').attr('stroke','rgba(255,255,255,.07)');
- svg.append('path').attr('d',path({type:'Sphere'})).attr('fill','none').attr('stroke','rgba(255,255,255,.3)');
+Promise.all([fetch('/monitors/ships.json').then(r=>r.json()),fetch('/maps/views.json').then(r=>r.json())]).then(([ships,V])=>{
  const by=d3.group(ships,s=>s.cargo);
  document.getElementById('legend').innerHTML=[...by].map(([c,v])=>`<span><i class="dot" style="background:${HUB_BLUE[v[0].hub]||'#7fd4ff'}"></i>${c} · ${v.length}</span>`).join('');
- const rows=p=>`<b>${p.label}</b><div style="color:${p.color};font-size:11px;letter-spacing:.14em;text-transform:uppercase">${p.kind}</div><table>${p.rows.map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
- svg.selectAll('circle.s').data(ships.map(s=>({...shipPoint(s),s}))).join('circle').attr('class','s')
-  .attr('cx',d=>proj([d.lon,d.lat])[0]).attr('cy',d=>proj([d.lon,d.lat])[1])
-  .attr('r',d=>d.s.sog>1?4.5:3).attr('fill',d=>d.color).attr('fill-opacity',.9).attr('stroke','#050505').attr('stroke-width',.6)
-  .on('pointermove',function(e,d){d3.select(this).attr('r',7);Charts.show(e,rows(d));})
-  .on('pointerleave',function(e,d){d3.select(this).attr('r',d.s.sog>1?4.5:3);Charts.hide();});
+ const pts=ships.map(s=>({...shipPoint(s),hub:s.hub}));
+ makeGlobe(document.getElementById('globe'),pts,{rotate:[-60,-20]});
+ // One close map per hub; a hub without a tuned view is framed around its vessels.
+ const hubs=d3.rollups(pts,v=>v,p=>p.hub).sort((a,b)=>b[1].length-a[1].length);
+ for(const [hub,v] of hubs){const la=d3.extent(v,p=>p.lat),lo=d3.extent(v,p=>p.lon);
+  const view=V.ships[hub]||{title:hub.replaceAll('_',' '),center:[(lo[0]+lo[1])/2,(la[0]+la[1])/2],radius:Math.max(4,la[1]-la[0],(lo[1]-lo[0])/2)};
+  DetailMap(document.getElementById('maps'),{...view,title:`${view.title} · ${v.length} vessels`,points:pts});}
  const ts=d3.max(ships,s=>s.ts);
- document.getElementById('src').textContent=`${ships.length} vessels · AIS snapshot ${ts?ts.slice(0,16).replace('T',' ')+' UTC':''} · cargo inferred from hub, not manifest`;
+ document.getElementById('src').textContent=`${ships.length} vessels · AIS snapshot ${ts?ts.slice(0,16).replace('T',' ')+' UTC':''} · cargo inferred from hub, not manifest · maps: Natural Earth`;
 }).catch(e=>console.error(e));
 </script></body></html>

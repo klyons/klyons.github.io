@@ -14,10 +14,13 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .chart{position:relative;text-align:left}
 .chart .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a8f96;margin:0 0 2px 4px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.region-map canvas{display:block;border-radius:6px}
+.dmap{text-align:left;min-width:0}.dmap canvas{display:block;width:100%;border-radius:6px;cursor:crosshair}
+.dmap .view{position:relative;overflow:hidden;border-radius:6px;background:#1a4263}.dmap .ring{display:none;position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:1.4px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none}
+.dmap .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a8f96;margin:0 0 6px 4px}
 .src{color:#4d5560;font-size:11px;letter-spacing:.08em;margin-top:70px}
 #ctip{position:fixed;pointer-events:none;background:rgba(5,8,14,.94);border:1px solid #233243;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.55;color:#e8e6e1;display:none;z-index:99;max-width:320px;text-align:left;font-variant-numeric:tabular-nums}
 #ctip b{font-weight:600}#ctip .k{color:#8a8f96}#ctip table{border-collapse:collapse}#ctip td{padding:0 10px 0 0;vertical-align:top}
-@media (max-width:520px){.grid2{grid-template-columns:1fr}nav.site a{margin:0 7px}h1{font-size:28px}}
+@media (max-width:640px){.wrap{padding:20px 10px 90px}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){nav.site a{margin:0 7px}h1{font-size:28px}}
 .chart .k{color:#8a8f96}
 #ctip td.k,.chart td.k{white-space:nowrap}
