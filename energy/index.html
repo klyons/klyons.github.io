@@ -27,7 +27,28 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
   ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
   requestAnimationFrame(draw);})();}
 
+const FIELDS=[
+ {lon:-102.5,lat:31.8,color:'#ff7847',r:7,label:'Permian'},
+ {lon:-98,lat:28.5,color:'#ff7847',r:6,label:'Eagle Ford'},
+ {lon:-103,lat:48,color:'#ff7847',r:5,label:'Bakken'},
+ {lon:-90,lat:27.5,color:'#ff9f68',r:6,label:'Gulf of Mexico'},
+ {lon:-149,lat:70.3,color:'#ff9f68',r:5,label:'Alaska North Slope'},
+ {lon:-111,lat:57,color:'#ffb347',r:6,label:'Alberta oil sands'},
+ {lon:49.8,lat:25.3,color:'#ff7847',r:8,label:'Ghawar'},
+ {lon:51.5,lat:27.8,color:'#ff9f68',r:6,label:'South Pars / North Dome'},
+ {lon:47.5,lat:29.5,color:'#ff7847',r:6,label:'Burgan'},
+ {lon:44.5,lat:30.5,color:'#ff7847',r:6,label:'Rumaila'},
+ {lon:68,lat:61,color:'#ffb347',r:6,label:'West Siberia'},
+ {lon:52,lat:47,color:'#ff9f68',r:5,label:'Kashagan'},
+ {lon:3,lat:59,color:'#ff9f68',r:5,label:'North Sea'},
+ {lon:6.5,lat:4.5,color:'#ff7847',r:5,label:'Niger Delta'},
+ {lon:13,lat:-8.5,color:'#ff9f68',r:5,label:'Angola offshore'},
+ {lon:-42,lat:-24,color:'#ff9f68',r:6,label:'Brazil pre-salt'},
+ {lon:-68.5,lat:9.5,color:'#ffb347',r:6,label:'Orinoco'},
+ {lon:114,lat:31,color:'#ff7847',r:5,label:'Daqing / Songliao'},
+ {lon:72.5,lat:19.5,color:'#ff9f68',r:4,label:'Mumbai High'},
+ {lon:117,lat:-20.5,color:'#ff9f68',r:5,label:'NW Shelf LNG'}];
 fetch('/monitors/ships.json').then(r=>r.json()).then(ships=>{
  makeGlobe(document.getElementById('globe'),
-  ships.filter(s=>/Oil|LNG|Energy|Bulk/.test(s.cargo)).map(s=>({lon:s.lon,lat:s.lat,color:s.color,r:s.sog>1?4.5:3})));});
+  [...FIELDS,...ships.filter(s=>/Oil|LNG|Energy|Bulk/.test(s.cargo)).map(s=>({lon:s.lon,lat:s.lat,color:s.color,r:s.sog>1?4.5:3}))]);});
 </script></div></body></html>
