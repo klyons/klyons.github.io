@@ -19,7 +19,7 @@ h1{font-weight:300;font-size:40px;letter-spacing:.14em;text-transform:uppercase;
 <nav><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/" aria-current="page">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Weather</h1><div id="clock"></div>
 <canvas id="globe" width="640" height="640"></canvas>
-<p class="hint">Drag to spin. Hover — or tap — anywhere for live conditions. Shading is the real day/night terminator.</p>
+<p class="hint">Drag to spin. Hover — or tap — anywhere for live conditions. Colour is live temperature; shading is the real day/night terminator.</p>
 <div class="maps" id="maps"></div>
 </div><div id="tip"></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
@@ -75,13 +75,18 @@ function drawRadar(){if(!radarImg)return;
  const tmp=document.createElement('canvas');tmp.width=size;tmp.height=size;
  tmp.getContext('2d').putImageData(img,0,0);ctx.drawImage(tmp,0,0);}
 
+function drawTemp(){const centre=[-rot[0],-rot[1]];
+ for(const p of grid){if(p.t==null||d3.geoDistance([p.lon,p.lat],centre)>Math.PI/2-.05)continue;
+  const xy=proj([p.lon,p.lat]);if(!xy)continue;
+  ctx.beginPath();ctx.arc(xy[0],xy[1],size*.028,0,7);
+  ctx.fillStyle=tempColor(p.t);ctx.globalAlpha=.34;ctx.fill();ctx.globalAlpha=1;}}
 function draw(){if(!proj)return;proj.rotate(rot);
- WeatherGlobe.paint(ctx,path,size,land,drawRadar);} // same painter as every other page, plus radar
+ WeatherGlobe.paint(ctx,path,size,land,()=>{drawTemp();drawRadar();});} // same painter as every other page, plus temperature and radar
 Geo.world().then(w=>{land=w.land;draw();}).catch(()=>draw());
 fetch('/maps/views.json').then(r=>r.json()).then(V=>{for(const v of V.weather)
  DetailMap(document.getElementById('maps'),{...v,onPlace:(e,at,name)=>at?weatherAt(at[0],at[1],e.clientX,e.clientY,name):hideTip()});}).catch(e=>console.error(e));
 resize();sky();loadGrid();loadRadar();
-setInterval(()=>{sky();draw();},1000);setInterval(loadRadar,600000);setInterval(loadGrid,900000);
+setInterval(sky,1000);setInterval(draw,60000);setInterval(loadRadar,600000);setInterval(loadGrid,900000);
 addEventListener('resize',resize);
 let timer=null,cache={};
 let want=null; // key of the place under the pointer, so a late reply never overwrites a newer one
