@@ -24,7 +24,8 @@ HERE = Path(__file__).parent
 OUT = HERE / "monitors" / "data"
 EM = Path.home() / "workspace/energy-monitor/output/interim"
 CM = Path.home() / "workspace/corn-monitor/output"
-YEAR, HIST = 2026, range(2021, 2026)
+YEAR = date.today().year
+HIST = range(YEAR - 5, YEAR)
 
 # key, display name, lon, lat, radius_km (drives the region-map circle + climate sampling)
 REGIONS = [
@@ -138,11 +139,13 @@ def build_climate():
         temp, tc, th = band(by_doy(temp7))
         # headline stats for hover: YTD rainfall vs same-window history, last-30-day temp anomaly
         daily = by_doy(df["precipitation_sum"])
-        last = int(np.max(np.where(~np.isnan(daily[YEAR]))[0]))
-        ytd = float(np.nansum(daily[YEAR][: last + 1]))
+        cur_daily = daily.get(YEAR, np.full(365, np.nan))
+        seen = np.where(~np.isnan(cur_daily))[0]
+        last = int(seen.max()) if len(seen) else -1  # early Jan: archive may lag into new year
+        ytd = float(np.nansum(cur_daily[: last + 1]))
         ytd_hist = float(np.mean([np.nansum(daily[y][: last + 1]) for y in HIST]))
         tmax = by_doy(df["temperature_2m_max"])
-        hot = int(np.nansum(tmax[YEAR] >= 95))
+        hot = int(np.nansum(tmax.get(YEAR, np.full(365, np.nan)) >= 95))
         hot_hist = float(np.mean([np.nansum(tmax[y] >= 95) for y in HIST]))
         t30 = float(np.nanmean(temp7.values[-30:]))
         t30h = float(np.nanmean([np.nanmean(by_doy(df["temperature_2m_mean"])[y][max(0, last - 29): last + 1]) for y in HIST]))
@@ -168,7 +171,7 @@ def build_energy():
         seas.append({"key": k, "label": v["label"], "symbol": v["symbol"], "current": v["current"],
                      "vs_norm_pp": v.get("vs_seasonal_norm_pp"),
                      "band": [[s["date"][5:], round(s["min"], 1), round(s["max"], 1), round(s["mean"], 1)] for s in v["seasonal"] if s and s.get("date") and s.get("min") is not None],
-                     "cur": [[s["date"], round(s["idx"], 1)] for s in v["y2026"] if s and s.get("idx") is not None]})
+                     "cur": [[s["date"], round(s["idx"], 1)] for s in v.get("cur") or v.get(f"y{YEAR}") or [] if s and s.get("idx") is not None]})
     return {"seasonals": seas, "curves": st["curves"], "crack_321": st["crack_321"],
             "source": "Yahoo Finance front-month futures; seasonal band = prior years indexed to 100 on first trading day"}
 
