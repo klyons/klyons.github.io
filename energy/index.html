@@ -2,53 +2,8 @@
 <div id="globe"></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script>// rotating orthographic globe with points
-function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
- const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
- const ctx=c.getContext('2d');
- const proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
- const path=d3.geoPath(proj,ctx);let land=null,rot=[-30,-20],drag=false,last=null,spin=true;
- fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
-  .then(t=>land=topojson.feature(t,t.objects.land));
- c.addEventListener('pointerdown',e=>{drag=true;spin=false;last=[e.clientX,e.clientY]});
- addEventListener('pointerup',()=>drag=false);
- c.addEventListener('pointermove',e=>{if(!drag)return;
-  rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));last=[e.clientX,e.clientY];});
- (function draw(){if(spin)rot[0]+=.06;proj.rotate(rot);
-  ctx.clearRect(0,0,size,size);
-  const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
-  g.addColorStop(0,'#16324a');g.addColorStop(1,'#050505');
-  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=g;ctx.fill();
-  if(land){ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
-  for(const p of points){const xy=proj([p.lon,p.lat]);if(!xy)continue;
-   if(d3.geoDistance([p.lon,p.lat],[-rot[0],-rot[1]])>Math.PI/2)continue;
-   ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1;
-   if(p.label){ctx.fillStyle='#e8e6e1';ctx.font='12px Georgia';ctx.fillText(p.label,xy[0]+8,xy[1]+4);}}
-  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
-  requestAnimationFrame(draw);})();}
-
-const FIELDS=[
- {lon:-102.5,lat:31.8,color:'#ff7847',r:7,label:'Permian',info:'~6.5M bbl/d, largest US basin<br>Inputs: rig count, frac crews, takeaway capacity'},
- {lon:-98,lat:28.5,color:'#ff7847',r:6,label:'Eagle Ford'},
- {lon:-103,lat:48,color:'#ff7847',r:5,label:'Bakken'},
- {lon:-90,lat:27.5,color:'#ff9f68',r:6,label:'Gulf of Mexico'},
- {lon:-149,lat:70.3,color:'#ff9f68',r:5,label:'Alaska North Slope'},
- {lon:-111,lat:57,color:'#ffb347',r:6,label:'Alberta oil sands'},
- {lon:49.8,lat:25.3,color:'#ff7847',r:8,label:'Ghawar',info:'Largest conventional oil field, Saudi<br>~3-4M bbl/d<br>Inputs: OPEC quotas, water cut'},
- {lon:51.5,lat:27.8,color:'#ff9f68',r:6,label:'South Pars / North Dome'},
- {lon:47.5,lat:29.5,color:'#ff7847',r:6,label:'Burgan'},
- {lon:44.5,lat:30.5,color:'#ff7847',r:6,label:'Rumaila'},
- {lon:68,lat:61,color:'#ffb347',r:6,label:'West Siberia',info:'Russia core production<br>Inputs: sanctions, decline rates, export routes'},
- {lon:52,lat:47,color:'#ff9f68',r:5,label:'Kashagan'},
- {lon:3,lat:59,color:'#ff9f68',r:5,label:'North Sea',info:'UK/Norway offshore, declining<br>Inputs: investment, decommissioning, wind transition'},
- {lon:6.5,lat:4.5,color:'#ff7847',r:5,label:'Niger Delta'},
- {lon:13,lat:-8.5,color:'#ff9f68',r:5,label:'Angola offshore'},
- {lon:-42,lat:-24,color:'#ff9f68',r:6,label:'Brazil pre-salt',info:'Deepwater growth engine<br>Inputs: FPSO deliveries, Petrobras capex'},
- {lon:-68.5,lat:9.5,color:'#ffb347',r:6,label:'Orinoco',info:'Venezuela extra-heavy, largest reserves<br>Inputs: diluent supply, sanctions, upgraders'},
- {lon:114,lat:31,color:'#ff7847',r:5,label:'Daqing / Songliao'},
- {lon:72.5,lat:19.5,color:'#ff9f68',r:4,label:'Mumbai High'},
- {lon:117,lat:-20.5,color:'#ff9f68',r:5,label:'NW Shelf LNG'}];
-fetch('/monitors/ships.json').then(r=>r.json()).then(ships=>{
+<script src="/globe.js"></script>
+<script>
  makeGlobe(document.getElementById('globe'),
   [...FIELDS,...ships.filter(s=>/Oil|LNG|Energy|Bulk/.test(s.cargo)).map(s=>({lon:s.lon,lat:s.lat,color:s.color,r:s.sog>1?4.5:3}))]);});
 </script></div></body></html>

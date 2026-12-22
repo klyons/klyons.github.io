@@ -2,31 +2,8 @@
 <div id="globe"></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script>// rotating orthographic globe with points
-function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
- const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
- const ctx=c.getContext('2d');
- const proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
- const path=d3.geoPath(proj,ctx);let land=null,rot=[-30,-20],drag=false,last=null,spin=true;
- fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
-  .then(t=>land=topojson.feature(t,t.objects.land));
- c.addEventListener('pointerdown',e=>{drag=true;spin=false;last=[e.clientX,e.clientY]});
- addEventListener('pointerup',()=>drag=false);
- c.addEventListener('pointermove',e=>{if(!drag)return;
-  rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));last=[e.clientX,e.clientY];});
- (function draw(){if(spin)rot[0]+=.06;proj.rotate(rot);
-  ctx.clearRect(0,0,size,size);
-  const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
-  g.addColorStop(0,'#16324a');g.addColorStop(1,'#050505');
-  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=g;ctx.fill();
-  if(land){ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
-  for(const p of points){const xy=proj([p.lon,p.lat]);if(!xy)continue;
-   if(d3.geoDistance([p.lon,p.lat],[-rot[0],-rot[1]])>Math.PI/2)continue;
-   ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1;
-   if(p.label){ctx.fillStyle='#e8e6e1';ctx.font='12px Georgia';ctx.fillText(p.label,xy[0]+8,xy[1]+4);}}
-  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
-  requestAnimationFrame(draw);})();}
-
+<script src="/globe.js"></script>
+<script>
 makeGlobe(document.getElementById('globe'),[
  {lon:32,lat:49.5,color:'#7ee787',r:9,label:'Ukraine corn',info:'Corn ~30-35 MMT/yr avg · wheat ~22 MMT<br>Harvest Sep–Oct (corn), Jul (wheat)<br>Inputs: rainfall, Black Sea export routes, fertilizer, war disruption'},
  {lon:126,lat:45.5,color:'#7ee787',r:9,label:'China corn',info:'Corn ~290 MMT/yr, world #2<br>Harvest Sep–Oct<br>Inputs: monsoon rainfall, Heilongjiang frost, state reserves'},
