@@ -22,7 +22,7 @@ const Charts=(()=>{
   const box=document.createElement('div');box.className='chart';
   if(title){const t=document.createElement('div');t.className='t';t.textContent=title;box.appendChild(t);}
   el.appendChild(box);
-  const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`);
+  const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').style('height','auto').style('display','block');
   return {svg,W,H,M,iw:W-M.l-M.r,ih:H-M.t-M.b,g:svg.append('g').attr('transform',`translate(${M.l},${M.t})`)};}
  function yAxis(F,y,ticks=4,fmt){F.g.append('g').call(d3.axisLeft(y).ticks(ticks).tickSize(-F.iw).tickFormat(fmt||null))
   .call(g=>{g.select('.domain').remove();g.selectAll('line').attr('stroke','#121c26');

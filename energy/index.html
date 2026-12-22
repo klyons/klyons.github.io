@@ -88,13 +88,13 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
  const COL={brent:'#4aa8ff',wti:'#7fd4ff',natgas:'#9fb0ff',gasoline:'#6fe3ff',heating_oil:'#a8c8ec'};
  for(const s of E.seasonals){
   const band=s.band.map(b=>[`${yr}-${b[0]}`,b[1],b[2],b[3]]);
-  Charts.lines(document.getElementById('seas'),{title:`${s.label} · ${s.current.price} · YTD ${Charts.sgn(s.current.ytd_pct)}%`,W:520,H:200,
+  Charts.lines(document.getElementById('seas'),{title:`${s.label} · ${s.current.price} · YTD ${Charts.sgn(s.current.ytd_pct)}%`,W:560,H:260,
    band,xDomain:[new Date(`${yr}-01-01`),new Date(`${yr}-12-31`)],xfmt:d3.timeFormat('%b'),xticks:12,snapMs:4*864e5,endLabels:true,
    series:[{name:`${yr} (Jan 2 = 100)`,color:COL[s.key]||'#4aa8ff',w:2.2,points:s.cur}],
    foot:`${s.symbol} · ${Charts.sgn(s.vs_norm_pp)} pp vs seasonal norm · last ${s.current.date}`});}
  const CC=['#7fd4ff','#9fb0ff'];
- E.curves.forEach((c,i)=>Charts.curve(document.getElementById('struct'),{title:`${c.label} forward curve`,label:c.label,points:c.points,color:CC[i%2],unit:i?'$/MMBtu':'$/bbl',W:520,H:200}));
- Charts.lines(document.getElementById('struct'),{title:'3-2-1 crack spread · refiner margin',W:520,H:200,endLabels:true,snapMs:4*864e5,
+ E.curves.forEach((c,i)=>Charts.curve(document.getElementById('struct'),{title:`${c.label} forward curve`,label:c.label,points:c.points,color:CC[i%2],unit:i?'$/MMBtu':'$/bbl',W:560,H:260}));
+ Charts.lines(document.getElementById('struct'),{title:'3-2-1 crack spread · refiner margin',W:560,H:260,endLabels:true,snapMs:4*864e5,
   xfmt:d3.timeFormat('%b %-d'),xticks:6,series:[{name:'3-2-1 crack',color:'#4aa8ff',area:true,points:E.crack_321.map(p=>[p.date,p.crack_321])}],tipFmt:v=>'$'+v.toFixed(2)+'/bbl',
   foot:'(2×RBOB + 1×HO − 3×WTI) / 3'});
  const NAMES={hormuz_narrows:'Hormuz narrows',singapore_lane:'Singapore lane',rotterdam_approach:'Rotterdam approach',fujairah:'Fujairah anchorage',
@@ -103,7 +103,7 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
  for(const k of order){const d=A.daily[k];
   const ma=d.map((p,i)=>{const w=d.slice(Math.max(0,i-6),i+1);return [p.date,w.reduce((a,b)=>a+b.vessels,0)/w.length];});
   const zeros=(()=>{let n=0;for(let i=d.length-1;i>=0&&d[i].vessels===0;i--)n++;return n;})();
-  Charts.lines(document.getElementById('ais'),{title:`${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:520,H:170,zero:true,snapMs:2*864e5,
+  Charts.lines(document.getElementById('ais'),{title:`${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
  document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field)`;

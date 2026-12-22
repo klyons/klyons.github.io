@@ -43,10 +43,10 @@ fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
  const yoyFmt=v=>Charts.sgn(v)+'%',mf=d3.timeFormat('%b %Y');
  const cutoff=new Date('2023-01-01');
  for(const [name,keys] of groups){
-  Charts.lines(document.getElementById('yoy'),{xfmt:d3.timeFormat("%b ’%y"),xticks:5,title:`${name} · YoY % (3mma)`,W:520,H:210,zero:true,endLabels:true,endFmt:v=>Charts.sgn(v,0)+'%',tipFmt:yoyFmt,dateFmt:mf,snapMs:20*864e5,
+  Charts.lines(document.getElementById('yoy'),{xfmt:d3.timeFormat("%b ’%y"),xticks:5,title:`${name} · YoY % (3mma)`,W:560,H:260,zero:true,endLabels:true,endFmt:v=>Charts.sgn(v,0)+'%',tipFmt:yoyFmt,dateFmt:mf,snapMs:20*864e5,
    series:keys.map(k=>({name:S[k].label.replace(/^(Singapore|Taiwan|Korea) /,''),color:COL[k],w:k.endsWith('semi')||k.endsWith('ics')||k.endsWith('parts')?2.6:1.6,
     points:pts(k,'mma3_yoy_pct').filter(p=>new Date(p[0])>=cutoff)}))});
-  Charts.lines(document.getElementById('lvl'),{xfmt:d3.timeFormat("%b ’%y"),xticks:5,title:`${name} · ${S[keys[0]].unit}`,W:520,H:210,endLabels:true,endFmt:v=>d3.format('.3~s')(v),dateFmt:mf,snapMs:20*864e5,
+  Charts.lines(document.getElementById('lvl'),{xfmt:d3.timeFormat("%b ’%y"),xticks:5,title:`${name} · ${S[keys[0]].unit}`,W:560,H:260,endLabels:true,endFmt:v=>d3.format('.3~s')(v),dateFmt:mf,snapMs:20*864e5,
    tipFmt:v=>d3.format(',.0f')(v),
    series:keys.map(k=>({name:S[k].label.replace(/^(Singapore|Taiwan|Korea) /,''),color:COL[k],w:1.8,area:keys.length===1,points:pts(k,'value')})),
    foot:keys.map(k=>`${S[k].label}: latest ${S[k].latest.date} ${Charts.sgn(S[k].latest.yoy_pct)}% YoY`).join('<br>')});}
