@@ -1,0 +1,23 @@
+/* Shared look: black, calm, clean sans. Detail lives behind hover. */
+*{box-sizing:border-box}
+html,body{margin:0;background:#030608;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:36px 20px 90px;text-align:center}
+nav.site{font-size:12px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid #14202c;padding-bottom:16px}
+nav.site a{color:#8a8f96;text-decoration:none;margin:0 14px;transition:color .4s;display:inline-block;padding:4px 0}
+nav.site a:hover,nav.site a[aria-current]{color:#c9dcf0}
+h1{font-weight:300;font-size:40px;letter-spacing:.14em;text-transform:uppercase;margin:34px 0 18px}
+h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#7fb2e5;margin:64px 0 14px}
+.globe canvas{cursor:grab;filter:drop-shadow(0 0 18px rgba(60,140,220,.18));margin:0 auto;display:block;touch-action:none}
+.row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row .chart{flex:1 1 420px;max-width:520px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px 24px}
+.chart{position:relative;text-align:left}
+.chart .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a8f96;margin:0 0 2px 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.region-map canvas{display:block;border-radius:6px}
+.src{color:#4d5560;font-size:11px;letter-spacing:.08em;margin-top:70px}
+#ctip{position:fixed;pointer-events:none;background:rgba(5,8,14,.94);border:1px solid #233243;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.55;color:#e8e6e1;display:none;z-index:99;max-width:320px;text-align:left;font-variant-numeric:tabular-nums}
+#ctip b{font-weight:600}#ctip .k{color:#8a8f96}#ctip table{border-collapse:collapse}#ctip td{padding:0 10px 0 0;vertical-align:top}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}nav.site a{margin:0 7px}h1{font-size:28px}}
+.chart .k{color:#8a8f96}
+#ctip td.k,.chart td.k{white-space:nowrap}

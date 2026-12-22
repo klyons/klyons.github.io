@@ -1,17 +1,17 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kelly Lyons</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050505;color:#e8e6e1;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
 #stars{position:fixed;inset:0;z-index:0}
 .wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:64px 24px 100px}
 nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-align:center}
-nav a{color:#9a978f;text-decoration:none;margin:0 18px;transition:color .4s}nav a:hover{color:#c9b896}
+nav a{color:#8a8f96;text-decoration:none;margin:0 14px;transition:color .4s;display:inline-block;padding:4px 0}nav a:hover{color:#9fc3e8}
 .hero{text-align:center;padding:110px 0 80px;animation:fade 2.2s ease both}
-h1{font-weight:400;font-size:clamp(52px,10vw,88px);margin:0;letter-spacing:.02em}
-.rule{width:56px;height:1px;background:#c9b896;margin:36px auto;opacity:.7}
+h1{font-weight:300;font-size:clamp(44px,9vw,80px);margin:0;letter-spacing:.06em}
+.rule{width:56px;height:1px;background:#9fc3e8;margin:36px auto;opacity:.7}
 .hero p{color:#9a978f;font-style:italic;font-size:19px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;animation:fade 2.2s .4s ease both}
 .card{display:block;text-decoration:none;color:#e8e6e1;background:rgba(255,255,255,.025);border:1px solid #1f1f1f;border-radius:16px;padding:34px 28px;transition:all .5s}
-.card:hover{border-color:#c9b89666;transform:translateY(-3px);background:rgba(255,255,255,.045)}
+.card:hover{border-color:#9fc3e866;transform:translateY(-3px);background:rgba(255,255,255,.045)}
 .card .icon{font-size:30px;display:block;margin-bottom:18px}
 .card h2{font-weight:400;font-size:23px;margin:0 0 8px}
 .card span{color:#9a978f;font-size:15px;line-height:1.6}
@@ -20,16 +20,16 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 </style></head><body>
 <canvas id="stars"></canvas>
 <div class="wrap">
-<nav><a href="/">Home</a><a href="/monitors/">Monitors</a><a href="/weather/">Weather</a><a href="https://github.com/klyons">GitHub</a></nav>
+<nav><a href="/" aria-current="page">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <div class="hero"><h1>Kelly Lyons</h1><div class="rule"></div><div id="cloud" style="position:relative;height:260px;margin:10px auto;max-width:640px">
 <canvas id="dots" width="640" height="260" style="width:100%;height:100%"></canvas>
 <a class="pop" href="/corn/" style="left:18%;top:30%">Agriculture</a>
 <a class="pop" href="/energy/" style="left:72%;top:26%">Energy</a>
 <a class="pop" href="/chips/" style="left:46%;top:72%">Chips</a>
 </div>
-<style>.pop{position:absolute;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .6s cubic-bezier(.2,.9,.3,1.4);color:#e8e6e1;text-decoration:none;font-size:26px;font-style:italic;padding:10px 18px;border:none;border-radius:999px;background:rgba(5,5,5,.72);pointer-events:none}
+<style>.pop{position:absolute;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .6s cubic-bezier(.2,.9,.3,1.4);color:#e8e6e1;text-decoration:none;font-size:22px;letter-spacing:.08em;padding:10px 18px;border:none;border-radius:999px;background:rgba(5,5,5,.72);pointer-events:none}
 #cloud:hover .pop,#cloud:focus-within .pop{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
-.pop:hover{color:#c9b896}</style>
+.pop:hover{color:#9fc3e8}</style>
 <script>
 (function(){const c=document.getElementById('dots'),x=c.getContext('2d');
 const word=document.createElement('canvas');word.width=640;word.height=260;
@@ -46,8 +46,8 @@ cloud.addEventListener('click',()=>hover=!hover);
  for(const p of pts){const tx=hover?p.hx+Math.sin(t/900+p.p)*14:p.hx+Math.sin(t/1400+p.p)*3;
   const ty=hover?p.hy+Math.cos(t/1100+p.p)*10:p.hy+Math.cos(t/1600+p.p)*3;
   p.x+=(tx-p.x)*.03;p.y+=(ty-p.y)*.03;
-  x.globalAlpha=hover?.35:.85;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#e8e6e1';x.fill();}
- x.globalAlpha=.16;x.strokeStyle='#c9b896';x.lineWidth=.6;
+  x.globalAlpha=hover?.35:.85;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#cfe0f2';x.fill();}
+ x.globalAlpha=.16;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
  for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
   const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
   if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
@@ -79,7 +79,7 @@ resize();addEventListener('resize',resize);
   const px=c.width/2+r*Math.sin(az*Math.PI/180), py=c.height/2-r*Math.cos(az*Math.PI/180);
   const tw=.65+.35*Math.sin(t/900+ra*7);
   x.globalAlpha=Math.max(.15,Math.min(1,(2.6-mag)/3))*tw;
-  x.beginPath();x.arc(px,py,Math.max(.7,2.6-mag*.55),0,7);x.fillStyle='#f2ead8';x.fill();
+  x.beginPath();x.arc(px,py,Math.max(.7,2.6-mag*.55),0,7);x.fillStyle='#dce9f7';x.fill();
  }
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);
 </script></body></html>

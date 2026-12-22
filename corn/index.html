@@ -1,28 +1,111 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agriculture — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}canvas{cursor:grab}</style><style>
-body{background:#030608!important}
-.wrap{max-width:1200px!important}
-h1{letter-spacing:.14em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:300}
-h2{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#7fb2e5}
-img{border:1px solid #14202c;border-radius:4px;box-shadow:0 0 24px rgba(60,140,220,.08)}
-nav{border-bottom:1px solid #14202c;padding-bottom:16px}
-canvas{filter:drop-shadow(0 0 18px rgba(60,140,220,.18))}
-</style></head><body><div class="wrap"><nav><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav><h1>Agriculture</h1><div id="globe"></div><h2>Ukraine</h2><img src="/monitors/img/ukraine_central_dashboard.png"><h2>China Northeast</h2><img src="/monitors/img/china_northeast_dashboard.png"></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agriculture — Kelly Lyons</title>
+<link rel="stylesheet" href="/site.css">
+<style>.region{margin-top:56px}.region h2{margin:0 0 10px}
+.region .row{align-items:flex-start}.region-map{flex:0 0 200px;margin-top:18px}
+.region .chart{flex:1 1 300px;max-width:400px}</style></head><body><div class="wrap">
+<nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
+<h1>Agriculture</h1><div id="globe" class="globe"></div>
+<div id="regions"></div>
+<div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script>
-<script>makeGlobe(document.getElementById('globe'),[{"lon": -93, "lat": 42, "color": "#7ee787", "r": 9, "label": "US Corn Belt \u2014 Iowa / Illinois", "info": "Corn ~380 MMT/yr, ~1/3 of world output \u00b7 soy ~120 MMT<br>Exports: corn ~60 MMT, world #1<br>Plant Apr\u2013May \u00b7 harvest Sep\u2013Nov<br>Inputs: July pollination rain/heat, fertilizer (natgas), Mississippi River levels, ethanol demand"}, {"lon": -101, "lat": 38.5, "color": "#e8d44d", "r": 8, "label": "US Plains wheat \u2014 Kansas / Oklahoma", "info": "Winter wheat, US total ~50 MMT/yr<br>Exports ~20 MMT \u00b7 harvest May\u2013Jul<br>Inputs: fall moisture, spring drought, abandonment rate, protein quality"}, {"lon": -56, "lat": -13, "color": "#7ee787", "r": 8, "label": "Brazil Center-West \u2014 Mato Grosso", "info": "Corn ~130 MMT/yr incl. safrinha second crop \u00b7 soy ~160 MMT<br>Exports: corn ~50 MMT, soy ~100 MMT<br>Soy harvest Jan\u2013Mar, safrinha corn Jun\u2013Aug<br>Inputs: monsoon onset/end, safrinha planting window, fertilizer imports, Santos/Paranagua logistics"}, {"lon": -62, "lat": -34, "color": "#e8d44d", "r": 8, "label": "Argentina Pampas", "info": "Corn ~55 MMT \u00b7 wheat ~18 MMT \u00b7 soy ~50 MMT<br>Exports: corn ~35 MMT, wheat meal/oil complex<br>Corn harvest Mar\u2013Jun \u00b7 wheat Nov\u2013Jan<br>Inputs: La Nina drought, export taxes, Parana River draft, fertilizer"}, {"lon": 32, "lat": 49.5, "color": "#7ee787", "r": 8, "label": "Ukraine", "info": "Corn ~30\u201335 MMT/yr avg \u00b7 wheat ~22 MMT<br>Exports: corn ~25 MMT, wheat ~15 MMT in normal years<br>Corn harvest Sep\u2013Oct \u00b7 wheat Jul<br>Inputs: rainfall, fertilizer, Black Sea shipping/insurance, war disruption, mine/contamination, power for drying"}, {"lon": 42, "lat": 52, "color": "#e8d44d", "r": 8, "label": "Russia \u2014 Southern / Volga wheat", "info": "Wheat ~85\u201395 MMT/yr, world #1 exporter (~45 MMT)<br>Harvest Jul\u2013Aug<br>Inputs: winterkill, spring moisture, export quotas/taxes, Black Sea ports, ruble"}, {"lon": 126, "lat": 45.5, "color": "#7ee787", "r": 9, "label": "China Northeast \u2014 Heilongjiang / Jilin / Liaoning", "info": "Corn ~290 MMT/yr nationally, world #2 \u00b7 mostly consumed at home<br>Harvest Sep\u2013Oct<br>Inputs: monsoon rain, early frost, state reserves/imports, feed demand, fertilizer"}, {"lon": 2.5, "lat": 48.5, "color": "#e8d44d", "r": 7, "label": "France wheat", "info": "Wheat ~35 MMT/yr, EU #1 \u00b7 corn ~14 MMT<br>Exports wheat ~17 MMT \u00b7 harvest Jul (wheat), Sep\u2013Oct (corn)<br>Inputs: winter rain, June heat, fertilizer prices, quality/protein"}, {"lon": 25, "lat": 45.5, "color": "#e8d44d", "r": 7, "label": "Romania / Danube", "info": "Corn ~12 MMT \u00b7 wheat ~10 MMT<br>Harvest Sep (corn) / Jul (wheat)<br>Inputs: summer drought, Danube water levels, Constanta port"}, {"lon": 19.5, "lat": 47, "color": "#e8d44d", "r": 6, "label": "Hungary", "info": "Corn ~6\u20138 MMT \u00b7 wheat ~5 MMT<br>Harvest Sep / Jul<br>Inputs: summer drought, limited irrigation, fertilizer"}, {"lon": 10.5, "lat": 45.2, "color": "#7ee787", "r": 6, "label": "Italy \u2014 Po Valley corn", "info": "Corn ~6 MMT, net importer<br>Harvest Sep<br>Inputs: Alpine snowmelt, Po River flow, heat, irrigation restrictions"}, {"lon": 78, "lat": 29, "color": "#e8d44d", "r": 7, "label": "India \u2014 Punjab / Haryana wheat", "info": "Wheat ~110 MMT/yr, world #2, mostly domestic<br>Plant Nov \u00b7 harvest Apr\u2013May<br>Inputs: March heat at grain-fill, monsoon/groundwater, MSP procurement, export bans"}, {"lon": 118, "lat": -32, "color": "#e8d44d", "r": 7, "label": "Australia \u2014 Western Australia wheat", "info": "Wheat ~30 MMT/yr nationally, exports ~25 MMT<br>Plant May \u00b7 harvest Oct\u2013Dec<br>Inputs: Indian Ocean Dipole/ENSO rain, frost, fertilizer imports"}, {"lon": -106, "lat": 52, "color": "#e8d44d", "r": 7, "label": "Canada Prairies \u2014 Saskatchewan", "info": "Wheat ~35 MMT \u00b7 canola ~18 MMT<br>Plant May \u00b7 harvest Aug\u2013Sep<br>Inputs: soil moisture, early frost, rail/port capacity"}, {"lon": 67, "lat": 51, "color": "#e8d44d", "r": 6, "label": "Kazakhstan wheat", "info": "Wheat ~15 MMT/yr, exports ~8 MMT<br>Harvest Aug\u2013Sep<br>Inputs: spring moisture, locusts, rail routes via Russia/China"}, {"lon": -102, "lat": 23, "color": "#7ee787", "r": 6, "label": "Mexico corn", "info": "Corn ~27 MMT, imports ~20 MMT (mostly US)<br>Harvest Oct\u2013Dec<br>Inputs: rainfall, US prices/logistics, white vs yellow corn policy"}, {"lon": 26, "lat": -29, "color": "#7ee787", "r": 6, "label": "South Africa corn", "info": "Corn ~15 MMT/yr, regional exporter in good years<br>Harvest May\u2013Jul<br>Inputs: ENSO rainfall, electricity for irrigation, regional demand"}, {"lon": 31, "lat": 30, "color": "#e8d44d", "r": 6, "label": "Egypt \u2014 wheat importer", "info": "Wheat imports ~12 MMT/yr, world largest importer<br>Domestic harvest Apr\u2013May ~9 MMT<br>Inputs: Black Sea supply, freight, currency/subsidy budget"}]);</script><h2>Rainfall — largest fields</h2><h2>US Corn Belt</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="US Corn Belt" data-lon="-93" data-lat="42"></div><img src="/monitors/img/us_corn_belt_rainfall.png" style="max-width:620px"></div><h2>Brazil — Mato Grosso</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Brazil — Mato Grosso" data-lon="-56" data-lat="-13"></div><img src="/monitors/img/brazil_mato_grosso_rainfall.png" style="max-width:620px"></div><h2>India — Punjab / Haryana</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="India — Punjab / Haryana" data-lon="78" data-lat="29"></div><img src="/monitors/img/india_punjab_wheat_rainfall.png" style="max-width:620px"></div><h2>Russia wheat</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Russia wheat" data-lon="42" data-lat="52"></div><img src="/monitors/img/russia_wheat_rainfall.png" style="max-width:620px"></div><h2>Argentina Pampas</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Argentina Pampas" data-lon="-62" data-lat="-34"></div><img src="/monitors/img/argentina_pampas_rainfall.png" style="max-width:620px"></div><h2>US Plains wheat</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="US Plains wheat" data-lon="-101" data-lat="38.5"></div><img src="/monitors/img/us_plains_wheat_rainfall.png" style="max-width:620px"></div><h2>Canada Prairies</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Canada Prairies" data-lon="-106" data-lat="52"></div><img src="/monitors/img/canada_prairies_rainfall.png" style="max-width:620px"></div><h2>Australia — Western Australia</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Australia — Western Australia" data-lon="118" data-lat="-32"></div><img src="/monitors/img/australia_wa_wheat_rainfall.png" style="max-width:620px"></div><h2>Ukraine</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Ukraine" data-lon="32" data-lat="49.5"></div><img src="/monitors/img/ukraine_central_rainfall.png" style="max-width:620px"></div><h2>China Northeast</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="China Northeast" data-lon="126" data-lat="45.5"></div><img src="/monitors/img/china_northeast_rainfall.png" style="max-width:620px"></div><h2>France</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="France" data-lon="2.5" data-lat="48.5"></div><img src="/monitors/img/france_north_rainfall.png" style="max-width:620px"></div><h2>Romania</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Romania" data-lon="25" data-lat="45.5"></div><img src="/monitors/img/romania_south_rainfall.png" style="max-width:620px"></div><h2>Hungary</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Hungary" data-lon="19.5" data-lat="47"></div><img src="/monitors/img/hungary_plain_rainfall.png" style="max-width:620px"></div><h2>Italy Po Valley</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div class="region-map" data-name="Italy Po Valley" data-lon="10.5" data-lat="45.2"></div><img src="/monitors/img/italy_povalley_rainfall.png" style="max-width:620px"></div><script>
-fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json()).then(t=>{
- const land=topojson.feature(t,t.objects.land);
- document.querySelectorAll('.region-map').forEach(el=>{
-  const lon=+el.dataset.lon,lat=+el.dataset.lat,name=el.dataset.name,size=220;
-  const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
-  const ctx=c.getContext('2d');
-  const proj=d3.geoMercator().center([lon,lat]).scale(230).translate([size/2,size/2]);
-  const path=d3.geoPath(proj,ctx);
-  ctx.fillStyle='#0a1622';ctx.fillRect(0,0,size,size);
-  ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();
-  const xy=proj([lon,lat]);const edge=proj([lon+4,lat]);const rad=Math.abs(edge[0]-xy[0]);ctx.beginPath();ctx.arc(xy[0],xy[1],rad,0,7);
-  ctx.fillStyle='rgba(80,150,230,.22)';ctx.fill();ctx.strokeStyle='rgba(140,190,245,.8)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.beginPath();ctx.arc(xy[0],xy[1],4,0,7);ctx.fillStyle='rgba(160,205,250,.95)';ctx.fill();
-  ctx.fillStyle='#e8e6e1';ctx.font='14px Avenir,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(name,size/2,size-12);
- });});
+<script src="/globe.js"></script><script src="/charts.js"></script>
+<script>
+const CORN='#6fd0ff',WHEAT='#a9b8ff';
+// Crop facts per region (approximate recent-season figures; national totals where noted).
+const FACTS={
+ us_corn_belt:{label:'US Corn Belt — Iowa / Illinois / Indiana',color:CORN,r:9,kind:'Corn · soybeans',rows:[
+  ['Production','Corn ~380–425 MMT (US, ~1/3 of world) · soy ~115–120 MMT'],['Exports','Corn ~60–75 MMT, world #1 · soy ~45–50 MMT'],
+  ['Calendar','Plant Apr–May · pollinate Jul · harvest Sep–Nov'],['Yield','~180 bu/ac trend corn'],
+  ['Inputs','July pollination rain/heat, N fertilizer (natgas), Mississippi barge levels, ethanol (~35% of use)']]},
+ us_plains_wheat:{label:'US Plains — Kansas / Oklahoma',color:WHEAT,r:8,kind:'Hard red winter wheat',rows:[
+  ['Production','US all-wheat ~50 MMT · HRW ~20 MMT'],['Exports','~20–22 MMT (US total)'],
+  ['Calendar','Plant Sep–Oct · dormant Dec–Feb · harvest Jun–Jul'],['Inputs','Fall moisture, spring drought, abandonment rate, protein, Gulf/PNW freight']]},
+ brazil_mato_grosso:{label:'Brazil Center-West — Mato Grosso',color:CORN,r:9,kind:'Soy · safrinha corn',rows:[
+  ['Production','Brazil corn ~120–135 MMT · soy ~165–175 MMT, world #1'],['Exports','Corn ~40–50 MMT · soy ~100–110 MMT'],
+  ['Calendar','Soy plant Sep–Nov, harvest Jan–Mar · safrinha corn plant Jan–Mar, harvest Jun–Aug'],
+  ['Inputs','Monsoon onset/end, safrinha planting window, imported potash/urea, BR-163 / Arco Norte logistics, BRL']]},
+ argentina_pampas:{label:'Argentina Pampas',color:WHEAT,r:8,kind:'Corn · soy · wheat',rows:[
+  ['Production','Corn ~50–55 MMT · soy ~48–50 MMT · wheat ~18–20 MMT'],['Exports','Corn ~35 MMT · world #1 soymeal & soyoil'],
+  ['Calendar','Corn plant Sep–Dec, harvest Mar–Jul · wheat plant May–Jul, harvest Nov–Jan'],
+  ['Inputs','La Niña drought, export taxes (retenciones), Paraná River draft at Rosario, peso/FX']]},
+ canada_prairies:{label:'Canada Prairies — Saskatchewan / Alberta',color:WHEAT,r:8,kind:'Spring wheat · canola',rows:[
+  ['Production','Wheat ~32–36 MMT · canola ~18–19 MMT'],['Exports','Wheat ~25 MMT · canola ~7–9 MMT'],
+  ['Calendar','Plant May · harvest Aug–Sep'],['Inputs','Spring soil moisture, July heat, early frost, CN/CPKC rail, Vancouver port']]},
+ ukraine_central:{label:'Ukraine — Poltava / Cherkasy / Vinnytsia',color:CORN,r:8,kind:'Corn · wheat',rows:[
+  ['Production','Corn ~27–32 MMT · wheat ~20–23 MMT'],['Exports','Corn ~20–25 MMT · wheat ~14–16 MMT'],
+  ['Calendar','Corn plant Apr–May, harvest Sep–Nov · wheat harvest Jul'],
+  ['Inputs','Rainfall, fertilizer, Odesa corridor shipping/insurance, war damage & demining, power for drying']]},
+ russia_wheat:{label:'Russia — South / Volga',color:WHEAT,r:9,kind:'Wheat',rows:[
+  ['Production','Wheat ~80–92 MMT'],['Exports','~42–48 MMT, world #1 exporter'],
+  ['Calendar','Winter wheat plant Aug–Oct, harvest Jul–Aug'],
+  ['Inputs','Winterkill, May–Jun moisture in the south, export quota & floating tax, Novorossiysk, ruble']]},
+ china_northeast:{label:'China Northeast — Heilongjiang / Jilin / Liaoning',color:CORN,r:9,kind:'Corn · soybeans',rows:[
+  ['Production','China corn ~290–300 MMT, world #2 (NE ~40%)'],['Trade','Imports corn 2–20 MMT/yr, swings with policy'],
+  ['Calendar','Plant late Apr–May · harvest Sep–Oct'],['Inputs','Summer monsoon rain, typhoon remnants, early frost, Sinograin reserve policy, feed demand']]},
+ india_punjab:{label:'India — Punjab / Haryana',color:WHEAT,r:8,kind:'Wheat · rice',rows:[
+  ['Production','India wheat ~110–115 MMT, world #2, mostly domestic'],['Trade','Export ban since 2022; govt stocks via FCI'],
+  ['Calendar','Rabi wheat plant Nov · harvest Apr–May'],['Inputs','March heat at grain-fill, groundwater/canal irrigation, MSP procurement']]},
+ australia_wa:{label:'Australia — Western Australia',color:WHEAT,r:8,kind:'Wheat · barley · canola',rows:[
+  ['Production','Australia wheat ~30–35 MMT · WA ~40% of it'],['Exports','~22–27 MMT, mostly Asia'],
+  ['Calendar','Plant May–Jun · harvest Oct–Dec'],['Inputs','Indian Ocean Dipole / ENSO rain, spring frost, imported fertilizer']]},
+ france_north:{label:'France — Beauce / Picardy',color:WHEAT,r:7,kind:'Soft wheat · corn',rows:[
+  ['Production','Wheat ~30–35 MMT, EU #1 · corn ~12–14 MMT'],['Exports','Wheat ~15–17 MMT (EU + third countries)'],
+  ['Calendar','Wheat plant Oct–Nov, harvest Jul · corn harvest Sep–Oct'],['Inputs','Winter waterlogging, June heat, N fertilizer price, protein']]},
+ romania_south:{label:'Romania — Wallachian plain / Danube',color:CORN,r:7,kind:'Corn · wheat',rows:[
+  ['Production','Corn ~9–14 MMT · wheat ~10–12 MMT'],['Exports','Large EU exporter via Constanța'],
+  ['Calendar','Corn harvest Sep–Oct · wheat Jul'],['Inputs','Jul–Aug drought, low irrigation, Danube water levels, Ukrainian transit competition']]},
+ hungary_plain:{label:'Hungary — Great Plain',color:CORN,r:6,kind:'Corn · wheat',rows:[
+  ['Production','Corn ~4–8 MMT (very drought-sensitive) · wheat ~5 MMT'],['Calendar','Corn harvest Sep–Oct · wheat Jul'],
+  ['Inputs','Summer drought (2022 halved crop), limited irrigation, fertilizer']]},
+ italy_povalley:{label:'Italy — Po Valley',color:CORN,r:6,kind:'Corn',rows:[
+  ['Production','Corn ~5–6 MMT, net importer'],['Calendar','Plant Apr · harvest Sep'],
+  ['Inputs','Alpine snowmelt, Po River flow, July heat, irrigation restrictions, aflatoxin']]}};
+const EXTRA=[
+ {lon:67,lat:51,color:WHEAT,r:6,label:'Kazakhstan — north',kind:'Spring wheat',rows:[['Production','Wheat ~15–18 MMT'],['Exports','~8–10 MMT, flour #1 exporter'],['Calendar','Plant May · harvest Aug–Sep'],['Inputs','Spring moisture, rail routes via Russia/China']]},
+ {lon:-102,lat:21,color:CORN,r:6,label:'Mexico — Bajío / Jalisco',kind:'White corn · importer',rows:[['Production','Corn ~23–27 MMT'],['Imports','Corn ~20+ MMT, world #1 importer, mostly US yellow'],['Calendar','Harvest Oct–Dec (spring-summer cycle)'],['Inputs','Rainfall, US prices/rail, GM-corn policy']]},
+ {lon:27,lat:-27,color:CORN,r:6,label:'South Africa — Free State',kind:'Corn',rows:[['Production','Corn ~14–16 MMT'],['Exports','Regional exporter in good years'],['Calendar','Plant Nov–Dec · harvest May–Jul'],['Inputs','ENSO rainfall, load-shedding for irrigation, regional demand']]},
+ {lon:31,lat:30,color:WHEAT,r:6,label:'Egypt',kind:'Wheat importer',rows:[['Imports','Wheat ~12–13 MMT, world top importer'],['Domestic','~9 MMT, harvest Apr–May'],['Inputs','Black Sea supply, freight, FX & bread-subsidy budget']]}];
+const fmtDate=s=>new Date(s+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+function liveRows(r){const s=r.stats,d=s.ytd_rain_mm-s.ytd_rain_hist_mm,pct=Math.round(d/s.ytd_rain_hist_mm*100);
+ return [['Rain YTD',`${s.ytd_rain_mm} mm vs ${s.ytd_rain_hist_mm} avg (${pct>0?'+':''}${pct}%)`],
+  ['Last 30 days',`${s.t30_f}°F vs ${s.t30_hist_f}°F avg (${Charts.sgn(s.t30_f-s.t30_hist_f)}°)`],
+  ['Days ≥95°F',`${s.days_95f} this year vs ${s.days_95f_hist} avg`]];}
+
+function regionMap(el,r,land,pt){const size=200,dpr=Math.min(2,devicePixelRatio||1);
+ const c=document.createElement('canvas');c.width=size*dpr;c.height=size*dpr;c.style.width=c.style.height=size+'px';el.appendChild(c);
+ const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+ const deg=r.radius_km/111.2,circle=d3.geoCircle().center([r.lon,r.lat]).radius(deg)();
+ const view=d3.geoCircle().center([r.lon,r.lat]).radius(Math.max(deg*3.2,13))(); // zoomed out; common floor keeps circle size proportional to region
+ const proj=d3.geoAzimuthalEqualArea().rotate([-r.lon,-r.lat]).fitExtent([[4,4],[size-4,size-4]],view);
+ const path=d3.geoPath(proj,ctx);
+ const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size*.75);g.addColorStop(0,'#2a5a7f');g.addColorStop(1,'#12314d');
+ ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+ ctx.beginPath();path(land);ctx.fillStyle='#3d6b4f';ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
+ ctx.beginPath();path(d3.geoGraticule().step([5,5])());ctx.strokeStyle='rgba(255,255,255,.07)';ctx.stroke();
+ ctx.beginPath();path(circle);ctx.fillStyle='rgba(80,150,230,.28)';ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle='rgba(150,200,250,.85)';ctx.stroke();
+ const xy=proj([r.lon,r.lat]);
+ c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),dx=e.clientX-b.left-xy[0],dy=e.clientY-b.top-xy[1];
+  const inR=Math.hypot(dx,dy)<Math.abs(proj([r.lon,r.lat+deg])[1]-xy[1])+4;
+  if(!inR){Charts.hide();return;}
+  Charts.show(e,`<b>${pt.label}</b><table>${[...pt.rows,['Circle',`~${r.radius_km} km radius · climate = 5-point mean`]].map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('')}</table>`);});
+ c.addEventListener('pointerleave',Charts.hide);}
+
+Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
+ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json())]).then(([C,topo])=>{
+ const land=topojson.feature(topo,topo.objects.land),hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;
+ const pts=C.regions.map(r=>{const F=FACTS[r.key];return {...F,lon:r.lon,lat:r.lat,rows:[...F.rows,...liveRows(r)]};});
+ makeGlobe(document.getElementById('globe'),[...pts,...EXTRA],{rotate:[-20,-30]});
+ const root=document.getElementById('regions');
+ C.regions.forEach((r,i)=>{const sec=document.createElement('section');sec.className='region';
+  sec.innerHTML=`<h2>${r.name}</h2><div class="row"><div class="region-map"></div></div>`;root.appendChild(sec);
+  const row=sec.querySelector('.row');regionMap(sec.querySelector('.region-map'),r,land,pts[i]);
+  const common={year:C.year,hist,W:400,H:190};
+  Charts.seasonal(row,{...common,...r.rain,kind:'rain',title:'Rainfall · 7-day total',unit:'mm',unitLong:'7-day rainfall',dp:1,
+   foot:`Through ${fmtDate(r.last_date)} · YTD ${r.stats.ytd_rain_mm} mm vs ${r.stats.ytd_rain_hist_mm} avg`});
+  Charts.seasonal(row,{...common,...r.temp,kind:'temp',title:'Temperature · 7-day mean',unit:'°F',unitLong:'7-day mean temperature',dp:1,
+   foot:`Last 30 days ${Charts.sgn(r.stats.t30_f-r.stats.t30_hist_f)}°F vs avg · ${r.stats.days_95f} days ≥95°F`});
+  if(r.ndvi)Charts.seasonal(row,{...common,...r.ndvi,xs:r.ndvi.months,kind:'ndvi',title:'Crop greenness · NDVI',unit:'',unitLong:'monthly NDVI',dp:3});
+ });
+ document.getElementById('src').textContent=`${C.source} · ${hist} range shaded, dashed = mean · as of ${C.as_of} · crop figures are approximate recent-season ranges`;
+}).catch(e=>{document.getElementById('regions').textContent='Data unavailable.';console.error(e);});
 </script></body></html>

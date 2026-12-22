@@ -1,13 +1,111 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}canvas{cursor:grab}</style><style>
-body{background:#030608!important}
-.wrap{max-width:1200px!important}
-h1{letter-spacing:.14em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:300}
-h2{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#7fb2e5}
-img{border:1px solid #14202c;border-radius:4px;box-shadow:0 0 24px rgba(60,140,220,.08)}
-nav{border-bottom:1px solid #14202c;padding-bottom:16px}
-canvas{filter:drop-shadow(0 0 18px rgba(60,140,220,.18))}
-</style></head><body><div class="wrap"><nav><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav><h1>Energy</h1><div id="globe"></div><h2>Seasonals</h2><img src="/monitors/img/energy_seasonal.png"><h2>Futures Structure</h2><img src="/monitors/img/structure.png"><h2>Tanker Traffic</h2><img src="/monitors/img/ais_traffic.png"></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy — Kelly Lyons</title>
+<link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
+<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/" aria-current="page">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
+<h1>Energy</h1><div id="globe" class="globe"></div>
+<h2>Seasonals</h2><div class="grid2" id="seas"></div>
+<h2>Futures structure</h2><div class="grid2" id="struct"></div>
+<h2>Tanker traffic</h2><div class="grid2" id="ais"></div>
+<div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script>
-<script>const POINTS=[{"lon": -102.5, "lat": 31.8, "color": "#ff7847", "r": 8, "label": "Permian Basin, Texas/New Mexico", "info": "~6.5M bbl/d oil + large associated gas, largest US basin<br>Trend: growth slowing, inventory quality falling<br>Inputs: rig/frac crews, gas takeaway/flaring, water disposal, breakevens ~$40s"}, {"lon": -98, "lat": 28.5, "color": "#ff7847", "r": 6, "label": "Eagle Ford, Texas", "info": "~1.2M bbl/d shale oil/gas<br>Inputs: rig count, gas prices, export docks at Corpus Christi"}, {"lon": -103, "lat": 48, "color": "#ff7847", "r": 5, "label": "Bakken, North Dakota", "info": "~1.2M bbl/d shale<br>Inputs: winter weather, gas capture, pipeline/DAPL capacity"}, {"lon": -90, "lat": 27.5, "color": "#ff9f68", "r": 6, "label": "US Gulf of Mexico", "info": "~1.8M bbl/d offshore, long-cycle deepwater<br>Inputs: hurricanes, platform capex, lease policy, tieback inventory"}, {"lon": -149, "lat": 70.3, "color": "#ff9f68", "r": 5, "label": "Alaska North Slope", "info": "~0.5M bbl/d, Prudhoe Bay decline + Willow project<br>Inputs: permitting, pipeline throughput, Arctic costs"}, {"lon": -111, "lat": 57, "color": "#ffb347", "r": 7, "label": "Alberta oil sands, Canada", "info": "~3.5M bbl/d heavy crude, very low decline<br>Inputs: pipeline takeaway (TMX), WCS differential, diluent, carbon policy"}, {"lon": 49.8, "lat": 25.3, "color": "#ff7847", "r": 8, "label": "Ghawar, Saudi Arabia", "info": "Largest conventional oil field; Saudi output ~9\u201310M bbl/d under OPEC+<br>Inputs: OPEC+ quotas, water cut, spare capacity policy"}, {"lon": 51.5, "lat": 27.8, "color": "#ff9f68", "r": 7, "label": "South Pars / North Dome \u2014 Qatar/Iran", "info": "World largest gas field; Qatar LNG expansion<br>Inputs: LNG trains, shipping via Hormuz, sanctions (Iran side)"}, {"lon": 47.5, "lat": 29.5, "color": "#ff7847", "r": 6, "label": "Burgan, Kuwait", "info": "Supergiant field, Kuwait ~2.5M bbl/d<br>Inputs: OPEC quota, capacity projects"}, {"lon": 44.5, "lat": 30.5, "color": "#ff7847", "r": 6, "label": "Rumaila, Iraq", "info": "Supergiant; Iraq ~4.5M bbl/d, exports via Basra<br>Inputs: water injection, politics, OPEC+ compliance"}, {"lon": 68, "lat": 61, "color": "#ffb347", "r": 7, "label": "West Siberia, Russia", "info": "Russia core production, total ~9M bbl/d crude<br>Inputs: sanctions/tech access, decline, export routes to Asia, shadow fleet"}, {"lon": 52, "lat": 47, "color": "#ff9f68", "r": 5, "label": "Kashagan, Kazakhstan", "info": "Caspian offshore, ~0.4M bbl/d<br>Inputs: sour gas handling, CPC pipeline via Russia"}, {"lon": 3, "lat": 59, "color": "#ff9f68", "r": 5, "label": "North Sea \u2014 UK/Norway", "info": "~2.5M bbl/d combined, mature/declining<br>Inputs: investment, tax, decommissioning, Johan Sverdrup plateau"}, {"lon": 6.5, "lat": 4.5, "color": "#ff7847", "r": 5, "label": "Niger Delta, Nigeria", "info": "~1.5M bbl/d light sweet when secure<br>Inputs: theft/sabotage, force majeure, investment"}, {"lon": 13, "lat": -8.5, "color": "#ff9f68", "r": 5, "label": "Angola offshore", "info": "~1.1M bbl/d deepwater, declining<br>Inputs: FPSO projects, OPEC exit, decline offset"}, {"lon": -42, "lat": -24, "color": "#ff9f68", "r": 7, "label": "Brazil pre-salt", "info": "~3.5M bbl/d national, deepwater growth engine<br>Inputs: FPSO deliveries, Petrobras capex, licensing"}, {"lon": -68.5, "lat": 9.5, "color": "#ffb347", "r": 6, "label": "Orinoco Belt, Venezuela", "info": "Largest reserves, extra-heavy; output ~1M bbl/d<br>Inputs: diluent imports, sanctions/licenses, upgraders"}, {"lon": 114, "lat": 31, "color": "#ff7847", "r": 5, "label": "Daqing / Songliao, China", "info": "Mature fields; China imports ~11M bbl/d<br>Inputs: decline, state capex, strategic reserves"}, {"lon": 72.5, "lat": 19.5, "color": "#ff9f68", "r": 4, "label": "Mumbai High, India", "info": "India offshore; India imports ~85% of oil<br>Inputs: decline, demand growth, Russian crude discounts"}, {"lon": 117, "lat": -20.5, "color": "#ff9f68", "r": 6, "label": "NW Shelf / Gorgon LNG, Australia", "info": "Major LNG exporter to Asia<br>Inputs: reservoir CO2, maintenance, Asian spot prices"}, {"lon": 56.5, "lat": 26.5, "color": "#ffd166", "r": 7, "label": "Strait of Hormuz", "info": "~20M bbl/d oil + ~20% of global LNG transits<br>Watch: tanker AIS, insurance rates, naval incidents"}, {"lon": 101, "lat": 2.5, "color": "#ffd166", "r": 6, "label": "Strait of Malacca", "info": "~23M bbl/d oil transits to East Asia; chips/containers too<br>Watch: congestion, piracy, Singapore bunkering"}, {"lon": 32.5, "lat": 30, "color": "#ffd166", "r": 6, "label": "Suez Canal / SUMED", "info": "~9M bbl/d oil + containers when Red Sea open<br>Watch: Bab el-Mandeb attacks, diversions around Cape"}, {"lon": 43.5, "lat": 12.5, "color": "#ffd166", "r": 5, "label": "Bab el-Mandeb", "info": "Red Sea gateway, ~6\u20138M bbl/d normally<br>Watch: Houthi attacks, insurance, rerouting"}, {"lon": -79.5, "lat": 9, "color": "#ffd166", "r": 5, "label": "Panama Canal", "info": "LNG/LPG + containers; drought restricts drafts<br>Watch: Gatun Lake levels, transit slots/auctions"}, {"lon": 29, "lat": 41.2, "color": "#ffd166", "r": 5, "label": "Turkish Straits \u2014 Bosporus", "info": "Black Sea grain + Russian/Kazakh oil out<br>Watch: inspections, weather closures, war risk"}];fetch('/monitors/ships.json').then(r=>r.json()).then(ships=>{
- makeGlobe(document.getElementById('globe'),[...POINTS,...ships.filter(s=>/Oil|LNG|Energy|Bulk/.test(s.cargo)).map(s=>({lon:s.lon,lat:s.lat,color:s.color,r:s.sog>1?4:2.8,label:s.name||'Vessel',info:s.cargo+'<br>'+s.hub.replaceAll('_',' ')+' · '+(s.sog??0)+' kn · course '+(s.cog??'—')+'°<br><i>cargo inferred from hub, not manifest</i>'}))]);});</script></body></html>
+<script src="/globe.js"></script><script src="/charts.js"></script>
+<script>
+const OIL='#4aa8ff',OFF='#7fc4ff',HEAVY='#2f7fd8',CHOKE='#d6ecff',REF='#9fb0ff',TERM='#6fe3ff';
+const F=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
+const POINTS=[
+ F(-102.5,31.8,OIL,8,'Permian Basin — Texas / New Mexico','Shale oil & associated gas',[['Output','~6.3–6.6M bbl/d oil · ~25 Bcf/d gas, largest US basin'],['Decline','Shale wells −60–70% in year 1; basin needs ~45% of output replaced each year'],['Trend','Growth slowing; tier-1 inventory thinning, longer laterals'],['Breakeven','New wells ~$60–65 WTI · existing wells ~$30–45'],['Inputs','Frac crews, Waha gas takeaway, produced-water disposal, consolidation capex discipline']]),
+ F(-98,28.5,OIL,6,'Eagle Ford — Texas','Shale oil & gas',[['Output','~1.1–1.2M bbl/d'],['Decline','Mature shale, plateau to slow decline'],['Inputs','Rig count, gas prices, Corpus Christi export docks']]),
+ F(-103,48,OIL,5,'Bakken — North Dakota','Shale oil',[['Output','~1.2M bbl/d'],['Decline','Plateau; core acreage largely drilled'],['Inputs','Winter weather outages, gas capture rules, DAPL capacity']]),
+ F(-90,27.5,OFF,6,'US Gulf of Mexico','Deepwater oil',[['Output','~1.8–1.9M bbl/d'],['Decline','~10–15%/yr base, offset by new FPS / tiebacks'],['Inputs','Hurricanes (Aug–Oct shut-ins), lease sales, tieback inventory']]),
+ F(-149,70.3,OFF,5,'Alaska North Slope','Conventional oil',[['Output','~0.42M bbl/d'],['Decline','Prudhoe/Kuparuk mature; Pikka & Willow add ~0.2–0.3M bbl/d late-2020s'],['Inputs','Permitting, TAPS throughput minimum, Arctic costs']]),
+ F(-111,57,HEAVY,7,'Alberta oil sands','Bitumen / heavy crude',[['Output','~3.5–3.7M bbl/d'],['Decline','Very low (mining ~0%, SAGD slow) — 30+ yr reserve life'],['Inputs','TMX & Enbridge takeaway, WCS–WTI differential, diluent, carbon policy']]),
+ F(49.3,25.4,OIL,8,'Ghawar — Saudi Arabia','Supergiant conventional',[['Output','Field ~3.8M bbl/d est. · Saudi ~9–10M bbl/d'],['Decline','Managed via water injection; high water cut in north'],['Spare','Saudi spare capacity ~2–3M bbl/d'],['Inputs','OPEC+ quota policy, Aramco MSC, Abqaiq processing (2019 attack)']]),
+ F(52,26.6,OFF,7,'South Pars / North Dome — Qatar / Iran','Supergiant gas',[['Output','Qatar LNG ~77 Mtpa → ~142 Mtpa by ~2030 (North Field East/South)'],['Decline','Plateau; Iran side underinvested'],['Inputs','LNG trains, Hormuz transit, Iran sanctions']]),
+ F(47.9,28.9,OIL,6,'Burgan — Kuwait','Supergiant conventional',[['Output','Kuwait ~2.4–2.6M bbl/d (Burgan ~1.7M)'],['Decline','Mature, managed via injection'],['Inputs','OPEC+ quota, capacity projects, Al-Zour refinery']]),
+ F(47.3,30.4,OIL,6,'Rumaila — Iraq','Supergiant conventional',[['Output','Field ~1.4M bbl/d · Iraq ~4.2–4.5M bbl/d'],['Decline','Needs seawater injection (CSSP) to hold'],['Inputs','Basra export terminals, Kurdistan pipeline, OPEC+ compliance, politics']]),
+ F(73,61,HEAVY,7,'West Siberia — Russia','Conventional oil',[['Output','Russia ~9M bbl/d crude, ~60% from W. Siberia'],['Decline','Brownfield decline offset by infill drilling'],['Inputs','Sanctions & tech access, price cap, shadow-fleet exports to India/China']]),
+ F(52,46.5,OFF,5,'Kashagan / Tengiz — Kazakhstan','Caspian oil',[['Output','Kazakhstan ~1.8–2.1M bbl/d (Tengiz FGP ramping)'],['Inputs','Sour gas handling, CPC pipeline through Novorossiysk']]),
+ F(2.5,58.5,OFF,5,'North Sea — Norway / UK','Offshore oil & gas',[['Output','Norway ~2M bbl/d liquids + ~12 Bcf/d gas · UK ~0.6M bbl/d'],['Decline','UK ~10%+/yr; Norway held by Johan Sverdrup plateau'],['Inputs','Windfall tax (UK), gas to Europe, decommissioning']]),
+ F(6.5,4.5,OIL,5,'Niger Delta — Nigeria','Light sweet crude',[['Output','~1.4–1.6M bbl/d'],['Inputs','Pipeline theft & sabotage, force majeure, Dangote refinery offtake']]),
+ F(12,-7,OFF,5,'Angola offshore','Deepwater oil',[['Output','~1.1M bbl/d'],['Decline','~10%/yr ex-new FPSOs; left OPEC 2024'],['Inputs','FPSO projects, licence rounds']]),
+ F(-41,-24.5,OFF,7,'Brazil pre-salt — Santos Basin','Deepwater oil',[['Output','Brazil ~3.5–3.8M bbl/d, pre-salt ~80%'],['Trend','Growth engine: ~6+ new FPSOs/yr'],['Inputs','FPSO delivery timing, Petrobras capex, gas reinjection limits']]),
+ F(-64.5,8.5,HEAVY,6,'Orinoco Belt — Venezuela','Extra-heavy crude',[['Output','Venezuela ~0.9–1.0M bbl/d'],['Reserves','World largest (~300B bbl)'],['Inputs','Diluent imports, US licences (Chevron), upgraders']]),
+ F(124.9,46.6,OIL,5,'Daqing — China','Mature conventional',[['Output','~0.6M bbl/d · China crude ~4.2M bbl/d'],['Imports','~11M bbl/d crude, world #1 importer'],['Inputs','EOR costs, state capex, SPR filling']]),
+ F(71.3,19.4,OFF,4,'Mumbai High — India','Offshore oil',[['Output','India crude ~0.6M bbl/d'],['Imports','~85–88% of demand imported; ~35–40% Russian'],['Inputs','Field decline, sanctions on Russian barrels']]),
+ F(116,-20,OFF,6,'NW Shelf / Gorgon — Australia','LNG',[['Output','Australia ~80 Mtpa LNG, world #2–3'],['Decline','NW Shelf backfill needed (Scarborough)'],['Inputs','Reservoir CO₂, outages, JKM spot prices']]),
+ F(-93.5,29.8,OIL,6,'US Gulf Coast LNG — Sabine Pass / Cameron / Plaquemines','LNG export',[['Output','US ~15–16 Bcf/d LNG, world #1 exporter'],['Trend','Plaquemines, Corpus Stage 3, Golden Pass ramping'],['Inputs','Hurricanes, Henry Hub feedgas, EU/Asia spreads']]),
+ F(56.5,26.5,CHOKE,8,'Strait of Hormuz','Chokepoint',[['Flow','~20M bbl/d oil (~20% of world) + ~20% of LNG'],['Width','~21 nm; two 2-nm shipping lanes'],['Bypass','Saudi East-West pipe (~5–7M bbl/d) · UAE ADCOP to Fujairah (~1.5M)'],['Watch','AIS gaps, war-risk premiums, naval incidents']]),
+ F(101,2.5,CHOKE,7,'Strait of Malacca','Chokepoint',[['Flow','~23M bbl/d oil, largest by volume; chips & containers'],['Width','~1.5 nm at Phillips Channel'],['Bypass','Lombok / Sunda straits (+2–3 days)'],['Watch','Congestion, Singapore bunkering, piracy']]),
+ F(32.5,30,CHOKE,6,'Suez Canal / SUMED','Chokepoint',[['Flow','~7–9M bbl/d when Red Sea open; far less under Houthi diversions'],['Bypass','SUMED pipeline ~2.5M bbl/d · Cape of Good Hope (+10–14 days)'],['Watch','Transit counts, canal revenue, Red Sea security']]),
+ F(43.4,12.6,CHOKE,6,'Bab el-Mandeb','Chokepoint',[['Flow','~8.5M bbl/d in 2023, roughly halved since attacks'],['Width','~16 nm'],['Watch','Houthi attacks, war-risk insurance, rerouting']]),
+ F(-79.7,9.1,CHOKE,5,'Panama Canal','Chokepoint',[['Flow','LPG, LNG, containers; ~3–4% of world trade'],['Limits','Neopanamax 50-ft draft; slots cut in 2023 drought'],['Watch','Gatun Lake level, slot auctions']]),
+ F(29,41.1,CHOKE,5,'Turkish Straits — Bosporus','Chokepoint',[['Flow','~3M bbl/d Russian/Kazakh crude & products + Black Sea grain'],['Width','~0.7 km at narrowest'],['Watch','Inspections, fog closures, war risk']]),
+ F(18.5,-34.5,CHOKE,5,'Cape of Good Hope','Diversion route',[['Role','Red Sea bypass for Asia–Europe tankers & boxships'],['Cost','+3,500 nm, +10–14 days vs Suez'],['Watch','Winter storms, bunkering at Algoa Bay']]),
+];
+// Refineries: capacity, operator, crude slate, products (approximate nameplate, kb/d = thousand bbl/day)
+const R=(lon,lat,label,cap,op,slate,prod,extra=[])=>({lon,lat,color:REF,r:5,label,kind:'Refinery',rows:[['Capacity',cap],['Operator',op],['Crude slate',slate],['Products',prod],...extra]});
+const REFINERIES=[
+ R(69.85,22.35,'Jamnagar — Gujarat, India','~1,400 kb/d, world’s largest complex','Reliance Industries','Heavy sour Middle East, Russian Urals, LatAm heavy','Diesel & gasoline for export (Europe, Africa), petchem',[['Note','Swing buyer of discounted Russian crude']]),
+ R(129.35,35.5,'Ulsan — South Korea','~840 kb/d','SK Energy','Middle East medium sour (Saudi, Kuwait, UAE)','Diesel, jet, gasoline, aromatics; large export share'),
+ R(127.7,34.85,'Yeosu — South Korea','~800 kb/d','GS Caltex (Chevron JV)','Middle East medium sour','Middle distillates, petchem feedstock'),
+ R(122.1,30.05,'Zhejiang Petrochemical — Zhoushan, China','~800 kb/d','Rongsheng / ZPC','Saudi, Iraqi, Russian, Brazilian crude','Paraxylene, olefins, fuels under export quota'),
+ R(52.7,24.1,'Ruwais — UAE','~920 kb/d','ADNOC','Murban & condensate','Jet, diesel, naphtha; Ruwais LNG/petchem hub'),
+ R(48.15,28.7,'Al-Zour — Kuwait','~615 kb/d','KIPIC','Kuwait heavy & export blend','Low-sulphur fuel oil for power, diesel, jet'),
+ R(50.15,26.65,'Ras Tanura refinery — Saudi Arabia','~550 kb/d','Saudi Aramco','Arab Light/Medium','Domestic fuels, export products'),
+ R(3.95,6.43,'Dangote — Lekki, Nigeria','~650 kb/d','Dangote Group','Nigerian light sweet + imported WTI','Gasoline & diesel for West Africa; ends Nigeria’s fuel imports'),
+ R(4.38,51.88,'Pernis — Rotterdam','~400 kb/d','Shell','North Sea, WTI, West African, Middle East','Diesel, jet, petchem; ARA price setter'),
+ R(-93.95,29.9,'Port Arthur — Texas','~630 kb/d, largest in US','Motiva (Saudi Aramco)','Heavy sour imports + domestic','Gasoline, diesel, jet'),
+ R(-94.9,29.38,'Galveston Bay — Texas City','~630 kb/d','Marathon Petroleum','Mixed domestic & imported','Gasoline, distillates, export products'),
+ R(-95.0,29.75,'Baytown — Texas','~590 kb/d','ExxonMobil','WTI, Gulf of Mexico, imports','Fuels, lubes, integrated chemicals'),
+ R(-90.6,30.06,'Garyville — Louisiana','~600 kb/d','Marathon Petroleum','Heavy sour, Canadian & Latin American','Diesel, gasoline, export'),
+ R(-87.47,41.67,'Whiting — Indiana','~435 kb/d, largest in US Midwest','BP','Canadian heavy (WCS) via Enbridge','Gasoline, diesel, asphalt for Chicago region'),
+ R(103.7,1.26,'Jurong Island — Singapore','~590 kb/d (ExxonMobil) + Shell Bukom','ExxonMobil, Shell, SRC','Middle East sour, condensate','Asia’s bunker fuel & product export hub'),
+ R(-70.2,11.7,'Paraguaná Refining Center — Venezuela','~950 kb/d nameplate, runs far below','PDVSA','Venezuelan heavy (Merey)','Domestic fuels; chronic outages'),
+];
+// Export terminals
+const X=(lon,lat,label,cap,op,grade,dest,extra=[])=>({lon,lat,color:TERM,r:5.5,label,kind:'Export terminal',rows:[['Capacity',cap],['Operator',op],['Grade',grade],['Buyers',dest],...extra]});
+const TERMINALS=[
+ X(50.17,26.64,'Ras Tanura / Ju’aymah — Saudi Arabia','~6M+ bbl/d loading capacity','Saudi Aramco','Arab Light / Medium / Heavy','Asia (China, Japan, Korea, India)'),
+ X(50.32,29.24,'Kharg Island — Iran','~90% of Iran crude exports','NIOC','Iran Light / Heavy','China teapots via shadow fleet',[['Watch','Sanctions enforcement, STS transfers off Malaysia']]),
+ X(48.8,29.7,'Basra Oil Terminal — Iraq','~3.3–3.5M bbl/d','Basra Oil Co.','Basrah Medium / Heavy','India, China, Korea'),
+ X(56.4,25.15,'Fujairah — UAE','ADCOP outlet ~1.5M bbl/d; ~14M m³ storage','ADNOC / terminal operators','Murban; fuel oil & bunkers','Asia; world #2 bunkering hub',[['Role','Only major Gulf export point outside Hormuz']]),
+ X(51.55,25.9,'Ras Laffan — Qatar','~77 Mtpa LNG → ~142 Mtpa','QatarEnergy','LNG, condensate, GTL','Asia & Europe term contracts'),
+ X(-97.2,27.8,'Corpus Christi — Texas','~2.2M bbl/d crude, largest US export port','Port of Corpus Christi / Enbridge / Moda','WTI Midland','Europe, Asia'),
+ X(-93.87,29.75,'Sabine Pass LNG — Louisiana','~30 Mtpa LNG','Cheniere','LNG from Henry Hub gas','Europe, Asia spot & term'),
+ X(37.8,44.7,'Novorossiysk / CPC — Russia','CPC ~1.5M bbl/d + Sheskharis Urals','CPC consortium / Transneft','CPC Blend (Kazakh), Urals','Europe (CPC), India & Turkey (Urals)',[['Watch','Drone strikes on SPMs, Black Sea war risk']]),
+ X(28.6,60.35,'Primorsk / Ust-Luga — Russia','~1.5M bbl/d Baltic crude + products','Transneft','Urals, diesel','India, Turkey via shadow fleet',[['Watch','Price-cap enforcement, Danish straits']]),
+ X(133.0,42.73,'Kozmino — Russia','~0.9M bbl/d','Transneft','ESPO blend','China (short-haul)'),
+ X(7.15,4.43,'Bonny — Nigeria','Crude + NLNG ~22 Mtpa','Shell / NNPC / NLNG','Bonny Light, LNG','Europe, India'),
+ X(35.9,36.88,'Ceyhan — Turkey','BTC ~0.6M bbl/d + Kirkuk line','BOTAŞ / BP-led BTC','Azeri Light, Kirkuk','Mediterranean, Europe'),
+];
+const SHIPC={'LNG carrier':'#6fe3ff','LPG / gas carrier':'#8fb3ff'};
+fetch('/monitors/data/energy_ships.json').then(r=>r.json()).catch(()=>({vessels:[]})).then(D=>
+ makeGlobe(document.getElementById('globe'),[...POINTS,...REFINERIES,...TERMINALS,
+  ...D.vessels.map(s=>shipPoint(s,{kind:'Vessel · '+s.kind,color:SHIPC[s.kind]||'#4aa8ff',rows:[['Type',s.kind],['Basis',s.basis]]}))],{rotate:[-45,-25]}));
+
+const pct=v=>Charts.f(v,1);
+Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monitors/data/ais.json').then(r=>r.json())]).then(([E,A])=>{
+ const yr=new Date(E.seasonals[0].cur[0][0]).getUTCFullYear();
+ const COL={brent:'#4aa8ff',wti:'#7fd4ff',natgas:'#9fb0ff',gasoline:'#6fe3ff',heating_oil:'#a8c8ec'};
+ for(const s of E.seasonals){
+  const band=s.band.map(b=>[`${yr}-${b[0]}`,b[1],b[2],b[3]]);
+  Charts.lines(document.getElementById('seas'),{title:`${s.label} · ${s.current.price} · YTD ${Charts.sgn(s.current.ytd_pct)}%`,W:520,H:200,
+   band,xDomain:[new Date(`${yr}-01-01`),new Date(`${yr}-12-31`)],xfmt:d3.timeFormat('%b'),xticks:12,snapMs:4*864e5,endLabels:true,
+   series:[{name:`${yr} (Jan 2 = 100)`,color:COL[s.key]||'#4aa8ff',w:2.2,points:s.cur}],
+   foot:`${s.symbol} · ${Charts.sgn(s.vs_norm_pp)} pp vs seasonal norm · last ${s.current.date}`});}
+ const CC=['#7fd4ff','#9fb0ff'];
+ E.curves.forEach((c,i)=>Charts.curve(document.getElementById('struct'),{title:`${c.label} forward curve`,label:c.label,points:c.points,color:CC[i%2],unit:i?'$/MMBtu':'$/bbl',W:520,H:200}));
+ Charts.lines(document.getElementById('struct'),{title:'3-2-1 crack spread · refiner margin',W:520,H:200,endLabels:true,snapMs:4*864e5,
+  xfmt:d3.timeFormat('%b %-d'),xticks:6,series:[{name:'3-2-1 crack',color:'#4aa8ff',area:true,points:E.crack_321.map(p=>[p.date,p.crack_321])}],tipFmt:v=>'$'+v.toFixed(2)+'/bbl',
+  foot:'(2×RBOB + 1×HO − 3×WTI) / 3'});
+ const NAMES={hormuz_narrows:'Hormuz narrows',singapore_lane:'Singapore lane',rotterdam_approach:'Rotterdam approach',fujairah:'Fujairah anchorage',
+  malacca_approach:'Malacca approach',bosporus:'Bosporus',panama_canal:'Panama Canal',cape_of_good_hope:'Cape of Good Hope',houston_channel:'Houston Ship Channel'};
+ const order=Object.keys(A.daily).sort((a,b)=>A.daily[b].length-A.daily[a].length);
+ for(const k of order){const d=A.daily[k];
+  const ma=d.map((p,i)=>{const w=d.slice(Math.max(0,i-6),i+1);return [p.date,w.reduce((a,b)=>a+b.vessels,0)/w.length];});
+  const zeros=(()=>{let n=0;for(let i=d.length-1;i>=0&&d[i].vessels===0;i--)n++;return n;})();
+  Charts.lines(document.getElementById('ais'),{title:`${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:520,H:170,zero:true,snapMs:2*864e5,
+   series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
+   tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
+ document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field)`;
+}).catch(e=>console.error(e));
+</script></body></html>
