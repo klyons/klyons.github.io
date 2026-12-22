@@ -5,10 +5,11 @@
 <h2>Producing regions &amp; straits</h2><div class="grid2" id="maps"></div>
 <h2>Seasonals</h2><div class="grid2" id="seas"></div>
 <h2>Futures structure</h2><div class="grid2" id="struct"></div>
+<h2>Oil &amp; gas sea routes</h2><div class="grid2" id="shipcards"></div>
 <h2>Tanker traffic</h2><div class="grid2" id="ais"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
 const OIL='#4aa8ff',OFF='#7fc4ff',HEAVY='#2f7fd8',CHOKE='#d6ecff',REF='#9fb0ff',TERM='#6fe3ff';
 const F=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
@@ -111,4 +112,5 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
  document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field) · maps: Natural Earth`;
 }).catch(e=>console.error(e));
+ShipCards(document.getElementById('shipcards'),['hormuz_narrows','malacca_approach','fujairah','houston_channel','rotterdam_approach','bosporus','cape_of_good_hope']);
 </script></body></html>

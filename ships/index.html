@@ -4,14 +4,17 @@
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/" aria-current="page">Ships</a></nav>
 <h1>Ships</h1><div id="globe" class="globe"></div><div class="legend" id="legend"></div>
-<h2>Straits &amp; ports</h2><div class="grid2" id="maps"></div><div class="src" id="src"></div></div>
+<h2>Straits &amp; ports</h2><div class="grid2" id="maps"></div>
+<h2>What the ships say</h2><div class="grid2" id="shipcards"></div><p class="shipnote" id="shipnote"></p><div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script>
+<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
-Promise.all([fetch('/monitors/ships.json').then(r=>r.json()),fetch('/maps/views.json').then(r=>r.json())]).then(([ships,V])=>{
- const by=d3.group(ships,s=>s.cargo);
- document.getElementById('legend').innerHTML=[...by].map(([c,v])=>`<span><i class="dot" style="background:${HUB_BLUE[v[0].hub]||'#7fd4ff'}"></i>${c} · ${v.length}</span>`).join('');
- const pts=ships.map(s=>({...shipPoint(s),hub:s.hub}));
+Promise.all([fetch('/monitors/ships.json').then(r=>r.json()),fetch('/maps/views.json').then(r=>r.json()),ShipData().catch(()=>null)]).then(([ships,V,A])=>{
+ const hubName=h=>A?.hubs[h]?.title||h.replaceAll('_',' ');
+ const cls=new Map(Object.values(A?.hubs||{}).flatMap(h=>h.vessels.map(v=>[v.mmsi,A.classes[v.class]])));
+ const by=d3.group(ships,s=>s.hub);
+ document.getElementById('legend').innerHTML=[...by].map(([c,v])=>`<span><i class="dot" style="background:${HUB_BLUE[c]||'#7fd4ff'}"></i>${hubName(c)} · ${v.length}</span>`).join('');
+ const pts=ships.map(s=>({...shipPoint(s,cls.has(s.mmsi)?{kind:'Vessel',rows:[['Likely type',cls.get(s.mmsi)]]}:{}),hub:s.hub}));
  makeGlobe(document.getElementById('globe'),pts,{rotate:[-60,-20]});
  // One close map per hub; a hub without a tuned view is framed around its vessels.
  const hubs=d3.rollups(pts,v=>v,p=>p.hub).sort((a,b)=>b[1].length-a[1].length);
@@ -19,6 +22,7 @@ Promise.all([fetch('/monitors/ships.json').then(r=>r.json()),fetch('/maps/views.
   const view=V.ships[hub]||{title:hub.replaceAll('_',' '),center:[(lo[0]+lo[1])/2,(la[0]+la[1])/2],radius:Math.max(4,la[1]-la[0],(lo[1]-lo[0])/2)};
   DetailMap(document.getElementById('maps'),{...view,title:`${view.title} · ${v.length} vessels`,points:pts});}
  const ts=d3.max(ships,s=>s.ts);
- document.getElementById('src').textContent=`${ships.length} vessels · AIS snapshot ${ts?ts.slice(0,16).replace('T',' ')+' UTC':''} · cargo inferred from hub, not manifest · maps: Natural Earth`;
+ document.getElementById('src').textContent=`${ships.length} vessels · AIS snapshot ${ts?ts.slice(0,16).replace('T',' ')+' UTC':''} · ship type inferred from name, not manifest · maps: Natural Earth`;
 }).catch(e=>console.error(e));
+ShipCards(document.getElementById('shipcards'),null,document.getElementById('shipnote'));
 </script></body></html>

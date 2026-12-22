@@ -10,6 +10,7 @@ Outputs to monitors/data/:
   energy.json   futures seasonals, forward curves, 3-2-1 crack   (energy-monitor interim)
   chips.json    Singapore / Taiwan / Korea chip export series     (energy-monitor interim)
   ais.json      daily unique vessels per AIS box                  (energy-monitor interim)
+  ship_analysis.json  per-strait presence, cargo guess and reading (build_ships.py)
   energy_ships.json  vessels identifiable as energy carriers (name or energy-hub presence)
 """
 import csv, json, sys, time
@@ -19,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
+
+import build_ships
 
 HERE = Path(__file__).parent
 OUT = HERE / "monitors" / "data"
@@ -221,6 +224,7 @@ def main():
     w("ais.json", {"daily": json.load(open(EM / "ais_daily.json")),
                    "note": "VesselAPI free tier, terrestrial AIS; a box snapshot caps at 20 vessels per response"})
     w("energy_ships.json", build_energy_ships())
+    build_ships.main()
 
 
 if __name__ == "__main__":
