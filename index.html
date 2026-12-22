@@ -80,7 +80,7 @@ resize();addEventListener('resize',resize);
   const tw=.65+.35*Math.sin(t/900+ra*7);
   x.globalAlpha=Math.max(.15,Math.min(1,(2.6-mag)/3))*tw;
   x.beginPath();x.arc(px,py,Math.max(.7,2.6-mag*.55),0,7);x.fillStyle='#f2ead8';x.fill();
-  if(mag<0.6){x.globalAlpha*=.55;x.font='11px Georgia';x.fillText(name,px+8,py+3);}
+  
  }
  x.globalAlpha=.16;x.strokeStyle='#c9b896';x.lineWidth=.6;
  for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
