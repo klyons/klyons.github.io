@@ -3,7 +3,7 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
  const ctx=c.getContext('2d');
  const proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
  const path=d3.geoPath(proj,ctx);let land=null,rot=[-30,-20],drag=false,last=null,spin=true,hover=false;
- fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
+ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json())
   .then(t=>land=topojson.feature(t,t.objects.land));
  c.addEventListener('pointerdown',e=>{drag=true;spin=false;last=[e.clientX,e.clientY]});
  addEventListener('pointerup',()=>drag=false);
