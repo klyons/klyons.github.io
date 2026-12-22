@@ -16,7 +16,7 @@ grad.append('stop').attr('offset','0%').attr('stop-color','#2a5a7f');grad.append
 svg.append('path').attr('d',path({type:'Sphere'})).attr('fill','url(#ocean)');
 Promise.all([fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json()),
  fetch('/monitors/ships.json').then(r=>r.json())]).then(([t,ships])=>{
- svg.append('path').attr('d',path(topojson.feature(t,t.objects.land))).attr('fill','#3d6b4f').attr('stroke','rgba(255,255,255,.25)').attr('stroke-width',.5);
+ svg.append('path').attr('d',path(topojson.feature(t,t.objects.land))).attr('fill','#1d3a52').attr('stroke','rgba(255,255,255,.25)').attr('stroke-width',.5);
  svg.append('path').attr('d',path(d3.geoGraticule10())).attr('fill','none').attr('stroke','rgba(255,255,255,.07)');
  svg.append('path').attr('d',path({type:'Sphere'})).attr('fill','none').attr('stroke','rgba(255,255,255,.3)');
  const by=d3.group(ships,s=>s.cargo);

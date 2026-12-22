@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agriculture — Kelly Lyons</title>
 <link rel="stylesheet" href="/site.css">
 <style>.region{margin-top:56px}.region h2{margin:0 0 10px}
-.region .row{align-items:flex-start}.region-map{flex:1 1 320px;max-width:560px;margin-top:18px}
-.region .chart{flex:1 1 300px;max-width:560px}@media(max-width:640px){.wrap{padding:20px 10px}h1{font-size:30px}nav a{margin:0 8px}.region .row{flex-direction:column}.region-map{flex:none;margin:0 auto}canvas{max-width:100%;height:auto}}</style></head><body><div class="wrap">
+.region .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px 24px;align-items:start}
+.region-map{margin-top:18px}.region .chart{max-width:none}@media(max-width:640px){.wrap{padding:20px 10px}h1{font-size:30px}nav a{margin:0 8px}.region .row{grid-template-columns:1fr}.region-map{margin:0 auto;width:100%}canvas{max-width:100%;height:auto}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <div id="regions"></div>
@@ -71,9 +71,9 @@ function liveRows(r){const s=r.stats,d=s.ytd_rain_mm-s.ytd_rain_hist_mm,pct=Math
   ['Last 30 days',`${s.t30_f}°F vs ${s.t30_hist_f}°F avg (${Charts.sgn(s.t30_f-s.t30_hist_f)}°)`],
   ['Days ≥95°F',`${s.days_95f} this year vs ${s.days_95f_hist} avg`]];}
 
-const CITIES=[['Kyiv',30.5,50.4],['Beijing',116.4,39.9],['Paris',2.35,48.85],['Bucharest',26.1,44.4],['Budapest',19.05,47.5],['Milan',9.19,45.46],['Chicago',-87.6,41.9],['São Paulo',-46.6,-23.5],['Delhi',77.2,28.6],['Moscow',37.6,55.75],['Buenos Aires',-58.4,-34.6],['Kansas City',-94.6,39.1],['Winnipeg',-97.1,49.9],['Perth',115.86,-31.95]];
+const CITIES=[['Kyiv',30.5,50.4],['Odesa',30.7,46.5],['Beijing',116.4,39.9],['Harbin',126.6,45.8],['Shenyang',123.4,41.8],['Paris',2.35,48.85],['Reims',4.03,49.26],['Bucharest',26.1,44.4],['Constanța',28.65,44.18],['Budapest',19.05,47.5],['Debrecen',21.63,47.53],['Milan',9.19,45.46],['Bologna',11.34,44.49],['Venice',12.34,45.44],['Chicago',-87.6,41.9],['Des Moines',-93.61,41.59],['St. Louis',-90.2,38.63],['Minneapolis',-93.27,44.98],['São Paulo',-46.6,-23.5],['Cuiabá',-56.1,-15.6],['Brasília',-47.88,-15.79],['Delhi',77.2,28.6],['Ludhiana',75.86,30.9],['Amritsar',74.87,31.63],['Moscow',37.6,55.75],['Volgograd',44.51,48.71],['Rostov',39.7,47.24],['Buenos Aires',-58.4,-34.6],['Córdoba',-64.19,-31.42],['Rosario',-60.64,-32.95],['Kansas City',-94.6,39.1],['Wichita',-97.34,37.69],['Oklahoma City',-97.52,35.47],['Winnipeg',-97.1,49.9],['Saskatoon',-106.67,52.13],['Regina',-104.62,50.45],['Calgary',-114.07,51.05],['Perth',115.86,-31.95],['Geraldton',114.6,-28.78],['Albany',117.88,-35.03]];
 function regionMap(el,r,land,pt){const W=560,H=260,size=260,dpr=Math.min(2,devicePixelRatio||1);
- const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;c.style.width='100%';c.style.height='auto';c.style.maxWidth=W+'px';el.appendChild(c);
+ const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;c.style.width='100%';c.style.height='auto';el.appendChild(c);
  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
  const deg=r.radius_km/111.2,circle=d3.geoCircle().center([r.lon,r.lat]).radius(deg)();
  const view=d3.geoCircle().center([r.lon,r.lat]).radius(Math.max(deg*3.2,13))(); // zoomed out; common floor keeps circle size proportional to region
@@ -84,11 +84,14 @@ function regionMap(el,r,land,pt){const W=560,H=260,size=260,dpr=Math.min(2,devic
  ctx.beginPath();path(land);ctx.fillStyle='#1d3a52';ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
  ctx.beginPath();path(d3.geoGraticule().step([5,5])());ctx.strokeStyle='rgba(255,255,255,.07)';ctx.stroke();
  ctx.beginPath();path(circle);ctx.fillStyle='rgba(80,150,230,.28)';ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle='rgba(150,200,250,.85)';ctx.stroke();
+ const drawn=[];
  for(const [n,clon,clat] of CITIES){const p2=proj([clon,clat]);if(!p2||p2[0]<0||p2[0]>W||p2[1]<0||p2[1]>H)continue;
   ctx.beginPath();ctx.arc(p2[0],p2[1],2.6,0,7);ctx.fillStyle='#bfe0ff';ctx.fill();
-  ctx.fillStyle='rgba(200,225,250,.95)';ctx.font='11px Avenir,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(n,p2[0]+6,p2[1]+4);}
+  if(drawn.some(q=>Math.abs(q[0]-p2[0])<62&&Math.abs(q[1]-p2[1])<13))continue;drawn.push(p2);
+  ctx.fillStyle='rgba(200,225,250,.95)';ctx.font='11px Avenir,system-ui,sans-serif';
+  const flip=p2[0]>W-110;ctx.textAlign=flip?'right':'left';ctx.fillText(n,p2[0]+(flip?-6:6),p2[1]+4);}
  const xy=proj([r.lon,r.lat]);
- c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),dx=e.clientX-b.left-xy[0],dy=e.clientY-b.top-xy[1];
+ c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),dx=(e.clientX-b.left)*W/b.width-xy[0],dy=(e.clientY-b.top)*H/b.height-xy[1];
   const inR=Math.hypot(dx,dy)<Math.abs(proj([r.lon,r.lat+deg])[1]-xy[1])+4;
   if(!inR){Charts.hide();return;}
   Charts.show(e,`<b>${pt.label}</b><table>${[...pt.rows,['Circle',`~${r.radius_km} km radius · climate = 5-point mean`]].map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('')}</table>`);});
