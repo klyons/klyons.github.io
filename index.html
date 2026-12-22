@@ -43,11 +43,11 @@ cloud.addEventListener('pointerenter',()=>hover=true);
 cloud.addEventListener('pointerleave',()=>hover=false);
 cloud.addEventListener('click',()=>hover=!hover);
 (function draw(t){x.clearRect(0,0,640,260);
- for(const p of pts){const tx=hover?p.hx+Math.sin(t/900+p.p)*14:p.hx+Math.sin(t/1400+p.p)*3;
-  const ty=hover?p.hy+Math.cos(t/1100+p.p)*10:p.hy+Math.cos(t/1600+p.p)*3;
+ for(const p of pts){const tx=hover?320+(p.hx-320)*1.45+Math.sin(t/900+p.p)*22:p.hx+Math.sin(t/1400+p.p)*3;
+  const ty=hover?130+(p.hy-130)*1.7+Math.cos(t/1100+p.p)*16:p.hy+Math.cos(t/1600+p.p)*3;
   p.x+=(tx-p.x)*.03;p.y+=(ty-p.y)*.03;
   x.globalAlpha=hover?.35:.85;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#cfe0f2';x.fill();}
- x.globalAlpha=.16;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
+ x.globalAlpha=hover?.28:.05;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
  for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
   const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
   if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
