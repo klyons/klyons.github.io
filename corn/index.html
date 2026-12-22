@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agriculture — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:Georgia,serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}canvas{cursor:grab}</style><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agriculture — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}canvas{cursor:grab}</style><style>
 body{background:#030608!important}
 .wrap{max-width:1200px!important}
 h1{letter-spacing:.14em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:300}
@@ -23,6 +23,6 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.jso
   const xy=proj([lon,lat]);ctx.beginPath();ctx.arc(xy[0],xy[1],42,0,7);
   ctx.fillStyle='rgba(80,150,230,.22)';ctx.fill();ctx.strokeStyle='rgba(140,190,245,.8)';ctx.lineWidth=1.5;ctx.stroke();
   ctx.beginPath();ctx.arc(xy[0],xy[1],4,0,7);ctx.fillStyle='rgba(160,205,250,.95)';ctx.fill();
-  ctx.fillStyle='#e8e6e1';ctx.font='14px Georgia';ctx.textAlign='center';ctx.fillText(name,size/2,size-12);
+  ctx.fillStyle='#e8e6e1';ctx.font='14px Avenir,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(name,size/2,size-12);
  });});
 </script></body></html>
