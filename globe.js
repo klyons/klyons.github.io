@@ -7,7 +7,16 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
   .then(t=>land=topojson.feature(t,t.objects.land));
  c.addEventListener('pointerdown',e=>{drag=true;spin=false;last=[e.clientX,e.clientY]});
  addEventListener('pointerup',()=>drag=false);
- c.addEventListener('pointermove',e=>{if(!drag)return;
+ const tip=document.createElement('div');
+ tip.style.cssText='position:fixed;pointer-events:none;background:rgba(5,8,14,.94);border:1px solid #333;border-radius:12px;padding:14px 18px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.6;color:#e8e6e1;display:none;z-index:99;max-width:320px;text-align:left';
+ document.body.appendChild(tip);
+ c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=400;
+  for(const p of points){if(p._x==null)continue;const d=(p._x-mx)**2+(p._y-my)**2;if(d<bd){bd=d;best=p;}}
+  if(best&&(best.info||best.label)){tip.style.display='block';tip.style.left=(e.clientX+16)+'px';tip.style.top=(e.clientY+16)+'px';
+   tip.innerHTML='<b>'+(best.label||'')+'</b>'+(best.info?'<br>'+best.info:'');}
+  else tip.style.display='none';
+  if(!drag)return;
   rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));last=[e.clientX,e.clientY];});
  (function draw(){if(spin)rot[0]+=.06;proj.rotate(rot);
   ctx.clearRect(0,0,size,size);
@@ -18,6 +27,6 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
   for(const p of points){const xy=proj([p.lon,p.lat]);if(!xy)continue;
    if(d3.geoDistance([p.lon,p.lat],[-rot[0],-rot[1]])>Math.PI/2)continue;
    ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1;
-   if(p.label){ctx.fillStyle='#e8e6e1';ctx.font='12px Georgia';ctx.fillText(p.label,xy[0]+8,xy[1]+4);}}
+   p._x=xy[0];p._y=xy[1];}
   ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
   requestAnimationFrame(draw);})();}

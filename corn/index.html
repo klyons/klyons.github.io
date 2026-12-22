@@ -28,10 +28,10 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
   requestAnimationFrame(draw);})();}
 
 makeGlobe(document.getElementById('globe'),[
- {lon:32,lat:49.5,color:'#7ee787',r:9,label:'Ukraine corn'},
- {lon:126,lat:45.5,color:'#7ee787',r:9,label:'China corn'},
- {lon:2.5,lat:48.5,color:'#e8d44d',r:8,label:'France wheat'},
- {lon:25,lat:45.5,color:'#e8d44d',r:8,label:'Romania'},
- {lon:19.5,lat:47,color:'#e8d44d',r:7,label:'Hungary'},
- {lon:10.5,lat:45.2,color:'#7ee787',r:7,label:'Italy corn'}]);
+ {lon:32,lat:49.5,color:'#7ee787',r:9,label:'Ukraine corn',info:'Corn ~30-35 MMT/yr avg · wheat ~22 MMT<br>Harvest Sep–Oct (corn), Jul (wheat)<br>Inputs: rainfall, Black Sea export routes, fertilizer, war disruption'},
+ {lon:126,lat:45.5,color:'#7ee787',r:9,label:'China corn',info:'Corn ~290 MMT/yr, world #2<br>Harvest Sep–Oct<br>Inputs: monsoon rainfall, Heilongjiang frost, state reserves'},
+ {lon:2.5,lat:48.5,color:'#e8d44d',r:8,label:'France wheat',info:'Wheat ~35 MMT/yr, EU #1<br>Harvest Jul<br>Inputs: winter rainfall, heat waves, fertilizer prices'},
+ {lon:25,lat:45.5,color:'#e8d44d',r:8,label:'Romania',info:'Corn ~12 MMT · wheat ~10 MMT<br>Harvest Sep / Jul<br>Inputs: Danube water levels, drought'},
+ {lon:19.5,lat:47,color:'#e8d44d',r:7,label:'Hungary',info:'Corn ~6-8 MMT · wheat ~5 MMT<br>Harvest Sep / Jul<br>Inputs: summer drought, irrigation limits'},
+ {lon:10.5,lat:45.2,color:'#7ee787',r:7,label:'Italy corn',info:'Corn ~6 MMT, Po Valley<br>Harvest Sep<br>Inputs: Alpine snowmelt, Po river flow, heat'}]);
 </script></div></body></html>
