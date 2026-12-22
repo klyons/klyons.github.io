@@ -1,1 +1,33 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:Georgia,serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}</style></head><body><div class="wrap"><nav><a href="/">Home</a><a href="/energy/">Energy</a><a href="/corn/">Corn & Wheat</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav><h1>Energy</h1><h2>Chip Trade</h2><img src="/monitors/img/chip_trade.png"><h2>Seasonals</h2><img src="/monitors/img/energy_seasonal.png"><h2>Futures Structure</h2><img src="/monitors/img/structure.png"><h2>Tanker Traffic</h2><img src="/monitors/img/ais_traffic.png"></div></body></html>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy — Kelly Lyons</title><style>body{margin:0;background:#050505;color:#e8e6e1;font-family:Georgia,serif}.wrap{max-width:960px;margin:0 auto;padding:40px 20px;text-align:center}nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}nav a{color:#9a978f;text-decoration:none;margin:0 16px}nav a:hover{color:#c9b896}h1{font-weight:400;font-size:44px;margin:34px 0}h2{font-weight:400;color:#c9b896;margin:48px 0 12px}img{max-width:100%;border-radius:12px;border:1px solid #1f1f1f;margin:12px 0}</style></head><body><div class="wrap"><nav><a href="/">Home</a><a href="/energy/">Energy</a><a href="/corn/">Corn & Wheat</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav><h1>Energy</h1><h2>Chip Trade</h2><img src="/monitors/img/chip_trade.png"><h2>Seasonals</h2><img src="/monitors/img/energy_seasonal.png"><h2>Futures Structure</h2><img src="/monitors/img/structure.png"><h2>Tanker Traffic</h2><img src="/monitors/img/ais_traffic.png">
+<div id="globe"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>// rotating orthographic globe with points
+function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
+ const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
+ const ctx=c.getContext('2d');
+ const proj=d3.geoOrthographic().scale(size/2-6).translate([size/2,size/2]).clipAngle(90);
+ const path=d3.geoPath(proj,ctx);let land=null,rot=[-30,-20],drag=false,last=null,spin=true;
+ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
+  .then(t=>land=topojson.feature(t,t.objects.land));
+ c.addEventListener('pointerdown',e=>{drag=true;spin=false;last=[e.clientX,e.clientY]});
+ addEventListener('pointerup',()=>drag=false);
+ c.addEventListener('pointermove',e=>{if(!drag)return;
+  rot[0]+=(e.clientX-last[0])*.35;rot[1]=Math.max(-70,Math.min(70,rot[1]-(e.clientY-last[1])*.35));last=[e.clientX,e.clientY];});
+ (function draw(){if(spin)rot[0]+=.06;proj.rotate(rot);
+  ctx.clearRect(0,0,size,size);
+  const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
+  g.addColorStop(0,'#16324a');g.addColorStop(1,'#050505');
+  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=g;ctx.fill();
+  if(land){ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
+  for(const p of points){const xy=proj([p.lon,p.lat]);if(!xy)continue;
+   if(d3.geoDistance([p.lon,p.lat],[-rot[0],-rot[1]])>Math.PI/2)continue;
+   ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1;
+   if(p.label){ctx.fillStyle='#e8e6e1';ctx.font='12px Georgia';ctx.fillText(p.label,xy[0]+8,xy[1]+4);}}
+  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.3)';ctx.stroke();
+  requestAnimationFrame(draw);})();}
+
+fetch('/monitors/ships.json').then(r=>r.json()).then(ships=>{
+ makeGlobe(document.getElementById('globe'),
+  ships.filter(s=>/Oil|LNG|Energy|Bulk/.test(s.cargo)).map(s=>({lon:s.lon,lat:s.lat,color:s.color,r:s.sog>1?4.5:3})));});
+</script></div></body></html>
