@@ -16,7 +16,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json
   const lon=+el.dataset.lon,lat=+el.dataset.lat,name=el.dataset.name,size=220;
   const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
   const ctx=c.getContext('2d');
-  const proj=d3.geoMercator().center([lon,lat]).scale(420).translate([size/2,size/2]);
+  const proj=d3.geoMercator().center([lon,lat]).scale(230).translate([size/2,size/2]);
   const path=d3.geoPath(proj,ctx);
   ctx.fillStyle='#0a1622';ctx.fillRect(0,0,size,size);
   ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();
