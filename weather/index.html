@@ -45,7 +45,7 @@ function sunPos(){const now=new Date(),start=Date.UTC(now.getUTCFullYear(),0,0),
 
 let grid=[];
 function loadGrid(){const lats=[],lons=[];
- for(let lat=-60;lat<=75;lat+=15)for(let lon=-180;lon<180;lon+=15){lats.push(lat);lons.push(lon);}
+ for(let lat=-60;lat<=75;lat+=10)for(let lon=-180;lon<180;lon+=10){lats.push(lat);lons.push(lon);}
  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(',')}&longitude=${lons.join(',')}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`)
  .then(r=>r.json()).then(d=>{const arr=Array.isArray(d)?d:[d];
   grid=arr.map((p,i)=>({lon:lons[i],lat:lats[i],t:p.current.temperature_2m,c:p.current.weather_code}));draw();}).catch(()=>{});}
