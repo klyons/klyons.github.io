@@ -20,7 +20,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json
   const path=d3.geoPath(proj,ctx);
   ctx.fillStyle='#0a1622';ctx.fillRect(0,0,size,size);
   ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();
-  const xy=proj([lon,lat]);ctx.beginPath();ctx.arc(xy[0],xy[1],42,0,7);
+  const xy=proj([lon,lat]);const edge=proj([lon+4,lat]);const rad=Math.abs(edge[0]-xy[0]);ctx.beginPath();ctx.arc(xy[0],xy[1],rad,0,7);
   ctx.fillStyle='rgba(80,150,230,.22)';ctx.fill();ctx.strokeStyle='rgba(140,190,245,.8)';ctx.lineWidth=1.5;ctx.stroke();
   ctx.beginPath();ctx.arc(xy[0],xy[1],4,0,7);ctx.fillStyle='rgba(160,205,250,.95)';ctx.fill();
   ctx.fillStyle='#e8e6e1';ctx.font='14px Avenir,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(name,size/2,size-12);
