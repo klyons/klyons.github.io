@@ -96,7 +96,7 @@ function draw(){if(!proj)return;ctx.clearRect(0,0,size,size);proj.rotate(rot);
   ctx.beginPath();path(d3.geoCircle().center(nightCentre).radius(radius)());
   ctx.fillStyle=`rgba(2,4,16,${alpha})`;ctx.fill();}
  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();}
-fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json())
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json').then(r=>r.json())
  .then(t=>{land=topojson.feature(t,t.objects.land);draw();}).catch(()=>draw());
 resize();sky();setInterval(()=>{sky();draw();loadGrid();loadRadar();setInterval(loadRadar,600000);setInterval(loadGrid,900000);},1000);
 addEventListener('resize',resize);
