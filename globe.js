@@ -23,9 +23,9 @@ function makeGlobe(el,points){const size=Math.min(560,innerWidth-40);
  (function draw(){if(spin&&!hover&&!drag)rot[0]+=.06;proj.rotate(rot);
   ctx.clearRect(0,0,size,size);
   const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
-  g.addColorStop(0,'#16324a');g.addColorStop(1,'#050505');
+  g.addColorStop(0,'#2a5a7f');g.addColorStop(.7,'#12314d');g.addColorStop(1,'#050505');
   ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=g;ctx.fill();
-  if(land){ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
+  if(land){ctx.beginPath();path(land);ctx.fillStyle='#3d6b4f';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
   for(const p of points){p._x=null;p._y=null;const xy=proj([p.lon,p.lat]);if(!xy)continue;
    if(d3.geoDistance([p.lon,p.lat],[-rot[0],-rot[1]])>Math.PI/2)continue;
    ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1;
