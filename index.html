@@ -80,11 +80,6 @@ resize();addEventListener('resize',resize);
   const tw=.65+.35*Math.sin(t/900+ra*7);
   x.globalAlpha=Math.max(.15,Math.min(1,(2.6-mag)/3))*tw;
   x.beginPath();x.arc(px,py,Math.max(.7,2.6-mag*.55),0,7);x.fillStyle='#f2ead8';x.fill();
-  
  }
- x.globalAlpha=.16;x.strokeStyle='#c9b896';x.lineWidth=.6;
- for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
-  const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
-  if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);
 </script></body></html>
