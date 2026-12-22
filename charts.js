@@ -54,7 +54,7 @@ const Charts=(()=>{
   const curve=daily?d3.curveLinear:d3.curveMonotoneX;
   F.g.append('path').attr('d',d3.area().defined(ok(o.min)).x((d,i)=>x(i)).y0((d,i)=>y(o.min[i])).y1((d,i)=>y(o.max[i])).curve(curve)(o.min)).attr('fill',P.band);
   F.g.append('path').attr('d',d3.line().defined(ok(o.mean)).x((d,i)=>x(i)).y(d=>y(d)).curve(curve)(o.mean)).attr('fill','none').attr('stroke',P.mean).attr('stroke-opacity',.55).attr('stroke-width',1.4).attr('stroke-dasharray','5 4');
-  else F.g.append('path').attr('d',d3.area().defined((d,i)=>o.cur[i]!=null&&o.mean[i]!=null).x((d,i)=>x(i)).y0((d,i)=>y(o.mean[i])).y1(d=>y(d)).curve(curve)(o.cur)).attr('fill',P.fill);
+  if(o.kind!=='rain')F.g.append('path').attr('d',d3.area().defined((d,i)=>o.cur[i]!=null&&o.mean[i]!=null).x((d,i)=>x(i)).y0((d,i)=>y(o.mean[i])).y1(d=>y(d)).curve(curve)(o.cur)).attr('fill',P.fill);
   F.g.append('path').attr('d',d3.line().defined(ok(o.cur)).x((d,i)=>x(i)).y(d=>y(d)).curve(curve)(o.cur)).attr('fill','none').attr('stroke',P.line).attr('stroke-width',daily?1.2:1.8);
   if(!daily)o.cur.forEach((v,i)=>{if(v!=null)F.g.append('circle').attr('cx',x(i)).attr('cy',y(v)).attr('r',2.6).attr('fill',P.line);});
   const yr=o.year||'This year',hr=o.hist||'History';
