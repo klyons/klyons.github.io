@@ -3,10 +3,10 @@ const Charts=(()=>{
  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const MSTART=[0,31,59,90,120,151,181,212,243,273,304,334];
  const PAL={
-  rain:{band:'rgba(127,178,229,.15)',mean:'#a8c8ec',fill:'rgba(58,123,213,.38)',line:'#6db3f2'},
+  rain:{band:'rgba(127,178,229,.15)',mean:'#a8c8ec',fill:'rgba(58,123,213,.38)',line:'rgba(120,170,220,.75)'},
   temp:{band:'rgba(150,170,255,.14)',mean:'#c9d4ff',fill:'rgba(125,145,255,.28)',line:'#9fb0ff'},
   ndvi:{band:'rgba(111,227,255,.13)',mean:'#bff1ff',fill:'rgba(60,200,240,.24)',line:'#6fe3ff'},
-  price:{band:'rgba(127,178,229,.15)',mean:'#a8c8ec',fill:'rgba(58,123,213,.25)',line:'#6db3f2'}};
+  price:{band:'rgba(127,178,229,.15)',mean:'#a8c8ec',fill:'rgba(58,123,213,.25)',line:'rgba(120,170,220,.75)'}};
  let tip;
  function T(){if(!tip){tip=document.createElement('div');tip.id='ctip';document.body.appendChild(tip);}return tip;}
  function show(e,html){const t=T();t.innerHTML=html;t.style.display='block';
@@ -55,7 +55,7 @@ const Charts=(()=>{
   F.g.append('path').attr('d',d3.area().defined(ok(o.min)).x((d,i)=>x(i)).y0((d,i)=>y(o.min[i])).y1((d,i)=>y(o.max[i])).curve(curve)(o.min)).attr('fill',P.band);
   F.g.append('path').attr('d',d3.line().defined(ok(o.mean)).x((d,i)=>x(i)).y(d=>y(d)).curve(curve)(o.mean)).attr('fill','none').attr('stroke',P.mean).attr('stroke-opacity',.55).attr('stroke-width',1.4).attr('stroke-dasharray','5 4');
   else F.g.append('path').attr('d',d3.area().defined((d,i)=>o.cur[i]!=null&&o.mean[i]!=null).x((d,i)=>x(i)).y0((d,i)=>y(o.mean[i])).y1(d=>y(d)).curve(curve)(o.cur)).attr('fill',P.fill);
-  F.g.append('path').attr('d',d3.line().defined(ok(o.cur)).x((d,i)=>x(i)).y(d=>y(d)).curve(curve)(o.cur)).attr('fill','none').attr('stroke',P.line).attr('stroke-width',daily?1.8:2.4);
+  F.g.append('path').attr('d',d3.line().defined(ok(o.cur)).x((d,i)=>x(i)).y(d=>y(d)).curve(curve)(o.cur)).attr('fill','none').attr('stroke',P.line).attr('stroke-width',daily?1.2:1.8);
   if(!daily)o.cur.forEach((v,i)=>{if(v!=null)F.g.append('circle').attr('cx',x(i)).attr('cy',y(v)).attr('r',2.6).attr('fill',P.line);});
   const yr=o.year||'This year',hr=o.hist||'History';
   cursor(F,(mx,dots)=>{const i=Math.max(0,Math.min(n-1,Math.round(x.invert(mx))));dots.selectAll('*').remove();
