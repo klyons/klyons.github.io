@@ -36,24 +36,23 @@ const word=document.createElement('canvas');word.width=640;word.height=260;
 const wx=word.getContext('2d');wx.font='italic 150px Georgia';wx.textAlign='center';wx.textBaseline='middle';
 wx.fillText('data',320,135);
 const img=wx.getImageData(0,0,640,260).data;let pts=[];
-for(let y=0;y<260;y+=5)for(let xx=0;xx<640;xx+=5)
+for(let y=0;y<260;y+=9)for(let xx=0;xx<640;xx+=9)
  if(img[(y*640+xx)*4+3]>128)pts.push({hx:xx,hy:y,x:Math.random()*640,y:Math.random()*260,p:Math.random()*6.28});
 let hover=false;const cloud=document.getElementById('cloud');
 cloud.addEventListener('pointerenter',()=>hover=true);
 cloud.addEventListener('pointerleave',()=>hover=false);
 cloud.addEventListener('click',()=>hover=!hover);
 (function draw(t){x.clearRect(0,0,640,260);
- for(const p of pts){const tx=hover?p.hx+(Math.random()-.5)*90:p.hx+Math.sin(t/1400+p.p)*3;
-  const ty=hover?p.hy+(Math.random()-.5)*70:p.hy+Math.cos(t/1600+p.p)*3;
-  p.x+=(tx-p.x)*.045;p.y+=(ty-p.y)*.045;
+ for(const p of pts){const tx=hover?p.hx+Math.sin(t/900+p.p)*14:p.hx+Math.sin(t/1400+p.p)*3;
+  const ty=hover?p.hy+Math.cos(t/1100+p.p)*10:p.hy+Math.cos(t/1600+p.p)*3;
+  p.x+=(tx-p.x)*.03;p.y+=(ty-p.y)*.03;
   x.globalAlpha=hover?.35:.85;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#e8e6e1';x.fill();}
+ x.globalAlpha=.16;x.strokeStyle='#c9b896';x.lineWidth=.6;
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
+  const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
+  if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
 </script></div>
-<div class="grid">
-<a class="card" href="/weather/"><span class="icon">🌍</span><h2>Weather</h2><span>The globe, right now.</span></a>
-<a class="card" href="/monitors/"><span class="icon">🌾</span><h2>Monitors</h2><span>Corn · energy · chips</span></a>
-<a class="card" href="https://github.com/klyons"><span class="icon">◐</span><h2>Code</h2><span>github.com/klyons</span></a>
-</div>
 <footer>Portland, Oregon</footer>
 </div>
 <script>
@@ -83,5 +82,9 @@ resize();addEventListener('resize',resize);
   x.beginPath();x.arc(px,py,Math.max(.7,2.6-mag*.55),0,7);x.fillStyle='#f2ead8';x.fill();
   if(mag<0.6){x.globalAlpha*=.55;x.font='11px Georgia';x.fillText(name,px+8,py+3);}
  }
+ x.globalAlpha=.16;x.strokeStyle='#c9b896';x.lineWidth=.6;
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
+  const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
+  if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);
 </script></body></html>
