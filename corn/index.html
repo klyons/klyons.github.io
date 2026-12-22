@@ -11,4 +11,21 @@ makeGlobe(document.getElementById('globe'),[
  {lon:25,lat:45.5,color:'#e8d44d',r:8,label:'Romania',info:'Corn ~12 MMT · wheat ~10 MMT<br>Harvest Sep / Jul<br>Inputs: Danube water levels, drought'},
  {lon:19.5,lat:47,color:'#e8d44d',r:7,label:'Hungary',info:'Corn ~6-8 MMT · wheat ~5 MMT<br>Harvest Sep / Jul<br>Inputs: summer drought, irrigation limits'},
  {lon:10.5,lat:45.2,color:'#7ee787',r:7,label:'Italy corn',info:'Corn ~6 MMT, Po Valley<br>Harvest Sep<br>Inputs: Alpine snowmelt, Po river flow, heat'}]);
-</script></div></body></html>
+</script></div><script>
+const REGIONS=[['Ukraine',32,49.5],['China Northeast',126,45.5],['France',2.5,48.5],['Romania',25,45.5],['Hungary',19.5,47],['Italy Po Valley',10.5,45.2]];
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(r=>r.json()).then(t=>{
+ const land=topojson.feature(t,t.objects.land);
+ document.querySelectorAll('.region-map').forEach((el,i)=>{
+  const [name,lon,lat]=REGIONS[i];const size=220;
+  const c=document.createElement('canvas');c.width=size;c.height=size;el.appendChild(c);
+  const ctx=c.getContext('2d');
+  const proj=d3.geoMercator().center([lon,lat]).scale(900).translate([size/2,size/2]);
+  const path=d3.geoPath(proj,ctx);
+  ctx.fillStyle='#0a1622';ctx.fillRect(0,0,size,size);
+  ctx.beginPath();path(land);ctx.fillStyle='#1c2b22';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();
+  const xy=proj([lon,lat]);ctx.beginPath();ctx.arc(xy[0],xy[1],42,0,7);
+  ctx.strokeStyle='#7ee787';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(xy[0],xy[1],4,0,7);ctx.fillStyle='#7ee787';ctx.fill();
+  ctx.fillStyle='#e8e6e1';ctx.font='14px Georgia';ctx.textAlign='center';ctx.fillText(name,size/2,size-12);
+ });});
+</script></body></html>
