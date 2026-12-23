@@ -22,7 +22,7 @@
  border:1px solid rgba(120,170,220,.4);border-radius:12px;padding:14px 16px;color:#dbeaf7;font-size:13px;line-height:1.55;vertical-align:baseline}
 .fn:hover .tip,.fn:focus .tip,.fn.open .tip{display:block}
 .region{margin-top:56px}.region h2{margin:0 0 10px}
-.region .row{display:flex;flex-wrap:nowrap;gap:18px 24px;align-items:start;overflow-x:auto;padding-bottom:10px}.region .row>*{flex:1 1 0;min-width:400px}
+.region .row{display:flex;flex-wrap:nowrap;gap:18px 24px;align-items:start;overflow-x:auto;padding-bottom:10px}.region .row>*{flex:1 0 620px}
 .region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}
 .region .row{flex-direction:column;overflow-x:visible}.region .row>*{width:100%}
 .supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:88px 1fr 84px}
@@ -50,9 +50,9 @@ calendar, and there is no cross-crop substitution or export-ban cascade.</span><
 <span>Scenario</span><button data-mode="drought" class="on">Drought — crop loss</button><button data-mode="war">War — exports blocked</button></div>
 <div class="ctl"><span id="shock-label">Crop loss</span><input type="range" id="shock-pct" min="0" max="60" value="20"><b id="shock-val">20%</b>
 <span>Growing-season temperature</span><input type="range" id="shock-temp" min="-3" max="8" step="0.5" value="0"><b id="shock-temp-val">+0°F</b></div>
-<canvas id="shock-chart" style="width:100%;aspect-ratio:860/300;display:block"></canvas>
+<canvas id="shock-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
 <div class="legend" id="shock-chart-note"></div>
-<canvas id="shock-curve" style="width:100%;max-width:900px;aspect-ratio:560/240;display:block"></canvas>
+<canvas id="shock-curve" style="width:100%;max-width:560px;aspect-ratio:560/240;display:block"></canvas>
 <div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div>
 <div class="out" id="shock-out"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Price range uses short-run demand elasticity −0.1 to −0.3
