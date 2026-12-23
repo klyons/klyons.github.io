@@ -56,12 +56,15 @@ def sample_points(lon, lat, rkm):
     return [(lat, lon), (lat + dlat, lon), (lat - dlat, lon), (lat, lon + dlon), (lat, lon - dlon)]
 
 
-def fetch_region(lon, lat, rkm):
+CACHE = HERE / "climate_cache"  # raw regional daily means; history never refetched
+
+
+def fetch_region(lon, lat, rkm, start=None):
     pts = sample_points(lon, lat, rkm)
     params = {
         "latitude": ",".join(f"{p[0]:.3f}" for p in pts),
         "longitude": ",".join(f"{p[1]:.3f}" for p in pts),
-        "start_date": f"{HIST[0]}-01-01", "end_date": date.today().isoformat(),
+        "start_date": start or f"{HIST[0]}-01-01", "end_date": date.today().isoformat(),
         "daily": "precipitation_sum,temperature_2m_mean,temperature_2m_max",
         "temperature_unit": "fahrenheit", "timezone": "UTC",
     }
@@ -79,6 +82,24 @@ def fetch_region(lon, lat, rkm):
     avg = pd.concat(frames).groupby(level=0).mean()  # NaN-aware mean across sample points
     avg.index = pd.to_datetime(avg.index)
     return avg
+
+
+def region_series(key, lon, lat, rkm):
+    """Cached history + only the recent tail refetched (10-day overlap for archive
+    revisions). First run seeds the cache with the full pull; daily runs then cost
+    ~14 small calls instead of 14 x 5 points x 6 years, which blew the free quota."""
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / f"{key}.csv"
+    if f.exists():
+        old = pd.read_csv(f, index_col=0, parse_dates=True)
+        start = (old.index.max() - pd.Timedelta(days=10)).date().isoformat()
+        new = fetch_region(lon, lat, rkm, start=start)
+        df = pd.concat([old, new])
+        df = df[~df.index.duplicated(keep="last")].sort_index()
+    else:
+        df = fetch_region(lon, lat, rkm)
+    df.to_csv(f)
+    return df
 
 
 def by_doy(series):
@@ -135,7 +156,7 @@ def build_climate():
     regions = []
     for key, name, lon, lat, rkm in REGIONS:
         print("fetching", key, flush=True)
-        df = fetch_region(lon, lat, rkm)
+        df = region_series(key, lon, lat, rkm)
         rain7 = df["precipitation_sum"].rolling(7, min_periods=7).sum()
         temp7 = df["temperature_2m_mean"].rolling(7, min_periods=7).mean()
         rain, rc, rh = band(by_doy(rain7))
@@ -218,7 +239,10 @@ def main():
         (OUT / n).write_text(json.dumps(o, separators=(",", ":")))
         print("wrote", n, (OUT / n).stat().st_size, "bytes")
     if "--no-fetch" not in sys.argv:
-        w("climate.json", build_climate())
+        try:
+            w("climate.json", build_climate())
+        except Exception as e:  # quota/outage: keep yesterday's climate, refresh the rest
+            print("climate fetch failed, keeping existing climate.json:", e)
     w("energy.json", build_energy())
     w("chips.json", json.load(open(EM / "chip_trade.json")))
     w("ais.json", {"daily": json.load(open(EM / "ais_daily.json")),
