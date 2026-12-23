@@ -1,7 +1,57 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy — Kelly Lyons</title>
-<link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
+<link rel="stylesheet" href="/site.css">
+<style>.supply{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px 24px;margin:4px 0 8px}
+.supply h3{margin:0 0 4px}.supply .sub{color:#9db8d2;font-size:13px;margin-bottom:12px}
+.srow{display:grid;grid-template-columns:108px 1fr 92px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.srow .bar{position:relative;height:12px;background:rgba(120,170,220,.12);border-radius:3px}
+.srow .fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.srow .exp{position:absolute;top:-2px;width:2px;height:16px;background:#fff;border-radius:1px}
+.srow .val{color:#cfe3f5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{color:#9db8d2;font-size:12.5px;margin:2px 0 20px}
+.shock{border:1px solid rgba(120,170,220,.25);border-radius:14px;padding:14px;margin:14px 0}
+.shock .ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}
+.shock select,.shock button{background:#0d2136;color:#e8f2fb;border:1px solid rgba(120,170,220,.4);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
+.shock button.on{background:#1d4e79}
+.shock input[type=range]{width:220px;accent-color:#6fd0ff}
+.shock .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.shock .card{background:rgba(120,170,220,.08);border-radius:10px;padding:12px}
+.shock .card b{display:block;font-size:22px;color:#fff}
+.shock .card span{color:#9db8d2;font-size:12.5px}
+.fn{position:relative;color:#7fd4ff;cursor:help;font-size:12px;vertical-align:super}
+.fn .tip{display:none;position:absolute;left:0;top:18px;width:min(430px,82vw);z-index:50;background:rgba(5,12,22,.97);
+ border:1px solid rgba(120,170,220,.4);border-radius:12px;padding:14px 16px;color:#dbeaf7;font-size:13px;line-height:1.55;vertical-align:baseline}
+.fn:hover .tip,.fn:focus .tip,.fn.open .tip{display:block}
+@media(max-width:640px){.supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:88px 1fr 84px}.shock .ctl{gap:8px 12px}.shock input[type=range]{width:150px}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/" aria-current="page">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Energy</h1><div id="globe" class="globe"></div>
+<h2>Who supplies the world</h2><div class="supply" id="supply"></div>
+<div class="legend" id="supply-legend"></div>
+<div class="shock" id="shock"><h3 style="margin:0">Shock model <span class="fn" tabindex="0" id="shock-fn">†<span class="tip">
+<b>Methodology.</b> Production shares: Our World in Data / Energy Institute, 2024. Exports are approximate rounded 2024 figures
+(crude Mbbl/d, OPEC/EIA; gas pipeline+LNG Bcf/d, EIA) — shares are indicative, not precise. Price magnitude = world supply
+loss % ÷ short-run demand elasticity, drawn per Monte Carlo path: oil −0.05 to −0.15 (transport demand barely budges, so small
+losses move price a lot), gas −0.1 to −0.3 (regional markets; LNG arbitrage links them imperfectly, so a local shock can
+overshoot this range). OPEC spare capacity ~3.5 Mbbl/d is the oil buffer; gas has no equivalent swing producer.<br><br>
+<b>Recognition speed.</b> War, blockade and chokepoint closure reprice in days; an outage over days–weeks as damage is assessed;
+temperature demand builds over weeks. The premium decays with a ~4–6 month half-life as spare capacity, strategic stocks,
+rerouting and demand destruction respond — none modelled dynamically here.<br><br>
+<b>Temperature</b> is a demand shock: colder than normal raises heating demand (gas ≈ +0.25% of world demand per °F,
+oil ≈ +0.05%/°F); hotter raises cooling/power burn for gas, partly offsetting. Shown as equivalent supply loss.<br><br>
+<b>Term structure.</b> Futures = spot + carry (interest + storage − convenience yield). Tight oil markets normally sit in
+backwardation; contango is bounded by storage arbitrage. A shock steepens backwardation near-term, relaxing as tightness
+decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic, not a forecast.</span></span></h3>
+<div class="ctl"><span>Commodity</span><button data-fuel="oil" class="on">Oil</button><button data-fuel="gas">Gas</button>
+<span id="shock-who-label">Country</span><select id="shock-country"></select>
+<span>Scenario</span><button data-mode="outage" class="on">Outage — production loss</button><button data-mode="war">War — exports blocked</button><button data-mode="choke">Chokepoint closure</button></div>
+<div class="ctl"><span id="shock-label">Production loss</span><input type="range" id="shock-pct" min="0" max="100" value="20"><b id="shock-val">20%</b>
+<span>Temperature vs normal</span><input type="range" id="shock-temp" min="-15" max="15" step="1" value="0"><b id="shock-temp-val">0°F</b></div>
+<canvas id="shock-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
+<div class="legend" id="shock-chart-note"></div>
+<canvas id="shock-curve" style="width:100%;max-width:560px;aspect-ratio:560/240;display:block"></canvas>
+<div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div>
+<div class="out" id="shock-out"></div>
+<div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Oil elasticity −0.05 to −0.15, gas −0.1 to −0.3,
+before spare capacity, strategic stocks or rerouting respond.</div></div>
 <h2>Producing regions &amp; straits</h2><div class="grid2" id="maps"></div>
 <h2>Seasonals</h2><div class="grid2" id="seas"></div>
 <h2>Futures structure</h2><div class="grid2" id="struct"></div>
@@ -111,6 +161,143 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
  document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field) · maps: Natural Earth`;
+}).catch(e=>console.error(e));
+// Who supplies the world + shock model (mirrors Agriculture).
+Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(()=>null),
+ fetch('/monitors/data/energy_prices.json').then(r=>r.json()).catch(()=>null)]).then(([S,P])=>{
+ if(!S)return;
+ const el=document.getElementById('supply');
+ for(const [fuel,color,label] of [['oil','#4aa8ff','Oil'],['gas','#9fb0ff','Natural gas']]){
+  const d=S.fuels[fuel],max=Math.max(...d.top.flatMap(r=>[r.prod_share,r.export_share]));
+  const div=document.createElement('div');
+  div.innerHTML=`<h3>${label}</h3><div class="sub">${d.world_prod} ${d.unit} produced · ~${d.world_exports} ${d.unit} traded (${Math.round(100*d.world_exports/d.world_prod)}% crosses a border)${d.spare?` · OPEC spare ~${d.spare} Mbbl/d`:''}</div>`+
+   d.top.map(r=>`<div class="srow"><span>${r.country}</span><span class="bar"><span class="fill" style="width:${100*r.prod_share/max}%;background:${color}"></span><span class="exp" style="left:${100*r.export_share/max}%"></span></span><span class="val">${r.prod_share}% · exp ${r.export_share}%</span></div>`).join('');
+  el.appendChild(div);}
+ document.getElementById('supply-legend').textContent=
+  `Bar = share of world production, white tick = share of world exports, ${S.year} (${S.source}). `+
+  `The US is the largest oil and gas producer but consumes most of it; Saudi Arabia ships the largest share of traded crude, `+
+  `and the Gulf's weight in trade is why Hormuz (~20 Mbbl/d) matters more than any single field. Iran and China produce `+
+  `far more gas than they export — production is weight, exports are what prices feel.`;
+ const shock={fuel:'oil',mode:'outage',pct:20,tempF:0};
+ const sel=document.getElementById('shock-country');
+ const ELAS={oil:[0.05,0.15],gas:[0.1,0.3]},VOL={oil:0.35,gas:0.55};
+ let traj=null;
+ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+ function simulate(shockPct,tempPct){
+  const P0=P.fuels[shock.fuel].current,vol=VOL[shock.fuel]/Math.sqrt(12);
+  const rand=rng(999+shock.pct*7+shock.tempF*13+(shock.fuel==='oil'?1:2)+(shock.mode==='outage'?0:3));
+  const months=12,paths=[],tau=shock.mode==='outage'?0.5:0.08,[eLo,eHi]=ELAS[shock.fuel];
+  for(let i=0;i<400;i++){const e=eLo+(eHi-eLo)*rand(),jump=(shockPct/100)/e,jumpT=(tempPct/100)/e;
+   let noise=0;const path=[];
+   for(let t=0;t<=months;t++){if(t>0){const u=Math.max(rand(),1e-9),v=rand();
+     noise+=vol*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    const prem=(jump*(1-Math.exp(-t/tau))+jumpT*(1-Math.exp(-t/1.5)))*Math.exp(-Math.max(0,t-1)/7);
+    path.push(P0*(1+prem)*Math.exp(noise-0.5*vol*vol*t));}
+   paths.push(path);}
+  const q=(t,f)=>{const a=paths.map(p=>p[t]).sort((x,y)=>x-y);return a[Math.floor(f*(a.length-1))];};
+  traj={P0,months,med:[],lo:[],hi:[],jump:((shockPct+tempPct)/100)/((eLo+eHi)/2)};
+  for(let t=0;t<=months;t++){traj.med.push(q(t,.5));traj.lo.push(q(t,.1));traj.hi.push(q(t,.9));}}
+ const fmt$=v=>'$'+(v>=20?Math.round(v):v.toFixed(2));
+ function drawChart(){
+  const c=document.getElementById('shock-chart'),ctx=c.getContext('2d');
+  const W=860,H=300,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const hist=P.fuels[shock.fuel].monthly.slice(-48),n=hist.length+traj.months;
+  const vals=[...hist.map(h=>h[1]),...traj.hi,...traj.lo];
+  let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.08;mn-=pad;mx+=pad;
+  const X=i=>46+(W-60)*i/(n-1),Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
+  ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
+  for(const v of [mn+pad,(mn+mx)/2,mx-pad]){ctx.fillText(fmt$(v),4,Y(v)+3);
+   ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-14,Y(v));ctx.stroke();}
+  ctx.beginPath();hist.forEach((h,i)=>i?ctx.lineTo(X(i),Y(h[1])):ctx.moveTo(X(i),Y(h[1])));
+  ctx.strokeStyle='#6fd0ff';ctx.lineWidth=1.6;ctx.stroke();
+  const x0=n-1-traj.months;
+  ctx.beginPath();traj.hi.forEach((v,t)=>t?ctx.lineTo(X(x0+t),Y(v)):ctx.moveTo(X(x0),Y(v)));
+  [...traj.lo].reverse().forEach((v,i)=>ctx.lineTo(X(x0+traj.months-i),Y(v)));ctx.closePath();
+  ctx.fillStyle='rgba(169,184,255,.18)';ctx.fill();
+  ctx.beginPath();ctx.moveTo(X(x0-1),Y(hist.at(-1)[1]));
+  traj.med.forEach((v,t)=>ctx.lineTo(X(x0+t),Y(v)));
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.stroke();
+  traj.pts=traj.med.map((v,t)=>[X(x0+t),Y(v),t]);
+  for(const [x,y] of traj.pts){ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fillStyle='#d6ecff';ctx.fill();}
+  ctx.fillStyle='#9db8d2';ctx.fillText(hist[0][0],46,H-8);
+  ctx.fillText('today',X(x0)-14,H-8);ctx.fillText('+12 mo',W-52,H-8);
+  document.getElementById('shock-chart-note').textContent=
+   `${P.fuels[shock.fuel].unit}, past 4 years and 12-month Monte Carlo trajectory under this shock `+
+   `(median + 10–90% band, 400 paths). Hover a point for the futures curve at that date.`;}
+ function drawCurve(t){
+  const c=document.getElementById('shock-curve'),ctx=c.getContext('2d');
+  const W=560,H=240,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const spot=traj.med[t],tight=traj.jump*Math.exp(-t/7),mats=[0,2,4,6,9,12];
+  const carry=shock.fuel==='oil'?0.005:0.012;
+  const curve=mats.map(m=>spot*(1+tight*Math.exp(-m/4))/(1+tight)*(1+carry*m));
+  const lo=mats.map((m,i)=>curve[i]*traj.lo[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
+  const hi=mats.map((m,i)=>curve[i]*traj.hi[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
+  let mn=Math.min(...lo),mx=Math.max(...hi);const pad=(mx-mn)*.1+0.01;mn-=pad;mx+=pad;
+  const X=m=>46+(W-70)*m/12,Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
+  ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
+  for(const v of [mn+pad,mx-pad]){ctx.fillText(fmt$(v),4,Y(v)+3);
+   ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-24,Y(v));ctx.stroke();}
+  ctx.beginPath();hi.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
+  [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(mats[mats.length-1-i]),Y(v)));ctx.closePath();
+  ctx.fillStyle='rgba(169,184,255,.18)';ctx.fill();
+  ctx.beginPath();curve.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.stroke();
+  curve.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(mats[i]),Y(v),3.2,0,7);ctx.fillStyle='#d6ecff';ctx.fill();
+   ctx.fillStyle='#9db8d2';ctx.fillText(mats[i]===0?'spot':'+'+mats[i]+'mo',X(mats[i])-12,H-8);});
+  const shape=curve.at(-1)>curve[0]*1.01?'contango (far months above spot: storage/carry dominates)'
+   :curve.at(-1)<curve[0]*0.99?'backwardation (near months bid up: tightness dominates)':'roughly flat';
+  document.getElementById('shock-curve-note').textContent=
+   `Futures curve ${t===0?'today':'+'+t+' months'} under this shock: ${shape}. `+
+   `Spot ${fmt$(curve[0])} → +12mo ${fmt$(curve.at(-1))} (median, 10–90% band).`;}
+ function fillSelect(){
+  if(shock.mode==='choke'){const opts=S.chokepoints.filter(c=>c[shock.fuel]>0);
+   sel.innerHTML=opts.map(c=>`<option>${c.name}</option>`).join('');
+   document.getElementById('shock-who-label').textContent='Chokepoint';}
+  else{sel.innerHTML=S.fuels[shock.fuel].top.map(r=>`<option>${r.country}</option>`).join('');
+   sel.value=shock.fuel==='oil'?'Saudi Arabia':'Qatar';
+   document.getElementById('shock-who-label').textContent='Country';}}
+ function runShock(){
+  const d=S.fuels[shock.fuel];let base,who;
+  if(shock.mode==='choke'){const c=S.chokepoints.find(x=>x.name===sel.value)||S.chokepoints[0];
+   base=c[shock.fuel]*c.eff;who=c.name+' (net of bypass/reroute)';}
+  else{const r=d.top.find(x=>x.country===sel.value)||d.top[0];
+   base=shock.mode==='outage'?r.prod:r.exports;who=r.country;}
+  // Temperature demand shock, as equivalent supply loss % of world production.
+  const sens=shock.fuel==='gas'?0.25:0.05; // % world demand per °F colder
+  const tempPct=-sens*shock.tempF; // colder (negative °F) raises demand
+  const lost=Math.max(0,base*shock.pct/100+d.world_prod*tempPct/100);
+  const worldPct=100*lost/d.world_prod,tradePct=100*lost/d.world_exports;
+  const [eLo,eHi]=ELAS[shock.fuel],lo=worldPct/eHi,hi=worldPct/eLo;
+  document.getElementById('shock-label').textContent=
+   shock.mode==='outage'?'Production loss':shock.mode==='war'?'Exports blocked':'Flow stopped';
+  document.getElementById('shock-val').textContent=shock.pct+'%';
+  document.getElementById('shock-temp-val').textContent=(shock.tempF>0?'+':'')+shock.tempF+'°F';
+  const buffer=shock.fuel==='oil'
+   ?[(lost/d.spare).toFixed(1)+'×','OPEC spare capacity (~'+d.spare+' Mbbl/d buffer)']
+   :[Math.round(100*lost/53)+'%','of world LNG trade (~53 Bcf/d, the flexible part)'];
+  document.getElementById('shock-out').innerHTML=[
+   [lost.toFixed(1)+' '+d.unit,shock.mode==='choke'?'of flow stopped at '+who:shock.mode==='outage'?'of production lost':'of exports stopped'],
+   [worldPct.toFixed(1)+'%','of world production'],
+   [Math.round(tradePct)+'%','of world trade'],
+   buffer,
+   ['+'+Math.round(lo)+'–'+Math.round(hi)+'%','illustrative price pressure, elasticity −'+eHi+' to −'+eLo]]
+   .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
+  if(P){simulate(100*base*shock.pct/100/d.world_prod,tempPct);drawChart();drawCurve(0);}}
+ document.querySelectorAll('#shock [data-fuel]').forEach(b=>b.onclick=()=>{shock.fuel=b.dataset.fuel;
+  document.querySelectorAll('#shock [data-fuel]').forEach(x=>x.classList.toggle('on',x===b));fillSelect();runShock();});
+ document.querySelectorAll('#shock [data-mode]').forEach(b=>b.onclick=()=>{shock.mode=b.dataset.mode;
+  document.querySelectorAll('#shock [data-mode]').forEach(x=>x.classList.toggle('on',x===b));fillSelect();runShock();});
+ sel.onchange=runShock;
+ document.getElementById('shock-pct').oninput=e=>{shock.pct=+e.target.value;runShock();};
+ document.getElementById('shock-temp').oninput=e=>{shock.tempF=+e.target.value;runShock();};
+ document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
+ const chart=document.getElementById('shock-chart');
+ chart.addEventListener('pointermove',e=>{if(!traj||!traj.pts)return;
+  const r=chart.getBoundingClientRect(),mx=(e.clientX-r.left)*860/r.width,my=(e.clientY-r.top)*300/r.height;
+  let best=null,bd=1e9;for(const pt of traj.pts){const dd=(pt[0]-mx)**2+(pt[1]-my)**2;if(dd<bd){bd=dd;best=pt;}}
+  if(best&&bd<2500)drawCurve(best[2]);});
+ fillSelect();runShock();
 }).catch(e=>console.error(e));
 ShipCards(document.getElementById('shipcards'),['hormuz_narrows','malacca_approach','fujairah','houston_channel','rotterdam_approach','bosporus','cape_of_good_hope']);
 </script></body></html>
