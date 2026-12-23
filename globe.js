@@ -16,7 +16,7 @@ const WeatherGlobe=(()=>{
   const g=ctx.createRadialGradient(size*.38,size*.35,10,size/2,size/2,size/2);
   g.addColorStop(0,'#2a5a7f');g.addColorStop(1,'#12314d');
   ctx.beginPath();path(SPHERE);ctx.fillStyle=g;ctx.fill();
-  if(land){ctx.beginPath();path(land);ctx.fillStyle='#3d6b4f';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
+  if(land){ctx.beginPath();path(land);ctx.fillStyle='#4d7fa8';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();}
   if(overlay)overlay();
   ctx.beginPath();path(GRAT);ctx.strokeStyle='rgba(255,255,255,.10)';ctx.stroke();
   // Night is the hemisphere centred on the ANTIPODE of the subsolar point.
@@ -47,14 +47,16 @@ function makeGlobe(el,points,opts={}){
   if(n!==size){size=n;({proj,path}=WeatherGlobe.fit(c,ctx,size));}}
  resize();el.appendChild(c);addEventListener('resize',resize);
  new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;}).observe(c); // no spinning off screen
- let land=null,rot=opts.rotate||[-30,-20],drag=false,last=null,spin=true,hover=null,moved=0;
+ let land=null,cities=[],rot=opts.rotate||[-30,-20],drag=false,last=null,spin=true,hover=null,moved=0;
  Geo.world().then(w=>land=w.land).catch(()=>{});
+ fetch('/maps/detail.json').then(r=>r.json()).then(d=>{cities=d.cities.slice(0,900);}).catch(()=>{});
  const tip=document.createElement('div');
  tip.style.cssText='position:fixed;pointer-events:none;background:rgba(5,8,14,.95);border:1px solid #233243;border-radius:12px;padding:12px 16px;font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-size:13px;line-height:1.55;color:#e8e6e1;display:none;z-index:99;max-width:340px;text-align:left;font-variant-numeric:tabular-nums';
  document.body.appendChild(tip);
+ let cityPts=[];
  function pick(e){const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,bd=e.pointerType==='touch'?900:300;
-  for(const p of points){if(p._x==null)continue;const d=(p._x-mx)**2+(p._y-my)**2;if(d<bd){bd=d;best=p;}}
+  for(const p of [...points,...cityPts]){if(p._x==null)continue;const d=(p._x-mx)**2+(p._y-my)**2;if(d<bd){bd=d;best=p;}}
   return best;}
  function place(e){tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.max(6,Math.min(e.clientX+16,innerWidth-w-8))+'px';tip.style.top=Math.max(6,Math.min(e.clientY+16,innerHeight-h-8))+'px';}
@@ -73,6 +75,22 @@ function makeGlobe(el,points,opts={}){
   if(spin&&!hover&&!drag)rot[0]+=.06;proj.rotate(rot);
   WeatherGlobe.paint(ctx,path,size,land);
   const centre=[-rot[0],-rot[1]];
+  // City layer: largest visible cities, collision-aware labels, hover for detail.
+  cityPts=[];const placed=[];
+  ctx.font='10px "Avenir Next",Avenir,system-ui,sans-serif';ctx.textBaseline='middle';
+  for(const [name,lon,lat,pop,cap,country] of cities){
+   if(placed.length>=22)break;
+   const dist=d3.geoDistance([lon,lat],centre);if(dist>Math.PI/2-.12)continue;
+   const xy=proj([lon,lat]);if(!xy)continue;
+   if(placed.some(q=>Math.abs(q[0]-xy[0])<52&&Math.abs(q[1]-xy[1])<13))continue;
+   placed.push(xy);
+   const a=.35+.55*Math.cos(dist);
+   ctx.beginPath();ctx.arc(xy[0],xy[1],cap?2:1.5,0,7);ctx.fillStyle=`rgba(214,236,255,${a})`;ctx.fill();
+   ctx.fillStyle=`rgba(220,238,255,${a})`;ctx.fillText(name,xy[0]+4,xy[1]);
+   cityPts.push({lon,lat,_x:xy[0],_y:xy[1],label:name,kind:cap?'Capital city':'City',
+    rows:[['Country',country],['Population',(pop*1000).toLocaleString()],
+     ['Position',Math.abs(lat).toFixed(2)+'°'+(lat>=0?'N':'S')+' '+Math.abs(lon).toFixed(2)+'°'+(lon>=0?'E':'W')]]});
+  }
   for(const p of points){p._x=null;p._y=null;
    if(d3.geoDistance([p.lon,p.lat],centre)>Math.PI/2-.02)continue;
    const xy=proj([p.lon,p.lat]);if(!xy)continue;
