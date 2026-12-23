@@ -2,10 +2,10 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
 #stars{position:fixed;inset:0;z-index:0}
-.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:64px 24px 100px}
+.wrap{position:relative;z-index:1;max-width:none;margin:0 auto;padding:24px 24px 100px}
 nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-align:center}
 nav a{color:#8a8f96;text-decoration:none;margin:0 14px;transition:color .4s;display:inline-block;padding:4px 0}nav a:hover{color:#9fc3e8}
-.hero{text-align:center;padding:110px 0 80px;animation:fade 2.2s ease both}
+.hero{position:relative;text-align:center;height:calc(100vh - 90px);min-height:560px;animation:fade 2.2s ease both}
 h1{font-weight:300;font-size:clamp(44px,9vw,80px);margin:0;letter-spacing:.06em}
 .rule{width:56px;height:1px;background:#9fc3e8;margin:36px auto;opacity:.7}
 .hero p{color:#9a978f;font-style:italic;font-size:19px;margin:0}
@@ -21,38 +21,52 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 <canvas id="stars"></canvas>
 <div class="wrap">
 <nav><a href="/" aria-current="page">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
-<div class="hero"><h1>Our Interconnected World</h1><p style="margin-top:14px">by Kelly Lyons</p><div class="rule"></div><div id="cloud" style="position:relative;height:260px;margin:10px auto;max-width:640px">
-<canvas id="dots" width="640" height="260" style="width:100%;height:100%"></canvas>
-<a class="pop" href="/corn/" style="left:18%;top:30%">Agriculture</a>
-<a class="pop" href="/energy/" style="left:72%;top:26%">Energy</a>
-<a class="pop" href="/chips/" style="left:46%;top:72%">Chips</a>
+<div class="hero" id="cloud">
+<canvas id="dots" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+<div style="position:absolute;left:0;right:0;bottom:12%;pointer-events:none">
+<p style="margin:0">by Kelly Lyons</p></div>
+<a class="pop" href="/corn/" style="left:20%;top:62%">Agriculture</a>
+<a class="pop" href="/energy/" style="left:80%;top:58%">Energy</a>
+<a class="pop" href="/chips/" style="left:50%;top:80%">Chips</a>
 </div>
-<style>.pop{position:absolute;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .6s cubic-bezier(.2,.9,.3,1.4);color:#e8e6e1;text-decoration:none;font-size:22px;letter-spacing:.08em;padding:10px 18px;border:none;border-radius:999px;background:rgba(5,5,5,.72);pointer-events:none}
+<style>.pop{position:absolute;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .8s cubic-bezier(.2,.9,.3,1.4);color:#e8e6e1;text-decoration:none;font-size:22px;letter-spacing:.08em;padding:10px 18px;border:none;border-radius:999px;background:rgba(5,5,5,.72);pointer-events:none;z-index:2}
 #cloud:hover .pop,#cloud:focus-within .pop{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .pop:hover{color:#9fc3e8}</style>
 <script>
-(function(){const c=document.getElementById('dots'),x=c.getContext('2d');
-const word=document.createElement('canvas');word.width=640;word.height=260;
-const wx=word.getContext('2d');wx.font='300 104px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
-wx.fillText('SUPPLY',320,135);
-const img=wx.getImageData(0,0,640,260).data;let pts=[];
-for(let y=0;y<260;y+=9)for(let xx=0;xx<640;xx+=9)
- if(img[(y*640+xx)*4+3]>128)pts.push({hx:xx,hy:y,x:Math.random()*640,y:Math.random()*260,p:Math.random()*6.28});
-let hover=false;const cloud=document.getElementById('cloud');
+(function(){const cloud=document.getElementById('cloud'),c=document.getElementById('dots'),x=c.getContext('2d');
+let W=0,H=0,pts=[],hover=false,mx=.5,my=.42,smx=.5,smy=.42;
+function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.height=r.height;
+ const word=document.createElement('canvas');word.width=W;word.height=H;
+ const wx=word.getContext('2d');const fs=Math.min(W/9.5,120);
+ wx.font='300 '+fs+'px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
+ wx.fillText('Our Interconnected',W/2,H*.36);wx.fillText('World',W/2,H*.36+fs*1.25);
+ const img=wx.getImageData(0,0,W,H).data;pts=[];
+ const step=Math.max(5,Math.round(W/220));
+ for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)
+  if(img[(y*W+xx)*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,
+   dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});}
+build();addEventListener('resize',build);
 cloud.addEventListener('pointerenter',()=>hover=true);
 cloud.addEventListener('pointerleave',()=>hover=false);
-cloud.addEventListener('click',()=>hover=!hover);
-(function draw(t){x.clearRect(0,0,640,260);
- for(const p of pts){const tx=hover?320+(p.hx-320)*2.1+Math.sin(t/900+p.p)*22:p.hx+Math.sin(t/1400+p.p)*3;
-  const ty=hover?130+(p.hy-130)*2.4+Math.cos(t/1100+p.p)*16:p.hy+Math.cos(t/1600+p.p)*3;
-  p.x+=(tx-p.x)*.018;p.y+=(ty-p.y)*.018;
-  x.globalAlpha=hover?.35:.85;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#cfe0f2';x.fill();}
- x.globalAlpha=hover?.28:.05;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
- for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+14,pts.length);j++){
+cloud.addEventListener('pointermove',e=>{const r=cloud.getBoundingClientRect();
+ mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;});
+cloud.addEventListener('click',e=>{if(e.target===c)hover=!hover;});
+(function draw(t){x.clearRect(0,0,W,H);
+ smx+=(mx-smx)*.012;smy+=(my-smy)*.012; // cloud follows the mouse, slowly
+ for(const p of pts){
+  const tx=hover?W*(.06+.88*p.dx)+Math.sin(t/1600+p.p)*26+(smx-.5)*W*.22
+                :p.hx+Math.sin(t/1800+p.p)*2;
+  const ty=hover?H*(.05+.9*p.dy)+Math.cos(t/1900+p.p)*20+(smy-.42)*H*.22
+                :p.hy+Math.cos(t/2000+p.p)*2;
+  p.x+=(tx-p.x)*(hover?.006:.03);p.y+=(ty-p.y)*(hover?.006:.03); // slow dispersal
+  x.globalAlpha=hover?.5:.9;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#cfe0f2';x.fill();}
+ x.globalAlpha=hover?.30:.05;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
+ const R=hover?110:34;
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+10,pts.length);j++){
   const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
-  if(dx*dx+dy*dy<900){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
+  if(dx*dx+dy*dy<R*R){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
-</script></div>
+</script>
 <footer>Portland, Oregon</footer>
 </div>
 <script>
