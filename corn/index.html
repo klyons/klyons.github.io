@@ -24,11 +24,16 @@
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
-<div class="shock" id="shock"><h3 style="margin:0">Shock model — what if a harvest fails, or exports stop?</h3>
+<div class="shock" id="shock"><h3 style="margin:0">Shock model</h3>
 <div class="ctl"><span>Crop</span><button data-crop="wheat">Wheat</button><button data-crop="corn" class="on">Corn</button>
 <span>Country</span><select id="shock-country"></select>
 <span>Scenario</span><button data-mode="drought" class="on">Drought — crop loss</button><button data-mode="war">War — exports blocked</button></div>
-<div class="ctl"><span id="shock-label">Crop loss</span><input type="range" id="shock-pct" min="0" max="60" value="20"><b id="shock-val">20%</b></div>
+<div class="ctl"><span id="shock-label">Crop loss</span><input type="range" id="shock-pct" min="0" max="60" value="20"><b id="shock-val">20%</b>
+<span>Growing-season temperature</span><input type="range" id="shock-temp" min="-3" max="8" step="0.5" value="0"><b id="shock-temp-val">+0°F</b></div>
+<canvas id="shock-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
+<div class="legend" id="shock-chart-note"></div>
+<canvas id="shock-curve" style="width:100%;max-width:560px;aspect-ratio:560/240;display:block"></canvas>
+<div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div>
 <div class="out" id="shock-out"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Price range uses short-run demand elasticity −0.1 to −0.3
 (grain demand barely budges within a season, so small supply losses move price a lot), before stocks, substitution,
@@ -101,7 +106,7 @@ function liveRows(r){const s=r.stats,d=s.ytd_rain_mm-s.ytd_rain_hist_mm,pct=Math
   ['Days ≥95°F',`${s.days_95f} this year vs ${s.days_95f_hist} avg`]];}
 
 Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
- fetch('/monitors/data/supply.json').then(r=>r.json()).catch(()=>null)]).then(([C,S])=>{
+ fetch('/monitors/data/supply.json').then(r=>r.json()).catch(()=>null),fetch('/monitors/data/grain_prices.json').then(r=>r.json()).catch(()=>null)]).then(([C,S,P])=>{
  if(S){const el=document.getElementById('supply');
   for(const [crop,color] of [['wheat',WHEAT],['corn',CORN]]){const d=S.crops[crop];
    const max=Math.max(...d.top.flatMap(r=>[r.prod_share,r.export_share]));
@@ -114,29 +119,109 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    `Production is physical weight; exports are the tradable supply prices feel — China and India grow ~1/3 of world wheat but export almost none, `+
    `while Russia grows 11% and ships 18% of traded wheat. A 10% Russian wheat loss is ~1% of world output but ~4% of world trade if exports absorb it. `+
    `Region hovers cite country shares as proxy for the subnational region.`;
-  const shock={crop:'corn',mode:'drought',pct:20};
+  const shock={crop:'corn',mode:'drought',pct:20,tempF:0};
   const sel=document.getElementById('shock-country');
+  // Monte Carlo price trajectory + futures-curve shape under the shock.
+  // Each path draws an elasticity U(0.1,0.3); the shock premium decays with a
+  // ~4-month half-life as stocks, substitution and the next harvest respond;
+  // monthly lognormal noise at ~28-30% annual vol. Seeded, so hovering is stable.
+  let traj=null;
+  function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function simulate(worldPct){
+   const P0=P.crops[shock.crop].current,vol=(shock.crop==='corn'?.28:.30)/Math.sqrt(12);
+   const rand=rng(12345+shock.pct*7+Math.round(shock.tempF*10)+(shock.crop==='corn'?1:2)+(shock.mode==='war'?3:0));
+   const months=12,paths=[];
+   for(let i=0;i<400;i++){const jump=(worldPct/100)/(0.1+0.2*rand());let noise=0;const path=[];
+    for(let t=0;t<=months;t++){if(t>0){const u=Math.max(rand(),1e-9),v=rand();
+      noise+=vol*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+     path.push(P0*(1+jump*Math.exp(-t/6))*Math.exp(noise-0.5*vol*vol*t));}
+    paths.push(path);}
+   const q=(t,f)=>{const a=paths.map(p=>p[t]).sort((x,y)=>x-y);return a[Math.floor(f*(a.length-1))];};
+   traj={P0,months,med:[],lo:[],hi:[],jump:(worldPct/100)/0.2};
+   for(let t=0;t<=months;t++){traj.med.push(q(t,.5));traj.lo.push(q(t,.1));traj.hi.push(q(t,.9));}
+   return traj;}
+  function drawChart(){
+   const c=document.getElementById('shock-chart'),ctx=c.getContext('2d');
+   const W=860,H=300,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+   const hist=P.crops[shock.crop].monthly.slice(-48),n=hist.length+traj.months;
+   const vals=[...hist.map(h=>h[1]),...traj.hi,...traj.lo];
+   let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.08;mn-=pad;mx+=pad;
+   const X=i=>46+(W-60)*i/(n-1),Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
+   ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
+   for(const v of [mn+pad,(mn+mx)/2,mx-pad]){ctx.fillText(Math.round(v)+'¢',4,Y(v)+3);
+    ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-14,Y(v));ctx.stroke();}
+   ctx.beginPath();hist.forEach((h,i)=>i?ctx.lineTo(X(i),Y(h[1])):ctx.moveTo(X(i),Y(h[1])));
+   ctx.strokeStyle='#6fd0ff';ctx.lineWidth=1.6;ctx.stroke();
+   const x0=n-1-traj.months;
+   ctx.beginPath();traj.hi.forEach((v,t)=>t?ctx.lineTo(X(x0+t),Y(v)):ctx.moveTo(X(x0),Y(v)));
+   [...traj.lo].reverse().forEach((v,i)=>ctx.lineTo(X(x0+traj.months-i),Y(v)));ctx.closePath();
+   ctx.fillStyle='rgba(169,184,255,.18)';ctx.fill();
+   ctx.beginPath();traj.med.forEach((v,t)=>t?ctx.lineTo(X(x0+t),Y(v)):ctx.moveTo(X(x0),Y(v)));
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.stroke();
+   traj.pts=traj.med.map((v,t)=>[X(x0+t),Y(v),t]);
+   for(const [x,y] of traj.pts){ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fillStyle='#d6ecff';ctx.fill();}
+   ctx.fillStyle='#9db8d2';ctx.fillText(hist[0][0],46,H-8);
+   ctx.fillText('today',X(x0)-14,H-8);ctx.fillText('+12 mo',W-52,H-8);
+   document.getElementById('shock-chart-note').textContent=
+    `${shock.crop} front-month ¢/bu, past 4 years and 12-month Monte Carlo trajectory under this shock `+
+    `(median + 10–90% band, 400 paths). Hover a point for the futures curve at that date.`;}
+  function drawCurve(t){
+   const c=document.getElementById('shock-curve'),ctx=c.getContext('2d');
+   const W=560,H=240,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+   const spot=traj.med[t],tight=traj.jump*Math.exp(-t/6),mats=[0,2,4,6,9,12];
+   // Curve: near premium from tightness decays with maturity; normal carry ~0.8%/mo pulls far months up.
+   const curve=mats.map(m=>spot*(1+tight*Math.exp(-m/4))/(1+tight)*(1+0.008*m));
+   const lo=mats.map((m,i)=>curve[i]*traj.lo[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
+   const hi=mats.map((m,i)=>curve[i]*traj.hi[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
+   let mn=Math.min(...lo),mx=Math.max(...hi);const pad=(mx-mn)*.1+1;mn-=pad;mx+=pad;
+   const X=m=>46+(W-70)*m/12,Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
+   ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
+   for(const v of [mn+pad,mx-pad]){ctx.fillText(Math.round(v)+'¢',4,Y(v)+3);
+    ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-24,Y(v));ctx.stroke();}
+   ctx.beginPath();hi.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
+   [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(mats[mats.length-1-i]),Y(v)));ctx.closePath();
+   ctx.fillStyle='rgba(169,184,255,.18)';ctx.fill();
+   ctx.beginPath();curve.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.stroke();
+   curve.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(mats[i]),Y(v),3.2,0,7);ctx.fillStyle='#d6ecff';ctx.fill();
+    ctx.fillStyle='#9db8d2';ctx.fillText(mats[i]===0?'spot':'+'+mats[i]+'mo',X(mats[i])-12,H-8);});
+   const shape=curve.at(-1)>curve[0]*1.01?'contango (far months above spot: carry/storage dominates)'
+    :curve.at(-1)<curve[0]*0.99?'backwardation (near months bid up: tightness dominates)':'roughly flat';
+   document.getElementById('shock-curve-note').textContent=
+    `Futures curve ${t===0?'today':'+'+t+' months'} under this shock: ${shape}. `+
+    `Spot ${Math.round(curve[0])}¢ → +12mo ${Math.round(curve.at(-1))}¢ (median, 10–90% band).`;}
   function fillCountries(){sel.innerHTML=S.crops[shock.crop].top.map(r=>`<option>${r.country}</option>`).join('');
    sel.value=shock.crop==='corn'?'United States':'Russia';}
   function runShock(){const d=S.crops[shock.crop],r=d.top.find(x=>x.country===sel.value)||d.top[0];
-   const lost=shock.mode==='drought'?r.prod_mmt*shock.pct/100:r.exports_mmt*shock.pct/100;
+   const sens=shock.crop==='corn'?0.041:0.033; // yield change per +1°F (Zhao et al.: corn -7.4%/°C, wheat -6%/°C)
+   const tempLoss=r.prod_mmt*sens*shock.tempF;
+   const lost=Math.max(0,(shock.mode==='drought'?r.prod_mmt*shock.pct/100:r.exports_mmt*shock.pct/100)+tempLoss);
    const worldPct=100*lost/d.world_prod_mmt,tradePct=100*lost/d.world_exports_mmt,stockPct=100*lost/d.ending_stocks_mmt;
    const lo=worldPct/0.3,hi=worldPct/0.1;
    document.getElementById('shock-label').textContent=shock.mode==='drought'?'Crop loss':'Exports blocked';
    document.getElementById('shock-val').textContent=shock.pct+'%';
+   document.getElementById('shock-temp-val').textContent=(shock.tempF>0?'+':'')+shock.tempF+'°F ('+(shock.tempF>=0?'−':'+')+Math.abs(100*sens*shock.tempF).toFixed(0)+'% yield)';
    document.getElementById('shock-out').innerHTML=[
     [lost.toFixed(0)+' MMT',shock.mode==='drought'?'of harvest lost':'of exports stopped'],
     [worldPct.toFixed(1)+'%','of world production'],
     [tradePct.toFixed(0)+'%','of world trade'],
     [stockPct.toFixed(0)+'%','of world ending stocks ('+d.ending_stocks_mmt+' MMT buffer)'],
     ['+'+lo.toFixed(0)+'–'+hi.toFixed(0)+'%','illustrative price pressure, elasticity −0.3 to −0.1']]
-    .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');}
+    .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
+   if(P){simulate(worldPct);drawChart();drawCurve(0);}}
   document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
    document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));fillCountries();runShock();});
   document.querySelectorAll('#shock [data-mode]').forEach(b=>b.onclick=()=>{shock.mode=b.dataset.mode;
    document.querySelectorAll('#shock [data-mode]').forEach(x=>x.classList.toggle('on',x===b));runShock();});
   sel.onchange=runShock;
   document.getElementById('shock-pct').oninput=e=>{shock.pct=+e.target.value;runShock();};
+  document.getElementById('shock-temp').oninput=e=>{shock.tempF=+e.target.value;runShock();};
+  const chart=document.getElementById('shock-chart');
+  chart.addEventListener('pointermove',e=>{if(!traj||!traj.pts)return;
+   const r=chart.getBoundingClientRect(),mx=(e.clientX-r.left)*860/r.width,my=(e.clientY-r.top)*300/r.height;
+   let best=null,bd=1e9;for(const pt of traj.pts){const d=(pt[0]-mx)**2+(pt[1]-my)**2;if(d<bd){bd=d;best=pt;}}
+   if(best&&bd<2500)drawCurve(best[2]);});
   fillCountries();runShock();
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}
