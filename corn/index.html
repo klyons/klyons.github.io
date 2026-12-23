@@ -17,6 +17,10 @@
 .shock .card{background:rgba(120,170,220,.08);border-radius:10px;padding:12px}
 .shock .card b{display:block;font-size:22px;color:#fff}
 .shock .card span{color:#9db8d2;font-size:12.5px}
+.fn{position:relative;color:#7fd4ff;cursor:help;font-size:12px;vertical-align:super}
+.fn .tip{display:none;position:absolute;left:0;top:18px;width:min(430px,82vw);z-index:50;background:rgba(5,12,22,.97);
+ border:1px solid rgba(120,170,220,.4);border-radius:12px;padding:14px 16px;color:#dbeaf7;font-size:13px;line-height:1.55;vertical-align:baseline}
+.fn:hover .tip,.fn:focus .tip,.fn.open .tip{display:block}
 .region{margin-top:56px}.region h2{margin:0 0 10px}
 .region .row{display:flex;flex-wrap:nowrap;gap:18px 24px;align-items:start;overflow-x:auto;padding-bottom:10px}.region .row>*{flex:0 0 auto}
 .region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}
@@ -27,7 +31,20 @@
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
-<div class="shock" id="shock"><h3 style="margin:0">Shock model</h3>
+<div class="shock" id="shock"><h3 style="margin:0">Shock model <span class="fn" tabindex="0" id="shock-fn">†<span class="tip">
+<b>Methodology.</b> Supply shares are USDA FAS PSD 2026/27 country production and exports; region hovers cite the country as proxy.
+Price magnitude = world supply loss % ÷ short-run demand elasticity (drawn −0.1 to −0.3 per Monte Carlo path): grain demand barely
+budges within a season, so small physical losses move price a lot. Ending stocks are the buffer — a loss small vs stocks is
+absorbable, a loss near stocks is not.<br><br>
+<b>Recognition speed.</b> War/export blocks reprice in days (discrete, public information); drought ramps over ~6 weeks as rainfall,
+greenness and official estimates ratchet the crop down; temperature builds over a season (yield sensitivity corn −4.1%/°F,
+wheat −3.3%/°F). The premium then decays with a ~4-month half-life as stocks draw, demand rations, crops substitute, and the
+next hemisphere harvest arrives.<br><br>
+<b>Term structure.</b> Futures = spot + carry (interest + storage − convenience yield). Normal times: contango, far months above
+spot. A shock spikes convenience yield — physical grain now is valuable — so near months bid up hardest and the curve flips to
+backwardation; it relaxes back toward contango as tightness decays. Hover trajectory points to see the curve rotate.<br><br>
+Illustrative arithmetic, not a forecast: elasticity does not yet vary with stocks-to-use, decay is not tied to the harvest
+calendar, and there is no cross-crop substitution or export-ban cascade.</span></span></h3>
 <div class="ctl"><span>Crop</span><button data-crop="wheat">Wheat</button><button data-crop="corn" class="on">Corn</button>
 <span>Country</span><select id="shock-country"></select>
 <span>Scenario</span><button data-mode="drought" class="on">Drought — crop loss</button><button data-mode="war">War — exports blocked</button></div>
@@ -220,7 +237,8 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
     .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
    if(P){simulate(100*(lost-tempLoss)/d.world_prod_mmt,100*tempLoss/d.world_prod_mmt);drawChart();drawCurve(0);}}
   document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
-   document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));fillCountries();runShock();});
+   document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
+  fillCountries();runShock();});
   document.querySelectorAll('#shock [data-mode]').forEach(b=>b.onclick=()=>{shock.mode=b.dataset.mode;
    document.querySelectorAll('#shock [data-mode]').forEach(x=>x.classList.toggle('on',x===b));runShock();});
   sel.onchange=runShock;
