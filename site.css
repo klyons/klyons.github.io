@@ -1,7 +1,7 @@
 /* Shared look: black, calm, clean sans. Detail lives behind hover. */
 *{box-sizing:border-box}
 html,body{margin:0;background:#030608;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1200px;margin:0 auto;padding:36px 20px 90px;text-align:center}
+.wrap{max-width:none;margin:0 auto;padding:36px 3vw 90px;text-align:center}
 nav.site{font-size:12px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid #14202c;padding-bottom:16px}
 nav.site a{color:#8a8f96;text-decoration:none;margin:0 14px;transition:color .4s;display:inline-block;padding:4px 0}
 nav.site a:hover,nav.site a[aria-current]{color:#c9dcf0}
