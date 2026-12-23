@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kelly Lyons</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World Supply — by Kelly Lyons</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050505;color:#e8e6e1;font-family:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
 #stars{position:fixed;inset:0;z-index:0}
@@ -21,7 +21,7 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 <canvas id="stars"></canvas>
 <div class="wrap">
 <nav><a href="/" aria-current="page">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
-<div class="hero"><h1>Kelly Lyons</h1><div class="rule"></div><div id="cloud" style="position:relative;height:260px;margin:10px auto;max-width:640px">
+<div class="hero"><h1>World Supply</h1><p style="margin-top:14px">by Kelly Lyons</p><div class="rule"></div><div id="cloud" style="position:relative;height:260px;margin:10px auto;max-width:640px">
 <canvas id="dots" width="640" height="260" style="width:100%;height:100%"></canvas>
 <a class="pop" href="/corn/" style="left:18%;top:30%">Agriculture</a>
 <a class="pop" href="/energy/" style="left:72%;top:26%">Energy</a>
@@ -33,8 +33,8 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 <script>
 (function(){const c=document.getElementById('dots'),x=c.getContext('2d');
 const word=document.createElement('canvas');word.width=640;word.height=260;
-const wx=word.getContext('2d');wx.font='300 150px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
-wx.fillText('DATA',320,135);
+const wx=word.getContext('2d');wx.font='300 104px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
+wx.fillText('SUPPLY',320,135);
 const img=wx.getImageData(0,0,640,260).data;let pts=[];
 for(let y=0;y<260;y+=9)for(let xx=0;xx<640;xx+=9)
  if(img[(y*640+xx)*4+3]>128)pts.push({hx:xx,hy:y,x:Math.random()*640,y:Math.random()*260,p:Math.random()*6.28});
