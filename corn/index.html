@@ -8,6 +8,15 @@
 .srow .exp{position:absolute;top:-2px;width:2px;height:16px;background:#fff;border-radius:1px}
 .srow .val{color:#cfe3f5;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend{color:#9db8d2;font-size:12.5px;margin:2px 0 20px}
+.shock{border:1px solid rgba(120,170,220,.25);border-radius:14px;padding:18px;margin:24px 0}
+.shock .ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}
+.shock select,.shock button{background:#0d2136;color:#e8f2fb;border:1px solid rgba(120,170,220,.4);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
+.shock button.on{background:#1d4e79}
+.shock input[type=range]{width:220px;accent-color:#6fd0ff}
+.shock .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.shock .card{background:rgba(120,170,220,.08);border-radius:10px;padding:12px}
+.shock .card b{display:block;font-size:22px;color:#fff}
+.shock .card span{color:#9db8d2;font-size:12.5px}
 .region{margin-top:56px}.region h2{margin:0 0 10px}
 .region .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px 24px;align-items:start}
 .region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}.region .row{grid-template-columns:minmax(0,1fr)}}</style></head><body><div class="wrap">
@@ -15,6 +24,15 @@
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
+<div class="shock" id="shock"><h3 style="margin:0">Shock model — what if a harvest fails, or exports stop?</h3>
+<div class="ctl"><span>Crop</span><button data-crop="wheat">Wheat</button><button data-crop="corn" class="on">Corn</button>
+<span>Country</span><select id="shock-country"></select>
+<span>Scenario</span><button data-mode="drought" class="on">Drought — crop loss</button><button data-mode="war">War — exports blocked</button></div>
+<div class="ctl"><span id="shock-label">Crop loss</span><input type="range" id="shock-pct" min="0" max="60" value="20"><b id="shock-val">20%</b></div>
+<div class="out" id="shock-out"></div>
+<div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Price range uses short-run demand elasticity −0.1 to −0.3
+(grain demand barely budges within a season, so small supply losses move price a lot), before stocks, substitution,
+or next harvest respond. Ending stocks are the buffer: a loss small vs stocks is absorbable, a loss near stocks is not.</div></div>
 <div id="regions"></div>
 <h2>Grain shipping lanes</h2><div class="grid2" id="shipcards"></div>
 <div class="src" id="src"></div></div>
@@ -96,6 +114,30 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    `Production is physical weight; exports are the tradable supply prices feel — China and India grow ~1/3 of world wheat but export almost none, `+
    `while Russia grows 11% and ships 18% of traded wheat. A 10% Russian wheat loss is ~1% of world output but ~4% of world trade if exports absorb it. `+
    `Region hovers cite country shares as proxy for the subnational region.`;
+  const shock={crop:'corn',mode:'drought',pct:20};
+  const sel=document.getElementById('shock-country');
+  function fillCountries(){sel.innerHTML=S.crops[shock.crop].top.map(r=>`<option>${r.country}</option>`).join('');
+   sel.value=shock.crop==='corn'?'United States':'Russia';}
+  function runShock(){const d=S.crops[shock.crop],r=d.top.find(x=>x.country===sel.value)||d.top[0];
+   const lost=shock.mode==='drought'?r.prod_mmt*shock.pct/100:r.exports_mmt*shock.pct/100;
+   const worldPct=100*lost/d.world_prod_mmt,tradePct=100*lost/d.world_exports_mmt,stockPct=100*lost/d.ending_stocks_mmt;
+   const lo=worldPct/0.3,hi=worldPct/0.1;
+   document.getElementById('shock-label').textContent=shock.mode==='drought'?'Crop loss':'Exports blocked';
+   document.getElementById('shock-val').textContent=shock.pct+'%';
+   document.getElementById('shock-out').innerHTML=[
+    [lost.toFixed(0)+' MMT',shock.mode==='drought'?'of harvest lost':'of exports stopped'],
+    [worldPct.toFixed(1)+'%','of world production'],
+    [tradePct.toFixed(0)+'%','of world trade'],
+    [stockPct.toFixed(0)+'%','of world ending stocks ('+d.ending_stocks_mmt+' MMT buffer)'],
+    ['+'+lo.toFixed(0)+'–'+hi.toFixed(0)+'%','illustrative price pressure, elasticity −0.3 to −0.1']]
+    .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');}
+  document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
+   document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));fillCountries();runShock();});
+  document.querySelectorAll('#shock [data-mode]').forEach(b=>b.onclick=()=>{shock.mode=b.dataset.mode;
+   document.querySelectorAll('#shock [data-mode]').forEach(x=>x.classList.toggle('on',x===b));runShock();});
+  sel.onchange=runShock;
+  document.getElementById('shock-pct').oninput=e=>{shock.pct=+e.target.value;runShock();};
+  fillCountries();runShock();
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}
  const hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;
