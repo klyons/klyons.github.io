@@ -18,8 +18,8 @@
 .shock .card b{display:block;font-size:22px;color:#fff}
 .shock .card span{color:#9db8d2;font-size:12.5px}
 .region{margin-top:56px}.region h2{margin:0 0 10px}
-.region .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px 24px;align-items:start}
-.region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}.region .row{grid-template-columns:minmax(0,1fr)}}</style></head><body><div class="wrap">
+.region .row{display:flex;flex-wrap:nowrap;gap:18px 24px;align-items:start;overflow-x:auto;padding-bottom:10px}.region .row>*{flex:0 0 auto}
+.region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
