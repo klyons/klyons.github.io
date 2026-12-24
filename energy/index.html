@@ -21,9 +21,21 @@
 .fn .tip{display:none;position:absolute;left:0;top:18px;width:min(430px,82vw);z-index:50;background:rgba(5,12,22,.97);
  border:1px solid rgba(120,170,220,.4);border-radius:12px;padding:14px 16px;color:#dbeaf7;font-size:13px;line-height:1.55;vertical-align:baseline}
 .fn:hover .tip,.fn:focus .tip,.fn.open .tip{display:block}
-@media(max-width:640px){.supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:88px 1fr 84px}.shock .ctl{gap:8px 12px}.shock input[type=range]{width:150px}}</style></head><body><div class="wrap">
-<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/" aria-current="page">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a></nav>
+.region{margin-top:26px;text-align:left}.region h2{margin:0 0 10px}
+.region .row{display:flex;flex-wrap:nowrap;gap:10px 12px;align-items:start}
+.region .row>*{flex:1 1 0;min-width:0}
+.region .row>.dmap{flex:1.2 1 0}
+.region .info{flex:1.5 1 0;column-count:2;column-gap:12px}
+.region .panel{break-inside:avoid;border:1px solid #14202c;border-radius:10px;background:#060c13;padding:10px 12px;margin:0 0 10px;font-size:12.5px;line-height:1.5;color:#c6d3df}
+.region .panel h3{margin:0;font-size:14px;font-weight:500;color:#e8f2fb}
+.region .panel .kind{color:#7fb2e5;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:2px 0 6px}
+.region .panel dl{margin:0}.region .panel dt{color:#7fb2e5;font-size:11.5px}.region .panel dd{margin:0 0 5px}
+.region .slot{display:grid;gap:10px}.region .slot:empty{display:none}
+@media(max-width:640px){.region .row{flex-direction:column}.region .row>*{width:100%}.region .info{column-count:1}.supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:88px 1fr 84px}.shock .ctl{gap:8px 12px}.shock input[type=range]{width:150px}}</style></head><body><div class="wrap">
+<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/" aria-current="page">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/about/">About</a></nav>
 <h1>Energy</h1><div id="globe" class="globe"></div>
+<h2>Brent, WTI &amp; natural gas</h2><div class="grid2" id="seas"></div>
+<h2>Futures structure</h2><div class="grid2" id="struct"></div>
 <h2>Who supplies the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
 <div class="shock" id="shock"><h3 style="margin:0">Shock model <span class="fn" tabindex="0" id="shock-fn">†<span class="tip">
@@ -52,11 +64,7 @@ decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic
 <div class="out" id="shock-out"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Oil elasticity −0.05 to −0.15, gas −0.1 to −0.3,
 before spare capacity, strategic stocks or rerouting respond.</div></div>
-<h2>Producing regions &amp; straits</h2><div class="grid2" id="maps"></div>
-<h2>Seasonals</h2><div class="grid2" id="seas"></div>
-<h2>Futures structure</h2><div class="grid2" id="struct"></div>
-<h2>Oil &amp; gas sea routes</h2><div class="grid2" id="shipcards"></div>
-<h2>Tanker traffic</h2><div class="grid2" id="ais"></div>
+<div id="regions"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
@@ -129,12 +137,41 @@ const TERMINALS=[
  X(7.15,4.43,'Bonny — Nigeria','Crude + NLNG ~22 Mtpa','Shell / NNPC / NLNG','Bonny Light, LNG','Europe, India'),
  X(35.9,36.88,'Ceyhan — Turkey','BTC ~0.6M bbl/d + Kirkuk line','BOTAŞ / BP-led BTC','Azeri Light, Kirkuk','Mediterranean, Europe'),
 ];
+
+// Regions, Agriculture-style: map far left, statistics next to it, tanker
+// traffic and ship panels lined up in the same row.
+const REGIONS=[
+ {key:'na',name:'North America',center:[-101,40],radius:23,labels:['Permian','Eagle Ford','Bakken','US Gulf of Mexico','Alaska','Alberta','US Gulf Coast LNG','Port Arthur','Galveston','Baytown','Garyville','Whiting','Corpus Christi','Sabine Pass']},
+ {key:'me',name:'Middle East / Gulf',center:[50,27],radius:9,labels:['Ghawar','South Pars','Burgan','Rumaila','Ruwais','Al-Zour','Ras Tanura','Kharg','Basra','Fujairah','Ras Laffan']},
+ {key:'ru',name:'Russia & Caspian',center:[58,52],radius:21,labels:['West Siberia','Kashagan','Novorossiysk','Primorsk','Kozmino','Ceyhan']},
+ {key:'eu',name:'Europe & North Sea',center:[5,55],radius:10,labels:['North Sea','Pernis']},
+ {key:'af',name:'Africa',center:[13,1],radius:20,labels:['Niger Delta','Angola','Dangote','Bonny']},
+ {key:'la',name:'Latin America',center:[-62,-13],radius:24,labels:['Brazil pre-salt','Orinoco','Paraguaná']},
+ {key:'ap',name:'Asia-Pacific',center:[106,21],radius:27,labels:['Daqing','Mumbai','NW Shelf','Jamnagar','Ulsan','Yeosu','Zhejiang','Jurong']},
+ {key:'choke',name:'Chokepoints & sea routes',center:[42,17],radius:42,labels:['Strait of Hormuz','Strait of Malacca','Suez','Bab el-Mandeb','Panama','Turkish Straits','Cape of Good Hope']},
+];
+(function buildRegions(){
+ const all=[...POINTS,...REFINERIES,...TERMINALS],root=document.getElementById('regions');
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ for(const reg of REGIONS){
+  const pts=all.filter(p=>reg.labels.some(l=>p.label.startsWith(l)));
+  const sec=document.createElement('section');sec.className='region';
+  sec.innerHTML=`<h2>${reg.name}</h2><div class="row"></div>`;root.appendChild(sec);
+  const row=sec.querySelector('.row');
+  DetailMap(row,{title:reg.name,center:reg.center,radius:reg.radius,points:pts});
+  const info=document.createElement('div');info.className='info';
+  info.innerHTML=pts.map(p=>`<div class="panel"><h3>${esc(p.label)}</h3><div class="kind">${esc(p.kind)}</div><dl>`+
+   p.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl></div>').join('');
+  row.appendChild(info);
+  const ais=document.createElement('div');ais.className='slot';ais.dataset.ais=reg.key;row.appendChild(ais);
+  const ships=document.createElement('div');ships.className='slot';ships.dataset.ships=reg.key;row.appendChild(ships);
+ }
+})();
 const SHIPC={'LNG carrier':'#6fe3ff','LPG / gas carrier':'#8fb3ff'};
 fetch('/monitors/data/energy_ships.json').then(r=>r.json()).catch(()=>({vessels:[]})).then(D=>
 {const all=[...POINTS,...REFINERIES,...TERMINALS,
   ...D.vessels.map(s=>shipPoint(s,{kind:'Vessel · '+s.kind,color:SHIPC[s.kind]||'#4aa8ff',rows:[['Type',s.kind],['Basis',s.basis]]}))];
- makeGlobe(document.getElementById('globe'),all,{rotate:[-45,-25]});
- mapGrid(document.getElementById('maps'),'energy',all);});
+ makeGlobe(document.getElementById('globe'),all,{rotate:[-45,-25]});});
 
 const pct=v=>Charts.f(v,1);
 Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monitors/data/ais.json').then(r=>r.json())]).then(([E,A])=>{
@@ -153,11 +190,14 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
   foot:'(2×RBOB + 1×HO − 3×WTI) / 3'});
  const NAMES={hormuz_narrows:'Hormuz narrows',singapore_lane:'Singapore lane',rotterdam_approach:'Rotterdam approach',fujairah:'Fujairah anchorage',
   malacca_approach:'Malacca approach',bosporus:'Bosporus',panama_canal:'Panama Canal',cape_of_good_hope:'Cape of Good Hope',houston_channel:'Houston Ship Channel'};
+ const AIS_REGION={houston_channel:'na',hormuz_narrows:'me',fujairah:'me',rotterdam_approach:'eu',
+  singapore_lane:'ap',malacca_approach:'ap',panama_canal:'la',bosporus:'choke',cape_of_good_hope:'choke'};
  const order=Object.keys(A.daily).sort((a,b)=>A.daily[b].length-A.daily[a].length);
  for(const k of order){const d=A.daily[k];
+  const slot=document.querySelector(`[data-ais="${AIS_REGION[k]}"]`);if(!slot)continue;
   const ma=d.map((p,i)=>{const w=d.slice(Math.max(0,i-6),i+1);return [p.date,w.reduce((a,b)=>a+b.vessels,0)/w.length];});
   const zeros=(()=>{let n=0;for(let i=d.length-1;i>=0&&d[i].vessels===0;i--)n++;return n;})();
-  Charts.lines(document.getElementById('ais'),{title:`${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
+  Charts.lines(slot,{title:`Tanker traffic · ${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
  document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field) · maps: Natural Earth`;
@@ -299,5 +339,7 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   if(best&&bd<2500)drawCurve(best[2]);});
  fillSelect();runShock();
 }).catch(e=>console.error(e));
-ShipCards(document.getElementById('shipcards'),['hormuz_narrows','malacca_approach','fujairah','houston_channel','rotterdam_approach','bosporus','cape_of_good_hope']);
+for(const [reg,hubs] of Object.entries({na:['houston_channel'],me:['hormuz_narrows','fujairah'],
+ eu:['rotterdam_approach'],ap:['malacca_approach'],choke:['bosporus','cape_of_good_hope']})){
+ const slot=document.querySelector(`[data-ships="${reg}"]`);if(slot)ShipCards(slot,hubs);}
 </script></body></html>
