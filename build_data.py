@@ -134,15 +134,20 @@ def ndvi_table():
     if not f.exists():
         return {}
     rows = list(csv.DictReader(open(f)))
+    # Southern-hemisphere regions grow Oct-Mar: group Oct-Dec with the
+    # following Jan-Mar as one season year, ordered Oct..Mar on the chart.
+    southern = {"brazil_mato_grosso", "argentina_pampas", "australia_wa"}
     out = {}
     for r in rows:
         if not r["ndvi"]:
             continue
         y, m = int(r["month"][:4]), int(r["month"][5:])
+        if r["region"] in southern and m >= 10:
+            y += 1
         out.setdefault(r["region"], {}).setdefault(m, {})[y] = float(r["ndvi"])
     res = {}
     for reg, months in out.items():
-        ms = sorted(months)
+        ms = sorted(months, key=lambda m: (m - 10) % 12) if reg in southern else sorted(months)
         cur = [months[m].get(YEAR) for m in ms]
         hist = [[months[m][y] for y in HIST if y in months[m]] for m in ms]
         res[reg] = {"months": ms, "cur": [None if v is None else round(v, 3) for v in cur],
