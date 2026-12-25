@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFL model — Our Connected World</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/site.css">
+<style>
+.lede{max-width:820px;margin:0 auto;color:#c6d3df;font-size:16px;line-height:1.65;text-align:left}
+.lede b{color:#d6ecff;font-weight:600}
+#games{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px;margin-top:18px;text-align:left}
+.game{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:16px 18px;min-width:0}
+.ghead{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:#d6ecff;margin-bottom:10px}
+.k{color:#8a9bac}
+.winbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#0d2236;margin-bottom:12px}
+.winbar .away{background:#3d6f9e}.winbar .home{background:#9fc3e8}
+.gnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.gnums b{display:block;font-weight:300;font-size:22px;color:#d6ecff;white-space:nowrap}
+.gnums span{display:block;font-size:11.5px;line-height:1.35;color:#8a9bac}
+.edge{color:#ffd98a;font-size:13.5px}
+.inj{font-size:13px;line-height:1.55;color:#c6d3df;margin-top:4px}
+.method{max-width:820px;margin:34px auto 0;text-align:left;color:#c6d3df;font-size:14.5px;line-height:1.65}
+.method h2{text-align:left}
+@media (max-width:640px){#games{grid-template-columns:minmax(0,1fr)}.gnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<div class="wrap"><nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/nba/">NBA</a><a href="/nfl/" aria-current="page">NFL</a><a href="/about/">About</a></nav>
+<h1>NFL</h1>
+<div id="sports-main">
+<p class="lede">Who wins, and how many points? A mechanism model — scoring rates, weather at outdoor stadiums, and scraped injuries — against the market total, game by game.</p>
+<p class="k" id="generated" style="font-size:12.5px"></p>
+<div id="games"></div>
+
+<div class="method"><h2>How the model works</h2>
+<p><b>Expected points.</b> Each team's scoring rate over its last 24 regular-season games (recent weighted more), shrunk toward the league average, blended with the opponent's points-allowed rate — drives × points-per-drive in reduced form, the same information EPA carries, measured in the unit that settles: points. Home advantage adds 1.8 points of margin, split so the total is unchanged.</p>
+<p><b>Weather — the big lever outdoors.</b> Game-time forecast at the stadium (Open-Meteo): temperature, wind, rain, snow, dome or open air. Measured on a decade of games: <b>wind costs about 0.22 points per mph</b> outdoors — a 15 mph wind is roughly −3.3 points of total, because deep passing dies and kicks drift. <b>Rain ≈ −1.6 points</b> (grip, fumbles, conservative play-calling). Cold below 40°F shaves a little more. Snow measured slightly positive in training, which we distrust — likely confounded by which teams host snow games — so it is kept small and labelled. Domes remove weather entirely and carry their own small term. Rain, snow and outdoor stadiums move totals more than almost any matchup stat, and the market knows it too: weather improves the model, but the closing line already has most of it.</p>
+<p><b>Injuries.</b> Scraped daily from ESPN's injury feed with status, type and expected return. Player value is by position — a starting quarterback is worth roughly 4.5 points, a top receiver or edge rusher about 0.7, most others a few tenths — multiplied by probability of missing (out = 100%, questionable ≈ 35%), applied at half weight because recent team scoring already reflects long absences. Long-term injured-reserve names are discounted heavily for the same reason.</p>
+<p><b>Win probability and total.</b> Expected margin over σ ≈ 13.5 points through a normal curve. The total is a distribution: model total ± σ ≈ 13.6 points. One possession of luck is most of the spread.</p>
+<p><b>Edge flags ◆.</b> Deliberately rare: model vs market (DraftKings via ESPN, or Kalshi's implied total) disagreement of 4.5+ points and 4+ percentage points. Backtest honesty: closing NFL totals beat this model on Brier score every season tested — weather effects are real in points and already in the price. Flags mark occasional spots worth monitoring (a forecast that moved after the line set, a late injury), not proven edge. Most games: no flag.</p>
+<p class="k">Data: ESPN scoreboard and injuries; Kalshi total-points ladders; Open-Meteo forecasts. Updated daily. Illustrative model, not betting advice.</p></div>
+</div>
+<footer class="src">Our Connected World — by Kelly Lyons</footer></div>
+<script>
+/* Kelly: set to SHA-256 hex of your password to enable the gate
+   (printf 'password' | shasum -a 256). Empty = open. Courtesy lock
+   only — data JSON is public in the repo. See sports.js. */
+window.SPORTS_PASSWORD_SHA256 = "";
+window.SPORTS_DATA_URL = "/monitors/data/nfl.json";
+</script>
+<script src="/sports.js"></script>
+</body></html>

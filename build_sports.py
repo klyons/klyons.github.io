@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""NBA/NFL win-probability + point-total model for Our Connected World.
+
+Data (all free, no keys):
+  ESPN site API   scoreboard (schedule, scores, DraftKings odds when present),
+                  injuries (status, type, return date, position),
+                  statistics/byathlete (NBA scoring/minutes -> player value)
+  Kalshi public   KXNBATOTAL / KXNFLTOTAL ladders -> implied total
+  Open-Meteo      NFL game-time forecast at stadium coords (outdoor only)
+
+Model (mechanism-first, same construction as totals-study backtest):
+  Team expected points = shrunk trailing scoring rate (points for) blended
+  with opponent's shrunk points-against rate; home advantage split across
+  teams (margin only, total unchanged).
+  NBA: + rest/back-to-back adjustment (train-fit coefficients).
+  NFL: + weather adjustment (train-fit: wind -0.22 pts/mph, rain -1.63,
+       cold, dome; snow coefficient positive in train, likely confounded,
+       shown but small). Outdoor stadiums only; domes get dome term.
+  Injuries: per-player estimated point value x probability of missing
+  (Out 1.0, Doubtful .75, Questionable .35, Day-To-Day .5, Probable .1),
+  applied at 50% weight because trailing team rates already partly reflect
+  recent absences (double-count guard), team cap applied.
+  Win prob = Normal CDF(expected margin / margin sigma).
+  Total distribution = Normal(mu, sigma) from backtest residuals.
+  Edge flag: |model mu - market total| >= threshold (NBA 4, NFL 3) AND
+  model prob vs market-implied prob >= 4pp. Selective by design: most
+  games no flag. Backtest verdict: closing totals are efficient vs this
+  model; flags are monitoring spots, not proven edge.
+
+Usage: build_sports.py NBA|NFL   (wrappers build_nba.py / build_nfl.py)
+Writes monitors/data/nba.json or nfl.json
+Daily refresh: add `python3 build_nba.py && python3 build_nfl.py` after
+build_oil_model.py in the homepage-daily-refresh cron.
+"""
+import json, math, os, sys, urllib.request
+from collections import defaultdict, deque
+from datetime import datetime, timedelta, timezone
+from statistics import NormalDist
+
+NORM = NormalDist()
+ROOT = os.path.dirname(os.path.abspath(__file__))
+META = {  # totals-study train-fit (~/workspace/totals-study/totals_model_meta.json)
+    "nfl_coef": {"wind_o": -0.2185, "temp_o": -0.0013, "cold": -0.0498,
+                 "rain": -1.6296, "snow": 0.9475, "dome": -0.8141,
+                 "denver": 0.3131, "grass": -1.0425, "wind_x_mu": -0.0574,
+                 "precip_x_run": 0.0618},
+    "nfl_sigma": 13.56, "nba_sigma": 18.86,
+    "nba_rest_coef": [-0.8725, 0.3665, -0.3090]}
+CFG = {
+ "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", league_pts=110.0,
+             sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
+             hist_n=30, min_games=5, shrink_w=20, edge_pts=5.0,
+             inj_cap=8.0, days_back=75),
+ "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", league_pts=23.0,
+             sigma=META["nfl_sigma"], margin_sigma=13.45, hca=1.8,
+             hist_n=24, min_games=4, shrink_w=12, edge_pts=4.5,
+             inj_cap=7.0, days_back=150)}
+ABBR = {"GS": "GSW", "NY": "NYK", "SA": "SAS", "NO": "NOP", "UTAH": "UTA",
+        "WSH": "WAS", "LAR": "LA"}
+STADIUM = {  # home abbr -> (lat, lon, dome) approx
+ "ARI": (33.53,-112.26,1),"ATL": (33.76,-84.40,1),"BAL": (39.28,-76.62,0),
+ "BUF": (42.77,-78.79,0),"CAR": (35.23,-80.85,0),"CHI": (41.86,-87.62,0),
+ "CIN": (39.10,-84.52,0),"CLE": (41.51,-81.70,0),"DAL": (32.75,-97.09,1),
+ "DEN": (39.74,-105.02,0),"DET": (42.34,-83.05,1),"GB": (44.50,-88.06,0),
+ "HOU": (29.68,-95.41,1),"IND": (39.76,-86.16,1),"JAX": (30.32,-81.64,0),
+ "KC": (39.05,-94.48,0),"LAC": (33.95,-118.34,1),"LA": (33.95,-118.34,1),
+ "LV": (36.09,-115.18,1),"MIA": (25.96,-80.24,0),"MIN": (44.97,-93.26,1),
+ "NE": (42.09,-71.26,0),"NO": (29.95,-90.08,1),"NYG": (40.81,-74.07,0),
+ "NYJ": (40.81,-74.07,0),"PHI": (39.90,-75.17,0),"PIT": (40.45,-80.02,0),
+ "SEA": (47.60,-122.33,0),"SF": (37.40,-121.97,0),"TB": (27.98,-82.50,0),
+ "TEN": (36.17,-86.77,0),"WAS": (38.91,-76.86,0),"NOP": (29.95,-90.08,1)}
+STATUS_P = {"out": 1.0, "doubtful": 0.75, "questionable": 0.35,
+            "day-to-day": 0.5, "probable": 0.1}
+NFL_POS_VALUE = {"QB": 4.5, "WR": 0.8, "TE": 0.7, "RB": 0.7, "OT": 0.5,
+                 "OG": 0.4, "C": 0.4, "DE": 0.7, "DT": 0.4, "LB": 0.4,
+                 "CB": 0.7, "S": 0.4, "PK": 0.3, "K": 0.3, "P": 0.15}
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "ocw-sports/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as f:
+        return json.load(f)
+
+def parse_ts(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+def espn_events(league, cfg, days_fwd=8):
+    # ESPN scoreboard is per-day only; fetch in parallel, cache completed
+    # days locally (.sports_cache/, do not push) so daily refresh is fast.
+    from concurrent.futures import ThreadPoolExecutor
+    today = datetime.now(timezone.utc).date()
+    cache_dir = os.path.join(ROOT, ".sports_cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_f = os.path.join(cache_dir, f"{league.lower()}.json")
+    cache = json.load(open(cache_f)) if os.path.exists(cache_f) else {}
+    days = [today + timedelta(days=off)
+            for off in range(-cfg["days_back"], days_fwd + 1)]
+    todo = [d for d in days if d.isoformat() not in cache or d >= today - timedelta(days=1)]
+    def fetch(day):
+        try:
+            return day, get(f"https://site.api.espn.com/apis/site/v2/sports/"
+                            f"{cfg['espn']}/scoreboard?dates={day:%Y%m%d}&limit=100")
+        except Exception as e:
+            print(f"espn {day} fail {e}", file=sys.stderr); return day, None
+    raw = {}
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        for day, d in ex.map(fetch, todo):
+            if d is not None:
+                raw[day.isoformat()] = d.get("events", [])
+    out = []
+    for day in days:
+        key = day.isoformat()
+        events_raw = raw.get(key, cache.get(key, []))
+        if day < today - timedelta(days=1) and key in raw:
+            cache[key] = raw[key]
+        for e in events_raw:
+            c = e["competitions"][0]
+            teams = {}
+            for t in c["competitors"]:
+                ab = t["team"]["abbreviation"]
+                rec = next((r["summary"] for r in t.get("records", [])
+                            if r.get("type") == "total"), "")
+                teams[t["homeAway"]] = {
+                    "abbr": ABBR.get(ab, ab), "name": t["team"]["displayName"],
+                    "score": float(t.get("score") or 0), "record": rec}
+            odds = (c.get("odds") or [{}])[0]
+            oo = uo = None
+            try:
+                oo = float(odds["total"]["over"]["close"]["odds"])
+                uo = float(odds["total"]["under"]["close"]["odds"])
+            except Exception:
+                pass
+            if (e.get("season") or {}).get("type") == 1:
+                continue  # preseason: not representative scoring
+            out.append({"id": e["id"], "date": e["date"], "name": e["name"],
+                        "home": teams.get("home"), "away": teams.get("away"),
+                        "completed": bool(e["status"]["type"].get("completed")),
+                        "book_total": odds.get("overUnder"),
+                        "book_over_odds": oo, "book_under_odds": uo,
+                        "book_spread": odds.get("spread"),
+                        "book_details": odds.get("details"),
+                        "book_provider": (odds.get("provider") or {}).get("name")})
+    json.dump(cache, open(cache_f, "w"))
+    return out
+
+def team_rates(cfg, events):
+    hist = defaultdict(lambda: deque(maxlen=cfg["hist_n"]))
+    last = {}
+    for e in sorted([e for e in events if e["completed"] and e["home"] and e["away"]],
+                    key=lambda e: e["date"]):
+        h, a = e["home"], e["away"]
+        hist[h["abbr"]].append((h["score"], a["score"]))
+        hist[a["abbr"]].append((a["score"], h["score"]))
+        last[h["abbr"]] = last[a["abbr"]] = parse_ts(e["date"])
+    return hist, last
+
+def shr(cfg, x):
+    L, w = cfg["league_pts"], cfg["shrink_w"]
+    return L if x is None else (x * w + L * (w // 2)) / (w + w // 2)
+
+def rate(cfg, hist, team, idx):
+    h = list(hist.get(team, []))
+    if len(h) < cfg["min_games"]:
+        return None
+    vals = [x[idx] for x in h]
+    w = [0.5 + 0.5 * i / max(1, len(vals) - 1) for i in range(len(vals))]
+    return sum(v * wi for v, wi in zip(vals, w)) / sum(w)
+
+def weather(home, start):
+    if home not in STADIUM:
+        return None
+    lat, lon, dome = STADIUM[home]
+    if dome:
+        return {"wind": 0, "temp": 65, "rain": 0, "snow": 0, "dome": 1,
+                "note": "dome / roof closed"}
+    try:
+        d = get(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+                f"&hourly=temperature_2m,wind_speed_10m,precipitation,snowfall"
+                f"&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=10"
+                f"&timezone=UTC")
+        times = d["hourly"]["time"]
+        i = min(range(len(times)),
+                key=lambda j: abs((parse_ts(times[j] + ":00Z") - start).total_seconds()))
+        temp = d["hourly"]["temperature_2m"][i]
+        wind = d["hourly"]["wind_speed_10m"][i]
+        precip = d["hourly"]["precipitation"][i] or 0
+        snow = d["hourly"]["snowfall"][i] or 0
+        rain = 1.0 if precip > 0.5 and temp > 35 else 0.0
+        sn = 1.0 if snow > 0 or (precip > 0.5 and temp <= 35) else 0.0
+        cond = "snow" if sn else ("rain" if rain else "dry")
+        return {"wind": wind, "temp": temp, "rain": rain, "snow": sn, "dome": 0,
+                "note": f"outdoor, {temp:.0f}°F, wind {wind:.0f} mph, {cond}"}
+    except Exception as e:
+        print(f"weather {home} fail {e}", file=sys.stderr)
+        return None
+
+def nba_player_values():
+    """name -> (ppg, mpg) from ESPN byathlete statistics (all pages)."""
+    vals, page = {}, 1
+    while page <= 10:
+        try:
+            d = get("https://site.web.api.espn.com/apis/common/v3/sports/"
+                    f"basketball/nba/statistics/byathlete?limit=100&page={page}")
+        except Exception as e:
+            print(f"nba stats fail {e}", file=sys.stderr); break
+        names = {c["name"]: c["names"] for c in d.get("categories", [])}
+        for a in d.get("athletes", []):
+            got = {}
+            for c in a.get("categories", []):
+                for n, v in zip(names.get(c["name"], []), c.get("values", [])):
+                    got[n] = v
+            vals[a["athlete"]["displayName"]] = (got.get("avgPoints", 0),
+                                                 got.get("avgMinutes", 0))
+        if page >= d["pagination"]["pages"]:
+            break
+        page += 1
+    return vals
+
+def injuries(league, cfg):
+    """team abbr -> list of {player,pos,status,type,return,value,impact}"""
+    try:
+        teams = get(f"https://site.api.espn.com/apis/site/v2/sports/{cfg['espn']}"
+                    f"/teams?limit=100")["sports"][0]["leagues"][0]["teams"]
+        id2abbr = {t["team"]["id"]: ABBR.get(t["team"]["abbreviation"],
+                                             t["team"]["abbreviation"])
+                   for t in teams}
+        d = get(f"https://site.api.espn.com/apis/site/v2/sports/{cfg['espn']}/injuries")
+    except Exception as e:
+        print(f"injuries fail {e}", file=sys.stderr); return {}
+    pvals = nba_player_values() if league == "NBA" else {}
+    out = {}
+    for t in d.get("injuries", []):
+        abbr = id2abbr.get(t["id"])
+        if not abbr:
+            continue
+        rows = []
+        for i in t.get("injuries", []):
+            ath = i.get("athlete", {})
+            ateam = (ath.get("team") or {}).get("id")
+            if ateam and str(ateam) != str(t["id"]):
+                continue  # ESPN occasionally groups a player under wrong team
+            name = ath.get("displayName", "?")
+            pos = (ath.get("position") or {}).get("abbreviation", "")
+            status = i.get("status", "")
+            p_miss = STATUS_P.get(status.lower(), 0.0)  # Active/unknown = no impact
+            if league == "NBA":
+                ppg, mpg = pvals.get(name, (0, 0))
+                value = min(6.0, max(0.15, (ppg - 8) * 0.18 + (mpg - 20) * 0.05)) \
+                    if ppg else 0.3
+                basis = f"{ppg:.1f} ppg, {mpg:.0f} mpg" if ppg else "no stats"
+            else:
+                value = NFL_POS_VALUE.get(pos, 0.15)
+                basis = f"position {pos or '?'}"
+            det = i.get("details") or {}
+            # long-term absences already reflected in trailing team rates
+            try:
+                rd = datetime.fromisoformat(det.get("returnDate", ""))
+                if (rd - datetime.now()).days > 21:
+                    p_miss *= 0.25
+            except Exception:
+                pass
+            rows.append({"player": name, "pos": pos, "status": status,
+                         "type": det.get("type", ""),
+                         "return": det.get("returnDate", ""),
+                         "value_pts": round(value, 2), "basis": basis,
+                         "impact_pts": round(value * p_miss, 2)})
+        rows.sort(key=lambda r: -r["impact_pts"])
+        out[abbr] = rows
+    return out
+
+def kalshi_implied(cfg):
+    """(away,home) pair string -> implied total mu from ladder mids."""
+    out, cursor = {}, ""
+    markets = []
+    try:
+        while True:
+            u = (f"https://api.elections.kalshi.com/trade-api/v2/markets"
+                 f"?series_ticker={cfg['series']}&status=open&limit=1000")
+            if cursor:
+                u += f"&cursor={cursor}"
+            d = get(u); markets += d.get("markets", [])
+            cursor = d.get("cursor", "")
+            if not cursor:
+                break
+    except Exception as e:
+        print(f"kalshi fail {e}", file=sys.stderr); return out
+    ladders = defaultdict(list)
+    for m in markets:
+        ladders[m["event_ticker"]].append(m)
+    for ev, ladder in ladders.items():
+        pair = ev.split("-")[-1][7:]  # e.g. 26DEC25DENGSW -> DENGSW
+        implied = []
+        for m in ladder:
+            bid = float(m.get("yes_bid_dollars") or 0)
+            ask = float(m.get("yes_ask_dollars") or 1)
+            mid = (bid + ask) / 2
+            if 0.02 < mid < 0.98:
+                implied.append(float(m["floor_strike"])
+                               + cfg["sigma"] * NORM.inv_cdf(mid))
+        if implied:
+            implied.sort()
+            out[pair] = round(implied[len(implied) // 2], 1)
+    return out
+
+def devig_p(oo, uo):
+    if oo is None or uo is None:
+        return None
+    imp = lambda o: -o / (-o + 100) if o < 0 else 100 / (o + 100)
+    po, pu = imp(oo), imp(uo)
+    return po / (po + pu)
+
+def build(league):
+    cfg = CFG[league]
+    now = datetime.now(timezone.utc)
+    events = espn_events(league, cfg)
+    hist, last = team_rates(cfg, events)
+    inj = injuries(league, cfg)
+    kal = kalshi_implied(cfg)
+    games = []
+    upcoming = [e for e in events if not e["completed"] and e["home"] and e["away"]
+                and parse_ts(e["date"]) > now - timedelta(hours=6)]
+    seen = set()
+    for e in sorted(upcoming, key=lambda e: e["date"]):
+        if e["id"] in seen:
+            continue
+        seen.add(e["id"])
+        home, away = e["home"]["abbr"], e["away"]["abbr"]
+        start = parse_ts(e["date"])
+        exp_home = (shr(cfg, rate(cfg, hist, home, 0))
+                    + shr(cfg, rate(cfg, hist, away, 1))) / 2 + cfg["hca"] / 2
+        exp_away = (shr(cfg, rate(cfg, hist, away, 0))
+                    + shr(cfg, rate(cfg, hist, home, 1))) / 2 - cfg["hca"] / 2
+        notes = []
+        if league == "NBA":
+            def b2b(t):
+                return 1.0 if t in last and (start - last[t]).days <= 1 else 0.0
+            def rest(t):
+                return min(4, (start - last[t]).days) if t in last else 3
+            c = META["nba_rest_coef"]
+            adj = c[0] * b2b(home) + c[1] * b2b(away) + c[2] * (rest(home) - rest(away))
+            exp_home += adj / 2; exp_away += adj / 2
+            if b2b(home): notes.append(f"{home} on back-to-back")
+            if b2b(away): notes.append(f"{away} on back-to-back")
+            notes.append(f"rest {away} {rest(away)}d / {home} {rest(home)}d")
+        wx_note = ""
+        if league == "NFL":
+            wx = weather(home, start)
+            if wx:
+                wx_note = wx["note"]
+                mu0 = exp_home + exp_away
+                coef = META["nfl_coef"]
+                feats = {"wind_o": wx["wind"], "temp_o": wx["temp"],
+                         "cold": max(0, 40 - wx["temp"]) if not wx["dome"] else 0,
+                         "rain": wx["rain"], "snow": wx["snow"], "dome": wx["dome"],
+                         "denver": 1.0 if home == "DEN" else 0.0, "grass": 0.0,
+                         "wind_x_mu": wx["wind"] * (mu0 - 45) / 10,
+                         "precip_x_run": (wx["rain"] + wx["snow"]) * max(0, 45 - mu0) / 10}
+                adj = sum(coef[k] * v for k, v in feats.items())
+                exp_home += adj / 2; exp_away += adj / 2
+                notes.append(f"weather adj {adj:+.1f} pts")
+        # injuries: 50% weight, capped (trailing rates already reflect some)
+        inj_adj = {}
+        for team in (home, away):
+            tot = min(cfg["inj_cap"],
+                      sum(r["impact_pts"] for r in inj.get(team, [])))
+            inj_adj[team] = round(0.5 * tot, 2)
+        exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
+        mu = exp_home + exp_away
+        margin = exp_home - exp_away
+        p_home = NORM.cdf(margin / cfg["margin_sigma"])
+        market_total = e["book_total"]
+        kal_total = kal.get(away + home) or kal.get(home + away)
+        ref_total = market_total if market_total else kal_total
+        edge = None
+        if ref_total:
+            p_model_over = 1 - NORM.cdf((ref_total - mu) / cfg["sigma"])
+            p_mkt = devig_p(e["book_over_odds"], e["book_under_odds"]) or 0.5
+            diff_pp = (p_model_over - p_mkt) * 100
+            if abs(mu - ref_total) >= cfg["edge_pts"] and abs(diff_pp) >= 4:
+                edge = {"side": "over" if diff_pp > 0 else "under",
+                        "diff_pp": round(diff_pp, 1),
+                        "pts": round(mu - ref_total, 1)}
+        games.append({
+            "id": e["id"], "start": e["date"], "name": e["name"],
+            "home": {**e["home"], "exp_pts": round(exp_home, 1),
+                     "inj_adj": inj_adj[home],
+                     "injuries": inj.get(home, [])[:8]},
+            "away": {**e["away"], "exp_pts": round(exp_away, 1),
+                     "inj_adj": inj_adj[away],
+                     "injuries": inj.get(away, [])[:8]},
+            "model_total": round(mu, 1), "sigma": round(cfg["sigma"], 1),
+            "p_home_win": round(p_home, 3),
+            "market_total": market_total, "kalshi_total": kal_total,
+            "book_provider": e["book_provider"],
+            "book_details": e["book_details"],
+            "wx": wx_note, "notes": notes, "edge": edge})
+    data = {"league": league, "generated": now.isoformat(), "games": games,
+            "model": {"sigma": cfg["sigma"], "margin_sigma": cfg["margin_sigma"],
+                      "hca": cfg["hca"], "edge_pts": cfg["edge_pts"]}}
+    path = os.path.join(ROOT, "monitors", "data", f"{league.lower()}.json")
+    json.dump(data, open(path, "w"), indent=1)
+    print(f"{league}: {len(games)} games -> {path}")
+    for g in games:
+        print(f"  {g['away']['abbr']}@{g['home']['abbr']} {g['start']} "
+              f"model {g['model_total']} mkt {g['market_total']} "
+              f"kalshi {g['kalshi_total']} p_home {g['p_home_win']} "
+              f"edge {g['edge']} wx {g['wx']}")
+    return data
+
+if __name__ == "__main__":
+    build(sys.argv[1].upper() if len(sys.argv) > 1 else "NBA")

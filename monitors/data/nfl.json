@@ -1,0 +1,3586 @@
+{
+ "league": "NFL",
+ "generated": "2026-12-25T20:15:24.718893+00:00",
+ "games": [
+  {
+   "id": "401873141",
+   "start": "2026-12-25T18:00Z",
+   "name": "Green Bay Packers at Chicago Bears",
+   "home": {
+    "abbr": "CHI",
+    "name": "Chicago Bears",
+    "score": 14.0,
+    "record": "11-3",
+    "exp_pts": 19.7,
+    "inj_adj": 3.5,
+    "injuries": [
+     {
+      "player": "Case Keenum",
+      "pos": "QB",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "2027-01-03",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 4.5
+     },
+     {
+      "player": "Salvon Ahmed",
+      "pos": "RB",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Clark Phillips III",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Kyler Gordon",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Jordan van den Berg",
+      "pos": "DT",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Buddy Johnson",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Logan Jones",
+      "pos": "C",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position C",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Dillon Thieneman",
+      "pos": "S",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "GB",
+    "name": "Green Bay Packers",
+    "score": 10.0,
+    "record": "8-6",
+    "exp_pts": 18.6,
+    "inj_adj": 1.57,
+    "injuries": [
+     {
+      "player": "Kaleb Johnson",
+      "pos": "RB",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "2027-01-04",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Kamal Hadden",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-04",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Brandon Cisse",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-04",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Travis Glover",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Jager Burton",
+      "pos": "C",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "2027-01-04",
+      "value_pts": 0.4,
+      "basis": "position C",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Donovan Jennings",
+      "pos": "G",
+      "status": "Out",
+      "type": "Coach's Decision",
+      "return": "2027-01-04",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.15
+     },
+     {
+      "player": "Warren Brinson",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "MarShawn Lloyd",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 38.3,
+   "sigma": 13.6,
+   "p_home_win": 0.531,
+   "market_total": null,
+   "kalshi_total": 32.8,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "outdoor, 29\u00b0F, wind 15 mph, dry",
+   "notes": [
+    "weather adj -4.0 pts"
+   ],
+   "edge": {
+    "side": "over",
+    "diff_pp": 15.8,
+    "pts": 5.5
+   }
+  },
+  {
+   "id": "401873142",
+   "start": "2026-12-25T21:30Z",
+   "name": "Buffalo Bills at Denver Broncos",
+   "home": {
+    "abbr": "DEN",
+    "name": "Denver Broncos",
+    "score": 0.0,
+    "record": "11-3",
+    "exp_pts": 23.1,
+    "inj_adj": 0.56,
+    "injuries": [
+     {
+      "player": "Jonathon Cooper",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Alex Singleton",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-10",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Mike McGlinchey",
+      "pos": "OT",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-25",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.17
+     },
+     {
+      "player": "Malcolm Roach",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Illness",
+      "return": "2026-12-25",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Tyler Onyedim",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "D.J. Jones",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "JL Skinner",
+      "pos": "S",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Eyioma Uwazurike",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "BUF",
+    "name": "Buffalo Bills",
+    "score": 0.0,
+    "record": "12-2",
+    "exp_pts": 22.7,
+    "inj_adj": 0.77,
+    "injuries": [
+     {
+      "player": "Landon Jackson",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Keleki Latu",
+      "pos": "TE",
+      "status": "Out",
+      "type": "Thumb",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Greg Rousseau",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Zane Durant",
+      "pos": "DT",
+      "status": "Injured Reserve",
+      "type": "Neck",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Greg Gaines",
+      "pos": "DT",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "return": "2027-01-23",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Ray Davis",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "T.J. Sanders",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Skyler Bell",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 45.8,
+   "sigma": 13.6,
+   "p_home_win": 0.513,
+   "market_total": 53.5,
+   "kalshi_total": 53.1,
+   "book_provider": "Draft Kings",
+   "book_details": "BUF -3",
+   "wx": "outdoor, 55\u00b0F, wind 5 mph, dry",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -20.6,
+    "pts": -7.7
+   }
+  },
+  {
+   "id": "401873143",
+   "start": "2026-12-26T01:15Z",
+   "name": "Los Angeles Rams at Seattle Seahawks",
+   "home": {
+    "abbr": "SEA",
+    "name": "Seattle Seahawks",
+    "score": 0.0,
+    "record": "9-5",
+    "exp_pts": 21.6,
+    "inj_adj": 0.84,
+    "injuries": [
+     {
+      "player": "Josh Jobe",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Knee - MCL",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Zach Charbonnet",
+      "pos": "RB",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Irv Charles",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Ribs",
+      "return": "2026-12-25",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Julian Neal",
+      "pos": "CB",
+      "status": "Injured Reserve",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Emanuel Wilson",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Quenton Nelson",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Tory Horton",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Nehemiah Pritchett",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "LA",
+    "name": "Los Angeles Rams",
+    "score": 0.0,
+    "record": "8-6",
+    "exp_pts": 19.0,
+    "inj_adj": 0.32,
+    "injuries": [
+     {
+      "player": "Omar Speights",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Knee - MCL",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Myles Garrett",
+      "pos": "DE",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-25",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Colby Parkinson",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Konata Mumpfield",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Josh Wallace",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Byron Young",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Davante Adams",
+      "pos": "WR",
+      "status": "Injured Reserve",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Xavier Smith",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 40.6,
+   "sigma": 13.6,
+   "p_home_win": 0.575,
+   "market_total": 38.5,
+   "kalshi_total": null,
+   "book_provider": "Draft Kings",
+   "book_details": "SEA -3.5",
+   "wx": "outdoor, 44\u00b0F, wind 5 mph, dry",
+   "notes": [
+    "weather adj -1.2 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873145",
+   "start": "2026-12-26T21:30Z",
+   "name": "Cincinnati Bengals at Indianapolis Colts",
+   "home": {
+    "abbr": "IND",
+    "name": "Indianapolis Colts",
+    "score": 0.0,
+    "record": "4-10",
+    "exp_pts": 22.0,
+    "inj_adj": 0.35,
+    "injuries": [
+     {
+      "player": "Justin Walley",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Anthony Gould",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Drew Ogletree",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Arden Key",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Micheal Clemons",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "DJ Giddens",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Ashton Dulin",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Deion Burks",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "CIN",
+    "name": "Cincinnati Bengals",
+    "score": 0.0,
+    "record": "9-5",
+    "exp_pts": 22.2,
+    "inj_adj": 1.08,
+    "injuries": [
+     {
+      "player": "Cedric Johnson",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Shoulder",
+      "return": "2026-12-31",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Kyle Dugger",
+      "pos": "S",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Swayze Bozeman",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Neck",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Colbie Young",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Ribs",
+      "return": "2026-12-26",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Chase Brown",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-26",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Jonathan Allen",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Personal",
+      "return": "2026-12-26",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Boye Mafe",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Joe Burrow",
+      "pos": "QB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 44.2,
+   "sigma": 13.6,
+   "p_home_win": 0.496,
+   "market_total": 53.5,
+   "kalshi_total": 54.0,
+   "book_provider": "Draft Kings",
+   "book_details": "CIN -8.5",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -26.6,
+    "pts": -9.3
+   }
+  },
+  {
+   "id": "401873147",
+   "start": "2026-12-27T01:00Z",
+   "name": "Washington Commanders at Minnesota Vikings",
+   "home": {
+    "abbr": "MIN",
+    "name": "Minnesota Vikings",
+    "score": 0.0,
+    "record": "10-4",
+    "exp_pts": 22.0,
+    "inj_adj": 0.32,
+    "injuries": [
+     {
+      "player": "Kyle Van Noy",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "James Pierre",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-26",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Josh Oliver",
+      "pos": "TE",
+      "status": "Injured Reserve",
+      "type": "Biceps",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Chaz Chambliss",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Aaron Jones Sr.",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Carson Wentz",
+      "pos": "QB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "T.J. Hockenson",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Ben Yurosek",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "WAS",
+    "name": "Washington Commanders",
+    "score": 0.0,
+    "record": "6-7-1",
+    "exp_pts": 18.2,
+    "inj_adj": 1.02,
+    "injuries": [
+     {
+      "player": "Treylon Burks",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Quadriceps",
+      "return": "2027-01-02",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.8
+     },
+     {
+      "player": "Charles Omenihu",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2027-01-02",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Quan Martin",
+      "pos": "S",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2027-01-02",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Frankie Luvu",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-26",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Amik Robertson",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Deatrich Wise Jr.",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jordan Magee",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Sam Cosmi",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 40.2,
+   "sigma": 13.6,
+   "p_home_win": 0.61,
+   "market_total": 42.5,
+   "kalshi_total": 42.8,
+   "book_provider": "Draft Kings",
+   "book_details": "MIN -7",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873146",
+   "start": "2026-12-27T18:00Z",
+   "name": "Tampa Bay Buccaneers at Atlanta Falcons",
+   "home": {
+    "abbr": "ATL",
+    "name": "Atlanta Falcons",
+    "score": 0.0,
+    "record": "4-10",
+    "exp_pts": 21.2,
+    "inj_adj": 0.76,
+    "injuries": [
+     {
+      "player": "Drake London",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Bijan Robinson",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Kyle Pitts Sr.",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Foot",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "C.J. Henderson",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Cameron Thomas",
+      "pos": "DE",
+      "status": "Questionable",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Kendal Daniels",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Achilles",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "DeMarcco Hellams",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Foot",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Chris Lindstrom",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "TB",
+    "name": "Tampa Bay Buccaneers",
+    "score": 0.0,
+    "record": "5-9",
+    "exp_pts": 21.9,
+    "inj_adj": 0.49,
+    "injuries": [
+     {
+      "player": "Bucky Irving",
+      "pos": "RB",
+      "status": "Doubtful",
+      "type": "Personal",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.52
+     },
+     {
+      "player": "Justin Skule",
+      "pos": "OT",
+      "status": "Questionable",
+      "type": "Calf",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.17
+     },
+     {
+      "player": "Alex Anzalone",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Antoine Winfield Jr.",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Craig Reynolds",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Tristan Wirfs",
+      "pos": "OT",
+      "status": "Injured Reserve",
+      "type": "Knee",
+      "return": "2027-02-15",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Kameron Johnson",
+      "pos": "WR",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "return": "2027-02-15",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Vita Vea",
+      "pos": "DT",
+      "status": "Injured Reserve",
+      "type": "Knee",
+      "return": "2027-02-15",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 43.1,
+   "sigma": 13.6,
+   "p_home_win": 0.481,
+   "market_total": 42.5,
+   "kalshi_total": 42.4,
+   "book_provider": "Draft Kings",
+   "book_details": "TB -3",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873150",
+   "start": "2026-12-27T18:00Z",
+   "name": "Los Angeles Chargers at Miami Dolphins",
+   "home": {
+    "abbr": "MIA",
+    "name": "Miami Dolphins",
+    "score": 0.0,
+    "record": "1-13",
+    "exp_pts": 20.9,
+    "inj_adj": 0.82,
+    "injuries": [
+     {
+      "player": "Jalen Reagor",
+      "pos": "WR",
+      "status": "Doubtful",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.6
+     },
+     {
+      "player": "Jaylen Wright",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Ollie Gordon II",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "JuJu Brents",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Zayne Anderson",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Neck",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Dante Trader Jr.",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jonah Savaiinaea",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Malik Willis",
+      "pos": "QB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "LAC",
+    "name": "Los Angeles Chargers",
+    "score": 0.0,
+    "record": "2-12",
+    "exp_pts": 20.6,
+    "inj_adj": 0.65,
+    "injuries": [
+     {
+      "player": "Isaiah World",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Knee - ACL",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Tre' Harris",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Back",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Kimani Vidal",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Knee - MCL",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Daiyan Henley",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "RJ Mickens",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Shin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "David Njoku",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Donte Jackson",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Kyu Blu Kelly",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.5,
+   "sigma": 13.6,
+   "p_home_win": 0.508,
+   "market_total": 42.5,
+   "kalshi_total": 42.0,
+   "book_provider": "Draft Kings",
+   "book_details": "LAC -4.5",
+   "wx": "outdoor, 76\u00b0F, wind 6 mph, dry",
+   "notes": [
+    "weather adj -1.3 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873148",
+   "start": "2026-12-27T18:00Z",
+   "name": "Arizona Cardinals at New Orleans Saints",
+   "home": {
+    "abbr": "NOP",
+    "name": "New Orleans Saints",
+    "score": 0.0,
+    "record": "4-10",
+    "exp_pts": 22.7,
+    "inj_adj": 3.03,
+    "injuries": [
+     {
+      "player": "Tyler Shough",
+      "pos": "QB",
+      "status": "Out",
+      "type": "Shoulder - AC Joint",
+      "return": "2027-01-03",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 4.5
+     },
+     {
+      "player": "Barion Brown",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-03",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.8
+     },
+     {
+      "player": "Christian Braswell",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Achilles",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Martin Emerson Jr.",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Shin",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Pete Werner",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Anfernee Jennings",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jonas Sanker",
+      "pos": "S",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Kaden Elliss",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "ARI",
+    "name": "Arizona Cardinals",
+    "score": 0.0,
+    "record": "4-10",
+    "exp_pts": 18.7,
+    "inj_adj": 2.85,
+    "injuries": [
+     {
+      "player": "Kedon Slovis",
+      "pos": "QB",
+      "status": "Out",
+      "type": "Abdomen",
+      "return": "2027-01-03",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 4.5
+     },
+     {
+      "player": "Karson Sharar",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Ke'Shawn Williams",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Jeremiyah Love",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Cody Simon",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Wydett Williams Jr.",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Isaac Seumalo",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jayden Williams",
+      "pos": "OT",
+      "status": "Injured Reserve",
+      "type": "Knee",
+      "return": "2027-02-15",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.3,
+   "sigma": 13.6,
+   "p_home_win": 0.616,
+   "market_total": 44.5,
+   "kalshi_total": null,
+   "book_provider": "Draft Kings",
+   "book_details": "NO -6.5",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873151",
+   "start": "2026-12-27T18:00Z",
+   "name": "New England Patriots at New York Jets",
+   "home": {
+    "abbr": "NYJ",
+    "name": "New York Jets",
+    "score": 0.0,
+    "record": "5-9",
+    "exp_pts": 22.2,
+    "inj_adj": 0.56,
+    "injuries": [
+     {
+      "player": "Tyler Baron",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Jeremy Ruckert",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Elbow",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "David Bailey",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Dylan Parham",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Harrison Phillips",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Isaiah Davis",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jason Sanders",
+      "pos": "PK",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.3,
+      "basis": "position PK",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Adonai Mitchell",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "NE",
+    "name": "New England Patriots",
+    "score": 0.0,
+    "record": "8-6",
+    "exp_pts": 18.4,
+    "inj_adj": 3.29,
+    "injuries": [
+     {
+      "player": "Drake Maye",
+      "pos": "QB",
+      "status": "Out",
+      "type": "Lower Leg",
+      "return": "2027-01-10",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 4.5
+     },
+     {
+      "player": "Tommy DeVito",
+      "pos": "QB",
+      "status": "Questionable",
+      "type": "Chest",
+      "return": "2026-12-27",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 1.57
+     },
+     {
+      "player": "Rhamondre Stevenson",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Morgan Moses",
+      "pos": "OT",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.17
+     },
+     {
+      "player": "Reggie Gilliam",
+      "pos": "FB",
+      "status": "Doubtful",
+      "type": "Wrist",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position FB",
+      "impact_pts": 0.11
+     },
+     {
+      "player": "DeMario Douglas",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "TreVeyon Henderson",
+      "pos": "RB",
+      "status": "Injured Reserve",
+      "type": "Illness",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jack Westover",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 40.6,
+   "sigma": 13.6,
+   "p_home_win": 0.612,
+   "market_total": 41.5,
+   "kalshi_total": 41.4,
+   "book_provider": "Draft Kings",
+   "book_details": "NYJ -3",
+   "wx": "outdoor, 46\u00b0F, wind 4 mph, dry",
+   "notes": [
+    "weather adj -1.0 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873144",
+   "start": "2026-12-27T18:00Z",
+   "name": "Carolina Panthers at Pittsburgh Steelers",
+   "home": {
+    "abbr": "PIT",
+    "name": "Pittsburgh Steelers",
+    "score": 0.0,
+    "record": "8-5-1",
+    "exp_pts": 20.3,
+    "inj_adj": 2.91,
+    "injuries": [
+     {
+      "player": "Mason Rudolph",
+      "pos": "QB",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-16",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 4.5
+     },
+     {
+      "player": "Donte Kent",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Knee - ACL",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Pat Freiermuth",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Sean Murphy-Bunting",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Quadriceps",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Nick Herbig",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Ribs",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jack Sawyer",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Chris Boswell",
+      "pos": "PK",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.3,
+      "basis": "position PK",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Drew Allar",
+      "pos": "QB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "CAR",
+    "name": "Carolina Panthers",
+    "score": 0.0,
+    "record": "8-6",
+    "exp_pts": 21.3,
+    "inj_adj": 0.76,
+    "injuries": [
+     {
+      "player": "Ikem Ekwonu",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Devin Lloyd",
+      "pos": "LB",
+      "status": "Doubtful",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.3
+     },
+     {
+      "player": "Jalen Coker",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Quadriceps",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Darren Waller",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Patrick Jones II",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Damien Lewis",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Brycen Tremayne",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Trevor Etienne",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.5,
+   "sigma": 13.6,
+   "p_home_win": 0.471,
+   "market_total": 42.5,
+   "kalshi_total": 42.8,
+   "book_provider": "Draft Kings",
+   "book_details": "CAR -3",
+   "wx": "outdoor, 47\u00b0F, wind 5 mph, dry",
+   "notes": [
+    "weather adj -1.3 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873149",
+   "start": "2026-12-27T18:00Z",
+   "name": "Cleveland Browns at Baltimore Ravens",
+   "home": {
+    "abbr": "BAL",
+    "name": "Baltimore Ravens",
+    "score": 0.0,
+    "record": "4-9-1",
+    "exp_pts": 20.6,
+    "inj_adj": 0.94,
+    "injuries": [
+     {
+      "player": "Nate Wiggins",
+      "pos": "CB",
+      "status": "Doubtful",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.52
+     },
+     {
+      "player": "Mike Green",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Marlon Humphrey",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Keyon Martin",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Rashod Bateman",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Personal",
+      "return": "2027-02-15",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.2
+     },
+     {
+      "player": "Kyle Hamilton",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Keondre Jackson",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Foot",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Josh Cuevas",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "CLE",
+    "name": "Cleveland Browns",
+    "score": 0.0,
+    "record": "8-6",
+    "exp_pts": 20.5,
+    "inj_adj": 0.7,
+    "injuries": [
+     {
+      "player": "Tyson Campbell",
+      "pos": "CB",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Mike Hall Jr.",
+      "pos": "DT",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Tytus Howard",
+      "pos": "OT",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.17
+     },
+     {
+      "player": "Quincy Williams",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jared Verse",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Elgton Jenkins",
+      "pos": "C",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position C",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Myles Harden",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Sam Williams",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.1,
+   "sigma": 13.6,
+   "p_home_win": 0.501,
+   "market_total": 41.5,
+   "kalshi_total": 41.4,
+   "book_provider": "Draft Kings",
+   "book_details": "BAL -3",
+   "wx": "outdoor, 44\u00b0F, wind 7 mph, dry",
+   "notes": [
+    "weather adj -1.5 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873152",
+   "start": "2026-12-27T21:05Z",
+   "name": "Tennessee Titans at Las Vegas Raiders",
+   "home": {
+    "abbr": "LV",
+    "name": "Las Vegas Raiders",
+    "score": 0.0,
+    "record": "5-9",
+    "exp_pts": 25.1,
+    "inj_adj": 0.45,
+    "injuries": [
+     {
+      "player": "Maxx Crosby",
+      "pos": "DE",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Michael Mayer",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Jeremy Chinn",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Back",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Adam Butler",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Illness",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Folorunso Fatukasi",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Brock Bowers",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Bryce Cabeldue",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Darrell Luter Jr.",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "TEN",
+    "name": "Tennessee Titans",
+    "score": 0.0,
+    "record": "3-11",
+    "exp_pts": 22.6,
+    "inj_adj": 0.87,
+    "injuries": [
+     {
+      "player": "Carnell Tate",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-03",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.8
+     },
+     {
+      "player": "John Franklin-Myers",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2027-01-03",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Truman Jones",
+      "pos": "DE",
+      "status": "Questionable",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Jackson Slater",
+      "pos": "G",
+      "status": "Injured Reserve",
+      "type": "Foot",
+      "return": "2027-02-15",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Wan'Dale Robinson",
+      "pos": "WR",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "return": "2027-02-15",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Nicholas Singleton",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Joey Slye",
+      "pos": "PK",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.3,
+      "basis": "position PK",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Daniel Bellinger",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 47.7,
+   "sigma": 13.6,
+   "p_home_win": 0.573,
+   "market_total": 51.5,
+   "kalshi_total": 52.3,
+   "book_provider": "Draft Kings",
+   "book_details": "LV -3",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873153",
+   "start": "2026-12-27T21:25Z",
+   "name": "San Francisco 49ers at Kansas City Chiefs",
+   "home": {
+    "abbr": "KC",
+    "name": "Kansas City Chiefs",
+    "score": 0.0,
+    "record": "9-5",
+    "exp_pts": 22.0,
+    "inj_adj": 0.52,
+    "injuries": [
+     {
+      "player": "Felix Anudike-Uzomah",
+      "pos": "DE",
+      "status": "Doubtful",
+      "type": "Elbow",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.52
+     },
+     {
+      "player": "L'Jarius Sneed",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Creed Humphrey",
+      "pos": "C",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position C",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Omarr Norman-Lott",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Bryson Eason",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jaylon Moore",
+      "pos": "OT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Justin Tucker",
+      "pos": "PK",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.3,
+      "basis": "position PK",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Cyrus Allen",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "SF",
+    "name": "San Francisco 49ers",
+    "score": 0.0,
+    "record": "13-1",
+    "exp_pts": 21.1,
+    "inj_adj": 0.96,
+    "injuries": [
+     {
+      "player": "Isaac Guerendo",
+      "pos": "RB",
+      "status": "Out",
+      "type": "Pectoral",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Deebo Samuel Sr.",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Mike Evans",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Achilles",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Upton Stout",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Deommodore Lenoir",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Knee - MCL",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Siran Neal",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Dominick Puni",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "De'Zhaun Stribling",
+      "pos": "WR",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "return": "2027-01-03",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 43.1,
+   "sigma": 13.6,
+   "p_home_win": 0.527,
+   "market_total": 47.5,
+   "kalshi_total": 47.4,
+   "book_provider": "Draft Kings",
+   "book_details": "SF -3",
+   "wx": "outdoor, 46\u00b0F, wind 5 mph, dry",
+   "notes": [
+    "weather adj -1.2 pts"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401873154",
+   "start": "2026-12-28T01:20Z",
+   "name": "Jacksonville Jaguars at Dallas Cowboys",
+   "home": {
+    "abbr": "DAL",
+    "name": "Dallas Cowboys",
+    "score": 0.0,
+    "record": "5-9",
+    "exp_pts": 23.0,
+    "inj_adj": 0.45,
+    "injuries": [
+     {
+      "player": "Camden Brown",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Collarbone",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Shavon Revel Jr.",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Finger",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Cobie Durant",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Otito Ogbonnia",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Tyler Goodson",
+      "pos": "RB",
+      "status": "Injured Reserve",
+      "type": "Knee - ACL + MCL",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Brevyn Spann-Ford",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "DaRon Bland",
+      "pos": "CB",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "return": "2027-02-15",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jake Ferguson",
+      "pos": "TE",
+      "status": "Injured Reserve",
+      "type": "Knee - MCL",
+      "return": "2027-02-15",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "JAX",
+    "name": "Jacksonville Jaguars",
+    "score": 0.0,
+    "record": "10-4",
+    "exp_pts": 24.0,
+    "inj_adj": 1.33,
+    "injuries": [
+     {
+      "player": "Quinn Ewers",
+      "pos": "QB",
+      "status": "Questionable",
+      "type": "Hip",
+      "return": "2026-12-27",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 1.57
+     },
+     {
+      "player": "Travis Hunter",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Thumb",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Bhayshul Tuten",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "LeQuint Allen Jr.",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Antonio Johnson",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jalen McLeod",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Daniel Faalele",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Chris Rodriguez Jr.",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 47.0,
+   "sigma": 13.6,
+   "p_home_win": 0.472,
+   "market_total": 55.5,
+   "kalshi_total": null,
+   "book_provider": "Draft Kings",
+   "book_details": "JAX -3.5",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -21.7,
+    "pts": -8.5
+   }
+  },
+  {
+   "id": "401873155",
+   "start": "2026-12-29T01:15Z",
+   "name": "New York Giants at Detroit Lions",
+   "home": {
+    "abbr": "DET",
+    "name": "Detroit Lions",
+    "score": 0.0,
+    "record": "11-3",
+    "exp_pts": 24.6,
+    "inj_adj": 0.98,
+    "injuries": [
+     {
+      "player": "Blake Miller",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-16",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Giovanni Manu",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-28",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Amon-Ra St. Brown",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Ribs",
+      "return": "2026-12-28",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Isiah Pacheco",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-28",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Devin Cochran",
+      "pos": "OT",
+      "status": "Questionable",
+      "type": "Knee - Meniscus",
+      "return": "2026-12-28",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.17
+     },
+     {
+      "player": "Tyler Lacy",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-28",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Christian Izien",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Quadriceps",
+      "return": "2026-12-28",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Ennis Rakestraw Jr.",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "NYG",
+    "name": "New York Giants",
+    "score": 0.0,
+    "record": "8-5-1",
+    "exp_pts": 20.6,
+    "inj_adj": 0.59,
+    "injuries": [
+     {
+      "player": "Darnell Mooney",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-28",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Chris Manhertz",
+      "pos": "TE",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-28",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Paulson Adebo",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-28",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Deonte Banks",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-28",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Kayvon Thibodeaux",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Jaw",
+      "return": "2026-12-28",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jon Runyan",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-28",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Francis Mauigoa",
+      "pos": "OT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Korie Black",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 45.1,
+   "sigma": 13.6,
+   "p_home_win": 0.616,
+   "market_total": 50.5,
+   "kalshi_total": 50.4,
+   "book_provider": "Draft Kings",
+   "book_details": "DET -6",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -14.1,
+    "pts": -5.4
+   }
+  },
+  {
+   "id": "401873156",
+   "start": "2027-01-01T01:15Z",
+   "name": "Baltimore Ravens at Cincinnati Bengals",
+   "home": {
+    "abbr": "CIN",
+    "name": "Cincinnati Bengals",
+    "score": 0.0,
+    "record": "9-5",
+    "exp_pts": 24.8,
+    "inj_adj": 1.08,
+    "injuries": [
+     {
+      "player": "Cedric Johnson",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Shoulder",
+      "return": "2026-12-31",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Kyle Dugger",
+      "pos": "S",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Swayze Bozeman",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Neck",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Colbie Young",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Ribs",
+      "return": "2026-12-26",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Chase Brown",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-26",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Jonathan Allen",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Personal",
+      "return": "2026-12-26",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Boye Mafe",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Joe Burrow",
+      "pos": "QB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "BAL",
+    "name": "Baltimore Ravens",
+    "score": 0.0,
+    "record": "4-9-1",
+    "exp_pts": 20.5,
+    "inj_adj": 0.94,
+    "injuries": [
+     {
+      "player": "Nate Wiggins",
+      "pos": "CB",
+      "status": "Doubtful",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.52
+     },
+     {
+      "player": "Mike Green",
+      "pos": "LB",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2026-12-31",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Marlon Humphrey",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Keyon Martin",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Rashod Bateman",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Personal",
+      "return": "2027-02-15",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.2
+     },
+     {
+      "player": "Kyle Hamilton",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Keondre Jackson",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Foot",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Josh Cuevas",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 45.3,
+   "sigma": 13.6,
+   "p_home_win": 0.627,
+   "market_total": 50.5,
+   "kalshi_total": 50.5,
+   "book_provider": "Draft Kings",
+   "book_details": "CIN -7",
+   "wx": "outdoor, 41\u00b0F, wind 2 mph, dry",
+   "notes": [
+    "weather adj -0.5 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -14.9,
+    "pts": -5.2
+   }
+  },
+  {
+   "id": "401873160",
+   "start": "2027-01-02T21:30Z",
+   "name": "Washington Commanders at Jacksonville Jaguars",
+   "home": {
+    "abbr": "JAX",
+    "name": "Jacksonville Jaguars",
+    "score": 0.0,
+    "record": "10-4",
+    "exp_pts": 23.1,
+    "inj_adj": 1.33,
+    "injuries": [
+     {
+      "player": "Quinn Ewers",
+      "pos": "QB",
+      "status": "Questionable",
+      "type": "Hip",
+      "return": "2026-12-27",
+      "value_pts": 4.5,
+      "basis": "position QB",
+      "impact_pts": 1.57
+     },
+     {
+      "player": "Travis Hunter",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Thumb",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Bhayshul Tuten",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "LeQuint Allen Jr.",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Antonio Johnson",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Shoulder",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Jalen McLeod",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Daniel Faalele",
+      "pos": "G",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Chris Rodriguez Jr.",
+      "pos": "RB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "WAS",
+    "name": "Washington Commanders",
+    "score": 0.0,
+    "record": "6-7-1",
+    "exp_pts": 18.1,
+    "inj_adj": 1.02,
+    "injuries": [
+     {
+      "player": "Treylon Burks",
+      "pos": "WR",
+      "status": "Out",
+      "type": "Quadriceps",
+      "return": "2027-01-02",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.8
+     },
+     {
+      "player": "Charles Omenihu",
+      "pos": "DE",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2027-01-02",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.7
+     },
+     {
+      "player": "Quan Martin",
+      "pos": "S",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2027-01-02",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.4
+     },
+     {
+      "player": "Frankie Luvu",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Ankle",
+      "return": "2026-12-26",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Amik Robertson",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Deatrich Wise Jr.",
+      "pos": "DE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jordan Magee",
+      "pos": "LB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Sam Cosmi",
+      "pos": "G",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.15,
+      "basis": "position G",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.2,
+   "sigma": 13.6,
+   "p_home_win": 0.644,
+   "market_total": 46.5,
+   "kalshi_total": null,
+   "book_provider": "Draft Kings",
+   "book_details": "JAX -7.5",
+   "wx": "outdoor, 60\u00b0F, wind 5 mph, dry",
+   "notes": [
+    "weather adj -1.1 pts"
+   ],
+   "edge": {
+    "side": "under",
+    "diff_pp": -15.2,
+    "pts": -5.3
+   }
+  },
+  {
+   "id": "401873158",
+   "start": "2027-01-03T01:00Z",
+   "name": "Kansas City Chiefs at Los Angeles Chargers",
+   "home": {
+    "abbr": "LAC",
+    "name": "Los Angeles Chargers",
+    "score": 0.0,
+    "record": "2-12",
+    "exp_pts": 19.4,
+    "inj_adj": 0.65,
+    "injuries": [
+     {
+      "player": "Isaiah World",
+      "pos": "OT",
+      "status": "Out",
+      "type": "Knee - ACL",
+      "return": "2026-12-27",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.5
+     },
+     {
+      "player": "Tre' Harris",
+      "pos": "WR",
+      "status": "Questionable",
+      "type": "Back",
+      "return": "2026-12-27",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.28
+     },
+     {
+      "player": "Kimani Vidal",
+      "pos": "RB",
+      "status": "Questionable",
+      "type": "Knee - MCL",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position RB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Daiyan Henley",
+      "pos": "LB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position LB",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "RJ Mickens",
+      "pos": "S",
+      "status": "Questionable",
+      "type": "Shin",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position S",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "David Njoku",
+      "pos": "TE",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position TE",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Donte Jackson",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Kyu Blu Kelly",
+      "pos": "CB",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "away": {
+    "abbr": "KC",
+    "name": "Kansas City Chiefs",
+    "score": 0.0,
+    "record": "9-5",
+    "exp_pts": 22.5,
+    "inj_adj": 0.52,
+    "injuries": [
+     {
+      "player": "Felix Anudike-Uzomah",
+      "pos": "DE",
+      "status": "Doubtful",
+      "type": "Elbow",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position DE",
+      "impact_pts": 0.52
+     },
+     {
+      "player": "L'Jarius Sneed",
+      "pos": "CB",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.7,
+      "basis": "position CB",
+      "impact_pts": 0.24
+     },
+     {
+      "player": "Creed Humphrey",
+      "pos": "C",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position C",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Omarr Norman-Lott",
+      "pos": "DT",
+      "status": "Questionable",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Bryson Eason",
+      "pos": "DT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.4,
+      "basis": "position DT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Jaylon Moore",
+      "pos": "OT",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.5,
+      "basis": "position OT",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Justin Tucker",
+      "pos": "PK",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.3,
+      "basis": "position PK",
+      "impact_pts": 0.0
+     },
+     {
+      "player": "Cyrus Allen",
+      "pos": "WR",
+      "status": "Active",
+      "type": "",
+      "return": "",
+      "value_pts": 0.8,
+      "basis": "position WR",
+      "impact_pts": 0.0
+     }
+    ]
+   },
+   "model_total": 41.9,
+   "sigma": 13.6,
+   "p_home_win": 0.41,
+   "market_total": 45.5,
+   "kalshi_total": null,
+   "book_provider": "Draft Kings",
+   "book_details": "KC -7.5",
+   "wx": "dome / roof closed",
+   "notes": [
+    "weather adj -0.9 pts"
+   ],
+   "edge": null
+  }
+ ],
+ "model": {
+  "sigma": 13.56,
+  "margin_sigma": 13.45,
+  "hca": 1.8,
+  "edge_pts": 4.5
+ }
+}
