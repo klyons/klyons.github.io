@@ -441,6 +441,79 @@
   "mae_pct": 20.5,
   "window": "2021-01..2025-10 anchors, +12m realized"
  },
+ "decomposition": [
+  {
+   "step": "Today's price",
+   "price": 88.38,
+   "change": 0.0
+  },
+  {
+   "step": "Supply vs demand balance",
+   "price": 86.2,
+   "change": -2.2
+  },
+  {
+   "step": "Spare capacity held back by producers",
+   "price": 84.8,
+   "change": -1.4
+  },
+  {
+   "step": "Tanker traffic right now",
+   "price": 82.5,
+   "change": -2.3
+  },
+  {
+   "step": "Chance of a big shock in the next year",
+   "price": 83.2,
+   "change": 0.7
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Hurricane shuts US Gulf oil fields",
+   "what": "All Gulf production stops, about 1.9 million barrels a day (2% of world supply), for a few weeks. Spare capacity elsewhere could replace it on paper, but not in the first days, so the price jumps first and eases as replacement oil arrives.",
+   "loss_mbbl_d": 1.9,
+   "loss_pct_world": 2,
+   "duration": "a few weeks",
+   "model_weight": "not in the model \u2014 shown for scale",
+   "price_low": 96.0,
+   "price_mid": 99.0,
+   "price_high": 103.0
+  },
+  {
+   "name": "Big refinery outages",
+   "what": "Refineries that turn crude into petrol and diesel go offline, about 1 million barrels a day of capacity. This mainly raises fuel prices; crude itself can even soften because refineries buy less of it, so treat this as an upper guide.",
+   "loss_mbbl_d": 1.0,
+   "loss_pct_world": 1,
+   "duration": "weeks to months",
+   "model_weight": "not in the model \u2014 shown for scale",
+   "price_low": 88.0,
+   "price_mid": 88.0,
+   "price_high": 88.0
+  },
+  {
+   "name": "Iran closes the Strait of Hormuz",
+   "what": "About 20 million barrels a day normally pass through. Pipelines bypass roughly a third, so about 13 million barrels a day (15% of world supply) are stuck.",
+   "loss_mbbl_d": 13.0,
+   "loss_pct_world": 15,
+   "duration": "as long as it stays closed",
+   "model_weight": "about 2 in 100 years in the model (8% shock chance split over 5 routes)",
+   "price_low": 183.0,
+   "price_mid": 219.0,
+   "price_high": 296.0
+  },
+  {
+   "name": "Strait of Malacca blocked",
+   "what": "About 23 million barrels a day pass through, but most ships can reroute around Indonesia, adding days. Net loss about 3.5 million barrels a day (4% of world supply).",
+   "loss_mbbl_d": 3.4,
+   "loss_pct_world": 4,
+   "duration": "as long as it stays blocked",
+   "model_weight": "about 2 in 100 years in the model",
+   "price_low": 97.0,
+   "price_mid": 100.0,
+   "price_high": 105.0
+  }
+ ],
  "gaps": [
   "No inventory series (EIA key pending; buffer is a prior, not data)",
   "AIS presence != barrels; snapshot counts capped per hub",

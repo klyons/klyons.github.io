@@ -50,7 +50,7 @@ WORLD = OIL["world_prod"]          # Mbbl/d
 SPARE = OIL.get("spare") or 3.5    # Mbbl/d
 CHOKE = SUPPLY["chokepoints"]
 
-def simulate(p0, months=12, paths=4000, ais_idx=1.0, allow_shock=True):
+def simulate(p0, months=12, paths=4000, ais_idx=1.0, allow_shock=True, use_spare=True):
     """Return sorted terminal prices + monthly percentile fan."""
     fan = [[] for _ in range(months + 1)]
     term, term_noshock = [], []
@@ -62,7 +62,7 @@ def simulate(p0, months=12, paths=4000, ais_idx=1.0, allow_shock=True):
         # AIS flow: more tankers moving = looser prompt supply (weak, capped)
         gap += max(-0.5, min(0.5, (1.0 - ais_idx) * 2.0))
         # spare capacity deployed against deficits
-        eff_gap = gap - min(SPARE * random.uniform(0.3, 0.8), max(gap, 0))
+        eff_gap = gap - (min(SPARE * random.uniform(0.3, 0.8), max(gap, 0)) if use_spare else 0)
         drift_total = (eff_gap / WORLD) / elas * 0.55   # inventory dampening 0.55
         shock_jump, shock_month = 0.0, None
         if allow_shock and random.random() < 0.08:
@@ -108,12 +108,89 @@ def calibration(monthly):
                      "err_pct": round(100 * (pct(t, .5) / realized - 1), 1)})
     if not rows:
         return {"n": 0}
-    return {"n": len(rows),
+    by_year = {}
+    for r in rows:
+        by_year.setdefault(r["anchor"][:4], []).append(r)
+    folds = {y: {"n": len(v),
+                 "coverage50": round(100 * sum(r["in50"] for r in v) / len(v)),
+                 "coverage80": round(100 * sum(r["in80"] for r in v) / len(v))}
+             for y, v in sorted(by_year.items())}
+    return {"n": len(rows), "by_year": folds,
             "coverage50": round(100 * sum(r["in50"] for r in rows) / len(rows)),
             "coverage80": round(100 * sum(r["in80"] for r in rows) / len(rows)),
             "median_err_pct": round(statistics.median(r["err_pct"] for r in rows), 1),
             "mae_pct": round(statistics.mean(abs(r["err_pct"]) for r in rows), 1),
             "window": f"{rows[0]['anchor']}..{rows[-1]['anchor']} anchors, +12m realized"}
+
+
+def decomposition(current, ais_idx):
+    """Why the middle prediction is what it is: add one ingredient at a time.
+    Same seed each run so differences are the ingredient, not luck."""
+    steps = [
+        ("Today's price", None),
+        ("Supply vs demand balance", dict(ais_idx=1.0, allow_shock=False, use_spare=False)),
+        ("Spare capacity held back by producers", dict(ais_idx=1.0, allow_shock=False, use_spare=True)),
+        ("Tanker traffic right now", dict(ais_idx=ais_idx, allow_shock=False, use_spare=True)),
+        ("Chance of a big shock in the next year", dict(ais_idx=ais_idx, allow_shock=True, use_spare=True)),
+    ]
+    out, prev = [], current
+    for name, kw in steps:
+        if kw is None:
+            med = current
+        else:
+            random.seed(777)
+            sim = simulate(current, paths=4000, **kw)
+            med = round(sim["pct"](sim["term"], .5), 1)
+        out.append({"step": name, "price": med, "change": round(med - prev, 1)})
+        prev = med
+    return out
+
+def scenario_impact(current, loss_mbbl_d, paths=4000, spare_lo=0.3, spare_hi=0.8):
+    """Price while a disruption lasts, same maths as the model shocks:
+    net loss after spare capacity is partly used, divided by how little
+    demand budges (elasticity 0.05-0.15), dampened 0.7 as in simulate()."""
+    random.seed(4242)
+    prices = []
+    for _ in range(paths):
+        elas = random.uniform(0.05, 0.15)
+        net = loss_mbbl_d - min(SPARE * random.uniform(spare_lo, spare_hi), loss_mbbl_d)
+        prices.append(current * math.exp((net / WORLD) / elas * 0.7))
+    prices.sort()
+    pct = lambda q: round(prices[min(len(prices)-1, int(q*len(prices)))], 0)
+    return {"price_low": pct(.25), "price_mid": pct(.5), "price_high": pct(.75)}
+
+def scenarios(current):
+    """Named what-if cases. Sizes are stated assumptions, impacts computed
+    by scenario_impact(). MC weight = chance per year inside the model:
+    shocks are 8%/yr total, split evenly over the 5 chokepoints."""
+    hormuz = next(c for c in CHOKE if "Hormuz" in c["name"])
+    malacca = next(c for c in CHOKE if "Malacca" in c["name"])
+    cases = [
+        ("Hurricane shuts US Gulf oil fields",
+         "All Gulf production stops, about 1.9 million barrels a day (2% of world supply), for a few weeks. Spare capacity elsewhere could replace it on paper, but not in the first days, so the price jumps first and eases as replacement oil arrives.",
+         1.9, "a few weeks", "not in the model — shown for scale", (0.0, 0.3)),
+        ("Big refinery outages",
+         "Refineries that turn crude into petrol and diesel go offline, about 1 million barrels a day of capacity. "
+         "This mainly raises fuel prices; crude itself can even soften because refineries buy less of it, so treat this as an upper guide.",
+         1.0, "weeks to months", "not in the model — shown for scale", (0.3, 0.8)),
+        ("Iran closes the Strait of Hormuz",
+         "About 20 million barrels a day normally pass through. Pipelines bypass roughly a third, "
+         "so about 13 million barrels a day (15% of world supply) are stuck.",
+         hormuz["oil"] * hormuz["eff"], "as long as it stays closed",
+         "about 2 in 100 years in the model (8% shock chance split over 5 routes)", (0.3, 0.8)),
+        ("Strait of Malacca blocked",
+         "About 23 million barrels a day pass through, but most ships can reroute around Indonesia, "
+         "adding days. Net loss about 3.5 million barrels a day (4% of world supply).",
+         malacca["oil"] * malacca["eff"], "as long as it stays blocked",
+         "about 2 in 100 years in the model", (0.3, 0.8)),
+    ]
+    out = []
+    for name, desc, loss, duration, weight, spare in cases:
+        out.append({"name": name, "what": desc, "loss_mbbl_d": round(loss, 1),
+                    "loss_pct_world": round(100 * loss / WORLD),
+                    "duration": duration, "model_weight": weight,
+                    **scenario_impact(current, loss, spare_lo=spare[0], spare_hi=spare[1])})
+    return out
 
 def main():
     current, monthly = brent_monthly()
@@ -135,6 +212,8 @@ def main():
                    "ais_flow_index": round(ais_idx, 3), "ais_hubs": hubs,
                    "elasticity": "U[-0.15,-0.05]", "shock_prob_yr": 0.08},
         "calibration": calibration(monthly),
+        "decomposition": decomposition(current, ais_idx),
+        "scenarios": scenarios(current),
         "gaps": ["No inventory series (EIA key pending; buffer is a prior, not data)",
                  "AIS presence != barrels; snapshot counts capped per hub",
                  "Balance gap is a prior distribution, not measured S/D"],

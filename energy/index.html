@@ -70,6 +70,10 @@ before spare capacity, strategic stocks or rerouting respond.</div></div>
 <div class="legend" id="om-note" style="margin-bottom:6px">Loading…</div>
 <canvas id="om-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
 <div class="out" id="om-out"></div>
+<div class="explain"><div><h4>Why the model says about $82–83</h4><div id="om-why"></div>
+<p>Each step adds one ingredient. The balance of supply and demand pulls the price down a little, spare capacity pulls it down more, busy tanker traffic suggests oil is moving freely, and the small chance of a big shock pushes it back up.</p></div>
+<div><h4>What could move the price a lot?</h4><p>These are what-if cases, not predictions. The price shown is roughly where oil could go <b>while the disruption lasts</b>, using the same maths as the model. Big losses move the price far more than the size of the loss, because people cannot quickly use much less oil.</p></div></div>
+<div class="out" id="om-scen"></div>
 <div class="explain">
 <div><h4>What this model does</h4>
 <p>It makes a <b>prediction</b> for the oil price (Brent crude) over the next 12 months. It does not predict one exact price. It predicts a <b>range</b>, because the future is uncertain.</p>
@@ -390,6 +394,10 @@ fetch('/monitors/data/oil_model.json').then(r=>r.json()).then(M=>{
   `Out of ${cal.n} past predictions, the real price landed inside the wider range ${cal.coverage80}% of the time `+
   `(we aim for about 80%), and inside the likely range ${cal.coverage50}% of the time (we aim for about 50%). `+
   `The middle prediction was typically off by about ${cal.mae_pct}%.`;
+ if(M.decomposition)document.getElementById('om-why').innerHTML='<p>'+M.decomposition.map(d=>
+  d.change===0?`${d.step}: <b>$${d.price}</b>`:`${d.step}: <b>$${d.price}</b> (${d.change>0?'+':''}$${d.change})`).join('<br>')+'</p>';
+ if(M.scenarios)document.getElementById('om-scen').innerHTML=M.scenarios.map(sc=>
+  `<div class="card"><span>${sc.name}</span><b>$${sc.price_low}–$${sc.price_high}</b><span>middle $${sc.price_mid} · lasts ${sc.duration}<br>${sc.what}<br><i>Chance in model: ${sc.model_weight}.</i></span></div>`).join('');
  if(cal.by_year)document.getElementById('om-folds').textContent=
   Object.entries(cal.by_year).map(([y,f])=>`${y}: ${f.coverage80}% of ${f.n} inside the wider range`).join('; ')+'.';
 }).catch(e=>{document.getElementById('om-note').textContent='Model data unavailable.';console.error(e);});
