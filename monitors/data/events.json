@@ -1,0 +1,485 @@
+{
+ "generated": "2026-12-25T22:47:17.953279+00:00",
+ "events": [
+  {
+   "id": "us-strike-cuba",
+   "title": "U.S. military action against Cuba",
+   "region": "Caribbean",
+   "base": "Broader than invasion: strikes, blockade enforcement, or special operations all count in the market rules.",
+   "market": {
+    "question": "US strike on Cuba by December 31?",
+    "prob": 0.187,
+    "end": "2027-01-01",
+    "volume": 6469766,
+    "liquidity": 58142,
+    "token": "91347242536105459969213788769929618447748782724898414007495579710952664644740",
+    "url": "https://polymarket.com/event/us-strike-on-cuba-by"
+   },
+   "headline_count_7d": 100,
+   "headlines": [
+    {
+     "title": "U.S. Ramps Up Planning for Possible Strikes on Cuba - The New York Times",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOaXVJazVuTGx1SFhuVGdOVUt2Q0V4cEs5b1J5V0JXSFRWc1dpTWhmQVNSeU5odS1LRjRUNUZtUnJUVHVBd05jeDZxOFBDMWVWblhzdk5LUDRQMks2cDlRSjcxV2kyc0xId0dOaDZsNUl4dDRESWdmSDNXTTQtcmd0TQ?oc=5"
+    },
+    {
+     "title": "Trump Is Weighing Military Strikes in Cuba as Top Advisers Urge Caution - WSJ",
+     "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPUmltaURia1YwMGZxZVF3Zy1ITDRwM2FybWRGRk1iNjlZUUwtenZrazVMcllMUHpfZV9NeHR4eFlQMW9NYktqZmk2OTk5UjJ2eklqMTZ1OV9SSE5Dc09QZl9hQlB2dEI3d0JnWnk4TkRib1FEdWxiYjFWVFAyTy1VbHpwZlRfVjRKNElxWjZ4VFJKYlJXQ0JCWlppbGtmZERIUXQyMnl5d0pEYTY0cmhvdE9YeE9nMFdnOXgycndGeHpvZ0ROOEE?oc=5"
+    },
+    {
+     "title": "US holds military drills near Cuba as tensions grow - AFP.com",
+     "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBUSUlKZXd2R01mSjZxVUlHRlJRUE1ZUjdqU3c5dGh1eXpoZGJnV1h5em5wY2pSdm1nRXloWnpIUnAxYkp4Z1lyNVBqdk03M0Qxd0NHeTNsODF2UHBzSVBYZXc2Ujh1LWd3eXZVbDk5STFUZGxzWDQ3Y3NDaw?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.187
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "ethiopia-eritrea",
+   "title": "Ethiopia targets Eritrea",
+   "region": "Africa",
+   "base": "Ethiopia is landlocked and wants sea access; Eritrea holds the coast. Thin market \u2014 treat price cautiously.",
+   "market": {
+    "question": "Will Ethiopia target Eritrea by December 31, 2026?",
+    "prob": 0.095,
+    "end": "2027-01-01",
+    "volume": 711,
+    "liquidity": 510,
+    "token": "47700962256776769291029252889114299913482554506750011921536484392357205977319",
+    "url": "https://polymarket.com/event/ethiopia-targets-eritrea-by"
+   },
+   "headline_count_7d": 7,
+   "headlines": [
+    {
+     "title": "#Video_News :-PM Abiy tells #RSF to \u2018stay clear\u2019 of #Ethiopia as #Sudan border tensions escalate \n\nwatch - Facebook",
+     "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPUEQtVUpEV3lCbzFMZHN2QmN1aVBtY0l2TUVlWXBEdnVPUmFYSVlGOXVwWnNqUWx0NWloLVNpaThLX0JTRTNlRGJSbG82YnhhMTRnNzVHY0g4QUtIRkNSVjU4cHVZeF9kZTN2N01xOFhWelN1bHBkeHZLMEtPc0JjNW1GNXZzVzdHSjhtckQza2NyTUNFTERzX1IzRkdBTmxUN3F0UGo2VjR2SmdnT1FuNzR5dVFuYkI0cjFLRWhSUzFubUNPSTFzMGJtUGNRMlBPTEk4TU9MaExNT1RFMDZv?oc=5"
+    },
+    {
+     "title": "Tigray Should Not Be a Strategic Instrument in Eritrea\u2019s Quarrel With Ethiopia - Ethiopia Insight",
+     "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOY0wzNTE1SlJuNnNzMjcweGNoNG5TRk1UanVkMzhZeVZDSDVxMlp4czRIVFJBRmk2ZHZiYjhLTmtoR2IydTYtMDlyQ1ZfdFRYQWdaZmpfbWVXT0hwZnJINmdObUVfUVpUWDU0allfcC1wZnFENzlMZ2VPTGt5VjZqMW5BSG53eUVnN2gteGRsNEF6ZUdveEw2N3hHc3k5WFNWa3pkQVc5T2U5N1FsU09KbDhZUi1JbDY5SjZZcG1qTdIBxAFBVV95cUxOdGtrQTYtUkppTnZqUnhPTy14SGlNVi15OGdVeTVCM1E0Q01PYm9zNHp0LThOSGlvZlZzVEdmZVFQZHpfdlVWMnZXdGFFOGlqN0d3YjZBWW5pNTA3enBjbzJaT0JKLVdUYXBXT09vblN6Q01FS1VhajJVWURqZEVGV3lEUkRpQU5Rdm0zZ0dFSHJqdU0xU0RfMjRfdGpVYkM5a1lROU9iR0swOVh4aF9mQzZ6RHBfMTRQSWVvTTN5ZnBGOWVy?oc=5"
+    },
+    {
+     "title": "The War No One in Eritrea Believes Will Happen: \u201cIt\u2019s Just Bluster\u201d - Blankspot",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNVnZzUGx3NkVmVGdUOVh4T1RCb2Y5aUZpbUFQWFlVaXBmMVJaRnNabU5DWWFlbXhxUTBiSk9hMm8xWGVQcVRORURzaTJTaWVUQUg4UXJfVjBndVVKaGFFeG94YWE1c1pleFZ4T0RRXzd6Y1c4bnB6aXZaU1pxT19neVo0VFctOXVhaEVXTVpR?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.095
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "us-invade-cuba",
+   "title": "U.S. invades Cuba",
+   "region": "Caribbean",
+   "base": "No U.S. invasion of Cuba since 1898; 1961 Bay of Pigs was a proxy landing. Rhetoric is not a base rate.",
+   "market": {
+    "question": "Will the U.S. invade Cuba in 2026?",
+    "prob": 0.0445,
+    "end": "2027-01-01",
+    "volume": 5098693,
+    "liquidity": 117923,
+    "token": "1291454874125024564913411658636854434792972068510027777552181749936579562639",
+    "url": "https://polymarket.com/event/will-the-us-invade-cuba-in-2026"
+   },
+   "headline_count_7d": 91,
+   "headlines": [
+    {
+     "title": "U.S. Ramps Up Planning for Possible Strikes on Cuba - The New York Times",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOaXVJazVuTGx1SFhuVGdOVUt2Q0V4cEs5b1J5V0JXSFRWc1dpTWhmQVNSeU5odS1LRjRUNUZtUnJUVHVBd05jeDZxOFBDMWVWblhzdk5LUDRQMks2cDlRSjcxV2kyc0xId0dOaDZsNUl4dDRESWdmSDNXTTQtcmd0TQ?oc=5"
+    },
+    {
+     "title": "As Trump administration rhetoric against Cuba rises, how likely is the U.S. to invade? - PBS",
+     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNVjdlX0twN3Nla2ExOTNDZVRlT3EwZTBiLXd2ZHhMRmVTS05CWTdvbE0wY0gwZk12aV81VUNVdXRiTUxwcmVCYThocHdVRFZpWHBhLWhaMll6bU5XaEZ0bUdNdTdLXzJzSVh0MFViS0E4bnBYVjVsR1NfSzFkYzM3LXYzaUQwTk5HUHJBZllzMW44OXN3VEZIZjZwbGQzc0xrMjhha25HLTZmanhrTU9qN1F2WnVCOUdSanpNVEdB?oc=5"
+    },
+    {
+     "title": "Is Trump planning to invade Cuba? What we know - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxONWJ1a19Kb2JkdElCX3FzZDNwUDFrZEFXMWJDd05vOXFmX3pEaUV4S0JaeENtcmFVdDlNQ1g2YWJGY3ppYVFRck00V0xfUXF2ZDNTRWthMm40LVdsblpBLXBvSGw5QTRwRTIzZ0xlN2lTU0V0WDFRLXVWbjhQcl9iQ3F1eVVpdTVjd3JQbkUwUGTSAZYBQVVfeXFMTWYzYjNjZ0MzNnRXOXYwQzF4RUtRZGxwR1pOQmY0cnJCcjJNdWhvdm10SWdLaHFxMFN5RU03RE9HbWVkSU41a0d6RXVSZUwxQXdsYWt6djhxeXZKMmNBMS1KZXVoVk5UQ2U3bXRSSGVnT3F2dXR1S1hmYmlGUlQ5dUZReU50SXhvakU4c0cybF9nM2JPNVZ3?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0445
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "us-invade-latam",
+   "title": "U.S. invades a Latin American country",
+   "region": "Latin America",
+   "base": "U.S. ground interventions in the hemisphere: Panama 1989, Grenada 1983. Rare, not impossible.",
+   "market": {
+    "question": "Will the U.S. invade a Latin American country in 2026?",
+    "prob": 0.0425,
+    "end": "2027-01-01",
+    "volume": 350869,
+    "liquidity": 76717,
+    "token": "27590482027597936032656851942296857212081813390908159168147454396674204768125",
+    "url": "https://polymarket.com/event/will-the-us-invade-a-latin-american-country-in-2026"
+   },
+   "headline_count_7d": 30,
+   "headlines": [
+    {
+     "title": "Cuba warns against US invasion: Will Trump topple its communist government? - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNLXUtQWphTjAzR1ZWNm5kZlJTMU5VdHc2WFZLR0l4bC1OMXVKS0VQVXRLdXNDdHIwcVVIN0JQbktWOHg1OUVqckNPVDhQdncya2pOOEFtTVZPcnRMN3VfX3RiZGwxN09KV1dPYlZvOEVTYmU1S3ZIUlRKQ3QtVkVzUWwySE80U1ZXU1ZIVmhrZjRxLTFseUE0MHkyejcwbDBMX2JvS3ZFaXhoNXQ5SXB6TldxNTktUdIBuwFBVV95cUxQbzBFNDY4NFItNm5heFNnNmxjSkNWczB0b1VJR3JRTUh3NWtzejVJTTBHeVcwVkRrdGtaNEpyU1dFNEhlWnozS1o1QXpWbXJZXzdFeEJocE5UeU1rT2x5aThreTNjVnBLWkpBaFNQMjliWnQwSVViSFN1U0I4cklWbmx3dTRXNUU1TVZGOGFRZG9NeS1xYjZIOE5KZ05oeHdMT0JnLTQ4TnJ4aGtLb3I3V2xkcVZYUllSaGlz?oc=5"
+    },
+    {
+     "title": "As Trump administration rhetoric against Cuba rises, how likely is the U.S. to invade? - PBS",
+     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNVjdlX0twN3Nla2ExOTNDZVRlT3EwZTBiLXd2ZHhMRmVTS05CWTdvbE0wY0gwZk12aV81VUNVdXRiTUxwcmVCYThocHdVRFZpWHBhLWhaMll6bU5XaEZ0bUdNdTdLXzJzSVh0MFViS0E4bnBYVjVsR1NfSzFkYzM3LXYzaUQwTk5HUHJBZllzMW44OXN3VEZIZjZwbGQzc0xrMjhha25HLTZmanhrTU9qN1F2WnVCOUdSanpNVEdB?oc=5"
+    },
+    {
+     "title": "As Trump considers military intervention, the rocky US-Cuba relationship comes into focus - CNN",
+     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOc21SQWNPT0xIaEJSYS1kMEJmZDZsQnpmcDNkaG4xa0NkT0JkeXZzSGxCNV9IbDd1WjVUTDYxRFpJdUs1UGEzWlpQYkRJZ2c2SkxuNE95OE1lWnB5Y0E4Z3llaTZSanNkc19SZ3lKV2hsdllaR3JSNDk1QlF0OWo0NGg0T2NCRzc1amVLanpBekNsTjgzeF82Nw?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0425
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "eritrea-ethiopia",
+   "title": "Eritrea invades Ethiopia",
+   "region": "Africa",
+   "base": "1998-2000 war killed ~100k; 2018 peace, then Tigray war with Eritrean forces inside Ethiopia. Tensions rebuilt since.",
+   "market": {
+    "question": "Eritrea invades Ethiopia by December 31?",
+    "prob": 0.02,
+    "end": "2027-01-01",
+    "volume": 67841,
+    "liquidity": 11728,
+    "token": "14814631491325795371992981802651173954317651848807454867402624396996426557418",
+    "url": "https://polymarket.com/event/eritrea-invades-ethiopia-byptptpt"
+   },
+   "headline_count_7d": 7,
+   "headlines": [
+    {
+     "title": "Ethiopia\u2013Eritrea: Why is Asmara preparing for a war Abiy says he does not want? - The Africa Report",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTWFQUlFfak0xTmdOZkgzNlZLMm5BaFdBLWFHTVRZbEtKOUxONWFZbUhpamlXVllkZm1aMHV4enJWcjlYczlaRF9HTl9vSFFDcDkyR3BZbGQzWUpuanpuUEtrTG1HS2Jyb0Z6SjZ3d3lUd1NEdmZKSlBXUno0SHI2eUNzdnNoTU1QVzlzaDJtMk52ejdqd1VBN0gxVUFsYjIyM2xjd3lTMnNkb2QxYkc5dVg1MVQwWE5T?oc=5"
+    },
+    {
+     "title": "Abiy Ahmed : When Dehumanizing Narratives Become Instruments of War - Centre tricontinental",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE93dmk3MlpBZUxkb3lSNzBld3lwemowZEY2SE5KM24teTQxRzU4LV8yc1VpYlM1cUlZTTJNdmxuWldqZzNqeFRscFJ5MzV3V0Vma2MtYzNrRGM?oc=5"
+    },
+    {
+     "title": "The War No One in Eritrea Believes Will Happen: \u201cIt\u2019s Just Bluster\u201d - Blankspot",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNVnZzUGx3NkVmVGdUOVh4T1RCb2Y5aUZpbUFQWFlVaXBmMVJaRnNabU5DWWFlbXhxUTBiSk9hMm8xWGVQcVRORURzaTJTaWVUQUg4UXJfVjBndVVKaGFFeG94YWE1c1pleFZ4T0RRXzd6Y1c4bnB6aXZaU1pxT19neVo0VFctOXVhaEVXTVpR?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.02
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "us-strike-mexico",
+   "title": "U.S. strike on Mexico",
+   "region": "Latin America",
+   "base": "Cross-border strikes on cartels have been proposed politically; none have occurred.",
+   "market": {
+    "question": "US strike on Mexico by December 31?",
+    "prob": 0.0085,
+    "end": "2027-01-01",
+    "volume": 797057,
+    "liquidity": 19687,
+    "token": "112288566808772191752176657553224517134449016925515982914334631049531197841047",
+    "url": "https://polymarket.com/event/us-strike-on-mexico-by"
+   },
+   "headline_count_7d": 4,
+   "headlines": [
+    {
+     "title": "US military kills two people in strike on alleged drug boat in Caribbean - The Guardian",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPM0Q4SDdzV0pHRWowQXJSUmc0ald2aVo3WlZ2bldRZmxJNnVmbVNBZEtDS2dxX3Z5YURrOHI2WHVKSlZ0VDdJUUZ5S1l0X3ZkeE5Hb09EWGFrUHZ1YWpBd1Vjc3lhX3g2Q0MyU1luNlRZOWxmQXpuWU0yYUhGRmVCTnVGb05BS3NlckZjQUhLQTVUdmFMaGs1TWh5bw?oc=5"
+    },
+    {
+     "title": "US strike on alleged drug boat kills four people in Caribbean - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPSnNpSlFzTC1xUHZyNjRXYVg0WUJaMHI3WV93LTF4REEzai1vTGxRM2NQRk9Ja3VabDJfMWxvTU0wSnlQODZnTXZPNHJfYVpUbk1nemo4YkZxMEEwdUxIaXNVNVFaenZhN0tpNFJjWmFILXNYRTNsZUFIOWZKV3BfUnJZWkhOX0JMWWRCRG8zRDk5Wko2NlJmU2xwazdMUdIBowFBVV95cUxNN25qb3Y0cWhrVlI0MmdlZWJHaXl6UElvMEpaSnFOUXBJOUMxTVJqQUI2YURzSTFESVM3RDNfNzJVakNhZDlZYTlCcXphX1piWU42dDFYOWlwZmVTdkFWNG9FY3h3NVY4bkVvRWtmMmVwYlNoaWhEMlQzNVkwRkNGSTlxQlBiNVNNd0U2V3NRQklCN2FEcGtoZG52YmlZSlNDQklJ?oc=5"
+    },
+    {
+     "title": "US military assists Ecuador in 1st land operation against cartels: Source - ABC News - Breaking News, Latest News and Videos",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPS0FEVERUTVcwVFd4NUNKX2dRRzNzQXhfQUlNX2JDRW9zeWsyeU93ZVl5XzJ1a3BJbUtZQ1N2SjVPLTVlN0pfZUw4OFVWRWptM2VuNVYtSV9wbm5ELW5hdEtZdWNDclZwLTFFSmlLeUNrY3RnVk9KdkJfNFdkbmxZS0lMVXdpZWVROE9ob3VQY0E2UDJyVjhoekRlN3ljWHVseVNCNklFLUlVYm_SAbABQVVfeXFMUEVoWXJOeGhaM1FGMWZfUFRyOXRYVnJBTUFWV3FBT1U0YTVDdF9iR3g0NGhxWjVLOHhBTVhqYUNWemVNSms2U3ItX21fUVJKZUg4S2U5SVBSMzg3TGVLa0RwY3lqWUR2WjdZSUVELXJETElPNmctMkVva3hWTURMa3QzU1ZIcGx1dU5tWDlRT3Z2bjVVMUJmNzVnSFA1c1BQNHVCUGUzLUxCUnV1azI4Rzg?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0085
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "sudan-ceasefire",
+   "title": "Sudan civil war ceasefire",
+   "region": "Africa",
+   "base": "War since April 2023 between army and RSF; multiple ceasefires announced and broken. Low ceasefire probability = war continues.",
+   "market": {
+    "question": "Sudan civil war ceasefire by December 31, 2026?",
+    "prob": 0.0055,
+    "end": "2027-01-01",
+    "volume": 113558,
+    "liquidity": 16984,
+    "token": "35267836330639620380791405283862384258570141844469135659890650302203293054066",
+    "url": "https://polymarket.com/event/sudan-civil-war-ceasefire-by"
+   },
+   "headline_count_7d": 48,
+   "headlines": [
+    {
+     "title": "Sudan truce is meaningless unless Rubio pressures friends fueling it - Responsible Statecraft",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1UMkRjeGlZRzd1aHRqWVJUYzNSOE1ISmRmd3drX1NHcG9NX281alZVY09lVW1fMGFfcFluTnhqTkU3N0FpdmEySHFleWtMSFdZSy1BRDdnZ05LaXNXR2x6ajVNR2Q?oc=5"
+    },
+    {
+     "title": "The Outer War: How Sudan\u2019s Conflict Became a Regional System - Geopolitical Monitor",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQUR5RGJCZGs1NDByWlJGSEoyZVIzWGt6RlFZdndPMGV0QWRBVTJ3OTlCYndWd3piSHpZcHZ0RWNDZnd2ZFlGUDloTjFUS3U4anRZa1dIUjJ2aGV5aF9adEdES0pyeHA5U05pRHI0NVJxRWNBU3h2ak9qQlMycGc0Q2E2cnFmdmV5ZndnTlJ1aVFVM0h1anNRLXAzRQ?oc=5"
+    },
+    {
+     "title": "Washington Says Sudan Is the World\u2019s Worst Crisis - Foreign Policy in Focus",
+     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5scnFWaU9pYXBoTWh4TVRlaThPZTBPVm43dVptdklyMGprclV5SFUwTUVlcG11RVlMMlJYRjdwelFWYzhKRGJqSWY0YkkwS0dLZVBVekIxRU9LNEJjWmRRNnVqbmZQam9xNGkyT1NtMXBZeWtC?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0055
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "us-panama-canal",
+   "title": "U.S. takes the Panama Canal",
+   "region": "Latin America",
+   "base": "Canal handed to Panama in 1999 under treaty. Rhetoric about retaking it is new; action would be a treaty rupture.",
+   "market": {
+    "question": "US takes Panama Canal before 2027?",
+    "prob": 0.0045,
+    "end": "2027-01-01",
+    "volume": 203759,
+    "liquidity": 55105,
+    "token": "69008261707147190224085600022014883080394632469747216729293676850312272918310",
+    "url": "https://polymarket.com/event/us-takes-panama-canal-before-2027"
+   },
+   "headline_count_7d": 14,
+   "headlines": [
+    {
+     "title": "How was the Panama Canal built\u2014and who owns it? - Britannica",
+     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEdzazQzUEMxLTdSV0VjX2kySk1RT0k2eml3c2VnclJ4SUhPdDFaX1pQZHhVQjAxQUN2ZUNKUHB2NjhTUnluamlQVzRrS3ZMRkY5d3NrTjBJREZkbC1WRHFqMkYteWFVQjR1ZHkxQWV4TDdSa09uWEc0ZUVlM0xiRW5oM2xCYlZtMTVPN3VLWGE?oc=5"
+    },
+    {
+     "title": "US strips Chinese community leaders in Panama and Jamaica of visas over alleged party ties - South China Morning Post",
+     "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNOU43LTdGUjB2RkhNS3lfa0FwTExxQUdmVmZ1YlFldUJWckxVaHo4ZjMxVmZZNEFibmtpQk9fcUhvS2Y1dS1NZXZiV1RFVFFEbldJZU5Eb25nVGFrdzAzbFFMcVpKemw5aHNuZ0ZLWkE4a2pJdENubzU2eE5SbFlxaEZtY2ljMGxscTVITmJGSkVCczNOQVRMNjRmSnJKLWhFRHV2cTBmdkVLc1NTZ1J2bGEzU0MtUmdmdFZjYnNLMDU0ajZTa1A3MnU4Wk9UTzd2Y2xj0gHTAUFVX3lxTE9NdVFra0lfbERNRWJXMUtGc183TjNja0I5T1NfcG1zczV3QlZaTEJSaTZCRzdzWG1QLVlOdHFXY092TDIybWR2clZNSlZLUHl5SnNuNUV0RnQ2MWt0RmFnZ2h4el93QUFZb0lzODBTTWxLeFh0NG1sbUFNa0dWaXFMQVVreGtoU1JpNnhWbEduSFdrQ2JyZ1pucmx5amFINkZsT0JSTEk4N09HVE5YWmN1OGxqdVVFWVFSc3c0cnpHWHFxY3BjeDgzVXMzdm9ENGVhQW8?oc=5"
+    },
+    {
+     "title": "US forces conduct military exercises near Cuba as pressure mounts on Havana - France 24",
+     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQeDZmV2lWMTgyazY5Y3hyYkEwQ3Vrb1ZiajJWdmZ4M2lxQ0VrR3NUcktSZ19nR19HLWU1TE5nSENRa052bDZBWFZSSHRVWXRYYVNWOU5NTzZjdTEzaVM4U2JaYjJvWXVfUERVSm5ZRlhISjMzNC1ZQUVYdVQ0NjJ5VEpoZDJlMk5YNjEwajlHWFVSWks0cGhvTURENUNBYzZyQ0FIbDZOY3dnVjNURFViUFdicllKdzhWYU5sZFFR?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0045
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "china-taiwan",
+   "title": "China invades Taiwan",
+   "region": "Asia",
+   "base": "No invasion since 1949 split; blockade/quarantine scenarios are usually judged more likely than full invasion.",
+   "market": {
+    "question": "Will China invade Taiwan by end of 2026?",
+    "prob": 0.0025,
+    "end": "2027-01-01",
+    "volume": 50096522,
+    "liquidity": 378321,
+    "token": "94559586571241563470235664821564670251180951772614764383113614156422396181162",
+    "url": "https://polymarket.com/event/will-china-invade-taiwan-before-2027"
+   },
+   "headline_count_7d": 22,
+   "headlines": [
+    {
+     "title": "China has an anaconda strategy for unifying with Taiwan - The Economist",
+     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZG9XZUhlWjVielJWaDk0YVlBNzFRTFF5bzNKbzVTR3BRX3hJMDloTmlEVUxMUngzUFRjMEpQVkxFdGtpc2txUkkyeEtmbjdvRG1qd2toNlJsMkhfQVhILTlza3p3Ulh2Qk5IX0hrWWJkdHozMi1ydzNBTng4cVRXMUJUY3ExUXZJM3N0YkZuaXJ5aFdjckpmOElfc1BZS0U?oc=5"
+    },
+    {
+     "title": "Expert Says a China-Taiwan War 'Could Quickly Become A War With Japan.' Tokyo is Preparing its Society. - International Business Times",
+     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPV0hLY3E1YUU2WTZjZ3FtU0VWLU1ZVk80bXBGNllqRHlURjVJWVRub1Vsc3pDa1BLTW94T1AtRFlZQU53a0ZhM3pVZm93OXFhMEJWNzJxWC1wckVvOWdoS2h2VU40RFJLMlZjYkNUMlJUMmFMVWlSaGdHaHVpTDlsYWhIUGd0dw?oc=5"
+    },
+    {
+     "title": "Rep. Al Green warns U.S. action in Cuba gives China 'rationale' to move on Taiwan - Washington Times",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQQmw0allmdUh0RGRQLUZLTjMxT2M5THRrMkVPVEIzVGh1alhXSWZGdFNnV3FCVlM3NXNSMS1EcnNmOVBwaW5JS3lWeHJRc1c2bU1FTUpnOW1oeFp6ZE9OT3l6dU9Md2tCcjNyYWhLV0pKZzJxeGl3TTcwR1ROZ3VqZWJ4NGpqdmk0WEpQT3oxNHJMTHJ3Vlc2akd5TDh0QjlQR0pHT1dJRlhVQ2xqVEROeDkwQU1Pdk9W?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0025
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "us-greenland",
+   "title": "U.S. invades Greenland",
+   "region": "Arctic",
+   "base": "Greenland is Danish territory and NATO. Acquisition talk is not invasion; market separates the two.",
+   "market": {
+    "question": "Will the U.S. invade Greenland in 2026?",
+    "prob": 0.0025,
+    "end": "2027-01-01",
+    "volume": 1516861,
+    "liquidity": 183866,
+    "token": "92674041769676787946853574644277638811231469622795349256540717061493540204868",
+    "url": "https://polymarket.com/event/will-the-us-invade-greenland-in-2026"
+   },
+   "headline_count_7d": 4,
+   "headlines": [
+    {
+     "title": "Greenland PM feared Trump would capture him like Maduro: \u2018Couldn\u2019t really sleep\u2019 - New York Post",
+     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPX2FDbjJGZ29sZXplc29xbXRNaGJkZklUQkoyTDVHdE9yWE1BOVBjcU02REkzMnZ6VmdoZU5IT2RWUWZrcEVnaHE4bW93aWdhZTlSY083Qi1td3UtcWNrUWxYMG1yWFZzVm5yV1JYU3dmMHo0MnkxSHVpc2VONTZMa2M5aWQ3T2VnbktDVmdmV2FsbDVGUmpBUll1cGZYcVlOcE9oVnZYbzZJMFBEUGJvamhnV09LUk9uSzFCM1lCWUFsWk5hakFUcldKU2I0Zw?oc=5"
+    },
+    {
+     "title": "Greenland\u2019s PM feared capture by U.S. amid Trump\u2019s annexation threat - Global News",
+     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNb05RU1VoYVVzX2tSR1VOSWpqT1NDZkFEOVBuTjI0U1h2UVVGRUU4VFRqcmhWVkJld1JJUjNnVGdsb1RDUW1SR28zUm9WSHhFSm9NalZHSTVTa2JGaTMtSkNQV0FpLTJaVEVzVlFlN1kxXzJWUGlSbWloSERrd1dEaGNOenl5RUR6Vm9Dd0F3RXBxWjJIZGkwcnpmLWFVaUVlbnc?oc=5"
+    },
+    {
+     "title": "Greenland beats US to qualify for world championship in women's team handball - WFTV",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5hUHFJZEhNR2NYSXlIeGFlSEtadG5Vck16cHVvbzBSem8yNmdUTFFHa2kwbFhkbUpZaDdiSVEyd1piUlZYRDhPQTNKODZUNk5TbjNDR1NZQlVPZFFUWnhycWdHX213SnhSVlM0UTlkbmxEVU5wQ0pJal85cUtTa1HSAZMBQVVfeXFMTy16UXc2SnZ3d3ZNWUVGaTZSaC1QZHJJbTVDOXFhLU5HczJKT0k3WjFENy0yWUYzZ2c4Q1ZJX19Nd2oxR18xcF9qY1haT1hqU2FReGdoeUp6TEVIb2RyZWJuQk9mMmNadFMtb0lIUW5QSTRGTmlCdTNjQTNHZ0gtamFDWkVEaTNwTFZDOGlYR0t3Vzhz?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0025
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "rsf-khartoum",
+   "title": "RSF captures Khartoum",
+   "region": "Africa",
+   "base": "Market expired June 2026; headline intensity only. Khartoum has changed hands in this war; capital control is the war's center of gravity.",
+   "market": null,
+   "headline_count_7d": 8,
+   "headlines": [
+    {
+     "title": "How Telegram became the favorite app of Sudan\u2019s alleged genocidaires - Coda Story",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPQlpBeUJrbl8yV0lnSlRrWllsVTZUQUNEdl80am9xdzI4QjRHT3V6NUNUa3BBdjJnbVpwUHBMS3FWdkp1YnhJT01jT051WFpzcFlXdm5HNHFqN04wU0xVcEMzMzU5WFNUT09hY0l0UnBhZVA2ekc4UmxISWJ0R2Y0SnZwejRpSl9TNUdhZkZ2VW9RS2hfUmE4NmlkelRTMFZtRld3VHZpTGVmQUxUNkd4SldZaw?oc=5"
+    },
+    {
+     "title": "#Video_News :- #Sudanese army closes 265-km border stretch with #Ethiopia, deploys reinforcements amid escalating regional tensions\n\nwatch -",
+     "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQZFFnamdqTWJDeWJTY245SFdyVm0tN2htT2dCVW1OT2duNkdpSDJvUWZRWVRoZnBYdlluc1JDOW5DQ0tOYnFJYWVhMFR5LVY0RVJ4WEVRc1hVTEhEdFNOOVRhNWRHNmRhLUx6TWdhU1NGNGZob3pLajFTNmd3TkVaX29zYlVZek83Q24xX3hVU1dEOHU5cUxpZ25rNUF6LVUzVmU3WUNhTkkzY3JWbGFPRlNRenNxR1d4TURaT3VfRFFNZlJGRGdCSWlhQUlDajhpSGUtLUpWcWJLWkduZzJKTg?oc=5"
+    },
+    {
+     "title": "Sudan Army Says It Is Battling RSF Fighters Who Crossed From Ethiopia - ClashReport",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQVGFHYnRZT2sxZ0RNMl9KVU00bGhzTlVUa2hQLU1uVFZReVZzQlV6TF84R0MyNWtYOHJQVnRSUlNQQnBpZDFyaDZuSXZINWo4NFRRdGRBekZHcGNQaFQ2MWRaWjFuMXNvWVFCUFZIXzdwazRKUFpyRlBKYVpmbG5ZUm5xc0FqZUdtUldFbHhaM3hwSWFkMUNZbFZGQ0NJaWZMVUJhUkxoVUNGNkRjYk9SZXNtTWdkS21GYWlWWA?oc=5"
+    }
+   ],
+   "history": [],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "drc-rwanda",
+   "title": "DRC\u2013Rwanda war escalation",
+   "region": "Africa",
+   "base": "No clean market found. M23 (Rwanda-backed) holds territory in eastern DRC; headline intensity only.",
+   "market": null,
+   "headline_count_7d": 6,
+   "headlines": [
+    {
+     "title": "March 23 Movement | Leader, Ideology, Peace Talks, Peace Agreements, Funding, Rebels, AFC, &amp; Congo - Britannica",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFA5RXdRQlo2WWZlNW1ockNsZW45MnNaNzZyQWhyTUxKc19lOE5Lc2czdEJjUlhzNzJrU1FHXzQyUm80VnJRM2JUVjNYMWpheFBsVW15dzJ3OERWcmw5OW1n?oc=5"
+    },
+    {
+     "title": "UN extends peacekeeping mission in DR Congo for a year - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOZTJncERYZ3RFY2R4ejEwY3k0OFRyWDdGd1o4YUpzM0EybThmek9Jal9JTTdjTEtEZDkta3FkV19hOUJRM0pMd2Q4Q3NmUkUtUUF1c0xuXzlfTXNkU3VTMDdsWVlCYndOYWxlNXgwcDVnVWJiOG01R1lGei1ydTJyVXY3TWlvVHBDOG5Wa0J5NjkxN05FOWpLdkcwQUXSAaIBQVVfeXFMTlBZWFE0UE94UFNzdHQ2XzRZY1pqS29LT3RvbTdwdWcxUmFqTzZPY0lSTUE3RGtRbmZwVS11SnNybzBHUmNQT0VWNThyVVBLamZ4QzVzbTRSaUVyeWtGYWF2LThoVXNpTGZNTnBvSDRpdkxCd1VfTTlYaWpHZUJ6cnp5VW5rbVZ2Umxjb0U5MTFnMUlhbHNjOVNWUmZkcklCbUln?oc=5"
+    },
+    {
+     "title": "Rebels Claim New Advance In Eastern DR Congo As Residents Flee Strategic Town - Arise News",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPX1RDcGJMOFppUGVtd0VyN1Q5ZnB0aURtYmNzVzJpWmE5NFZhY2VOWXljUnZlX1h0V0RrQ05qd1lNQzh2X2d6WnVfMFFSU3VlTDQyNWxGVE5DZmRCZERIUmFkZUJWcGNyRG5PcE13NzRuYlVNUmJyZFQ5Yy03c3RzLXJQX19ndS1MRnZMeG93ZDFzUXpUallDb3pLcDJvRG1T?oc=5"
+    }
+   ],
+   "history": [],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "sahel",
+   "title": "Sahel coup / insurgency escalation",
+   "region": "Africa",
+   "base": "No clean market found. Three juntas, jihadist insurgencies expanding; headline intensity only.",
+   "market": null,
+   "headline_count_7d": 13,
+   "headlines": [
+    {
+     "title": "Mali - Sahel, Timbuktu, Niger - Britannica",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFB1dHRtODVmZUM3UllTWXIxQ0RjNTJ1NnRqb281Ym1ib0FVSDdvbVVaVUwwUmZDblFGZGtTMDlsU2czNW1yZEFCSnZqZk9zVC1nUWV2cU16OEp0NC1GS0x1S2gwdmk?oc=5"
+    },
+    {
+     "title": "Sahel junta leaders vow to fight attempts to \u2018destabilize\u2019 their alliance as security worsens - Los Angeles Times",
+     "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQVVd6RllIUG9kQmhKajg0TW9oR2xBdzFBN0w3NTBVMWpwZHczdWNRc2o4bTNxektHTXpmemZEZGlhVTdJMkwwSmkzTkdhTTA0N0wtNHNLbjFpZXR6OHhNRFE3dUFHbFo0YVdjdjNmOWxMSGV4aS1SbUQ3Z3l3dU1sYVhwNU5aZEN0ek4xTUMzM0QwN2FRaTFjZmNHalplWDhXMFY4VmxsN3NsX2ttR3FGT2dwZHoxSGhJcW9qUXNrRGhINUlkUGktaV9xemNDdEMtTkNjd0JwQ1lKMXF4Znc?oc=5"
+    },
+    {
+     "title": "Chad turns back to France as Sahel leaders weigh their options - Responsible Statecraft",
+     "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1ObmlvS3hEbEgxYU8wSThxNWNja3BNVi1tRjF4Q3JDUmZ2WDRQRnNrWVJEaDBmRGE1Y3QzT2RjcnFpbVVFNlhKVVlub3pCMmJlNXVCTVNlVWJOdkFleFhnUHMzSmx0UQ?oc=5"
+    }
+   ],
+   "history": [],
+   "change_7d": null,
+   "change_30d": null
+  },
+  {
+   "id": "somalia",
+   "title": "Somalia: al-Shabaab advance",
+   "region": "Africa",
+   "base": "No clean market found. Al-Shabaab periodically threatens Mogadishu; headline intensity only.",
+   "market": null,
+   "headline_count_7d": 11,
+   "headlines": [
+    {
+     "title": "Somalia \u2022 Political turmoil fuels Al-Shabaab\u2019s push towards Mogadishu - Africa Intelligence",
+     "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNODd2ZHcyZ1dmSk1nX2dzeUtPOFNHZFpMbFFPbXNWNm8wLUhhMzQ5bkFPWndxUGxoM3J1SnRkN1JOZHBXcEJySE1rS19NLUtXeEp5Y2lGWTJwUHpUa1U2NzFyMzlSSkVMbjVTdGNfYjNobW4tSWVNcjhMZUhBVS1kaTZwWDA4enBIR3hSdGY2WFgzMWxiWWFST05Fb2NBbEFyRTR2ZW1ndVNuRWdDYlAyekRvMEJwdloyeEg5N2NyemdmTWxNb08xMGpmd1V3M0Z3Nnh5X0Vyak1ESV9Gd3lRTw?oc=5"
+    },
+    {
+     "title": "Somalia Warns of Foreign Interference in National Army - Horn Observer",
+     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNV091Q241SGV1YmlVb1JGTk1Cb1E0Z3RZWkVhdlQzOHA3Umk5R2VQb2lXSlJsbktpOUxKU0FPZHlYTHB6WjNtZHZNTkYtSXBxOHNDb0RTYndJeVZ6UWUxN3Z1SWZVd1FvRHhadTFOa29TSXE1b2RoNnFTTzVZamJpNjdRRU9JSzBDQWxWTVBTbEhpeFBoek1VVQ?oc=5"
+    },
+    {
+     "title": "Somalia Denounces Foreign Attempts to Destabilize Its Military - Medafrica Times",
+     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNV1FRU1lUYTJaaVhVUmRpV25Wa3dZN0JFWDdpYWtGYXgxSW1qQmFuZWNRZVB3MGtxcUVjSm0wdkJPdlBGSktHX2tfaFdpNjVJckJjY29EQVFUZk5VSllvam1WZkxJOU81NzZpVTFLeHRpNEQwTDF3bjB5bklZRDdrbkdJQVAwSHNTaWhwVG9QdkY3UEFLaHF4MXpWbjB5VXZLVVE?oc=5"
+    }
+   ],
+   "history": [],
+   "change_7d": null,
+   "change_30d": null
+  }
+ ]
+}
