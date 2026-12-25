@@ -408,6 +408,33 @@
  },
  "calibration": {
   "n": 51,
+  "by_year": {
+   "2021": {
+    "n": 11,
+    "coverage50": 27,
+    "coverage80": 64
+   },
+   "2022": {
+    "n": 11,
+    "coverage50": 73,
+    "coverage80": 100
+   },
+   "2023": {
+    "n": 10,
+    "coverage50": 90,
+    "coverage80": 100
+   },
+   "2024": {
+    "n": 10,
+    "coverage50": 80,
+    "coverage80": 100
+   },
+   "2025": {
+    "n": 9,
+    "coverage50": 11,
+    "coverage80": 67
+   }
+  },
   "coverage50": 57,
   "coverage80": 86,
   "median_err_pct": -0.5,
