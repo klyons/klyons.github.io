@@ -365,12 +365,12 @@
  "inputs": {
   "world_prod_mbbl_d": 85,
   "spare_mbbl_d": 3.5,
-  "ais_flow_index": 1.286,
+  "ais_flow_index": 2.5,
   "ais_hubs": {
    "bosporus": {
-    "latest": 20,
-    "median": 20,
-    "n": 13
+    "latest": 50,
+    "median": 20.0,
+    "n": 14
    },
    "cape_of_good_hope": {
     "latest": 18,
@@ -394,13 +394,13 @@
    },
    "rotterdam_approach": {
     "latest": 50,
-    "median": 20,
-    "n": 79
+    "median": 20.0,
+    "n": 80
    },
    "singapore_lane": {
     "latest": 50,
-    "median": 20,
-    "n": 79
+    "median": 20.0,
+    "n": 80
    }
   },
   "elasticity": "U[-0.15,-0.05]",
