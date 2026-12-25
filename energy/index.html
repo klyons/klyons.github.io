@@ -64,6 +64,15 @@ decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic
 <div class="out" id="shock-out"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Oil elasticity −0.05 to −0.15, gas −0.1 to −0.3,
 before spare capacity, strategic stocks or rerouting respond.</div></div>
+<div class="shock" id="oil-model"><h3 style="margin:0">What should oil cost? — fair-value Monte Carlo †</h3>
+<div class="legend" id="om-note">Loading model…</div>
+<canvas id="om-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
+<div class="out" id="om-out"></div>
+<div class="legend" style="margin-top:12px">† Structural balance model, not a forecast: 4,000 Monte Carlo paths over supply–demand balance,
+demand elasticity −0.05…−0.15, spare-capacity deployment, chokepoint shock risk, and an AIS tanker-presence flow index
+(presence ≠ barrels; snapshot counts are capped per hub, so the shipping term is deliberately small).
+Fair value = no-shock median/IQR. No inventory series yet (EIA key pending) — buffer is a prior, not data.
+Calibration on 2021–2025 anchors vs realized +12m Brent is shown in the cards; bands are wide because oil is wide.</div></div>
 <div id="regions"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
@@ -339,6 +348,35 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   if(best&&bd<2500)drawCurve(best[2]);});
  fillSelect();runShock();
 }).catch(e=>console.error(e));
+fetch('/monitors/data/oil_model.json').then(r=>r.json()).then(M=>{
+ const c=document.getElementById('om-chart'),dpr=devicePixelRatio||1;
+ c.width=860*dpr;c.height=300*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+ const hist=M.history.slice(-36),fan=M.fan,n=hist.length+12;
+ const vals=[...hist.map(h=>h[1]),...fan.map(f=>f.p90),...fan.map(f=>f.p10)];
+ const lo=Math.min(...vals)*0.92,hi=Math.max(...vals)*1.05;
+ const X=i=>44+(860-60)*i/(n-1),Y=v=>268-(268-16)*(v-lo)/(hi-lo);
+ x.strokeStyle='rgba(120,170,220,.25)';x.fillStyle='#9db8d2';x.font='11px system-ui';
+ for(const g of [40,60,80,100,120,140])if(g>lo&&g<hi){x.beginPath();x.moveTo(44,Y(g));x.lineTo(844,Y(g));x.stroke();x.fillText('$'+g,8,Y(g)+3);}
+ const band=(a,b,col)=>{x.fillStyle=col;x.beginPath();
+  fan.forEach((f,i)=>{const px=X(hist.length-1+i);i?x.lineTo(px,Y(f[a])):x.moveTo(px,Y(f[a]));});
+  [...fan].reverse().forEach((f,i)=>x.lineTo(X(n-1-i),Y(f[b])));x.closePath();x.fill();};
+ band('p90','p10','rgba(74,168,255,.13)');band('p75','p25','rgba(74,168,255,.25)');
+ x.strokeStyle='#6fd0ff';x.lineWidth=2;x.beginPath();
+ fan.forEach((f,i)=>{const px=X(hist.length-1+i);i?x.lineTo(px,Y(f.p50)):x.moveTo(px,Y(f.p50));});x.stroke();
+ x.strokeStyle='#d6ecff';x.lineWidth=1.6;x.beginPath();
+ hist.forEach((h,i)=>i?x.lineTo(X(i),Y(h[1])):x.moveTo(X(i),Y(h[1])));x.stroke();
+ x.fillStyle='#9db8d2';x.fillText('Brent history',X(2),22);x.fillText('12m Monte Carlo fan (10–90 / 25–75 / median)',X(hist.length+1),22);
+ const fv=M.fair_value,cal=M.calibration;
+ document.getElementById('om-note').textContent=
+  `Brent $${M.brent_current} sits at the ${M.current_percentile}th percentile of the 12-month balance distribution — `+
+  (M.current_percentile>60?'rich vs fundamentals':M.current_percentile<40?'cheap vs fundamentals':'roughly fair vs fundamentals')+'.';
+ document.getElementById('om-out').innerHTML=
+  [['Fair value (no shock)',`$${fv.p25}–$${fv.p75}`,`median $${fv.median}`],
+   ['12m MC median',`$${M.mc_12m.median}`,`10–90%: $${M.mc_12m.p10}–$${M.mc_12m.p90}`],
+   ['Shipping flow index',M.inputs.ais_flow_index,'tanker presence vs own median (weak proxy)'],
+   ['Calibration',`${cal.coverage80}% in 80% band`,`${cal.n} anchors 2021–25, median err ${cal.median_err_pct}%, MAE ${cal.mae_pct}%`]]
+  .map(([t,v,s])=>`<div class="card"><span>${t}</span><b>${v}</b><span>${s}</span></div>`).join('');
+}).catch(e=>{document.getElementById('om-note').textContent='Oil model data unavailable.';console.error(e);});
 for(const [reg,hubs] of Object.entries({na:['houston_channel'],me:['hormuz_narrows','fujairah'],
  eu:['rotterdam_approach'],ap:['malacca_approach'],choke:['bosporus','cape_of_good_hope']})){
  const slot=document.querySelector(`[data-ships="${reg}"]`);if(slot)ShipCards(slot,hubs);}
