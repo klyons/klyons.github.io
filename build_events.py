@@ -60,6 +60,117 @@ EVENTS = [
       base="Greenland is Danish territory and NATO. Acquisition talk is not invasion; market separates the two."),
 ]
 
+# Impact estimates if event occurs: (asset, low%, high%, mechanism). Illustrative
+# ranges, not forecasts. Oil via supply-loss / elasticity 0.05-0.15 (oil model);
+# chips/metals via production share; shipping via route share rerouted.
+# "also" = qualitative disruptions, listed not barred.
+IMPACTS = {
+ "us-invade-cuba": dict(bars=[
+   ("Sugar",5,15,"Cuba once a top exporter; now small share, regional tightness"),
+   ("Nickel",3,10,"Cuba holds large nickel reserves, modest output"),
+   ("Caribbean tourism",-15,-5,"Regional travel shock, cruise rerouting"),
+   ("Oil (Brent)",1,3,"Risk premium only; Cuba produces ~0.05 Mbbl/d"),
+   ("U.S. equities",-3,-1,"Risk-off, sanctions escalation"),
+   ("Defense stocks",2,5,"Spending expectations"),
+   ("Florida Straits shipping",2,6,"Freight/insurance near conflict zone")],
+  also=["Migration surge toward Florida","Remittances to Cuba cut","Cigars/rum trade halted","Russia/China diplomatic retaliation","Caribbean insurance rates up"]),
+ "us-strike-cuba": dict(bars=[
+   ("Oil (Brent)",0.5,2,"Risk premium, no supply loss"),
+   ("Sugar",2,6,"Export disruption risk"),
+   ("Caribbean tourism",-8,-2,"Headline shock, shorter-lived"),
+   ("U.S. equities",-2,-0.5,"Risk-off"),
+   ("Defense stocks",1,3,"Spending expectations")],
+  also=["Migration pressure","Remittances disrupted","Airspace closures","Diplomatic rupture"]),
+ "us-invade-latam": dict(bars=[
+   ("Oil (Brent)",10,30,"Venezuela ~1 Mbbl/d at risk plus regional premium; elasticity 0.05-0.15"),
+   ("U.S. equities",-6,-2,"Risk-off, energy shock"),
+   ("Shipping (Caribbean)",5,15,"Rerouting, insurance"),
+   ("Coffee/cocoa",3,10,"Regional export disruption"),
+   ("Defense stocks",3,8,"Spending expectations"),
+   ("USD",1,3,"Safe haven")],
+  also=["Migration surge","Remittances disrupted","Regional bond spreads widen","Tourism collapse in theater","Sanctions/counter-sanctions"]),
+ "us-panama-canal": dict(bars=[
+   ("Container shipping rates",50,150,"~5% of world trade transits; reroute via Suez/Cape adds weeks"),
+   ("U.S. equities",-8,-3,"Supply-chain shock"),
+   ("Oil (Brent)",3,8,"Tanker rerouting, product flows"),
+   ("Food prices",2,6,"Grain/fertilizer transit delays"),
+   ("Autos/electronics",3,8,"Component delays, price pass-through")],
+  also=["LNG transit disrupted","Insurance rates spike","Port congestion U.S. West Coast","Treaty rupture, regional backlash"]),
+ "us-strike-mexico": dict(bars=[
+   ("Mexican equities",-12,-5,"Direct shock"),
+   ("USD/MXN",3,8,"Peso selloff"),
+   ("Oil (Brent)",2,6,"Mexico ~1.6 Mbbl/d exports at risk"),
+   ("Autos (U.S. prices)",2,6,"Integrated supply chains"),
+   ("Food (produce)",3,10,"Avocado/produce imports disrupted"),
+   ("U.S. equities",-4,-1,"Trade shock")],
+  also=["Remittances (~$60B/yr) disrupted","Migration surge","Border trade halted","Cartel retaliation risk"]),
+ "sudan-ceasefire": dict(bars=[
+   ("Gum arabic",-30,-10,"Sudan ~70% of world supply; ceasefire restores exports"),
+   ("Red Sea shipping",-15,-5,"Safer transit, insurance down"),
+   ("Gold",-3,-1,"Sudan artisanal gold flows normalize, risk premium out"),
+   ("Oil (Brent)",-2,-0.5,"Regional risk premium out"),
+   ("Food (regional)",-10,-3,"Aid and trade resume")],
+  also=["Refugee return begins","Remittances resume","Port Sudan trade revives","Note: low ceasefire prob = war continues"]),
+ "rsf-khartoum": dict(bars=[
+   ("Gum arabic",20,50,"Export collapse from main supplier"),
+   ("Gold",2,5,"Artisanal flows captured/disrupted"),
+   ("Food (regional)",5,15,"Famine deepens, aid blocked"),
+   ("Red Sea shipping",3,10,"Port Sudan risk")],
+  also=["Mass displacement/migration","Remittances cut","Humanitarian catastrophe","Regional spillover Chad/South Sudan/Egypt"]),
+ "eritrea-ethiopia": dict(bars=[
+   ("Coffee (arabica)",5,15,"Ethiopia is a top arabica origin"),
+   ("Red Sea shipping",10,40,"Bab el-Mandeb/Assab risk, rerouting"),
+   ("Oil (Brent)",3,10,"Tanker risk premium"),
+   ("Food (regional)",5,15,"Wheat/fuel imports via Djibouti threatened"),
+   ("Gold",1,4,"Regional risk")],
+  also=["Refugee flows","Airspace closures","Djibouti port congestion","Insurance rates spike"]),
+ "ethiopia-eritrea": dict(bars=[
+   ("Coffee (arabica)",5,15,"Export disruption"),
+   ("Red Sea shipping",10,40,"Assab/Massawa and Bab el-Mandeb risk"),
+   ("Oil (Brent)",3,10,"Tanker risk premium"),
+   ("Food (regional)",5,15,"Import corridor threatened"),
+   ("Gold",1,4,"Regional risk")],
+  also=["Refugee flows","Ethiopia sea-access seizure attempt","Insurance spike","Regional war widening"]),
+ "drc-rwanda": dict(bars=[
+   ("Cobalt",20,60,"DRC ~70% of world cobalt"),
+   ("Copper",5,15,"DRC a top producer"),
+   ("Tantalum/coltan",10,30,"Eastern DRC supply"),
+   ("Gold",2,6,"Artisanal flows"),
+   ("Batteries/EV costs",3,10,"Cobalt pass-through")],
+  also=["Refugee flows","Aid operations halted","Regional spillover Uganda/Burundi","Mining insurance/withdrawal"]),
+ "sahel": dict(bars=[
+   ("Uranium",10,30,"Niger a major producer"),
+   ("Gold",2,6,"Mali/Burkina output at risk"),
+   ("Food (regional)",5,15,"Trade corridors cut"),
+   ("Oil (Brent)",0.5,2,"Minor direct, risk premium")],
+  also=["Migration toward Europe","Remittances disrupted","Jihadist expansion","French/Western asset seizures","Livestock/agriculture collapse"]),
+ "somalia": dict(bars=[
+   ("Red Sea/Gulf of Aden shipping",10,30,"Bab el-Mandeb piracy/attack risk returns"),
+   ("Oil (Brent)",2,6,"Tanker risk premium"),
+   ("Shipping insurance",20,60,"War-risk premiums"),
+   ("Food (regional)",5,12,"Aid/import disruption")],
+  also=["Remittances (~$2B/yr lifeline) disrupted","Refugee flows to Kenya/Ethiopia","Piracy resurgence","Humanitarian crisis"]),
+ "china-taiwan": dict(bars=[
+   ("Advanced chips",100,300,"Taiwan ~90% of leading-edge logic; no substitute at scale"),
+   ("Global equities",-40,-20,"Supply shock plus war risk"),
+   ("Container shipping",100,300,"Taiwan Strait closure, rerouting"),
+   ("Oil (Brent)",30,80,"Shipping/energy shock, sanctions"),
+   ("Autos/electronics prices",10,30,"Chip shortage pass-through"),
+   ("Defense stocks",10,25,"Re-armament"),
+   ("USD",3,8,"Safe haven (with sanctions chaos)"),
+   ("Food prices",10,25,"Fertilizer/shipping shock")],
+  also=["U.S.-China trade halted","Sanctions/freezes on reserves","Migration/refugee crisis","Undersea cables cut","Insurance market seizure","Rates: flight to Treasuries then supply shock"]),
+ "us-greenland": dict(bars=[
+   ("Rare earths",20,60,"Large undeveloped deposits; China retaliation risk"),
+   ("Defense stocks",5,15,"Arctic militarization"),
+   ("Global equities",-6,-2,"NATO rupture shock"),
+   ("Arctic shipping",5,15,"Route control/insurance repricing"),
+   ("Zinc/lead",3,10,"Greenland deposits"),
+   ("USD",-5,-2,"Alliance credibility shock")],
+  also=["NATO fracture","Fisheries/tourism disrupted","Indigenous rights crisis","Russia/China Arctic response","EU sanctions on U.S."],
+ ),
+}
+
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -162,6 +273,11 @@ def main():
             return past[-1]["prob"] if past and m else None
         e["change_7d"] = round(m["prob"] - ago(7), 4) if m and ago(7) is not None else None
         e["change_30d"] = round(m["prob"] - ago(30), 4) if m and ago(30) is not None else None
+        imp = IMPACTS.get(spec["id"], dict(bars=[], also=[]))
+        e["impacts"] = [dict(asset=a, low=lo, high=hi, mid=round((lo+hi)/2,1),
+                             expected=(round(m["prob"]*(lo+hi)/2,2) if m else None),
+                             mechanism=mech) for a,lo,hi,mech in imp["bars"]]
+        e["also"] = imp["also"]
         events.append(e)
         print(spec["id"], (round(m["prob"]*100,1) if m else None), "headlines", count, "hist", len(series))
     events.sort(key=lambda e: -(e["market"]["prob"] if e["market"] else -1))

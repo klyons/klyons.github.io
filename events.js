@@ -17,6 +17,23 @@ function spark(cv,hist){
   x.fillText(hist[0].date,2,10);const last=hist[hist.length-1].date;
   x.fillText(last,w-x.measureText(last).width-2,10);
 }
+function impacts(e){
+  if(!e.impacts||!e.impacts.length)return "";
+  const mx=Math.max(...e.impacts.map(i=>Math.abs(i.high)),1);
+  const rows=e.impacts.map(i=>{
+    const lo=Math.min(i.low,i.high),hi=Math.max(i.low,i.high);
+    const left=50+lo/mx*48, width=Math.max((hi-lo)/mx*48,1.5);
+    const col=i.mid>=0?"#e8a37c":"#7fb8a4";
+    const rng=`${i.low>0?"+":""}${i.low}% to ${i.high>0?"+":""}${i.high}%`;
+    const exp=i.expected==null?"":` · expected ${i.expected>0?"+":""}${i.expected}%`;
+    return `<div class="imp" title="${i.mechanism}"><span class="imp-a">${i.asset}</span>
+      <span class="imp-track"><span class="imp-zero"></span><span class="imp-bar" style="left:${left}%;width:${width}%;background:${col}"></span></span>
+      <span class="imp-v">${rng}${exp}</span></div>
+      <div class="imp-m">${i.mechanism}</div>`;
+  }).join("");
+  const also=e.also&&e.also.length?`<p class="inj"><span class="k">Also disrupted:</span> ${e.also.join(" · ")}</p>`:"";
+  return `<p class="inj"><span class="k">If it happens — estimated moves (illustrative ranges):</span></p>${rows}${also}`;
+}
 fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
   document.getElementById("generated").textContent=
     "Updated "+d.generated.slice(0,10)+" · probabilities are prediction-market prices, not forecasts of record";
@@ -33,6 +50,7 @@ fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
         <div><b>${e.change_30d==null?"—":chg(e.change_30d)}</b><span>probability change, 30d</span></div>
       </div>
       <canvas class="spark"></canvas>
+      ${impacts(e)}
       <p class="inj"><span class="k">Base rate.</span> ${e.base}</p>
       ${m?`<p class="inj"><span class="k">Market.</span> <a href="${m.url}" target="_blank" rel="noopener">${m.question}</a>
         · volume $${(m.volume/1e6).toFixed(2)}M · liquidity $${Math.round(m.liquidity/1000)}k</p>`:""}
