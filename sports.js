@@ -55,17 +55,29 @@
         <div><b>${mkt}</b><span>market total${g.book_provider?" · "+esc(g.book_provider):""}</span></div>
       </div>
       ${edge?`<div>${edge}</div>`:""}
+      ${g.mc?mcHtml(g):""}
       ${g.wx?`<div class="inj"><span class="k">Weather:</span> ${esc(g.wx)}</div>`:""}
       ${g.notes.length?`<div class="inj k">${esc(g.notes.join(" · "))}</div>`:""}
       ${injList(g.away)}${injList(g.home)}
     </article>`;
+  }
+  function mcHtml(g){
+    const h=g.mc.hist, mx=Math.max(...h.bins);
+    const bars=h.bins.map((b,i)=>{
+      const mid=h.lo+h.width*(i+0.5);
+      const over=g.market_total!=null && mid>g.market_total;
+      return `<div title="${mid.toFixed(0)} pts: ${(100*b/g.mc.sims).toFixed(1)}%" style="flex:1;height:${Math.max(4,100*b/mx)}%;background:${over?"#9fc3e8":"#3d6f9e"};border-radius:2px 2px 0 0"></div>`;
+    }).join("");
+    return `<div class="inj"><span class="k">Monte Carlo</span> ${g.mc.sims} simulated games · total ${g.mc.p10}–${g.mc.p90} (middle 80%), median ${g.mc.p50} ±${g.mc.sd}`+
+      (g.mc.p_over_market_mc!=null?` · over market in ${Math.round(g.mc.p_over_market_mc*100)}% of sims`:"")+
+      `<div style="display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:6px">${bars}</div></div>`;
   }
   async function load(){
     const el=document.getElementById("games");
     try{
       const d=await (await fetch(window.SPORTS_DATA_URL+"?v="+Date.now())).json();
       document.getElementById("generated").textContent=
-        "Model run "+new Date(d.generated).toLocaleString()+" · "+d.games.length+" upcoming games · ◆ = selective disagreement flag (most games: none)";
+        "Model run "+new Date(d.generated).toLocaleString()+" · "+d.games.length+" games today + tomorrow · ◆ = selective disagreement flag (most games: none)";
       el.innerHTML=d.games.map(gameCard).join("")||"<p>No upcoming games.</p>";
     }catch(e){ el.innerHTML="<p>Data unavailable right now.</p>"; }
   }

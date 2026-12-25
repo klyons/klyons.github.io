@@ -45,7 +45,13 @@ META = {  # totals-study train-fit (~/workspace/totals-study/totals_model_meta.j
                  "denver": 0.3131, "grass": -1.0425, "wind_x_mu": -0.0574,
                  "precip_x_run": 0.0618},
     "nfl_sigma": 13.56, "nba_sigma": 18.86,
-    "nba_rest_coef": [-0.8725, 0.3665, -0.3090]}
+    "nba_rest_coef": [-0.8725, 0.3665, -0.3090],
+    # Tightening study Dec 25 2026 (PREREG_TOTALS_TIGHTEN): linear
+    # recalibration mu' = a + b*mu_raw train-fit + probability
+    # temperature T=4 (season-fold CV). Brier NFL 0.259->0.251,
+    # NBA 0.264->0.251; market blend weight train-CV optimum w=0.
+    "recal": {"NBA": (-134.55, 1.616), "NFL": (-18.19, 1.409)},
+    "temp_T": 4.0}
 CFG = {
  "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", league_pts=110.0,
              sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
@@ -308,6 +314,77 @@ def devig_p(oo, uo):
     po, pu = imp(oo), imp(uo)
     return po / (po + pu)
 
+# --- Nested Monte Carlo (Kelly spec Dec 25 2026) ---
+# Outer loop B=50 parameter draws (pace/drives, efficiency matchup,
+# injury impact uncertainty); inner 20 games each = 1000 simulated
+# games, possession-by-possession (NBA ~100 poss/team, outcomes
+# 0/1/2/3 pts) or drive-by-drive (NFL ~11 drives/team, outcomes
+# 0/2/3/6/7/8). Category probs exponentially tilted to team PPP /
+# points-per-drive. Intensive: capped at next 8 games chronologically.
+# Backtest: nested MC beat Normal in NFL (Brier 0.256 vs 0.257),
+# lost in NBA (0.267 vs 0.263); recalibrated analytic probabilities
+# remain the headline. MC shown as distribution view.
+import random as _random
+def _tilt(base, vals, target):
+    lo, hi = -3.0, 3.0
+    for _ in range(40):
+        mid = (lo+hi)/2
+        w = [b*math.exp(mid*v) for b, v in zip(base, vals)]; tot = sum(w)
+        mean = sum(wi*v for wi, v in zip(w, vals))/tot
+        if mean < target: lo = mid
+        else: hi = mid
+    w = [b*math.exp((lo+hi)/2*v) for b, v in zip(base, vals)]; tot = sum(w)
+    return [wi/tot for wi in w]
+def nested_mc(league, exp_home, exp_away, market_total, seed=42):
+    rng = _random.Random(seed)
+    totals, margins = [], []
+    for _b in range(50):  # outer: parameter uncertainty
+        if league == "NBA":
+            pace = rng.gauss(100, 2.0)
+            ppp_h = rng.gauss(exp_home/100, 0.025)
+            ppp_a = rng.gauss(exp_away/100, 0.025)
+            inj = rng.gauss(0, 1.5)
+            ph = _tilt([.48,.04,.35,.13], [0,1,2,3], min(1.5, max(.8, ppp_h)))
+            pa = _tilt([.48,.04,.35,.13], [0,1,2,3], min(1.5, max(.8, ppp_a)))
+            nposs = max(80, round(pace))
+            for _g in range(20):  # inner: possession by possession
+                ch = sum(rng.choices([0,1,2,3], ph)[0] for _ in range(nposs))
+                ca = sum(rng.choices([0,1,2,3], pa)[0] for _ in range(nposs))
+                totals.append(ch+ca+inj); margins.append(ch-ca)
+        else:
+            drives = max(7, rng.gauss(11, 1.2))
+            ppd_h = rng.gauss(exp_home/11, 0.18)
+            ppd_a = rng.gauss(exp_away/11, 0.18)
+            inj = rng.gauss(0, 1.0)
+            ph = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_h)))
+            pa = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_a)))
+            nd = max(7, round(drives))
+            for _g in range(20):  # inner: drive by drive
+                ch = sum(rng.choices([0,2,3,6,7,8], ph)[0] for _ in range(nd))
+                ca = sum(rng.choices([0,2,3,6,7,8], pa)[0] for _ in range(nd))
+                totals.append(ch+ca+inj); margins.append(ch-ca)
+    # centre simulated totals on model mu (outer-draw sampling noise
+    # in the mean is not information; shape/spread is the MC output)
+    _shift = (exp_home + exp_away) - sum(totals)/len(totals)
+    totals = [t + _shift for t in totals]
+    totals.sort(); margins.sort()
+    n = len(totals)
+    mean = sum(totals)/n
+    sd = (sum((t-mean)**2 for t in totals)/n) ** 0.5
+    # histogram: 15 bins
+    lo_b, hi_b = totals[int(.01*n)], totals[int(.99*n)]
+    width = max(1.0, (hi_b-lo_b)/15)
+    bins = [0]*15
+    for t in totals:
+        bins[min(14, max(0, int((t-lo_b)/width)))] += 1
+    return {"sims": n, "mean": round(mean, 1), "sd": round(sd, 1),
+            "p10": round(totals[int(.10*n)], 1), "p50": round(totals[n//2], 1),
+            "p90": round(totals[int(.90*n)], 1),
+            "p_home_win_mc": round(sum(1 for m in margins if m > 0)/n, 3),
+            "p_over_market_mc": (round(sum(1 for t in totals if t > market_total)/n, 3)
+                                 if market_total else None),
+            "hist": {"lo": round(lo_b, 1), "width": round(width, 2), "bins": bins}}
+
 def build(league):
     cfg = CFG[league]
     now = datetime.now(timezone.utc)
@@ -316,8 +393,17 @@ def build(league):
     inj = injuries(league, cfg)
     kal = kalshi_implied(cfg)
     games = []
+    # Kelly scope Dec 25 2026: today + tomorrow only (America/Los_Angeles
+    # calendar days), not the whole week. Intensive nested Monte Carlo
+    # (below) is capped at the next 8 games chronologically; any further
+    # games in the window stay analytic.
+    from zoneinfo import ZoneInfo
+    pt = ZoneInfo("America/Los_Angeles")
+    today_pt = now.astimezone(pt).date()
+    window = {today_pt, today_pt + timedelta(days=1)}
     upcoming = [e for e in events if not e["completed"] and e["home"] and e["away"]
-                and parse_ts(e["date"]) > now - timedelta(hours=6)]
+                and parse_ts(e["date"]) > now - timedelta(hours=6)
+                and parse_ts(e["date"]).astimezone(pt).date() in window]
     seen = set()
     for e in sorted(upcoming, key=lambda e: e["date"]):
         if e["id"] in seen:
@@ -329,6 +415,7 @@ def build(league):
                     + shr(cfg, rate(cfg, hist, away, 1))) / 2 + cfg["hca"] / 2
         exp_away = (shr(cfg, rate(cfg, hist, away, 0))
                     + shr(cfg, rate(cfg, hist, home, 1))) / 2 - cfg["hca"] / 2
+        mu_raw = exp_home + exp_away
         notes = []
         if league == "NBA":
             def b2b(t):
@@ -364,15 +451,25 @@ def build(league):
                       sum(r["impact_pts"] for r in inj.get(team, [])))
             inj_adj[team] = round(0.5 * tot, 2)
         exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
+        # recalibrate raw base, keep adjustments at face value, split
+        # the recalibration shift evenly (margin unchanged)
+        a_r, b_r = META["recal"][league]
+        shift = (a_r + b_r * mu_raw) - mu_raw
+        exp_home += shift / 2; exp_away += shift / 2
         mu = exp_home + exp_away
         margin = exp_home - exp_away
         p_home = NORM.cdf(margin / cfg["margin_sigma"])
         market_total = e["book_total"]
         kal_total = kal.get(away + home) or kal.get(home + away)
+        if start <= now:
+            kal_total = None  # in-play ladder is not a pregame total
         ref_total = market_total if market_total else kal_total
         edge = None
-        if ref_total:
-            p_model_over = 1 - NORM.cdf((ref_total - mu) / cfg["sigma"])
+        if ref_total and start > now:
+            p_raw = 1 - NORM.cdf((ref_total - mu) / cfg["sigma"])
+            p_raw = min(0.999, max(0.001, p_raw))
+            import math as _m
+            p_model_over = 1 / (1 + _m.exp(-_m.log(p_raw/(1-p_raw)) / META["temp_T"]))
             p_mkt = devig_p(e["book_over_odds"], e["book_under_odds"]) or 0.5
             diff_pp = (p_model_over - p_mkt) * 100
             if abs(mu - ref_total) >= cfg["edge_pts"] and abs(diff_pp) >= 4:
@@ -393,6 +490,9 @@ def build(league):
             "book_provider": e["book_provider"],
             "book_details": e["book_details"],
             "wx": wx_note, "notes": notes, "edge": edge})
+    for g in games[:8]:  # intensive MC cap: next 8 chronological
+        ref = g["market_total"] if g["market_total"] else g["kalshi_total"]
+        g["mc"] = nested_mc(league, g["home"]["exp_pts"], g["away"]["exp_pts"], ref)
     data = {"league": league, "generated": now.isoformat(), "games": games,
             "model": {"sigma": cfg["sigma"], "margin_sigma": cfg["margin_sigma"],
                       "hca": cfg["hca"], "edge_pts": cfg["edge_pts"]}}
