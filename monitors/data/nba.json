@@ -1,6 +1,6 @@
 {
  "league": "NBA",
- "generated": "2026-12-25T20:44:42.055159+00:00",
+ "generated": "2026-12-25T20:50:54.500842+00:00",
  "games": [
   {
    "id": "401909098",
@@ -9,10 +9,10 @@
    "home": {
     "abbr": "BOS",
     "name": "Boston Celtics",
-    "score": 55.0,
+    "score": 60.0,
     "record": "22-8",
-    "exp_pts": 115.7,
-    "inj_adj": 0.15,
+    "exp_pts": 115.5,
+    "inj_adj": 0.3,
     "injuries": [
      {
       "player": "Amari Williams",
@@ -29,15 +29,15 @@
    "away": {
     "abbr": "MIA",
     "name": "Miami Heat",
-    "score": 40.0,
+    "score": 41.0,
     "record": "20-10",
     "exp_pts": 110.8,
     "inj_adj": 0.0,
     "injuries": []
    },
-   "model_total": 226.5,
+   "model_total": 226.4,
    "sigma": 18.9,
-   "p_home_win": 0.664,
+   "p_home_win": 0.659,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -51,32 +51,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 226.5,
+    "mean": 226.3,
     "sd": 18.0,
     "p10": 203.8,
-    "p50": 226.2,
-    "p90": 249.9,
-    "p_home_win_mc": 0.595,
+    "p50": 225.8,
+    "p90": 249.6,
+    "p_home_win_mc": 0.59,
     "p_over_market_mc": null,
     "hist": {
      "lo": 182.2,
-     "width": 5.54,
+     "width": 5.47,
      "bins": [
       15,
-      26,
-      26,
-      40,
-      64,
-      90,
-      114,
-      133,
+      22,
+      29,
+      37,
+      63,
+      89,
       113,
-      103,
-      90,
+      136,
+      116,
+      92,
+      97,
+      65,
       67,
-      62,
-      26,
-      31
+      25,
+      34
      ]
     }
    }
@@ -90,8 +90,8 @@
     "name": "Los Angeles Lakers",
     "score": 0.0,
     "record": "23-7",
-    "exp_pts": 112.9,
-    "inj_adj": 2.92,
+    "exp_pts": 110.0,
+    "inj_adj": 5.84,
     "injuries": [
      {
       "player": "Luka Doncic",
@@ -110,8 +110,8 @@
     "name": "Philadelphia 76ers",
     "score": 0.0,
     "record": "19-11",
-    "exp_pts": 108.7,
-    "inj_adj": 2.02,
+    "exp_pts": 106.6,
+    "inj_adj": 4.05,
     "injuries": [
      {
       "player": "Joel Embiid",
@@ -145,11 +145,11 @@
      }
     ]
    },
-   "model_total": 221.5,
+   "model_total": 216.6,
    "sigma": 18.9,
-   "p_home_win": 0.643,
-   "market_total": 219.5,
-   "kalshi_total": 218.8,
+   "p_home_win": 0.613,
+   "market_total": 218.5,
+   "kalshi_total": 218.7,
    "book_provider": "DraftKings",
    "book_details": "LAL -1.5",
    "wx": "",
@@ -161,32 +161,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 221.6,
-    "sd": 17.8,
-    "p10": 198.6,
-    "p50": 221.6,
-    "p90": 244.4,
-    "p_home_win_mc": 0.58,
-    "p_over_market_mc": 0.549,
+    "mean": 216.6,
+    "sd": 17.7,
+    "p10": 193.5,
+    "p50": 216.9,
+    "p90": 239.3,
+    "p_home_win_mc": 0.558,
+    "p_over_market_mc": 0.458,
     "hist": {
-     "lo": 178.3,
-     "width": 5.41,
+     "lo": 173.2,
+     "width": 5.44,
      "bins": [
-      18,
-      20,
-      26,
+      19,
+      17,
+      29,
+      54,
       56,
-      57,
-      88,
-      110,
-      127,
+      94,
+      107,
+      119,
       122,
-      88,
-      97,
-      76,
-      57,
-      24,
-      34
+      107,
+      86,
+      84,
+      52,
+      27,
+      27
      ]
     }
    }
@@ -200,8 +200,8 @@
     "name": "Minnesota Timberwolves",
     "score": 0.0,
     "record": "21-10",
-    "exp_pts": 112.6,
-    "inj_adj": 2.13,
+    "exp_pts": 110.5,
+    "inj_adj": 4.27,
     "injuries": [
      {
       "player": "Jonathan Kuminga",
@@ -270,8 +270,8 @@
     "name": "Oklahoma City Thunder",
     "score": 0.0,
     "record": "16-14",
-    "exp_pts": 110.3,
-    "inj_adj": 0.67,
+    "exp_pts": 109.6,
+    "inj_adj": 1.33,
     "injuries": [
      {
       "player": "Ajay Mitchell",
@@ -335,9 +335,9 @@
      }
     ]
    },
-   "model_total": 222.9,
+   "model_total": 220.1,
    "sigma": 18.9,
-   "p_home_win": 0.58,
+   "p_home_win": 0.529,
    "market_total": 223.5,
    "kalshi_total": 223.0,
    "book_provider": "DraftKings",
@@ -349,32 +349,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 222.9,
-    "sd": 17.9,
-    "p10": 199.5,
-    "p50": 222.6,
-    "p90": 246.0,
-    "p_home_win_mc": 0.53,
-    "p_over_market_mc": 0.476,
+    "mean": 220.1,
+    "sd": 17.8,
+    "p10": 196.9,
+    "p50": 220.3,
+    "p90": 242.9,
+    "p_home_win_mc": 0.504,
+    "p_over_market_mc": 0.418,
     "hist": {
-     "lo": 180.0,
-     "width": 5.48,
+     "lo": 175.9,
+     "width": 5.56,
      "bins": [
-      20,
-      21,
-      28,
-      57,
-      56,
-      100,
-      110,
-      146,
-      101,
-      89,
+      16,
+      22,
+      24,
+      49,
+      65,
+      86,
+      112,
+      128,
+      126,
       99,
-      72,
-      48,
-      30,
-      23
+      90,
+      78,
+      53,
+      25,
+      27
      ]
     }
    }
@@ -388,8 +388,8 @@
     "name": "Golden State Warriors",
     "score": 0.0,
     "record": "15-15",
-    "exp_pts": 115.5,
-    "inj_adj": 0.86,
+    "exp_pts": 114.6,
+    "inj_adj": 1.72,
     "injuries": [
      {
       "player": "De'Anthony Melton",
@@ -458,8 +458,8 @@
     "name": "Denver Nuggets",
     "score": 0.0,
     "record": "16-12",
-    "exp_pts": 113.4,
-    "inj_adj": 1.19,
+    "exp_pts": 112.2,
+    "inj_adj": 2.37,
     "injuries": [
      {
       "player": "Rui Hachimura",
@@ -503,11 +503,11 @@
      }
     ]
    },
-   "model_total": 228.8,
+   "model_total": 226.8,
    "sigma": 18.9,
-   "p_home_win": 0.572,
+   "p_home_win": 0.583,
    "market_total": 235.5,
-   "kalshi_total": 236.4,
+   "kalshi_total": 236.2,
    "book_provider": "DraftKings",
    "book_details": "DEN -4.5",
    "wx": "",
@@ -516,37 +516,37 @@
    ],
    "edge": {
     "side": "under",
-    "diff_pp": -4.2,
-    "pts": -6.7
+    "diff_pp": -5.3,
+    "pts": -8.7
    },
    "mc": {
     "sims": 1000,
-    "mean": 228.9,
+    "mean": 226.8,
     "sd": 18.0,
-    "p10": 205.7,
-    "p50": 229.0,
-    "p90": 252.2,
-    "p_home_win_mc": 0.53,
-    "p_over_market_mc": 0.356,
+    "p10": 203.7,
+    "p50": 226.6,
+    "p90": 250.3,
+    "p_home_win_mc": 0.541,
+    "p_over_market_mc": 0.317,
     "hist": {
-     "lo": 185.9,
-     "width": 5.42,
+     "lo": 183.0,
+     "width": 5.49,
      "bins": [
+      18,
       20,
-      23,
-      28,
-      44,
-      65,
-      103,
-      102,
-      120,
-      122,
-      97,
-      88,
-      72,
-      54,
-      33,
-      29
+      32,
+      40,
+      63,
+      95,
+      107,
+      131,
+      126,
+      85,
+      95,
+      67,
+      62,
+      29,
+      30
      ]
     }
    }
@@ -560,8 +560,8 @@
     "name": "Washington Wizards",
     "score": 0.0,
     "record": "11-20",
-    "exp_pts": 110.7,
-    "inj_adj": 1.14,
+    "exp_pts": 109.6,
+    "inj_adj": 2.27,
     "injuries": [
      {
       "player": "Anthony Davis",
@@ -610,8 +610,8 @@
     "name": "Portland Trail Blazers",
     "score": 0.0,
     "record": "17-13",
-    "exp_pts": 110.3,
-    "inj_adj": 1.67,
+    "exp_pts": 108.6,
+    "inj_adj": 3.33,
     "injuries": [
      {
       "player": "Damian Lillard",
@@ -655,9 +655,9 @@
      }
     ]
    },
-   "model_total": 221.0,
+   "model_total": 218.2,
    "sigma": 18.9,
-   "p_home_win": 0.515,
+   "p_home_win": 0.533,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -669,32 +669,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 221.0,
-    "sd": 17.9,
-    "p10": 197.9,
-    "p50": 220.5,
-    "p90": 243.9,
-    "p_home_win_mc": 0.492,
+    "mean": 218.2,
+    "sd": 17.8,
+    "p10": 195.4,
+    "p50": 218.4,
+    "p90": 240.5,
+    "p_home_win_mc": 0.506,
     "p_over_market_mc": null,
     "hist": {
-     "lo": 178.2,
-     "width": 5.46,
+     "lo": 174.9,
+     "width": 5.47,
      "bins": [
-      22,
-      19,
-      26,
-      54,
-      68,
-      87,
-      114,
-      138,
-      112,
-      96,
-      82,
-      80,
-      53,
+      23,
+      15,
       24,
-      25
+      54,
+      64,
+      95,
+      106,
+      124,
+      126,
+      88,
+      98,
+      83,
+      48,
+      18,
+      34
      ]
     }
    }
@@ -708,8 +708,8 @@
     "name": "Atlanta Hawks",
     "score": 0.0,
     "record": "18-11",
-    "exp_pts": 109.9,
-    "inj_adj": 2.4,
+    "exp_pts": 107.5,
+    "inj_adj": 4.8,
     "injuries": [
      {
       "player": "Jalen Johnson",
@@ -778,8 +778,8 @@
     "name": "Charlotte Hornets",
     "score": 0.0,
     "record": "11-18",
-    "exp_pts": 106.7,
-    "inj_adj": 1.25,
+    "exp_pts": 105.5,
+    "inj_adj": 2.5,
     "injuries": [
      {
       "player": "Coby White",
@@ -823,9 +823,9 @@
      }
     ]
    },
-   "model_total": 216.7,
+   "model_total": 213.0,
    "sigma": 18.9,
-   "p_home_win": 0.609,
+   "p_home_win": 0.57,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -837,32 +837,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 216.6,
+    "mean": 213.0,
     "sd": 17.7,
-    "p10": 193.4,
-    "p50": 216.8,
-    "p90": 239.4,
-    "p_home_win_mc": 0.553,
+    "p10": 189.8,
+    "p50": 213.1,
+    "p90": 235.6,
+    "p_home_win_mc": 0.529,
     "p_over_market_mc": null,
     "hist": {
-     "lo": 173.3,
-     "width": 5.44,
+     "lo": 170.3,
+     "width": 5.45,
      "bins": [
-      20,
-      16,
-      28,
-      57,
-      52,
-      96,
-      107,
-      121,
+      22,
+      18,
+      31,
+      51,
+      58,
+      91,
+      119,
       124,
-      102,
-      88,
-      83,
-      50,
-      29,
-      27
+      135,
+      80,
+      94,
+      80,
+      47,
+      22,
+      28
      ]
     }
    }
@@ -876,8 +876,8 @@
     "name": "Utah Jazz",
     "score": 0.0,
     "record": "8-23",
-    "exp_pts": 113.9,
-    "inj_adj": 1.02,
+    "exp_pts": 112.9,
+    "inj_adj": 2.05,
     "injuries": [
      {
       "player": "Darryn Peterson",
@@ -906,8 +906,8 @@
     "name": "Indiana Pacers",
     "score": 0.0,
     "record": "13-17",
-    "exp_pts": 114.3,
-    "inj_adj": 0.4,
+    "exp_pts": 113.9,
+    "inj_adj": 0.81,
     "injuries": [
      {
       "player": "Tyrese Haliburton",
@@ -951,9 +951,9 @@
      }
     ]
    },
-   "model_total": 228.2,
+   "model_total": 226.8,
    "sigma": 18.9,
-   "p_home_win": 0.485,
+   "p_home_win": 0.464,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -965,32 +965,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 228.2,
+    "mean": 226.8,
     "sd": 18.0,
-    "p10": 204.5,
-    "p50": 228.2,
-    "p90": 251.5,
-    "p_home_win_mc": 0.471,
+    "p10": 203.3,
+    "p50": 226.7,
+    "p90": 250.0,
+    "p_home_win_mc": 0.453,
     "p_over_market_mc": null,
     "hist": {
-     "lo": 185.8,
-     "width": 5.45,
+     "lo": 183.0,
+     "width": 5.57,
      "bins": [
-      21,
-      20,
-      33,
-      50,
-      69,
-      106,
-      103,
-      131,
-      118,
-      94,
-      75,
+      17,
+      19,
+      31,
+      52,
+      57,
+      98,
+      107,
+      137,
+      116,
+      101,
+      85,
       77,
-      48,
-      33,
-      22
+      52,
+      30,
+      21
      ]
     }
    }
@@ -1005,7 +1005,7 @@
     "score": 0.0,
     "record": "11-19",
     "exp_pts": 115.3,
-    "inj_adj": 0.04,
+    "inj_adj": 0.07,
     "injuries": [
      {
       "player": "Nolan Traore",
@@ -1024,8 +1024,8 @@
     "name": "New Orleans Pelicans",
     "score": 0.0,
     "record": "8-24",
-    "exp_pts": 110.7,
-    "inj_adj": 1.04,
+    "exp_pts": 109.6,
+    "inj_adj": 2.09,
     "injuries": [
      {
       "player": "Zion Williamson",
@@ -1059,9 +1059,9 @@
      }
     ]
    },
-   "model_total": 226.0,
+   "model_total": 224.9,
    "sigma": 18.9,
-   "p_home_win": 0.656,
+   "p_home_win": 0.688,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -1073,32 +1073,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 226.0,
-    "sd": 18.0,
-    "p10": 203.0,
-    "p50": 225.6,
-    "p90": 249.1,
-    "p_home_win_mc": 0.588,
+    "mean": 224.9,
+    "sd": 17.9,
+    "p10": 201.9,
+    "p50": 225.1,
+    "p90": 247.9,
+    "p_home_win_mc": 0.62,
     "p_over_market_mc": null,
     "hist": {
-     "lo": 182.2,
-     "width": 5.46,
+     "lo": 180.3,
+     "width": 5.54,
      "bins": [
       15,
-      23,
-      30,
-      40,
-      63,
-      88,
-      114,
-      136,
-      109,
-      100,
-      92,
-      67,
-      66,
+      19,
       24,
-      33
+      46,
+      65,
+      80,
+      116,
+      127,
+      118,
+      106,
+      94,
+      72,
+      61,
+      25,
+      32
      ]
     }
    }
@@ -1112,8 +1112,8 @@
     "name": "Orlando Magic",
     "score": 0.0,
     "record": "15-14",
-    "exp_pts": 110.2,
-    "inj_adj": 2.54,
+    "exp_pts": 107.6,
+    "inj_adj": 5.09,
     "injuries": [
      {
       "player": "Franz Wagner",
@@ -1192,8 +1192,8 @@
     "name": "Toronto Raptors",
     "score": 0.0,
     "record": "12-18",
-    "exp_pts": 106.2,
-    "inj_adj": 2.83,
+    "exp_pts": 103.3,
+    "inj_adj": 5.67,
     "injuries": [
      {
       "player": "Scottie Barnes",
@@ -1247,9 +1247,9 @@
      }
     ]
    },
-   "model_total": 216.3,
+   "model_total": 210.9,
    "sigma": 18.9,
-   "p_home_win": 0.637,
+   "p_home_win": 0.647,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -1269,8 +1269,8 @@
     "name": "Chicago Bulls",
     "score": 0.0,
     "record": "13-17",
-    "exp_pts": 114.1,
-    "inj_adj": 0.79,
+    "exp_pts": 113.3,
+    "inj_adj": 1.59,
     "injuries": [
      {
       "player": "Jalen Smith",
@@ -1319,8 +1319,8 @@
     "name": "Detroit Pistons",
     "score": 0.0,
     "record": "17-13",
-    "exp_pts": 113.0,
-    "inj_adj": 0.45,
+    "exp_pts": 112.6,
+    "inj_adj": 0.9,
     "injuries": [
      {
       "player": "Jalen Duren",
@@ -1354,9 +1354,9 @@
      }
     ]
    },
-   "model_total": 227.1,
+   "model_total": 225.9,
    "sigma": 18.9,
-   "p_home_win": 0.537,
+   "p_home_win": 0.525,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -1376,8 +1376,8 @@
     "name": "Dallas Mavericks",
     "score": 0.0,
     "record": "18-11",
-    "exp_pts": 112.8,
-    "inj_adj": 2.75,
+    "exp_pts": 110.1,
+    "inj_adj": 5.5,
     "injuries": [
      {
       "player": "Kyrie Irving",
@@ -1456,8 +1456,8 @@
     "name": "Phoenix Suns",
     "score": 0.0,
     "record": "15-15",
-    "exp_pts": 109.9,
-    "inj_adj": 1.61,
+    "exp_pts": 108.3,
+    "inj_adj": 3.23,
     "injuries": [
      {
       "player": "Dillon Brooks",
@@ -1501,9 +1501,9 @@
      }
     ]
    },
-   "model_total": 222.7,
+   "model_total": 218.4,
    "sigma": 18.9,
-   "p_home_win": 0.599,
+   "p_home_win": 0.56,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -1523,8 +1523,8 @@
     "name": "LA Clippers",
     "score": 0.0,
     "record": "6-23",
-    "exp_pts": 110.2,
-    "inj_adj": 1.02,
+    "exp_pts": 109.2,
+    "inj_adj": 2.03,
     "injuries": [
      {
       "player": "Darius Garland",
@@ -1583,8 +1583,8 @@
     "name": "Memphis Grizzlies",
     "score": 0.0,
     "record": "21-11",
-    "exp_pts": 112.8,
-    "inj_adj": 0.59,
+    "exp_pts": 112.2,
+    "inj_adj": 1.19,
     "injuries": [
      {
       "player": "Quinten Post",
@@ -1648,9 +1648,9 @@
      }
     ]
    },
-   "model_total": 223.0,
+   "model_total": 221.4,
    "sigma": 18.9,
-   "p_home_win": 0.413,
+   "p_home_win": 0.399,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,

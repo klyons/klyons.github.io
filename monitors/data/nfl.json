@@ -1,6 +1,6 @@
 {
  "league": "NFL",
- "generated": "2026-12-25T20:44:54.408505+00:00",
+ "generated": "2026-12-25T20:51:06.756244+00:00",
  "games": [
   {
    "id": "401873141",
@@ -419,7 +419,7 @@
    "p_home_win": 0.459,
    "market_total": 53.5,
    "kalshi_total": 53.1,
-   "book_provider": "DraftKings",
+   "book_provider": "Draft Kings",
    "book_details": "BUF -3",
    "wx": "outdoor, 55\u00b0F, wind 5 mph, dry",
    "notes": [
@@ -651,7 +651,7 @@
    "p_home_win": 0.575,
    "market_total": 38.5,
    "kalshi_total": null,
-   "book_provider": "DraftKings",
+   "book_provider": "Draft Kings",
    "book_details": "SEA -3.5",
    "wx": "outdoor, 44\u00b0F, wind 5 mph, dry",
    "notes": [
@@ -879,7 +879,7 @@
    "p_home_win": 0.496,
    "market_total": 53.5,
    "kalshi_total": 54.0,
-   "book_provider": "DraftKings",
+   "book_provider": "Draft Kings",
    "book_details": "CIN -8.5",
    "wx": "dome / roof closed",
    "notes": [
@@ -1111,7 +1111,7 @@
    "p_home_win": 0.61,
    "market_total": 42.5,
    "kalshi_total": 42.8,
-   "book_provider": "DraftKings",
+   "book_provider": "Draft Kings",
    "book_details": "MIN -7",
    "wx": "dome / roof closed",
    "notes": [

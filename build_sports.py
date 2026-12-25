@@ -18,8 +18,13 @@ Model (mechanism-first, same construction as totals-study backtest):
        shown but small). Outdoor stadiums only; domes get dome term.
   Injuries: per-player estimated point value x probability of missing
   (Out 1.0, Doubtful .75, Questionable .35, Day-To-Day .5, Probable .1),
-  applied at 50% weight because trailing team rates already partly reflect
-  recent absences (double-count guard), team cap applied.
+  applied at face value in NBA, 50% in NFL (position-value sums hit
+  the cap and defensive absences do not deduct own points), team cap
+  applied. (Dec 25 2026 audit PHI@LAL:
+  a flat 50% weight halved a fresh star absence that trailing rates —
+  mostly games with the player — had not absorbed; long-term absences
+  are already discounted 75% in injuries(), so 50% double-discounted.
+  See totals-study/REPORT_LAL_PHI.md.)
   Win prob = Normal CDF(expected margin / margin sigma).
   Total distribution = Normal(mu, sigma) from backtest residuals.
   Edge flag: |model mu - market total| >= threshold (NBA 4, NFL 3) AND
@@ -56,11 +61,11 @@ CFG = {
  "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", league_pts=110.0,
              sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
              hist_n=30, min_games=5, shrink_w=20, edge_pts=5.0,
-             inj_cap=8.0, days_back=75),
+             inj_cap=8.0, inj_weight=1.0, days_back=75),
  "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", league_pts=23.0,
              sigma=META["nfl_sigma"], margin_sigma=13.45, hca=1.8,
              hist_n=24, min_games=4, shrink_w=12, edge_pts=4.5,
-             inj_cap=7.0, days_back=150)}
+             inj_cap=7.0, inj_weight=0.5, days_back=150)}
 ABBR = {"GS": "GSW", "NY": "NYK", "SA": "SAS", "NO": "NOP", "UTAH": "UTA",
         "WSH": "WAS", "LAR": "LA"}
 STADIUM = {  # home abbr -> (lat, lon, dome) approx
@@ -444,12 +449,13 @@ def build(league):
                 adj = sum(coef[k] * v for k, v in feats.items())
                 exp_home += adj / 2; exp_away += adj / 2
                 notes.append(f"weather adj {adj:+.1f} pts")
-        # injuries: 50% weight, capped (trailing rates already reflect some)
+        # injuries: face value, capped (long-term already discounted
+        # in injuries(); fresh absences are not in trailing rates)
         inj_adj = {}
         for team in (home, away):
             tot = min(cfg["inj_cap"],
                       sum(r["impact_pts"] for r in inj.get(team, [])))
-            inj_adj[team] = round(0.5 * tot, 2)
+            inj_adj[team] = round(cfg["inj_weight"] * tot, 2)
         exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
         # recalibrate raw base, keep adjustments at face value, split
         # the recalibration shift evenly (margin unchanged)
