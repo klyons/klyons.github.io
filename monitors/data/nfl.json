@@ -1,6 +1,6 @@
 {
  "league": "NFL",
- "generated": "2026-12-25T20:51:06.756244+00:00",
+ "generated": "2026-12-25T21:03:22.609514+00:00",
  "games": [
   {
    "id": "401873141",
@@ -11,8 +11,8 @@
     "name": "Chicago Bears",
     "score": 21.0,
     "record": "11-3",
-    "exp_pts": 20.3,
-    "inj_adj": 3.5,
+    "exp_pts": 20.8,
+    "inj_adj": 2.99,
     "injuries": [
      {
       "player": "Case Keenum",
@@ -101,8 +101,8 @@
     "name": "Green Bay Packers",
     "score": 13.0,
     "record": "8-6",
-    "exp_pts": 19.3,
-    "inj_adj": 1.57,
+    "exp_pts": 19.9,
+    "inj_adj": 0.96,
     "injuries": [
      {
       "player": "Kaleb Johnson",
@@ -186,9 +186,9 @@
      }
     ]
    },
-   "model_total": 39.6,
+   "model_total": 40.7,
    "sigma": 13.6,
-   "p_home_win": 0.531,
+   "p_home_win": 0.528,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
@@ -200,32 +200,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 39.6,
-    "sd": 13.6,
-    "p10": 21.6,
-    "p50": 38.9,
-    "p90": 57.0,
-    "p_home_win_mc": 0.484,
+    "mean": 40.7,
+    "sd": 13.8,
+    "p10": 22.9,
+    "p50": 40.4,
+    "p90": 58.8,
+    "p_home_win_mc": 0.486,
     "p_over_market_mc": null,
     "hist": {
-     "lo": 11.1,
-     "width": 4.32,
+     "lo": 12.1,
+     "width": 4.45,
      "bins": [
-      31,
-      40,
-      55,
-      77,
-      109,
-      133,
-      121,
-      117,
-      100,
-      84,
+      33,
+      51,
       46,
+      85,
+      127,
+      116,
+      123,
+      118,
+      108,
+      77,
       39,
-      19,
-      13,
-      16
+      37,
+      18,
+      10,
+      12
      ]
     }
    }
@@ -239,8 +239,8 @@
     "name": "Denver Broncos",
     "score": 0.0,
     "record": "11-3",
-    "exp_pts": 20.9,
-    "inj_adj": 3.5,
+    "exp_pts": 21.4,
+    "inj_adj": 2.95,
     "injuries": [
      {
       "player": "Sam Ehlinger",
@@ -329,8 +329,8 @@
     "name": "Buffalo Bills",
     "score": 0.0,
     "record": "12-2",
-    "exp_pts": 22.2,
-    "inj_adj": 1.9,
+    "exp_pts": 23.0,
+    "inj_adj": 1.15,
     "injuries": [
      {
       "player": "Skyler Bell",
@@ -414,12 +414,12 @@
      }
     ]
    },
-   "model_total": 43.1,
+   "model_total": 44.4,
    "sigma": 13.6,
-   "p_home_win": 0.459,
+   "p_home_win": 0.453,
    "market_total": 53.5,
-   "kalshi_total": 53.1,
-   "book_provider": "Draft Kings",
+   "kalshi_total": 53.2,
+   "book_provider": "DraftKings",
    "book_details": "BUF -3",
    "wx": "outdoor, 55\u00b0F, wind 5 mph, dry",
    "notes": [
@@ -427,35 +427,35 @@
    ],
    "edge": {
     "side": "under",
-    "diff_pp": -6.8,
-    "pts": -10.4
+    "diff_pp": -5.8,
+    "pts": -9.1
    },
    "mc": {
     "sims": 1000,
-    "mean": 43.1,
-    "sd": 14.1,
-    "p10": 25.1,
-    "p50": 42.9,
-    "p90": 61.5,
-    "p_home_win_mc": 0.403,
-    "p_over_market_mc": 0.221,
+    "mean": 44.4,
+    "sd": 14.3,
+    "p10": 26.3,
+    "p50": 43.9,
+    "p90": 63.5,
+    "p_home_win_mc": 0.412,
+    "p_over_market_mc": 0.255,
     "hist": {
-     "lo": 13.9,
-     "width": 4.48,
+     "lo": 15.4,
+     "width": 4.5,
      "bins": [
-      36,
-      39,
-      61,
-      66,
-      122,
-      124,
-      125,
-      120,
-      102,
-      77,
       44,
-      38,
-      21,
+      39,
+      58,
+      79,
+      113,
+      127,
+      130,
+      104,
+      103,
+      74,
+      47,
+      32,
+      25,
       12,
       13
      ]
@@ -471,8 +471,8 @@
     "name": "Seattle Seahawks",
     "score": 0.0,
     "record": "9-5",
-    "exp_pts": 21.2,
-    "inj_adj": 0.84,
+    "exp_pts": 21.5,
+    "inj_adj": 0.59,
     "injuries": [
      {
       "player": "Josh Jobe",
@@ -561,8 +561,8 @@
     "name": "Los Angeles Rams",
     "score": 0.0,
     "record": "8-6",
-    "exp_pts": 18.7,
-    "inj_adj": 0.32,
+    "exp_pts": 18.8,
+    "inj_adj": 0.26,
     "injuries": [
      {
       "player": "Omar Speights",
@@ -646,13 +646,13 @@
      }
     ]
    },
-   "model_total": 39.9,
+   "model_total": 40.2,
    "sigma": 13.6,
-   "p_home_win": 0.575,
+   "p_home_win": 0.581,
    "market_total": 38.5,
    "kalshi_total": null,
-   "book_provider": "Draft Kings",
-   "book_details": "SEA -3.5",
+   "book_provider": "DraftKings",
+   "book_details": "SEA -4.5",
    "wx": "outdoor, 44\u00b0F, wind 5 mph, dry",
    "notes": [
     "weather adj -1.2 pts"
@@ -660,30 +660,30 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 39.9,
-    "sd": 13.7,
-    "p10": 22.4,
-    "p50": 39.1,
-    "p90": 57.9,
-    "p_home_win_mc": 0.536,
-    "p_over_market_mc": 0.524,
+    "mean": 40.3,
+    "sd": 13.8,
+    "p10": 23.0,
+    "p50": 39.8,
+    "p90": 58.0,
+    "p_home_win_mc": 0.539,
+    "p_over_market_mc": 0.535,
     "hist": {
      "lo": 12.4,
      "width": 4.32,
      "bins": [
-      37,
-      53,
-      53,
-      82,
-      123,
-      124,
-      119,
-      115,
-      102,
-      68,
-      43,
-      40,
-      14,
+      36,
+      52,
+      52,
+      81,
+      112,
+      129,
+      120,
+      112,
+      105,
+      71,
+      48,
+      39,
+      16,
       13,
       14
      ]
@@ -789,8 +789,8 @@
     "name": "Cincinnati Bengals",
     "score": 0.0,
     "record": "9-5",
-    "exp_pts": 22.6,
-    "inj_adj": 1.08,
+    "exp_pts": 22.9,
+    "inj_adj": 0.71,
     "injuries": [
      {
       "player": "Cedric Johnson",
@@ -874,12 +874,12 @@
      }
     ]
    },
-   "model_total": 45.0,
+   "model_total": 45.4,
    "sigma": 13.6,
-   "p_home_win": 0.496,
+   "p_home_win": 0.485,
    "market_total": 53.5,
    "kalshi_total": 54.0,
-   "book_provider": "Draft Kings",
+   "book_provider": "DraftKings",
    "book_details": "CIN -8.5",
    "wx": "dome / roof closed",
    "notes": [
@@ -887,37 +887,37 @@
    ],
    "edge": {
     "side": "under",
-    "diff_pp": -7.5,
-    "pts": -8.5
+    "diff_pp": -7.2,
+    "pts": -8.1
    },
    "mc": {
     "sims": 1000,
-    "mean": 45.0,
+    "mean": 45.3,
     "sd": 14.4,
     "p10": 26.4,
-    "p50": 44.7,
-    "p90": 63.6,
-    "p_home_win_mc": 0.451,
-    "p_over_market_mc": 0.275,
+    "p50": 45.0,
+    "p90": 64.0,
+    "p_home_win_mc": 0.444,
+    "p_over_market_mc": 0.286,
     "hist": {
      "lo": 15.4,
      "width": 4.57,
      "bins": [
       44,
-      34,
-      54,
-      81,
-      113,
-      120,
-      135,
+      31,
+      55,
+      75,
+      112,
+      124,
+      132,
       108,
       110,
-      70,
-      49,
-      39,
-      17,
+      73,
+      53,
+      32,
+      24,
       13,
-      13
+      14
      ]
     }
    }
@@ -931,8 +931,8 @@
     "name": "Minnesota Vikings",
     "score": 0.0,
     "record": "10-4",
-    "exp_pts": 21.5,
-    "inj_adj": 0.32,
+    "exp_pts": 21.6,
+    "inj_adj": 0.26,
     "injuries": [
      {
       "player": "Kyle Van Noy",
@@ -1021,8 +1021,8 @@
     "name": "Washington Commanders",
     "score": 0.0,
     "record": "6-7-1",
-    "exp_pts": 17.8,
-    "inj_adj": 1.02,
+    "exp_pts": 18.1,
+    "inj_adj": 0.71,
     "injuries": [
      {
       "player": "Treylon Burks",
@@ -1106,12 +1106,12 @@
      }
     ]
    },
-   "model_total": 39.3,
+   "model_total": 39.7,
    "sigma": 13.6,
-   "p_home_win": 0.61,
+   "p_home_win": 0.602,
    "market_total": 42.5,
    "kalshi_total": 42.8,
-   "book_provider": "Draft Kings",
+   "book_provider": "DraftKings",
    "book_details": "MIN -7",
    "wx": "dome / roof closed",
    "notes": [
@@ -1120,31 +1120,31 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 39.3,
+    "mean": 39.7,
     "sd": 13.6,
-    "p10": 21.6,
-    "p50": 38.9,
-    "p90": 56.6,
-    "p_home_win_mc": 0.575,
-    "p_over_market_mc": 0.396,
+    "p10": 22.2,
+    "p50": 39.2,
+    "p90": 57.1,
+    "p_home_win_mc": 0.568,
+    "p_over_market_mc": 0.4,
     "hist": {
-     "lo": 12.4,
-     "width": 4.31,
+     "lo": 12.5,
+     "width": 4.3,
      "bins": [
-      44,
-      54,
-      55,
-      84,
-      115,
-      129,
+      42,
+      52,
+      51,
+      86,
+      116,
       125,
-      120,
-      97,
-      61,
-      47,
-      31,
-      12,
+      129,
+      109,
+      102,
+      68,
+      45,
+      35,
       13,
+      14,
       13
      ]
     }

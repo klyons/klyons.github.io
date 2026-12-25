@@ -25,6 +25,13 @@ Model (mechanism-first, same construction as totals-study backtest):
   mostly games with the player — had not absorbed; long-term absences
   are already discounted 75% in injuries(), so 50% double-discounted.
   See totals-study/REPORT_LAL_PHI.md.)
+  NBA player value v2 (Dec 25 2026, REPORT_INJURY_CAP.md): production
+  index (scoring, assists, rebounds, stocks, true-shooting, minutes)
+  scaled 0.75, player cap 9.0, team cap 11.0. Anchors: published
+  absence-cost distribution puts the league's best ~8-8.75 pts/game
+  (Jokic), top-5 ~5.8 worth; cap 6 truncated the tail and ppg-only
+  formula rated Jokic 3.55. Cap is a ceiling, not a typical value:
+  current top Luka ~8.0, median rotation ~1.2.
   Win prob = Normal CDF(expected margin / margin sigma).
   Total distribution = Normal(mu, sigma) from backtest residuals.
   Edge flag: |model mu - market total| >= threshold (NBA 4, NFL 3) AND
@@ -61,7 +68,7 @@ CFG = {
  "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", league_pts=110.0,
              sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
              hist_n=30, min_games=5, shrink_w=20, edge_pts=5.0,
-             inj_cap=8.0, inj_weight=1.0, days_back=75),
+             inj_cap=11.0, inj_weight=1.0, days_back=75),
  "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", league_pts=23.0,
              sigma=META["nfl_sigma"], margin_sigma=13.45, hca=1.8,
              hist_n=24, min_games=4, shrink_w=12, edge_pts=4.5,
@@ -82,6 +89,16 @@ STADIUM = {  # home abbr -> (lat, lon, dome) approx
  "TEN": (36.17,-86.77,0),"WAS": (38.91,-76.86,0),"NOP": (29.95,-90.08,1)}
 STATUS_P = {"out": 1.0, "doubtful": 0.75, "questionable": 0.35,
             "day-to-day": 0.5, "probable": 0.1}
+STAR_FALLBACK = {"Stephen Curry": 6.5, "Nikola Jokic": 7.5,
+                 "Luka Doncic": 8.0, "Giannis Antetokounmpo": 6.9,
+                 "Shai Gilgeous-Alexander": 6.5, "Victor Wembanyama": 7.5,
+                 "Jayson Tatum": 5.6, "Joel Embiid": 5.0, "LeBron James": 4.2,
+                 "Chet Holmgren": 4.5, "Jalen Williams": 4.0,
+                 "Jimmy Butler III": 4.0, "Kristaps Porzingis": 3.5,
+                 "Kawhi Leonard": 5.0, "Kyrie Irving": 4.5,
+                 "Tyrese Haliburton": 4.5, "Damian Lillard": 4.5,
+                 "Trae Young": 4.0, "Ja Morant": 4.0, "Anthony Edwards": 5.5,
+                 "Kevin Durant": 4.5, "Devin Booker": 4.4}
 NFL_POS_VALUE = {"QB": 4.5, "WR": 0.8, "TE": 0.7, "RB": 0.7, "OT": 0.5,
                  "OG": 0.4, "C": 0.4, "DE": 0.7, "DT": 0.4, "LB": 0.4,
                  "CB": 0.7, "S": 0.4, "PK": 0.3, "K": 0.3, "P": 0.15}
@@ -205,7 +222,7 @@ def weather(home, start):
         return None
 
 def nba_player_values():
-    """name -> (ppg, mpg) from ESPN byathlete statistics (all pages)."""
+    """name -> stat dict from ESPN byathlete statistics (all pages)."""
     vals, page = {}, 1
     while page <= 10:
         try:
@@ -219,8 +236,7 @@ def nba_player_values():
             for c in a.get("categories", []):
                 for n, v in zip(names.get(c["name"], []), c.get("values", [])):
                     got[n] = v
-            vals[a["athlete"]["displayName"]] = (got.get("avgPoints", 0),
-                                                 got.get("avgMinutes", 0))
+            vals[a["athlete"]["displayName"]] = got
         if page >= d["pagination"]["pages"]:
             break
         page += 1
@@ -254,13 +270,38 @@ def injuries(league, cfg):
             status = i.get("status", "")
             p_miss = STATUS_P.get(status.lower(), 0.0)  # Active/unknown = no impact
             if league == "NBA":
-                ppg, mpg = pvals.get(name, (0, 0))
-                value = min(6.0, max(0.15, (ppg - 8) * 0.18 + (mpg - 20) * 0.05)) \
-                    if ppg else 0.3
-                basis = f"{ppg:.1f} ppg, {mpg:.0f} mpg" if ppg else "no stats"
+                g = pvals.get(name) or {}
+                ppg = g.get("avgPoints", 0)
+                if ppg:
+                    mpg = g.get("avgMinutes", 0)
+                    stocks = g.get("avgSteals", 0) + g.get("avgBlocks", 0)
+                    tsa = g.get("avgFieldGoalsAttempted", 0) + \
+                        0.44 * g.get("avgFreeThrowsAttempted", 0)
+                    ts = ppg / (2 * tsa) if tsa else 0.55
+                    prod = ((ppg - 10) * 0.22 + (g.get("avgAssists", 0) - 2) * 0.35
+                            + (g.get("avgRebounds", 0) - 4) * 0.18
+                            + (stocks - 1) * 0.5 + (ts - 0.55) * 18
+                            + (mpg - 24) * 0.06)
+                    value = min(9.0, max(0.15, 0.75 * prod))
+                    basis = (f"{ppg:.1f} ppg, {g.get('avgAssists',0):.1f} apg, "
+                             f"{g.get('avgRebounds',0):.1f} rpg, {mpg:.0f} mpg")
+                elif name in STAR_FALLBACK:
+                    # ESPN byathlete omits some long-injured stars
+                    # (Curry absent Dec 2026); 0.3 would be absurd.
+                    value = STAR_FALLBACK[name]
+                    basis = "star fallback (no ESPN stats)"
+                else:
+                    value, basis = 0.3, "no stats"
             else:
                 value = NFL_POS_VALUE.get(pos, 0.15)
                 basis = f"position {pos or '?'}"
+            if league == "NBA":
+                # absence already in trailing rates in proportion to
+                # games missed: fresh absence (played ~25+) full weight,
+                # long absence (few games / missing from stats feed)
+                # mostly absorbed already.
+                gp = (pvals.get(name) or {}).get("gamesPlayed", 0)
+                p_miss *= min(1.0, gp / 25) if gp else 0.35
             det = i.get("details") or {}
             # long-term absences already reflected in trailing team rates
             try:
@@ -453,10 +494,23 @@ def build(league):
         # in injuries(); fresh absences are not in trailing rates)
         inj_adj = {}
         for team in (home, away):
+            impacts = sorted((r["impact_pts"] for r in inj.get(team, [])),
+                             reverse=True)
+            # replacements overlap: full weight largest absence,
+            # half weight the rest (single-star absence undiminished)
             tot = min(cfg["inj_cap"],
-                      sum(r["impact_pts"] for r in inj.get(team, [])))
+                      (impacts[0] + 0.5 * sum(impacts[1:])) if impacts else 0.0)
             inj_adj[team] = round(cfg["inj_weight"] * tot, 2)
-        exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
+        if league == "NBA":
+            # value is margin points: replacement teammates re-score most
+            # of the points, so own scoring drops 70% of value and
+            # opponent scoring rises 30% (defense/pace). Margin moves
+            # the full value; total moves only 40% of it. Declared
+            # assumption, forward shadow log will validate.
+            exp_home += -0.7 * inj_adj[home] + 0.3 * inj_adj[away]
+            exp_away += -0.7 * inj_adj[away] + 0.3 * inj_adj[home]
+        else:
+            exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
         # recalibrate raw base, keep adjustments at face value, split
         # the recalibration shift evenly (margin unchanged)
         a_r, b_r = META["recal"][league]
