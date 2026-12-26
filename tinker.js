@@ -67,6 +67,41 @@ const SCENARIOS={
     detail:"Peace dividend: trade routes, exports and production normalize \u2014 oil supply +3%, corn +4%, wheat +4%, chips +5% of world (declared approximations).",
     set:{oil_supply:3,corn_supply:4,wheat_supply:4,chips_supply:5}},
 };
+// Dynamic simulations: the top 1-2 highest-probability events from the
+// Events page (monitors/data/events.json, rebuilt daily), mapped there
+// to physical shocks. Labelled with the live market probability so the
+// dropdown keeps abreast of whatever is most likely right now.
+const EVENT_SCENARIOS={};
+const scenarioOf=name=>SCENARIOS[name]||EVENT_SCENARIOS[name]||null;
+function loadEventScenarios(){
+  if(typeof fetch!=="function")return;
+  fetch("/monitors/data/events.json",{cache:"no-cache"})
+    .then(r=>r.ok?r.json():null).then(d=>{
+      const top=(d&&d.top_simulations)||[];
+      top.slice(0,2).forEach(t=>{
+        if(!t||!t.id||!t.set)return;
+        const pct=(t.prob*100).toFixed(1).replace(/\.0$/,"");
+        EVENT_SCENARIOS["event-"+t.id]={kind:"event",
+          label:t.title+" (simulation, "+pct+"% market)",
+          detail:(t.detail||"")+" Market probability "+pct+
+            "% (Events page, updated daily).",
+          set:t.set};
+      });
+      renderEventScenarios(); syncPanels();
+    }).catch(()=>{});
+}
+function renderEventScenarios(){
+  panels.forEach(p=>{
+    const grp=p.querySelector(".tk-event-group"); if(!grp)return;
+    grp.innerHTML="";
+    Object.entries(EVENT_SCENARIOS).forEach(([k,sc])=>{
+      const o=document.createElement("option");
+      o.value="scenario:"+k; o.textContent=sc.label; o.title=sc.detail;
+      grp.appendChild(o);
+    });
+    grp.hidden=!Object.keys(EVENT_SCENARIOS).length;
+  });
+}
 // Cross-input price propagation: % price move in source -> % price move in
 // target, declared ranges. Oil -> grains is fertilizer (gas/oil), diesel
 // and freight; oil -> chips is fab power and freight.
@@ -140,14 +175,14 @@ try{
   const saved=JSON.parse(localStorage.getItem(STORE)||"{}");
   KEYS.forEach(k=>{const v=parseFloat(saved[k]);
     if(isFinite(v))state[k]=clamp(k,v);});
-  if(SCENARIOS[saved.scenario])scenario=saved.scenario;
+  if(SCENARIOS[saved.scenario]||/^event-[\w-]+$/.test(saved.scenario||""))scenario=saved.scenario;
   customName=cleanName(saved.customName);
 }catch(e){}
 try{
   const q=new URLSearchParams(location.search);
   KEYS.forEach(k=>{const v=parseFloat(q.get(k));
     if(isFinite(v))state[k]=clamp(k,v);});
-  if(SCENARIOS[q.get("scenario")])scenario=q.get("scenario");
+  if(SCENARIOS[q.get("scenario")]||/^event-[\w-]+$/.test(q.get("scenario")||""))scenario=q.get("scenario");
   if(q.get("custom"))customName=cleanName(q.get("custom"));
 }catch(e){}
 const listeners=[];
@@ -216,7 +251,7 @@ function active(){return KEYS.some(k=>state[k]!==0);}
 function summary(){
   const parts=[];
   if(customName)parts.push("Your shock: "+customName);
-  else if(scenario)parts.push("Scenario: "+SCENARIOS[scenario].label);
+  else if(scenario)parts.push("Scenario: "+((scenarioOf(scenario)||{}).label||scenario));
   Object.keys(PHYSICAL).forEach(k=>{const d=describe(k);if(d)parts.push(d);});
   SIMPLE.forEach(l=>{if(state[l.key]!==0)
     parts.push(l.label+" "+fmtSimple(l,state[l.key]));});
@@ -256,7 +291,7 @@ function reset(){
   syncPanels(); emit();
 }
 function applyScenario(name){
-  const sc=SCENARIOS[name]; if(!sc)return;
+  const sc=scenarioOf(name); if(!sc)return;
   KEYS.forEach(k=>state[k]=0);
   Object.entries(sc.set).forEach(([k,v])=>state[k]=clamp(k,v));
   scenario=name; customName="";
@@ -416,6 +451,7 @@ function shockSelect(opts){
   };
   return `<select class="tk-shock-select" aria-label="Pre-set shock">`+
     `<option value="">Try a shock\u2026</option>`+
+    `<optgroup label="Highest probability now" class="tk-event-group" hidden></optgroup>`+
     group("negative","Shocks")+
     group("positive","Positive &amp; demand")+
     `<optgroup label="Your shocks" class="tk-saved-group" hidden></optgroup>`+
@@ -502,7 +538,7 @@ function mount(el,opts){
     }catch(e){if(status)status.textContent=url;}
   });
   panels.push(el);
-  renderSavedCustoms();
+  renderSavedCustoms(); renderEventScenarios();
   syncPanels(); persist();
 }
 
@@ -621,7 +657,8 @@ function priceChart(canvas,opts){
   canvas.dataset.projectedPrice=proj[1].toFixed(2);
   return {proj};
 }
-window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,CROSS,mount,outputChart,priceChart,
+loadEventScenarios();
+window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,EVENT_SCENARIOS,CROSS,mount,outputChart,priceChart,
   onChange:cb=>listeners.push(cb),set,reset,applyScenario,applyCustom,shareURL,
   get scenario(){return scenario;},
   get customName(){return customName;},

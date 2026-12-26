@@ -85,7 +85,13 @@
     "Remittances disrupted",
     "Airspace closures",
     "Diplomatic rupture"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.1
+    },
+    "detail": "Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."
+   }
   },
   {
    "id": "ethiopia-eritrea",
@@ -171,7 +177,15 @@
     "Ethiopia sea-access seizure attempt",
     "Insurance spike",
     "Regional war widening"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.5,
+     "corn_supply": -0.5,
+     "wheat_supply": -1
+    },
+    "detail": "Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."
+   }
   },
   {
    "id": "us-invade-latam",
@@ -266,7 +280,15 @@
     "Regional bond spreads widen",
     "Tourism collapse in theater",
     "Sanctions/counter-sanctions"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -1.5,
+     "corn_supply": -1,
+     "chips_supply": -1
+    },
+    "detail": "Venezuela ~1 Mbbl/d at risk plus regional premium: oil delivered -1.5% of world, corn -1%, chips -1% (declared approximations)."
+   }
   },
   {
    "id": "us-invade-cuba",
@@ -369,7 +391,14 @@
     "Cigars/rum trade halted",
     "Russia/China diplomatic retaliation",
     "Caribbean insurance rates up"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.2,
+     "corn_supply": -0.5
+    },
+    "detail": "Risk premium only for oil (-0.2% delivered); sugar/nickel/tourism are not tracked inputs, corn -0.5% for regional shipping (declared approximations)."
+   }
   },
   {
    "id": "eritrea-ethiopia",
@@ -455,7 +484,15 @@
     "Airspace closures",
     "Djibouti port congestion",
     "Insurance rates spike"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.5,
+     "corn_supply": -0.5,
+     "wheat_supply": -1
+    },
+    "detail": "Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."
+   }
   },
   {
    "id": "us-strike-mexico",
@@ -549,7 +586,16 @@
     "Migration surge",
     "Border trade halted",
     "Cartel retaliation risk"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.4,
+     "corn_supply": -1.5,
+     "wheat_supply": -0.5,
+     "chips_supply": -1
+    },
+    "detail": "Mexico exports at risk: oil delivered -0.4% of world, produce/food corn -1.5%, wheat -0.5%, autos/chips -1% (declared approximations)."
+   }
   },
   {
    "id": "sudan-ceasefire",
@@ -635,7 +681,15 @@
     "Remittances resume",
     "Port Sudan trade revives",
     "Note: low ceasefire prob = war continues"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": 0.1,
+     "corn_supply": 0.5,
+     "wheat_supply": 1
+    },
+    "detail": "Ceasefire loosens: Red Sea transit and regional food trade resume \u2014 oil delivered +0.1% of world, corn +0.5%, wheat +1% (declared approximations)."
+   }
   },
   {
    "id": "us-panama-canal",
@@ -721,7 +775,16 @@
     "Insurance rates spike",
     "Port congestion U.S. West Coast",
     "Treaty rupture, regional backlash"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.5,
+     "corn_supply": -1,
+     "wheat_supply": -0.5,
+     "chips_supply": -2
+    },
+    "detail": "Canal seized/disrupted: rerouting cuts delivered oil -0.5% of world, corn -1%, wheat -0.5%, chips -2% (declared approximations)."
+   }
   },
   {
    "id": "china-taiwan",
@@ -833,7 +896,14 @@
     "Undersea cables cut",
     "Insurance market seizure",
     "Rates: flight to Treasuries then supply shock"
-   ]
+   ],
+   "shock": {
+    "set": {
+     "chips_supply": -25,
+     "oil_supply": -3
+    },
+    "detail": "Same shock as the static War in Taiwan simulation; excluded from the dynamic top-2 to avoid a duplicate."
+   }
   },
   {
    "id": "us-greenland",
@@ -928,7 +998,14 @@
     "Indigenous rights crisis",
     "Russia/China Arctic response",
     "EU sanctions on U.S."
-   ]
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.5,
+     "chips_supply": -2
+    },
+    "detail": "Arctic route/insurance repricing and rare-earth retaliation proxy: oil delivered -0.5% of world, chips -2% (declared approximations)."
+   }
   },
   {
    "id": "rsf-khartoum",
@@ -993,7 +1070,8 @@
     "Remittances cut",
     "Humanitarian catastrophe",
     "Regional spillover Chad/South Sudan/Egypt"
-   ]
+   ],
+   "shock": null
   },
   {
    "id": "drc-rwanda",
@@ -1066,7 +1144,8 @@
     "Aid operations halted",
     "Regional spillover Uganda/Burundi",
     "Mining insurance/withdrawal"
-   ]
+   ],
+   "shock": null
   },
   {
    "id": "sahel",
@@ -1132,7 +1211,8 @@
     "Jihadist expansion",
     "French/Western asset seizures",
     "Livestock/agriculture collapse"
-   ]
+   ],
+   "shock": null
   },
   {
    "id": "somalia",
@@ -1197,7 +1277,30 @@
     "Refugee flows to Kenya/Ethiopia",
     "Piracy resurgence",
     "Humanitarian crisis"
-   ]
+   ],
+   "shock": null
+  }
+ ],
+ "top_simulations": [
+  {
+   "id": "us-strike-cuba",
+   "title": "U.S. military action against Cuba",
+   "prob": 0.187,
+   "set": {
+    "oil_supply": -0.1
+   },
+   "detail": "Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."
+  },
+  {
+   "id": "ethiopia-eritrea",
+   "title": "Ethiopia targets Eritrea",
+   "prob": 0.095,
+   "set": {
+    "oil_supply": -0.5,
+    "corn_supply": -0.5,
+    "wheat_supply": -1
+   },
+   "detail": "Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."
   }
  ]
 }

@@ -171,6 +171,52 @@ IMPACTS = {
  ),
 }
 
+# Physical tinker shock if the event happens: supply/demand % of world
+# consumption per tracked input (corn/wheat/oil/chips), declared
+# approximations consistent with the impact bars above (oil price via
+# elasticity 0.05-0.15, so e.g. oil supply -0.5% -> price +3% to +10%).
+# The tinker dropdown surfaces the top 1-2 events by market probability
+# as simulations, so this mapping is what "running" an event means.
+EVENT_SHOCKS = {
+ "us-strike-cuba":    dict(set=dict(oil_supply=-0.1),
+   detail="Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."),
+ "ethiopia-eritrea":  dict(set=dict(oil_supply=-0.5, corn_supply=-0.5, wheat_supply=-1),
+   detail="Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."),
+ "eritrea-ethiopia":  dict(set=dict(oil_supply=-0.5, corn_supply=-0.5, wheat_supply=-1),
+   detail="Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."),
+ "us-invade-latam":   dict(set=dict(oil_supply=-1.5, corn_supply=-1, chips_supply=-1),
+   detail="Venezuela ~1 Mbbl/d at risk plus regional premium: oil delivered -1.5% of world, corn -1%, chips -1% (declared approximations)."),
+ "us-invade-cuba":    dict(set=dict(oil_supply=-0.2, corn_supply=-0.5),
+   detail="Risk premium only for oil (-0.2% delivered); sugar/nickel/tourism are not tracked inputs, corn -0.5% for regional shipping (declared approximations)."),
+ "us-strike-mexico":  dict(set=dict(oil_supply=-0.4, corn_supply=-1.5, wheat_supply=-0.5, chips_supply=-1),
+   detail="Mexico exports at risk: oil delivered -0.4% of world, produce/food corn -1.5%, wheat -0.5%, autos/chips -1% (declared approximations)."),
+ "sudan-ceasefire":   dict(set=dict(oil_supply=0.1, corn_supply=0.5, wheat_supply=1),
+   detail="Ceasefire loosens: Red Sea transit and regional food trade resume — oil delivered +0.1% of world, corn +0.5%, wheat +1% (declared approximations)."),
+ "us-panama-canal":   dict(set=dict(oil_supply=-0.5, corn_supply=-1, wheat_supply=-0.5, chips_supply=-2),
+   detail="Canal seized/disrupted: rerouting cuts delivered oil -0.5% of world, corn -1%, wheat -0.5%, chips -2% (declared approximations)."),
+ "china-taiwan":      dict(set=dict(chips_supply=-25, oil_supply=-3),
+   detail="Same shock as the static War in Taiwan simulation; excluded from the dynamic top-2 to avoid a duplicate."),
+ "us-greenland":      dict(set=dict(oil_supply=-0.5, chips_supply=-2),
+   detail="Arctic route/insurance repricing and rare-earth retaliation proxy: oil delivered -0.5% of world, chips -2% (declared approximations)."),
+}
+# Static dropdown already carries this shock; don't duplicate it dynamically.
+TOP_SIM_EXCLUDE = {"china-taiwan"}
+
+def top_simulations(events, n=2):
+    """Highest-probability market events mapped to physical shocks.
+    Events are already sorted by probability desc; headline-only events
+    (no market) never qualify — no invented probability."""
+    out = []
+    for e in events:
+        m = e.get("market")
+        shock = EVENT_SHOCKS.get(e["id"])
+        if not m or m.get("prob") is None or not shock: continue
+        if e["id"] in TOP_SIM_EXCLUDE: continue
+        out.append(dict(id=e["id"], title=e["title"], prob=m["prob"],
+                        set=shock["set"], detail=shock["detail"]))
+        if len(out) >= n: break
+    return out
+
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -281,7 +327,14 @@ def main():
         events.append(e)
         print(spec["id"], (round(m["prob"]*100,1) if m else None), "headlines", count, "hist", len(series))
     events.sort(key=lambda e: -(e["market"]["prob"] if e["market"] else -1))
-    OUT.write_text(json.dumps(dict(generated=now.isoformat(), events=events), indent=1))
+    for e in events:
+        e["shock"] = EVENT_SHOCKS.get(e["id"])
+    # Top 1-2 by probability -> tinker dropdown simulations; rebuilt on
+    # every daily refresh, so the dropdown keeps abreast automatically.
+    top = top_simulations(events)
+    print("top simulations:", [(t["id"], round(t["prob"]*100, 1)) for t in top])
+    OUT.write_text(json.dumps(dict(generated=now.isoformat(), events=events,
+                                   top_simulations=top), indent=1))
     HIST.write_text(json.dumps(hist))
     print("wrote", OUT, HIST)
 
