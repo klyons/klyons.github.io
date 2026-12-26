@@ -92,8 +92,8 @@ before spare capacity, strategic stocks or rerouting respond.</div></div>
 <script src="/tinker.js"></script><script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
 Tinker.mount(document.getElementById('tinker'),{inputs:['oil','corn','wheat','chips'],
- title:'Tinker with an input \u2014 added on top of the models below',
- note:'Baseline shock ranges and the oil price model stay as they are. Your tinker follows you to Agriculture, Chips, Inflation and Events.'});
+ title:'Tinker with supply or demand \u2014 added on top of the models below',
+ note:'Physical levers: supply delivered or demand, against world consumption (oil \u224885 Mbbl/d). Elasticity (oil 0.05\u20130.15, grains 0.1\u20130.3, chips 0.15\u20130.4 declared) turns the imbalance into an implied price. Baseline shock ranges and the oil price model stay as they are; your tinker follows you to Agriculture, Chips, Inflation and Events.'});
 const OIL='#4aa8ff',OFF='#7fc4ff',HEAVY='#2f7fd8',CHOKE='#d6ecff',REF='#9fb0ff',TERM='#6fe3ff';
 const F=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
 const POINTS=[
@@ -349,8 +349,8 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
    ['+'+Math.round(lo)+'–'+Math.round(hi)+'%','illustrative price pressure, elasticity −'+eHi+' to −'+eLo]]
    .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
   const tk=document.getElementById('tk-note');
-  if(tk&&P){const cur=P.fuels[shock.fuel].current,tv=shock.fuel==='oil'?Tinker.state.oil:0;
-   tk.innerHTML=tv===0?'':`<b>Your tinker, added on top:</b> baseline ${shock.fuel} is ${fmt$(cur)} (world as it stands). Oil ${tv>0?'+':''}${tv}% \u2192 \u2248${fmt$(cur*(1+tv/100))} before any shock; this shock's +${Math.round(lo)}\u2013${Math.round(hi)}% pressure would apply on top, \u2248${fmt$(cur*(1+tv/100)*(1+lo/100))}\u2013${fmt$(cur*(1+tv/100)*(1+hi/100))}. See the inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`;}
+  if(tk&&P){const cur=P.fuels[shock.fuel].current,pr=shock.fuel==='oil'?Tinker.price('oil'):null;
+   tk.innerHTML=!pr?'':`<b>Your tinker, added on top:</b> baseline ${shock.fuel} is ${fmt$(cur)} (world as it stands). ${Tinker.describe('oil')} \u2192 \u2248${fmt$(cur*(1+pr.mid/100))} before any shock; this shock's +${Math.round(lo)}\u2013${Math.round(hi)}% pressure would apply on top, \u2248${fmt$(cur*(1+pr.mid/100)*(1+lo/100))}\u2013${fmt$(cur*(1+pr.mid/100)*(1+hi/100))}. See the inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`;}
   if(P){simulate(100*base*shock.pct/100/d.world_prod,tempPct);drawChart();drawCurve(0);}}
  document.querySelectorAll('#shock [data-fuel]').forEach(b=>b.onclick=()=>{shock.fuel=b.dataset.fuel;
   document.querySelectorAll('#shock [data-fuel]').forEach(x=>x.classList.toggle('on',x===b));fillSelect();runShock();});
@@ -368,8 +368,8 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
  fillSelect();runShock();Tinker.onChange(()=>runShock());
 }).catch(e=>console.error(e));
 fetch('/monitors/data/oil_model.json').then(r=>r.json()).then(M=>{
- const omTk=()=>{const el=document.getElementById('om-tk-note'),tv=Tinker.state.oil;
-  el.innerHTML=tv===0?'':`<b>Your tinker, added on top:</b> baseline Brent $${M.brent_current}, model middle prediction $${M.mc_12m.median} in 12 months. Oil ${tv>0?'+':''}${tv}% shifts the starting point to \u2248$${Math.round(M.brent_current*(1+tv/100))}; shifting the whole prediction range by the same proportion gives \u2248$${Math.round(M.mc_12m.p25*(1+tv/100))}\u2013$${Math.round(M.mc_12m.p75*(1+tv/100))}, middle \u2248$${Math.round(M.mc_12m.median*(1+tv/100))}. Simple proportional shift, illustrative \u2014 the baseline model above is unchanged.`;};
+ const omTk=()=>{const el=document.getElementById('om-tk-note'),pr=Tinker.price('oil');
+  el.innerHTML=!pr?'':`<b>Your tinker, added on top:</b> baseline Brent $${M.brent_current}, model middle prediction $${M.mc_12m.median} in 12 months. ${Tinker.describe('oil')} shifts the starting point to \u2248$${Math.round(M.brent_current*(1+pr.mid/100))}; shifting the whole prediction range by the same proportion gives \u2248$${Math.round(M.mc_12m.p25*(1+pr.mid/100))}\u2013$${Math.round(M.mc_12m.p75*(1+pr.mid/100))}, middle \u2248$${Math.round(M.mc_12m.median*(1+pr.mid/100))}. Simple proportional shift at the midpoint elasticity, illustrative \u2014 the baseline model above is unchanged.`;};
  omTk();Tinker.onChange(omTk);
  const c=document.getElementById('om-chart'),dpr=devicePixelRatio||1;
  c.width=860*dpr;c.height=300*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);

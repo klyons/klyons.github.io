@@ -45,13 +45,18 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .tinker{max-width:980px;margin:16px auto 0;border:1px solid #14202c;border-radius:10px;background:#060c13;padding:12px 16px;text-align:left}
 .tinker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#9fc3e8}
 .tinker-head button{background:none;border:1px solid #33506b;color:#9fc3e8;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
-.tinker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.tinker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:10px}
 .tinker-grid label{font-size:12px;color:#8a9bac;display:block;min-width:0}
-.tinker-grid label b{display:block;color:#d6ecff;font-weight:400;font-size:13px;margin-bottom:4px;white-space:nowrap}
+.tinker-grid label b{display:block;color:#d6ecff;font-weight:400;font-size:12.5px;margin-bottom:4px;overflow-wrap:anywhere}
+.tk-phys{border:1px solid #14202c;border-radius:8px;padding:8px 10px;min-width:0}
+.tk-phys-head{font-size:13px;color:#d6ecff;margin-bottom:6px}
+.tk-phys-head span{display:block;font-size:11px;color:#8a9bac;margin-top:1px}
+.tk-phys label{margin-top:6px}
+.tk-implied{font-size:11.5px;color:#9fd8b4;margin-top:6px;min-height:14px;line-height:1.4}
 .tinker-grid input[type=range]{width:100%;accent-color:#7fc98a;margin:0}
 .tinker-summary{font-size:12px;color:#9fd8b4;margin-top:8px;line-height:1.45}
 .tinker-note{font-size:11.5px;color:#8a9bac;margin-top:6px;line-height:1.5}
 .tk-note{max-width:980px;margin:10px auto 0;text-align:left;font-size:13px;line-height:1.55;color:#c6d3df;border:1px dashed rgba(127,201,138,.4);border-radius:10px;padding:10px 14px;background:rgba(127,201,138,.05)}
 .tk-note b{color:#9fd8b4;font-weight:500}
 .tk-note:empty{display:none}
-@media (max-width:640px){.tinker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tinker{padding:12px}}
+@media (max-width:640px){.tinker-grid{grid-template-columns:minmax(0,1fr)}.tinker{padding:12px}}

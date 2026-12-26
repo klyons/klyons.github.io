@@ -237,11 +237,11 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
     ['+'+lo.toFixed(0)+'–'+hi.toFixed(0)+'%','illustrative price pressure, elasticity −0.3 to −0.1']]
     .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
    const tk=document.getElementById('tk-note');
-   if(tk&&P){const cur=P.crops[shock.crop].current,tv=Tinker.state[shock.crop],ov=Tinker.state.oil;
-    tk.innerHTML=(tv===0&&ov===0)?'':
+   if(tk&&P){const cur=P.crops[shock.crop].current,pr=Tinker.price(shock.crop),op=Tinker.price('oil');
+    tk.innerHTML=(!pr&&!op)?'':
      `<b>Your tinker, added on top:</b> baseline ${shock.crop} is ${Math.round(cur)}\u00a2/bu (world as it stands).`+
-     (tv!==0?` ${shock.crop[0].toUpperCase()+shock.crop.slice(1)} ${tv>0?'+':''}${tv}% \u2192 \u2248${Math.round(cur*(1+tv/100))}\u00a2 before any shock; this shock's +${lo.toFixed(0)}\u2013${hi.toFixed(0)}% pressure would apply on top of that, \u2248${Math.round(cur*(1+tv/100)*(1+lo/100))}\u2013${Math.round(cur*(1+tv/100)*(1+hi/100))}\u00a2.`:'')+
-     (ov!==0?` Oil ${ov>0?'+':''}${ov}% also raises fertilizer/freight costs \u2014 see its inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`:'');}
+     (pr?` ${Tinker.describe(shock.crop)} \u2192 \u2248${Math.round(cur*(1+pr.mid/100))}\u00a2 before any shock; this shock's +${lo.toFixed(0)}\u2013${hi.toFixed(0)}% pressure would apply on top of that, \u2248${Math.round(cur*(1+pr.mid/100)*(1+lo/100))}\u2013${Math.round(cur*(1+pr.mid/100)*(1+hi/100))}\u00a2.`:'')+
+     (op?` ${Tinker.describe('oil')} also raises fertilizer/freight costs \u2014 see its inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`:'');}
    if(P){simulate(100*(lost-tempLoss)/d.world_prod_mmt,100*tempLoss/d.world_prod_mmt);drawChart();drawCurve(0);}}
   document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
    document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
@@ -258,8 +258,8 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    if(best&&bd<2500)drawCurve(best[2]);});
   fillCountries();runShock();
   Tinker.mount(document.getElementById('tinker'),{inputs:['corn','wheat','oil'],
-   title:'Tinker with an input — added on top of the shock model below',
-   note:'Baseline prices and shock ranges stay as they are. Your corn/wheat/oil tinker follows you to Energy, Chips, Inflation and Events.'});
+   title:'Tinker with supply or demand — added on top of the shock model below',
+   note:'Physical levers: supply delivered or demand, against world consumption. Elasticity (grains 0.1–0.3, oil 0.05–0.15, as in the shock model) turns the imbalance into an implied price. Baseline prices and shock ranges stay as they are; your tinker follows you to Energy, Chips, Inflation and Events.'});
   Tinker.onChange(()=>runShock());
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}

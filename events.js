@@ -15,11 +15,12 @@ const FEED=[
   {key:"wheat",match:/food|grain/i,                 w:0.25},
 ];
 function tinkerDelta(asset){
+  // Physical tinker -> implied price (midpoint) via elasticity, tinker.js.
   let d=0,active=false;
   FEED.forEach(f=>{
     if(!f.match.test(asset))return;
-    const v=Tinker.state[f.key]; if(v===0)return;
-    active=true; d+=f.w*v;
+    const pr=Tinker.price(f.key); if(!pr)return;
+    active=true; d+=f.w*pr.mid;
   });
   return active?d:null;
 }
@@ -99,8 +100,8 @@ function render(){
 }
 Tinker.mount(document.getElementById("tinker"),{
   inputs:["corn","wheat","oil","chips"],
-  title:"Tinker with an input — see it added to each event's expected impact",
-  note:"Baseline bars and expected moves stay as they are. Your tinker adds a dot and bracket on matched inputs only (oil, chips, and food via corn/wheat at Inflation-page weights): expected move plus your input change, roughly additive. Probabilities themselves do not move — tinkering with prices is not evidence an event got likelier."});
+  title:"Tinker with supply or demand — see it added to each event's expected impact",
+  note:"Baseline bars and expected moves stay as they are. You move supply delivered or demand against world consumption; elasticity gives an implied price, and that adds a dot and bracket on matched inputs only (oil, chips, and food via corn/wheat at Inflation-page weights): expected move plus implied price change, roughly additive. Probabilities themselves do not move — a supply tinker is not evidence an event got likelier."});
 Tinker.onChange(render);
 fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
   DATA=d;

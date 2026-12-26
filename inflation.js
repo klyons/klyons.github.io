@@ -3,33 +3,40 @@
 const COLORS=["#7fb2e5","#ffb3a0","#9fd8b4","#e5d27f","#c39fe8","#7fe0d4","#e88fb0","#a8c686","#f0a868","#8fa8e8"];
 const fmt=(v,d=2)=>v==null?"—":Number(v).toFixed(d);
 const sgn=(v,d=2)=>(v>=0?"+":"")+v.toFixed(d);
-// Lever inputs map into the five sensitivity bars each country already has
-// (Oil +10%, Food +10%, Currency/Yen -10%, Wage growth +1pp, Shelter +1pp;
-// see build_inflation.py). Kelly's tracked inputs lead: corn and wheat feed
-// the food channel, oil the energy channel, chip prices the imported-goods
-// channel (the currency/import bar). Weights are the share of that channel's
-// sensitivity a +10% move in the input carries; per-country pass-through
-// comes from each country's own bar range (emerging economies larger).
+// Physical levers map into the five sensitivity bars each country already
+// has (Oil +10%, Food +10%, Currency/Yen -10%, Wage growth +1pp, Shelter
+// +1pp; see build_inflation.py). You move supply/demand (tinker.js);
+// elasticity gives an implied price range, and that range — not a point —
+// scales the bar, so brackets widen with elasticity uncertainty. Corn and
+// wheat feed the food channel, oil the energy channel, chips the
+// imported-goods channel (currency/import bar). Weights are the share of
+// that channel's sensitivity a +10% implied price move carries.
 const LEVERS=[
-  {key:"corn",    label:"Corn",     unit:"%",  min:-50, max:100, step:5,    match:/^Food/,           factor:v=>0.30*v/10},
-  {key:"wheat",   label:"Wheat",    unit:"%",  min:-50, max:100, step:5,    match:/^Food/,           factor:v=>0.25*v/10},
-  {key:"oil",     label:"Oil",      unit:"%",  min:-50, max:100, step:5,    match:/^Oil/,            factor:v=>v/10},
-  {key:"chips",   label:"Chips",    unit:"%",  min:-50, max:200, step:5,    match:/^(Currency|Yen)/, factor:v=>0.15*v/10},
-  {key:"currency",label:"Currency", unit:"%",  min:-30, max:30,  step:5,    match:/^(Currency|Yen)/, factor:v=>-v/10},
-  {key:"wages",   label:"Wages",    unit:"pp", min:-2,  max:3,   step:0.25, match:/^Wage/,           factor:v=>v},
-  {key:"shelter", label:"Shelter",  unit:"pp", min:-2,  max:3,   step:0.25, match:/^Shelter/,        factor:v=>v},
+  {key:"corn",    match:/^Food/,           weight:0.30},
+  {key:"wheat",   match:/^Food/,           weight:0.25},
+  {key:"oil",     match:/^Oil/,            weight:1},
+  {key:"chips",   match:/^(Currency|Yen)/, weight:0.15},
+  {key:"currency",match:/^(Currency|Yen)/, factor:v=>-v/10},
+  {key:"wages",   match:/^Wage/,           factor:v=>v},
+  {key:"shelter", match:/^Shelter/,        factor:v=>v},
 ];
-const leverState=Tinker.state; // shared across pages (tinker.js)
 // Estimated pp range for one driver bar: sum of every lever feeding its
 // channel (corn+wheat -> food, chips+currency -> import goods, ...).
 // Null when no lever feeding this bar has moved.
 function estimate(d){
   let lo=0, hi=0, active=false;
   LEVERS.filter(l=>l.match.test(d.input)).forEach(l=>{
-    const v=leverState[l.key]; if(v===0)return;
+    let fLo,fHi;
+    if(l.weight!=null){ // physical: implied price range from tinker.js
+      const pr=Tinker.price(l.key); if(!pr)return;
+      fLo=l.weight*pr.lo/10; fHi=l.weight*pr.hi/10;
+    }else{
+      const v=Tinker.state[l.key]; if(v===0)return;
+      fLo=fHi=l.factor(v);
+    }
     active=true;
-    const f=l.factor(v);
-    lo+=Math.min(d.lo*f,d.hi*f); hi+=Math.max(d.lo*f,d.hi*f);
+    const cs=[d.lo*fLo,d.hi*fLo,d.lo*fHi,d.hi*fHi];
+    lo+=Math.min(...cs); hi+=Math.max(...cs);
   });
   return active?{lo,hi,mid:(lo+hi)/2}:null;
 }
@@ -98,8 +105,8 @@ function renderCards(){
 }
 Tinker.mount(document.getElementById("tinker"),{
   inputs:["corn","wheat","oil","chips","currency","wages","shelter"],
-  title:"Move an input \u2014 see the estimated inflation effect on every country",
-  note:"How inputs map to each country's five bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) feed the food bar; <b>Oil</b> the oil bar; <b>Chips</b> (15%) the import-goods (currency) bar; Currency, Wages, Shelter their own bars. Dot = estimate for that country; curly bracket above the green bar = the range. Baseline bars never move \u2014 your tinker is added on top, here and on Agriculture, Energy, Chips and Events. Illustrative, not a forecast."});
+  title:"Move supply or demand \u2014 see the estimated inflation effect on every country",
+  note:"You move the physical world, not a price: supply delivered or demand, against world consumption. Elasticity turns the imbalance into an implied price range (grains 0.1\u20130.3, oil 0.05\u20130.15, chips 0.15\u20130.4 declared), and that range scales each country\u2019s bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) feed the food bar; <b>Oil</b> the oil bar; <b>Chips</b> (15%) the import-goods (currency) bar; Currency, Wages, Shelter their own bars. Dot = midpoint estimate; curly bracket above the green bar = the range, elasticity uncertainty included. Baseline bars never move \u2014 your tinker is added on top, here and on Agriculture, Energy, Chips and Events. Illustrative, not a forecast."});
 Tinker.onChange(()=>{if(DATA)renderCards();});
 fetch("/monitors/data/inflation.json").then(r=>r.json()).then(data=>{
   DATA=data;
