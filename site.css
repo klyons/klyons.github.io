@@ -70,9 +70,11 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .out-legend span{white-space:nowrap}
 .out-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 
-.out-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
-.out-row canvas{width:100%;display:block}
-@media(max-width:760px){.out-row{grid-template-columns:minmax(0,1fr)}}
+.out-row,.shock-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.out-row canvas,.shock-row canvas{width:100%;display:block}
+.shock-row{margin-top:10px}
+.shock-row>*{min-width:0}
+@media(max-width:760px){.out-row,.shock-row{grid-template-columns:minmax(0,1fr)}}
 
 /* Custom shock builder: small, collapsible, purple accent. */
 .tk-custom{font-size:12px;color:#8a9bac}
