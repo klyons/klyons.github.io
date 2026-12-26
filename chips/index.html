@@ -26,11 +26,15 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wh
   .map(([name,value,color])=>({name,value:value/12,color}));
  const SCEN_W={taiwan:[1,0,0,0,0,0,0],panama:[0.5,0.2,0.3,0,0,0,0]};
  const draw=()=>{const cp=Tinker.effectivePrice('chips'),op=Tinker.price('oil'),cu=Tinker.state.currency;
-  Tinker.outputChart(document.getElementById('output-chart'),
+  const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
+  oc.style.aspectRatio=ow+'/'+Math.round(Math.max(250,ow*0.44));
+  Tinker.outputChart(oc,
    {regions:REGIONS,unit:'$B/mo delivered',supplyPct:Tinker.state.chips_supply,
+    width:ow,height:Math.round(Math.max(250,ow*0.44)),
     weights:(Tinker.scenario&&SCEN_W[Tinker.scenario])||null});
-  document.getElementById('output-legend').innerHTML=REGIONS.map(r=>
-   `<span><i style="background:${r.color}"></i>${r.name} ${r.value.toFixed(0)}</span>`).join('');
+  document.getElementById('output-legend').innerHTML=
+   `<span><b>World $650B/yr · $54.2B/mo</b></span>`+REGIONS.map(r=>
+   `<span><i style="background:${r.color}"></i>${r.name} <b>$${(r.value*12).toFixed(0)}B/yr</b> ($${r.value.toFixed(1)}B/mo · ${(r.value*12/650*100).toFixed(1)}%)</span>`).join('');
   Tinker.priceChart(document.getElementById('price-chart'),
    {priceNow:100,pricePct:cp?cp.mid:0,priceLo:cp?cp.lo:null,priceHi:cp?cp.hi:null,unit:''});
   document.getElementById('output-note').textContent=
@@ -40,7 +44,7 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wh
    `<b>Your tinker, added on top:</b>`+
    (cp?` ${Tinker.describeEffective('chips')} — through the import-goods channel (15% weight, as on Inflation) that is roughly ${cp.mid>0?'+':''}${(0.15*cp.mid/10).toFixed(1)}× each country's currency-bar sensitivity at the midpoint; per-country numbers are on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page, and Taiwan-event expected chip impact on <a href="/events/" style="color:#9fc3e8">Events</a>.`:'')+
    (cu!==0?` Currency ${cu>0?'+':''}${cu}% changes local-currency chip costs for importers.`:'');};
- draw();Tinker.onChange(draw);})();
+ draw();Tinker.onChange(draw);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});})();
 const LOGIC='#7fd4ff',MEM='#9fb0ff',TOOL='#d6ecff',PKG='#4aa8ff';
 const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
 const POINTS=[

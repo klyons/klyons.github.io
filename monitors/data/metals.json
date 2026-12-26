@@ -170,7 +170,9 @@
     5.455,
     5.514
    ],
-   "price_now": 5.514
+   "price_now": 5.514,
+   "country_world": 23,
+   "country_unit": "Mt/yr mine"
   },
   "aluminium": {
    "label": "Aluminium",

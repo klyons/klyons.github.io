@@ -565,7 +565,8 @@ const RAMP=[0.85,1,1,0.95,0.9,0.85];
 function outputChart(canvas,opts){
   if(!canvas)return;
   const {regions,unit,supplyPct=0,weights=null,history=null,
-    projectedBase=null,labels=null,deltaMode=null}=opts;
+    projectedBase=null,labels=null,deltaMode=null,formatValue=null}=opts;
+  const fmtVal=formatValue||(v=>v>=100?Math.round(v).toLocaleString():v>=10?(+v.toFixed(1)).toLocaleString():v>=1?(+v.toFixed(2)).toString():v>=0.1?(+v.toFixed(3)).toString():(+v.toFixed(4)).toString());
   const total=regions.reduce((t,r)=>t+r.value,0);
   const delta=total*supplyPct/100;
   const w=regions.map((r,i)=>weights&&weights[i]!=null?weights[i]:r.value/total);
@@ -584,7 +585,7 @@ function outputChart(canvas,opts){
   const W=opts.width||860,H=opts.height||320,dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=W*dpr;canvas.height=H*dpr;
   const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-  const top=26,bottom=H-34,left=58,right=W-16;
+  const top=42,bottom=H-34,left=58,right=W-16;
   const maxV=maxTotal*1.08;
   const bw=(right-left)/12;
   const Y=v=>bottom-(bottom-top)*v/maxV;
@@ -594,7 +595,7 @@ function outputChart(canvas,opts){
   [0,0.5,1].forEach(f=>{const v=maxTotal*f;
     ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
     ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
-    ctx.fillText((maxTotal<1?v.toFixed(3):maxTotal<10?v.toFixed(2):Math.round(v))+"",8,Y(v)+3);});
+    ctx.fillText(fmtVal(v),8,Y(v)+3);});
   ctx.fillText(unit,8,16);
   const months=labels||["−6","−5","−4","−3","−2","−1","+1","+2","+3","+4","+5","+6"];
   for(let m=0;m<12;m++){
@@ -605,8 +606,18 @@ function outputChart(canvas,opts){
       ctx.fillStyle=regions[i].color;
       ctx.globalAlpha=m<6?0.55:0.95;
       ctx.fillRect(left+m*bw+3,y1,Math.max(4,bw-6),Math.max(0,y2-y1));
+      ctx.globalAlpha=1;
+      const seg=fmtVal(v);
+      if(v>0&&y2-y1>=17&&ctx.measureText(seg).width<bw-8){
+        ctx.fillStyle="rgba(255,255,255,.92)";ctx.textAlign="center";
+        ctx.fillText(seg,left+m*bw+bw/2,(y1+y2)/2+3);ctx.textAlign="left";}
       acc+=v;
     });
+    // Absolute total above every bar — the physical amount, not just shape.
+    ctx.fillStyle=m<6?"#9db8d2":"#e6f0fa";ctx.textAlign="center";
+    ctx.font="600 "+(W<480?"9.5px":"10.5px")+" system-ui";
+    ctx.fillText(fmtVal(acc),left+m*bw+bw/2,Math.max(30,Y(acc)-5));
+    ctx.font=(W<480?"10px":"11px")+" system-ui";ctx.textAlign="left";
     ctx.globalAlpha=1;ctx.fillStyle="#9db8d2";ctx.textAlign="center";
     if(months[m])ctx.fillText(months[m],left+m*bw+bw/2,H-18);
     if(m===5){ctx.fillText("today",left+6*bw,H-4);}
@@ -623,7 +634,35 @@ function outputChart(canvas,opts){
   ctx.fillText(projLabel,Math.min(left+6*bw+8,right-ctx.measureText(projLabel).width),16);
   canvas.dataset.bars="12";
   canvas.dataset.projectedTotal=proj[1].reduce((a,b)=>a+b,0).toFixed(2);
-  return {total,delta,proj};
+  const allVals=[...hist,...proj];
+  canvas.setAttribute("role","img");
+  canvas.setAttribute("aria-label","Stacked output bars in "+unit+". Latest shown total "+
+    fmtVal(hist[5].reduce((a,b)=>a+b,0))+" "+unit+"; projected total "+
+    fmtVal(proj[1].reduce((a,b)=>a+b,0))+" "+unit+". Hover or tap a bar for each producer amount.");
+  canvas.title="Hover or tap a bar: producer amounts in "+unit;
+  if(canvas.parentElement){
+    canvas.parentElement.style.position="relative";
+    let tip=canvas.parentElement.querySelector(":scope > .output-tip");
+    if(!tip){tip=document.createElement("div");tip.className="output-tip";tip.hidden=true;
+      canvas.parentElement.appendChild(tip);}
+    const show=e=>{
+      const r=canvas.getBoundingClientRect();
+      const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+      const m=Math.floor((x-left)/bw);
+      if(m<0||m>11||y<top-18||y>bottom){tip.hidden=true;return;}
+      const vals=allVals[m],tot=vals.reduce((a,b)=>a+b,0);
+      const when=(months[m]||("month "+(m+1)))+(m<6?" · prior":" · projected");
+      tip.innerHTML="<b>"+when+": "+fmtVal(tot)+" "+unit+"</b>"+
+        vals.map((v,i)=>v>0?"<span><i style=\"background:"+regions[i].color+"\"></i>"+
+          regions[i].name+" <b>"+fmtVal(v)+" "+unit+"</b> ("+(tot?v/tot*100:0).toFixed(1)+"%)</span>":"").join("");
+      tip.hidden=false;
+      const px=canvas.offsetLeft+(e.clientX-r.left),py=canvas.offsetTop+(e.clientY-r.top);
+      tip.style.left=Math.max(4,Math.min(px+12,canvas.parentElement.clientWidth-tip.offsetWidth-4))+"px";
+      tip.style.top=Math.max(4,py-tip.offsetHeight-10)+"px";
+    };
+    canvas.onpointermove=show;canvas.onpointerdown=show;
+    canvas.onpointerleave=()=>{tip.hidden=true;};}
+  return {total,delta,proj,hist};
 }
 
 // Global price line next to the output bars: prior 6 months baseline

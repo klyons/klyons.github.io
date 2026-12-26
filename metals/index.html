@@ -118,6 +118,11 @@ const TIER={copper:'monthly balance · ICSG',aluminium:'monthly smelter · IAI',
  cobalt:'annual · USGS',rareearths:'annual · USGS'};
 let DATA=null,cur=new URLSearchParams(location.search).get('metal')||'copper';
 const fmt=(x,d=2)=>x==null?'—':Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
+const countryWorld=m=>m.country_world||m.world;
+const countryUnit=m=>m.country_unit||m.unit;
+const absAmount=(v,unit)=>{ // v in unit's base (Mt, kt, Moz, t, $B)
+ const d=v>=100?0:v>=10?1:v>=1?2:3;return fmt(v,d)+' '+unit;};
+const countryAbs=(m,share)=>absAmount(countryWorld(m)*share/100,countryUnit(m));
 function priceInfo(m){
  if(!m.price_now&&m.lme_stocks_t)return{main:'LME-priced',sub:'price not in our free feed yet; warehouse stocks below are live',badge:'LME stocks'};
  if(!m.price_now)return{main:'No futures',sub:'no liquid benchmark — annual data only',badge:'annual only'};
@@ -137,7 +142,7 @@ function heroCards(k,m){
   {k:'Price',v:p.main,s:p.sub},
   days!=null?{k:'Warehouse tightness',v:days.toFixed(1)+' days',s:'LME stocks '+fmt(m.lme_stocks_t,0)+' t ÷ daily world output (on-warrant only)'}
             :{k:'Warehouse tightness',v:'—',s:'no LME warehouse series; judge by concentration →'},
-  {k:'Concentration',v:top[0].replace(/ \(.*\)/,'')+' '+top[1]+'%',s:'top producer share · top 3 = '+top3+'% of world output'},
+  {k:'Concentration',v:top[0].replace(/ \(.*\)/,'')+' '+top[1]+'%',s:countryAbs(m,top[1])+' · top 3 = '+top3+'% ('+countryAbs(m,top3)+')'},
   {k:'World output',v:fmt(m.world,m.world<1?2:1)+' '+m.unit.replace('/yr',''),s:'per year · data: '+TIER[k]}];
  document.getElementById('hero-grid').innerHTML=cards.map(c=>
   `<div class="metric"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="s">${c.s}</div></div>`).join('');}
@@ -163,8 +168,9 @@ function draw(){
    weights:(Tinker.scenario==='chilecopper'&&isCu)?[0,0,1,0,0]:null});
  const latest=sm?sm.history[sm.history.length-1]:null;
  const latestTot=latest?latest.reduce((a,b)=>a+b,0):0;
- document.getElementById('output-legend').innerHTML=regions.map((r,i)=>
-  `<span><i style="background:${r.color}"></i>${r.name} ${sm?Math.round(latest[i]/latestTot*100):m.regions[i][1]}%</span>`).join('');
+ document.getElementById('output-legend').innerHTML=
+  `<span><b>World ${sm?absAmount(latestTot,sm.unit)+' · latest month':absAmount(countryWorld(m),countryUnit(m))}</b></span>`+
+  regions.map((r,i)=>`<span><i style="background:${r.color}"></i>${r.name} <b>${sm?absAmount(latest[i],sm.unit):countryAbs(m,m.regions[i][1])}</b> (${sm?Math.round(latest[i]/latestTot*100):m.regions[i][1]}%)</span>`).join('');
  const hist=m.price_history&&m.price_history.length===6?m.price_history:null;
  const pc=document.getElementById('price-chart'),pw=Math.max(300,Math.min(560,pc.clientWidth||560));
  Tinker.priceChart(pc,
@@ -180,8 +186,8 @@ function draw(){
  const days=lmeDays(m);
  document.getElementById('supply-title').textContent='Supply by producer — '+m.label;
  document.getElementById('supply-sub').textContent=sm?
-  ('Real monthly output, colour = producing region. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 from latest 3-month average '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
-  :('Annual rate only — no free monthly series for this metal; left bars are labelled annual rate, not history. Colour = producing country.'+(days!=null?' Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':''));
+  ('Real monthly output in '+sm.unit+', colour = producing region; bar totals and legend show absolute tonnage. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 from latest 3-month average '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
+  :('Annual rate only — no free monthly series for this metal; left bars are labelled annual rate, not history. Legend and hover show absolute tonnage by producing country.'+(days!=null?' Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':''));
  document.getElementById('price-sub').textContent=m.price_now?('Prior 6 months real ('+m.punit+'), projection purple, baseline dashed.'):'No liquid futures price — index 100 baseline.';
  renderDemand(m);renderMines(m);
  document.getElementById('tk-note').innerHTML=cp?`<b>Your tinker, added on top:</b> ${Tinker.describeEffective('copper')}`:'';
@@ -203,26 +209,30 @@ function renderDemand(m){
  const d=m.demand,bar=document.getElementById('demand-bar'),leg=document.getElementById('demand-legend');
  document.getElementById('demand-title').textContent='Demand — who uses '+m.label.toLowerCase();
  if(!d){bar.innerHTML='';leg.innerHTML='';document.getElementById('demand-sub').textContent='';document.getElementById('demand-note').textContent='';return;}
- const segs=d.values?d.values.map(([label,v])=>[label,v/d.total*100,v]):d.segments.map(([label,sh])=>[label,sh,null]);
- document.getElementById('demand-sub').textContent=d.source+' · '+d.year+(d.total?' · total '+fmt(d.total,d.total<10000?1:0)+' '+d.total_unit:' · share of world demand');
- bar.innerHTML=segs.map(([label,sh],i)=>`<i style="width:${sh}%;background:${DEMAND_COLORS[i%DEMAND_COLORS.length]}" title="${label} ${sh.toFixed(1)}%"></i>`).join('');
- leg.innerHTML=segs.map(([label,sh,v],i)=>`<div><i style="background:${DEMAND_COLORS[i%DEMAND_COLORS.length]}"></i><b>${sh.toFixed(sh<10?1:0)}%</b> ${label}${v!=null?` <span class="abs">(${fmt(v,v<100?1:0)} ${d.total_unit.split(' ')[0]})</span>`:''}</div>`).join('');
+ const demandTotal=d.total||m.world, demandUnit=d.total_unit||m.unit;
+ const segs=d.values?d.values.map(([label,v])=>[label,v/d.total*100,v])
+   :d.segments.map(([label,sh])=>[label,sh,demandTotal*sh/100]);
+ document.getElementById('demand-sub').textContent=d.source+' · '+d.year+' · total '+
+   fmt(demandTotal,demandTotal<10000?1:0)+' '+demandUnit+
+   (d.total?'':' (absolute amounts ≈ end-use share × current world output)');
+ bar.innerHTML=segs.map(([label,sh,v],i)=>`<i style="width:${sh}%;background:${DEMAND_COLORS[i%DEMAND_COLORS.length]}" title="${label}: ${absAmount(v,demandUnit)} (${sh.toFixed(1)}%)"></i>`).join('');
+ leg.innerHTML=segs.map(([label,sh,v],i)=>`<div><i style="background:${DEMAND_COLORS[i%DEMAND_COLORS.length]}"></i><b>${sh.toFixed(sh<10?1:0)}%</b> ${label}${v!=null?` <span class="abs">(${d.total?'':'≈'}${absAmount(v,demandUnit)})</span>`:''}</div>`).join('');
  document.getElementById('demand-note').textContent=d.note||'';}
 function card(k,m){
  const p=priceInfo(m),days=lmeDays(m),top=m.regions[0];
  const tight=days!=null?days.toFixed(1)+' warehouse days':top[0].replace(/ \(.*\)/,'')+' '+top[1]+'% of world';
  const segs=m.regions.map(([name,share],i)=>
-  `<i style="width:${share}%;background:${producerColor(name,i)}" title="${name} ${share}% of world output"></i>`).join('');
+  `<i style="width:${share}%;background:${producerColor(name,i)}" title="${name}: ${countryAbs(m,share)} (${share}% of world output)"></i>`).join('');
  const leg=m.regions.slice(0,3).map(([name,share],i)=>
-  `<span><i style="background:${producerColor(name,i)}"></i>${name.replace(/ \(.*\)/,'')} ${share}%</span>`).join('')+
+  `<span><i style="background:${producerColor(name,i)}"></i>${name.replace(/ \(.*\)/,'')} <b>${countryAbs(m,share)}</b> (${share}%)</span>`).join('')+
   (m.regions.length>3?`<span>+${m.regions.length-3} more</span>`:'');
  const mine=m.mines?` · top mine ${m.mines.mines[0][0]} (${m.mines.mines[0][1]})`:'';
  return `<button class="mcard" data-k="${k}" data-name="${m.label.toLowerCase()}">
   <span class="nm">${m.label}<span class="badge">${p.badge}</span></span>
   <span class="line">${p.main} · ${tight}</span>
-  <span class="supplybar" role="img" aria-label="Supply by country: ${m.regions.map(r=>r[0]+' '+r[1]+'%').join(', ')}">${segs}</span>
+  <span class="supplybar" role="img" aria-label="Supply by country: ${m.regions.map(r=>r[0]+' '+countryAbs(m,r[1])+', '+r[1]+'%').join(', ')}">${segs}</span>
   <span class="supplylegend">${leg}</span>
-  <span class="line">supply by country${mine}</span></button>`;}
+  <span class="line">World ${absAmount(countryWorld(m),countryUnit(m))} · supply by country${mine}</span></button>`;}
 fetch('/monitors/data/metals.json').then(r=>r.json()).then(d=>{DATA=d;if(!d.metals[cur])cur='copper';
  const copperBtn=card('copper',d.metals.copper);
  document.getElementById('groups').innerHTML=

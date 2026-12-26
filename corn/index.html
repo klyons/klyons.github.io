@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/site.css">
 <style>.supply{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px 24px;margin:4px 0 8px}
 .supply h3{margin:0 0 4px}.supply .sub{color:#9db8d2;font-size:13px;margin-bottom:12px}
-.srow{display:grid;grid-template-columns:108px 1fr 92px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.srow{display:grid;grid-template-columns:104px 1fr 142px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
 .srow .bar{position:relative;height:12px;background:rgba(120,170,220,.12);border-radius:3px}
 .srow .fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
 .srow .exp{position:absolute;top:-2px;width:2px;height:16px;background:#fff;border-radius:1px}
@@ -25,7 +25,7 @@
 .region .row{display:flex;flex-wrap:nowrap;gap:10px 12px;align-items:start}.region .row>*{flex:1 1 0;min-width:0}
 .region .chart{max-width:none}@media(max-width:640px){h1{font-size:30px}nav a{margin:0 8px}
 .region .row{flex-direction:column;overflow-x:visible}.region .row>*{width:100%}
-.supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:88px 1fr 84px}
+.supply{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:78px 1fr 122px}
 .shock .ctl{gap:8px 12px}.shock input[type=range]{width:150px}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/metals/">Metals</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
@@ -141,7 +141,7 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
     d.top.map(r=>`<div class="srow"><span>${r.country}</span><span class="bar"><span class="fill" style="width:${100*r.prod_share/max}%;background:${color}"></span><span class="exp" style="left:${100*r.export_share/max}%"></span></span><span class="val">${r.prod_share}% · exp ${r.export_share}%</span></div>`).join('');
    el.appendChild(div);}
   document.getElementById('supply-legend').textContent=
-   `Bar = share of world production, white tick = share of world exports, ${S.season} (${S.source}). `+
+   `Bar = share of world production; amount at right is absolute tonnage produced and exported, white tick = share of world exports, ${S.season} (${S.source}). `+
    `Production is physical weight; exports are the tradable supply prices feel — China and India grow ~1/3 of world wheat but export almost none, `+
    `while Russia grows 11% and ships 18% of traded wheat. A 10% Russian wheat loss is ~1% of world output but ~4% of world trade if exports absorb it. `+
    `Region hovers cite country shares as proxy for the subnational region.`;
@@ -228,14 +228,21 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
      SCEN_W[Tinker.scenario][shock.crop])||null;
    const pm=PM?PM[shock.crop]:null;
    const monLbl=a=>a.map(m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5)-1]);
-   Tinker.outputChart(document.getElementById('output-chart'),
+   const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
+   oc.style.aspectRatio=ow+'/'+Math.round(Math.max(250,ow*0.44));
+   Tinker.outputChart(oc,
      {regions:pm?pm.regions.map((r,i)=>({...r,value:pm.annual_mmt[i]/12})):regions,
-      unit:pm?'MMT harvested':"MMT/mo delivered",supplyPct,weights,
+      unit:pm?'MMT harvested in month':"MMT/mo delivered",supplyPct,weights,
+      width:ow,height:Math.round(Math.max(250,ow*0.44)),
       history:pm?pm.history:null,projectedBase:pm?pm.projected_base:null,
       deltaMode:'proportional',
       labels:pm?[...monLbl(pm.months),...monLbl(pm.projected_months)]:null});
-   document.getElementById('output-legend').innerHTML=regions.map(r=>
-     `<span><i style="background:${r.color}"></i>${r.name} ${r.value.toFixed(0)}</span>`).join('');
+   const annualRegions=pm?pm.regions.map((r,i)=>({name:r.name,color:r.color,value:pm.annual_mmt[i]}))
+     :regions.map(r=>({...r,value:r.value*12}));
+   const annualTotal=annualRegions.reduce((t,r)=>t+r.value,0);
+   document.getElementById('output-legend').innerHTML=
+     `<span><b>World ${annualTotal.toLocaleString(undefined,{maximumFractionDigits:0})} MMT/yr</b> · bars = MMT harvested each month</span>`+
+     annualRegions.map(r=>`<span><i style="background:${r.color}"></i>${r.name} <b>${r.value.toFixed(0)} MMT/yr</b> (${(r.value/annualTotal*100).toFixed(1)}%)</span>`).join('');
    const cur=P?P.crops[shock.crop].current:null;
    if(cur!=null)Tinker.priceChart(document.getElementById('price-chart'),
      {priceNow:cur,pricePct:eff?eff.mid:0,priceLo:eff?eff.lo:null,
@@ -274,7 +281,7 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
   Tinker.mount(document.getElementById('tinker'),{inputs:['corn','wheat','oil','chips'],
    title:'Tinker with supply or demand — the shock model below follows',
    note:'Physical levers and scenarios (Hormuz, Taiwan, Panama) set supply delivered or demand against world consumption. Elasticity turns imbalance into implied price; oil also feeds corn/wheat through fertilizer, diesel and freight. Baseline stays as it stands; your tinker follows you to Energy, Chips, Inflation and Events.'});
-  runShock();Tinker.onChange(()=>runShock());
+  runShock();Tinker.onChange(()=>runShock());let outRz;addEventListener('resize',()=>{clearTimeout(outRz);outRz=setTimeout(runShock,150);});
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}
  const hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;

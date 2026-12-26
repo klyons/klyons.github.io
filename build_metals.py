@@ -12,7 +12,7 @@ import json, pathlib, requests
 OUT=pathlib.Path(__file__).parent/"monitors/data/metals.json"
 # name, unit/yr world, regions [(label, share%)], price symbol, price unit, note
 METALS={
- "copper":{"label":"Copper","world":28.6,"unit":"Mt/yr refined","sym":"HG=F","punit":"$/lb",
+ "copper":{"label":"Copper","world":28.6,"country_world":23,"country_unit":"Mt/yr mine","unit":"Mt/yr refined","sym":"HG=F","punit":"$/lb",
   "regions":[["Chile (mine)",23],["DR Congo",14],["Peru",12],["China (mine)",8],["Russia",6],["Rest of world",37]],
   "lme_stocks_t":349800,"note":"ICSG monthly: refined output Jan–Oct 2026 +1.4% YoY, apparent surplus 257kt; mine output −0.5%. China refines ~48%."},
  "aluminium":{"label":"Aluminium","world":73,"unit":"Mt/yr smelted","sym":"ALI=F","punit":"$/t",

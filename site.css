@@ -67,7 +67,7 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 @media (max-width:640px){.tinker-grid{grid-template-columns:minmax(0,1fr)}.tinker{padding:12px}}
 
 .out-legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:#9db8d2;margin:6px 0 2px}
-.out-legend span{white-space:nowrap}
+.out-legend span{white-space:normal}.out-legend b{color:#e6f0fa;font-weight:600}
 .out-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 
 .out-row,.shock-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
@@ -97,3 +97,6 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .tk-custom-status{font-size:11.5px;color:#b8a9e8;margin-top:8px;overflow-wrap:anywhere}
 .tk-custom-status:empty{display:none}
 @media (max-width:640px){.tk-custom-grid{grid-template-columns:minmax(0,1fr)}}
+
+.output-tip{position:absolute;z-index:60;max-width:min(320px,86vw);background:rgba(5,12,22,.97);border:1px solid #33506b;border-radius:9px;padding:9px 11px;color:#c9dcf0;font-size:12px;line-height:1.55;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.output-tip b{color:#fff}.output-tip span{display:block;white-space:nowrap}.output-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
