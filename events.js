@@ -19,10 +19,11 @@ function spark(cv,hist){
 }
 function impacts(e){
   if(!e.impacts||!e.impacts.length)return "";
-  const mx=Math.max(...e.impacts.map(i=>Math.abs(i.high)),1);
+  const mx=Math.max(...e.impacts.flatMap(i=>[Math.abs(i.low),Math.abs(i.high)]),1);
   const rows=e.impacts.map(i=>{
     const lo=Math.min(i.low,i.high),hi=Math.max(i.low,i.high);
-    const left=50+lo/mx*48, width=Math.max((hi-lo)/mx*48,1.5);
+    const left=Math.min(Math.max(50+lo/mx*48,1),98),
+          width=Math.min(Math.max((hi-lo)/mx*48,1.5),99-left);
     const col=i.mid>=0?"#e8a37c":"#7fb8a4";
     const rng=`${i.low>0?"+":""}${i.low}% to ${i.high>0?"+":""}${i.high}%`;
     const exp=i.expected==null?"":` · expected ${i.expected>0?"+":""}${i.expected}%`;
