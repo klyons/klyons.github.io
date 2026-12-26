@@ -30,6 +30,37 @@ const PHYSICAL={
   chips:{label:"Chips", base:650,  unit:"$B/yr",  eats:"world buys ≈$650B of chips/yr",
          elast:[0.15,0.4], min:-25,max:25,step:1, dec:0},
 };
+// Historic scale analogs (approximate, declared): nearest episode by
+// physical quantity of net tightening (+) / loosening (−), log scale.
+const ANALOGS={
+  oil:{tight:[[0.4,"a small outage"],[1,"Libya, 2011"],[2,"Katrina, 2005"],
+        [3.5,"Russia shock, 2022"],[5,"1973 embargo"],[6,"Hormuz, partial"],
+        [10,"Hormuz closure"]],
+       loose:[[1,"a mild slowdown"],[3,"2008 demand drop"],[9,"Covid, 2020"],
+        [15,"beyond Covid"]]},
+  corn:{tight:[[10,"a regional drought"],[25,"Ukraine exports, 2022"],
+        [50,"2012 drought"],[90,"2012 + Ukraine"],[140,"two breadbaskets"]],
+       loose:[[25,"a bumper harvest"],[60,"record harvests"],[120,"demand collapse"]]},
+  wheat:{tight:[[8,"a regional drought"],[18,"Russia export ban, 2010"],
+        [35,"Ukraine war, 2022"],[60,"Ukraine + drought"],[100,"two breadbaskets"]],
+       loose:[[20,"a bumper harvest"],[50,"record harvests"],[100,"demand collapse"]]},
+  chips:{tight:[[10,"a fab outage"],[30,"Taiwan quake, 2024"],
+        [65,"Covid shortage, 2021"],[110,"export controls"],[160,"Taiwan disruption"]],
+       loose:[[30,"2023 chip bust"],[80,"a deep tech bust"],[140,"demand collapse"]]},
+};
+function analog(key){
+  const p=PHYSICAL[key]; if(!p)return null;
+  const net=state[key+"_demand"]-state[key+"_supply"];
+  if(net===0)return null;
+  const q=Math.abs(p.base*net/100);
+  const list=ANALOGS[key][net>0?"tight":"loose"];
+  let best=list[0];
+  list.forEach(a=>{if(Math.abs(Math.log(q/a[0]))<Math.abs(Math.log(q/best[0])))best=a;});
+  const qty=q>=10?Math.round(q):q.toFixed(1).replace(/\.0$/,"");
+  return {label:"≈ "+best[1],
+    detail:"≈"+qty+" "+p.unit+" "+(net>0?"tightening":"loosening")+
+      " — scale of "+best[1]+" (approx.)"};
+}
 const SIMPLE=[
   {key:"currency",label:"Currency",unit:"%", min:-30,max:30,step:5},
   {key:"wages",   label:"Wages",   unit:"pp",min:-2, max:3, step:0.25},
@@ -149,6 +180,13 @@ function syncPanel(p){
       ?"→ implied price "+sgn(pr.lo)+"% to "+sgn(pr.hi)+"% (mid "+sgn(pr.mid)+"%)"
       :"";
   });
+  p.querySelectorAll("[data-tinker-analog]").forEach(el=>{
+    const a=analog(el.dataset.tinkerAnalog);
+    el.textContent=a?a.label:"";
+    el.title=a?a.detail:"";
+    el.dataset.detail=a?a.detail:"";
+    el.dataset.short=a?a.label:"";
+  });
   const s=p.querySelector(".tinker-summary");
   if(s)s.textContent=summaryText();
 }
@@ -162,7 +200,8 @@ function physCard(key){
     `aria-label="${p.label} ${kind} change, percent of world consumption"></label>`;
   return `<div class="tk-phys"><div class="tk-phys-head">${p.label}`+
     `<span>${p.eats}</span></div>${row("supply")}${row("demand")}`+
-    `<div class="tk-implied" data-tinker-price="${key}"></div></div>`;
+    `<div class="tk-implied" data-tinker-price="${key}"></div>`+
+    `<div class="tk-analog" data-tinker-analog="${key}" tabindex="0"></div></div>`;
 }
 function simpleCard(l){
   return `<label>${l.label}<b></b>`+
@@ -192,10 +231,16 @@ function mount(el,opts){
       emit();
     });
   });
+  el.querySelectorAll("[data-tinker-analog]").forEach(a=>{
+    a.addEventListener("click",()=>{
+      if(!a.dataset.detail)return;
+      a.textContent=a.textContent===a.dataset.short?a.dataset.detail:a.dataset.short;
+    });
+  });
   el.querySelector(".tinker-reset").addEventListener("click",reset);
   panels.push(el);
   syncPanels(); persist();
 }
 window.Tinker={state,PHYSICAL,SIMPLE,mount,
-  onChange:cb=>listeners.push(cb),set,reset,active,summary,price,describe,sgn};
+  onChange:cb=>listeners.push(cb),set,reset,active,summary,price,describe,analog,sgn};
 })();
