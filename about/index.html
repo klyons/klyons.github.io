@@ -1,10 +1,83 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About — Kelly Lyons</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About — Our Connected World</title>
 <link rel="stylesheet" href="/site.css">
-<style>.about{max-width:760px;margin:0 auto;text-align:left;font-size:17px;line-height:1.75;color:#c6d3df}
-.about h2{margin:36px 0 8px}.about p{margin:0 0 16px}.about b{color:#e8f2fb;font-weight:500}</style></head><body><div class="wrap">
-<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/" aria-current="page">About</a></nav>
-<h1>Kelly Lyons</h1>
+<style>.about{max-width:820px;margin:0 auto;text-align:left;font-size:17px;line-height:1.75;color:#c6d3df}
+.about h2{margin:38px 0 8px}.about h3{margin:26px 0 4px;color:#dcecf8;font-size:19px}.about p{margin:0 0 16px}.about b{color:#e8f2fb;font-weight:500}
+.about ul{margin:0 0 18px;padding-left:22px}.about li{margin:0 0 9px}.about a{color:#7fd4ff}.about .note{font-size:15px;color:#9fb4c6}</style></head><body><div class="wrap">
+<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/about/" aria-current="page">About</a></nav>
+<h1>Resources &amp; methods</h1>
 <div class="about">
+<p><b>Our Connected World</b> is built from public data, refreshed daily where the source allows. The baseline on every page is the world as it stands. Tinkering never rewrites that baseline: it adds a subtle purple overlay showing what a physical change in supply delivered or demand might do. When a source fails, the page keeps its last good value and labels the gap rather than inventing a number.</p>
+
+<h2>Where everything comes from</h2>
+
+<h3>Agriculture</h3>
+<ul>
+<li><b>Production and exports:</b> USDA Foreign Agricultural Service Production, Supply and Distribution (PSD) data, using the latest WASDE vintage. Country production is grouped into the regions shown on the maps and charts.</li>
+<li><b>Monthly output:</b> grains are harvested seasonally, not produced evenly. Annual USDA totals are allocated to typical harvest months using USDA crop-calendar timing for the dominant producers in each region. That is a labelled harvest-month allocation, not a measured monthly harvest.</li>
+<li><b>Prices:</b> Yahoo Finance front-month CME futures, including monthly closes for corn and wheat.</li>
+<li><b>Weather and crop condition:</b> Open-Meteo ERA5 climate history for rainfall and temperature, and MODIS MOD13Q1 vegetation data (NDVI) through NASA's ORNL DAAC.</li>
+</ul>
+
+<h3>Energy</h3>
+<ul>
+<li><b>Oil and gas production:</b> Our World in Data's energy dataset, based on the Energy Institute Statistical Review. Export shares use approximate rounded OPEC and EIA figures and are labelled approximate.</li>
+<li><b>Prices:</b> Yahoo Finance front-month futures for Brent, WTI and Henry Hub natural gas.</li>
+<li><b>Tankers:</b> terrestrial AIS vessel snapshots from VesselAPI around major oil hubs and chokepoints. AIS shows ships present, not barrels carried; cargo and ship type are inferred where the feed does not identify them, dark vessels are missed, and some straits have poor receiver coverage.</li>
+<li><b>Oil price model:</b> a structural Monte Carlo using the supply/demand balance, spare capacity, tanker presence and possible shocks. It does not yet include a measured inventory series, so its buffer is a stated prior, not data.</li>
+</ul>
+
+<h3>Chips</h3>
+<ul>
+<li><b>Trade:</b> official monthly releases from Singapore, Taiwan and South Korea, including Singapore electronics exports, Taiwan components and ICT exports, and Korean semiconductor and ICT exports.</li>
+<li><b>Fabs and capacity:</b> approximate public estimates of operators, products, process nodes and capacity. Regional output shares are delivered-value estimates, not a census of wafers.</li>
+</ul>
+
+<h3>Weather, ships and maps</h3>
+<ul>
+<li><b>Weather:</b> Open-Meteo forecasts and ERA5 history; RainViewer radar where shown.</li>
+<li><b>Ships:</b> VesselAPI AIS snapshots. Presence is not flow, a snapshot is not a transit count, and inferred cargo is not a manifest.</li>
+<li><b>Maps and globes:</b> Natural Earth geography, with city and facility details from approximate public estimates.</li>
+</ul>
+
+<h3>Events</h3>
+<ul>
+<li><b>Probabilities:</b> Polymarket public market prices. A probability is shown only where a market exists; headline-only risks are never assigned an invented probability.</li>
+<li><b>Headlines:</b> Google News RSS counts and top stories. Headline intensity measures attention, not evidence.</li>
+<li><b>Impact bars:</b> illustrative ranges built from production shares, route shares and the same supply/demand elasticity logic used elsewhere on the site. Expected impact is probability multiplied by the midpoint of the range if the event happens.</li>
+</ul>
+
+<h3>Inflation and yield curves</h3>
+<ul>
+<li><b>Official sources where available:</b> US Treasury, Bank of England, European Central Bank, Bundesbank, Eurostat, Japan Ministry of Finance, Bank of Canada, Reserve Bank of Australia and US Bureau of Labor Statistics.</li>
+<li><b>Fallbacks and gaps:</b> World Bank annual CPI is used and labelled where a free monthly series is unavailable. The coverage table shows what is missing; missing curves and policy rates are left blank.</li>
+<li><b>Input sensitivity:</b> declared pass-through ranges for oil, food, currency, wages and shelter. These are scenario arithmetic, not estimated causal effects for every country.</li>
+</ul>
+
+<h3>NBA and NFL</h3>
+<ul>
+<li><b>Games, injuries and player statistics:</b> ESPN scoreboard, injury and statistics feeds.</li>
+<li><b>Market comparison:</b> DraftKings totals through ESPN where available, otherwise Kalshi total-points ladders.</li>
+<li><b>Weather:</b> Open-Meteo game-time forecasts at outdoor NFL stadiums.</li>
+<li><b>Model:</b> trailing team scoring, opponent allowance, rest, injuries and weather, recalibrated against earlier seasons and checked on later seasons. Monte Carlo simulations play out possessions or drives repeatedly. Market lines are efficient; flags are monitoring prompts, not betting advice.</li>
+</ul>
+
+<h2>How the models work</h2>
+<p>The tinker controls change <b>physical quantities</b>: supply delivered and demand as percentages of world consumption for corn, wheat, oil and chips. Price is the output. A shortage or surplus is translated into a price range through declared elasticity ranges, so a small physical imbalance can imply a large price move when buyers and sellers cannot adjust quickly.</p>
+<p>Inputs are connected. An oil shock feeds into corn and wheat through fertilizer, diesel and freight, and into chips through power and transport. The same tinker state carries across pages, so a Hormuz simulation on Energy is still present when you open Agriculture, Chips, Inflation or Events.</p>
+<p>Shock charts show additive regional output for the prior six months and a projected next six months under the tinker settings, beside the global price line. Monte Carlo charts simulate many possible price paths and futures curves: front months move hardest after a physical shock, later months less as supply, demand and inventories have time to adjust.</p>
+<p>Preset shocks are shortcuts that set the same sliders. Hypotheticals are labelled <b>(simulation)</b>; lived shocks such as the Covid demand collapse are not. The two highest-probability Events markets are added to the dropdown automatically each day. You can also ignore every preset and simply lower or raise an output slider yourself.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Hover figures for fields, refineries, terminals, fabs and cities are approximate public estimates, not audited source data.</li>
+<li>Elasticities, cross-feed coefficients, shock sizes and recovery paths are declared assumptions. They make mechanisms visible; they are not forecasts or promises.</li>
+<li>Annual production allocated to harvest months is more realistic than a flat line, but it is still an allocation.</li>
+<li>AIS presence is not barrels, market probability is not truth, and headline volume is not evidence.</li>
+<li>Where data are missing, stale or thin, the page says so. A blank is preferable to a confident invention.</li>
+</ul>
+<p class="note">Data are refreshed daily where possible. Monthly trade, production and inflation series update when their publishers release them.</p>
+
+<h2>About Kelly Lyons</h2>
 <p>I'm a software engineer in Portland, Oregon, working where embedded systems, computer vision, and markets meet. This site — <b>Our Connected World</b> — is how I think about the physical economy: who grows the grain, who ships the oil, who makes the chips, and what happens to prices when any of it breaks.</p>
 <h2>What I do now</h2>
 <p>At <b>Transformative Optics</b> I architect real-time computer vision and edge AI on NVIDIA Jetson and Thor platforms — GPU-accelerated C++/CUDA pipelines, multi-camera imaging, TensorRT inference under tight latency and memory budgets. I'm also finishing an economics degree at Portland State University.</p>
