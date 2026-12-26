@@ -318,8 +318,10 @@ function syncPanel(p){
     el.dataset.detail=a?a.detail:"";
     el.dataset.short=a?a.label:"";
   });
-  p.querySelectorAll("[data-scenario]").forEach(b=>
-    b.classList.toggle("on",b.dataset.scenario===scenario));
+  const sel=p.querySelector(".tk-shock-select");
+  if(sel&&document.activeElement!==sel)
+    sel.value=scenario?("scenario:"+scenario)
+      :(customName?("custom:"+customName):"");
   p.querySelectorAll("[data-custom-key]").forEach(el=>{
     if(document.activeElement!==el)el.value=state[el.dataset.customKey]||0;
   });
@@ -348,6 +350,16 @@ function simpleCard(l){
 }
 function renderSavedCustoms(){
   panels.forEach(p=>{
+    const grp=p.querySelector(".tk-saved-group");
+    if(grp){grp.innerHTML="";
+      savedCustoms.forEach(c=>{
+        const o=document.createElement("option");
+        o.value="custom:"+c.name; o.textContent=c.name; grp.appendChild(o);
+      });
+      grp.hidden=!savedCustoms.length;
+    }
+    const sel=p.querySelector(".tk-shock-select");
+    if(sel&&customName)sel.value="custom:"+customName;
     const box=p.querySelector(".tk-saved"); if(!box)return;
     box.innerHTML="";
     if(!savedCustoms.length)return;
@@ -392,11 +404,23 @@ function customBuilder(){
     `or demand, per input. Saved in this browser; the share link carries `+
     `the name and values to every page.</div></details>`;
 }
-function scenarioRow(kind,title){
-  const btns=Object.entries(SCENARIOS).filter(([,sc])=>sc.kind===kind)
-    .map(([k,sc])=>`<button type="button" data-scenario="${k}" `+
-      `title="${sc.detail}">${sc.label}</button>`).join("");
-  return btns?`<div class="tk-scenarios"><span>${title}</span>${btns}</div>`:"";
+// Pre-configured shocks live in one small dropdown beside Reset —
+// settings demonstrating shocks we have lived through (and a few
+// what-ifs), so the plain sliders stay the prominent thing.
+function shockSelect(opts){
+  const group=(kind,title)=>{
+    const os=Object.entries(SCENARIOS).filter(([,sc])=>sc.kind===kind)
+      .map(([k,sc])=>`<option value="scenario:${k}" title="${sc.detail}">`+
+        `${sc.label}</option>`).join("");
+    return os?`<optgroup label="${title}">${os}</optgroup>`:"";
+  };
+  return `<select class="tk-shock-select" aria-label="Pre-set shock">`+
+    `<option value="">Try a shock\u2026</option>`+
+    group("negative","Shocks")+
+    group("positive","Positive &amp; demand")+
+    `<optgroup label="Your shocks" class="tk-saved-group" hidden></optgroup>`+
+    (opts.custom===false?"":`<option value="custom:new">Make your own\u2026</option>`)+
+    `</select>`;
 }
 function mount(el,opts){
   if(!el)return;
@@ -405,7 +429,9 @@ function mount(el,opts){
   el.className="tinker";
   el.innerHTML=
     `<div class="tinker-head"><span>${opts.title||"Tinker with supply and demand"}</span>`+
-    `<button type="button" class="tinker-reset">Reset</button></div>`+
+    `<span class="tinker-actions">`+
+    (opts.scenarios===false?"":shockSelect(opts))+
+    `<button type="button" class="tinker-reset">Reset</button></span></div>`+
     // Plain numeric supply/demand sliders first and prominent: a visitor
     // can simply lower oil output, no region attribution required. Region
     // allocation happens only for named geographic scenarios; manual and
@@ -415,8 +441,6 @@ function mount(el,opts){
       const l=SIMPLE.find(x=>x.key===k);
       return l?simpleCard(l):"";
     }).join("")+`</div>`+
-    (opts.scenarios===false?"":scenarioRow("negative","Negative shocks")+
-      scenarioRow("positive","Positive &amp; demand"))+
     (opts.custom===false?"":customBuilder())+
     `<div class="tinker-summary"></div>`+
     (opts.note?`<div class="tinker-note">${opts.note}</div>`:"");
@@ -436,8 +460,23 @@ function mount(el,opts){
     });
   });
   el.querySelector(".tinker-reset").addEventListener("click",reset);
-  el.querySelectorAll("[data-scenario]").forEach(b=>
-    b.addEventListener("click",()=>applyScenario(b.dataset.scenario)));
+  const shockSel=el.querySelector(".tk-shock-select");
+  if(shockSel)shockSel.addEventListener("change",()=>{
+    const v=shockSel.value;
+    if(!v)return;
+    if(v.startsWith("scenario:"))applyScenario(v.slice(9));
+    else if(v==="custom:new"){
+      const d=el.querySelector(".tk-custom");
+      if(d){d.open=true;
+        const n=d.querySelector(".tk-custom-name");
+        if(n)n.focus({preventScroll:true});
+        d.scrollIntoView({block:"nearest",behavior:"smooth"});}
+      shockSel.value=customName?("custom:"+customName):"";
+    }else if(v.startsWith("custom:")){
+      const c=savedCustoms.find(x=>x.name===v.slice(7));
+      if(c)applyCustom(c.name,c.set,false);
+    }
+  });
   const saveBtn=el.querySelector(".tk-custom-save");
   if(saveBtn)saveBtn.addEventListener("click",()=>{
     const set={};

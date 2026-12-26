@@ -43,7 +43,10 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 /* Shared tinker lever: subtle panel, baseline estimates unchanged,
    tinker shows as dot/bracket/annotation overlays (.tk-*). */
 .tinker{max-width:980px;margin:16px auto 0;border:1px solid #14202c;border-radius:10px;background:#060c13;padding:12px 16px;text-align:left}
-.tinker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#9fc3e8}
+.tinker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#9fc3e8}
+.tinker-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.tk-shock-select{background:#0d2136;border:1px solid rgba(139,127,212,.45);color:#c6d3df;border-radius:6px;padding:3px 6px;font:inherit;font-size:12px;cursor:pointer;max-width:190px}
+.tk-shock-select:hover{border-color:#8b7fd4;color:#e8f2fb}
 .tinker-head button{background:none;border:1px solid #33506b;color:#9fc3e8;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
 .tinker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:10px}
 .tinker-grid label{font-size:12px;color:#8a9bac;display:block;min-width:0}
@@ -63,10 +66,6 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .tk-note:empty{display:none}
 @media (max-width:640px){.tinker-grid{grid-template-columns:minmax(0,1fr)}.tinker{padding:12px}}
 
-.tk-scenarios{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:#8a9bac}
-.tk-scenarios button{background:#0d2136;color:#c6d3df;border:1px solid rgba(139,127,212,.45);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
-.tk-scenarios button:hover{border-color:#8b7fd4;color:#e8f2fb}
-.tk-scenarios button.on{background:#3d3480;border-color:#8b7fd4;color:#fff}
 .out-legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:#9db8d2;margin:6px 0 2px}
 .out-legend span{white-space:nowrap}
 .out-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
@@ -76,8 +75,10 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 @media(max-width:760px){.out-row{grid-template-columns:minmax(0,1fr)}}
 
 /* Custom shock builder: small, collapsible, purple accent. */
-.tk-custom{margin-top:10px;font-size:12px;color:#8a9bac}
-.tk-custom summary{cursor:pointer;color:#b8a9e8;font-size:12.5px;width:fit-content}
+.tk-custom{font-size:12px;color:#8a9bac}
+.tk-custom[open]{margin-top:10px}
+.tk-custom summary{display:none;cursor:pointer;color:#b8a9e8;font-size:12.5px;width:fit-content}
+.tk-custom[open] summary{display:block}
 .tk-custom-head{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tk-custom-head input[type=text]{flex:1 1 220px;min-width:0;background:#0a141f;border:1px solid #33506b;border-radius:6px;color:#e8f2fb;padding:6px 10px;font:inherit;font-size:12.5px}
 .tk-custom-head button,.tk-saved button{background:#0d2136;color:#c6d3df;border:1px solid rgba(139,127,212,.45);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
