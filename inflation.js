@@ -28,7 +28,7 @@ function estimate(d){
   LEVERS.filter(l=>l.match.test(d.input)).forEach(l=>{
     let fLo,fHi;
     if(l.weight!=null){ // physical: implied price range from tinker.js
-      const pr=Tinker.price(l.key); if(!pr)return;
+      const pr=Tinker.effectivePrice(l.key); if(!pr)return;
       fLo=l.weight*pr.lo/10; fHi=l.weight*pr.hi/10;
     }else{
       const v=Tinker.state[l.key]; if(v===0)return;

@@ -19,7 +19,7 @@ function tinkerDelta(asset){
   let d=0,active=false;
   FEED.forEach(f=>{
     if(!f.match.test(asset))return;
-    const pr=Tinker.price(f.key); if(!pr)return;
+    const pr=Tinker.effectivePrice(f.key); if(!pr)return;
     active=true; d+=f.w*pr.mid;
   });
   return active?d:null;

@@ -26,9 +26,34 @@ const PHYSICAL={
   wheat:{label:"Wheat", base:829,  unit:"MMT/yr", eats:"world eats ≈829 MMT/yr",
          elast:[0.1,0.3], min:-20,max:20,step:1, dec:0},
   oil:  {label:"Oil",   base:85,   unit:"Mbbl/d", eats:"world burns ≈85 Mbbl/d",
-         elast:[0.05,0.15], min:-10,max:10,step:0.5, dec:1},
+         elast:[0.05,0.15], min:-20,max:20,step:0.5, dec:1},
   chips:{label:"Chips", base:650,  unit:"$B/yr",  eats:"world buys ≈$650B of chips/yr",
          elast:[0.15,0.4], min:-25,max:25,step:1, dec:0},
+};
+
+// Scenario presets (declared approximate physical shocks). A preset only
+// sets the same physical levers a visitor can move by hand, so it carries
+// across every page like any other tinker. Cross-input propagation below
+// then feeds e.g. an oil shock into corn/wheat prices.
+const SCENARIOS={
+  hormuz:{label:"Hormuz closure",
+    detail:"Strait of Hormuz closed: ~20 Mbbl/d of oil flow stopped, ~13 Mbbl/d net of bypass pipelines (oil supply \u221215% of world).",
+    set:{oil_supply:-15}},
+  taiwan:{label:"Taiwan war",
+    detail:"War over Taiwan: most Taiwan chip output and packaging stopped (chips supply \u221225%, the lever maximum), regional shipping/insurance cuts oil delivered \u22123%.",
+    set:{chips_supply:-25,oil_supply:-3}},
+  panama:{label:"Panama Canal closing",
+    detail:"Panama Canal closed: LPG/products and container rerouting \u2014 oil delivered \u22121%, corn \u22122%, wheat \u22121%, chips \u22123% (declared approximations).",
+    set:{oil_supply:-1,corn_supply:-2,wheat_supply:-1,chips_supply:-3}},
+};
+// Cross-input price propagation: % price move in source -> % price move in
+// target, declared ranges. Oil -> grains is fertilizer (gas/oil), diesel
+// and freight; oil -> chips is fab power and freight.
+const CROSS={
+  corn: [{from:"oil",coef:[0.06,0.12],label:"fertilizer, diesel & freight"}],
+  wheat:[{from:"oil",coef:[0.05,0.10],label:"fertilizer, diesel & freight"}],
+  chips:[{from:"oil",coef:[0.02,0.05],label:"fab power & freight"}],
+  oil:  [],
 };
 // Historic scale analogs (approximate, declared): nearest episode by
 // physical quantity of net tightening (+) / loosening (−), log scale.
@@ -76,16 +101,19 @@ const rangeOf=key=>{
 };
 const clamp=(key,v)=>{const r=rangeOf(key);return Math.max(r.min,Math.min(r.max,v));};
 const state={}; KEYS.forEach(k=>state[k]=0);
+let scenario=null;
 const STORE="ocw-tinker-v2"; // v1 was price levers; physical semantics differ
 try{
   const saved=JSON.parse(localStorage.getItem(STORE)||"{}");
   KEYS.forEach(k=>{const v=parseFloat(saved[k]);
     if(isFinite(v))state[k]=clamp(k,v);});
+  if(SCENARIOS[saved.scenario])scenario=saved.scenario;
 }catch(e){}
 try{
   const q=new URLSearchParams(location.search);
   KEYS.forEach(k=>{const v=parseFloat(q.get(k));
     if(isFinite(v))state[k]=clamp(k,v);});
+  if(SCENARIOS[q.get("scenario")])scenario=q.get("scenario");
 }catch(e){}
 const listeners=[];
 const sgn=(v,d=0)=>(v>=0?"+":"")+Number(v).toFixed(d);
@@ -98,6 +126,34 @@ function price(key){
   const a=net/p.elast[1], b=net/p.elast[0];
   return {net, lo:Math.min(a,b), hi:Math.max(a,b),
           mid:net/((p.elast[0]+p.elast[1])/2)};
+}
+// Direct implied price plus cross-input propagation (oil -> corn/wheat
+// via fertilizer/diesel/freight, oil -> chips via power/freight).
+function effectivePrice(key){
+  const direct=price(key);
+  const cross=[];
+  (CROSS[key]||[]).forEach(c=>{
+    const src=price(c.from); if(!src)return;
+    const a=src.lo*c.coef[0], b=src.hi*c.coef[1];
+    cross.push({from:c.from,label:c.label,
+      lo:Math.min(a,b),hi:Math.max(a,b),
+      mid:src.mid*(c.coef[0]+c.coef[1])/2});
+  });
+  if(!direct&&!cross.length)return null;
+  const sum=f=>(direct?direct[f]:0)+cross.reduce((t,c)=>t+c[f],0);
+  return {direct,cross,lo:sum("lo"),mid:sum("mid"),hi:sum("hi"),
+          net:direct?direct.net:0};
+}
+function describeEffective(key){
+  const e=effectivePrice(key); if(!e)return "";
+  const p=PHYSICAL[key]; let out=describe(key);
+  e.cross.forEach(c=>{
+    out+=(out?" ":"")+p.label+" also moves "+sgn(c.lo)+"% to "+sgn(c.hi)+
+      "% from "+PHYSICAL[c.from].label.toLowerCase()+" ("+c.label+")";
+  });
+  if(e.cross.length)out+=" \u2192 total implied "+p.label.toLowerCase()+
+    " price "+sgn(e.lo)+"% to "+sgn(e.hi)+"% (mid "+sgn(e.mid)+"%)";
+  return out;
 }
 function qty(key,kind){
   const p=PHYSICAL[key], v=state[key+"_"+kind];
@@ -124,23 +180,25 @@ function fmtSimple(l,v){
 function active(){return KEYS.some(k=>state[k]!==0);}
 function summary(){
   const parts=[];
+  if(scenario)parts.push("Scenario: "+SCENARIOS[scenario].label);
   Object.keys(PHYSICAL).forEach(k=>{const d=describe(k);if(d)parts.push(d);});
   SIMPLE.forEach(l=>{if(state[l.key]!==0)
     parts.push(l.label+" "+fmtSimple(l,state[l.key]));});
   return parts.join(" · ");
 }
 function persist(){
-  try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}
+  try{localStorage.setItem(STORE,JSON.stringify({...state,scenario}));}catch(e){}
   try{
     const q=new URLSearchParams(location.search);
     KEYS.forEach(k=>{
       if(state[k]!==0)q.set(k,state[k]);else q.delete(k);
     });
+    if(scenario)q.set("scenario",scenario);else q.delete("scenario");
     const qs=q.toString();
     history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
   }catch(e){}
-  const qs=KEYS.filter(k=>state[k]!==0)
-    .map(k=>k+"="+state[k]).join("&");
+  const qs=[...KEYS.filter(k=>state[k]!==0).map(k=>k+"="+state[k]),
+    ...(scenario?["scenario="+scenario]:[])].join("&");
   document.querySelectorAll("nav.site a").forEach(a=>{
     const href=a.getAttribute("href")||"";
     if(!href.startsWith("/"))return;
@@ -151,10 +209,19 @@ function emit(){persist();listeners.forEach(cb=>{try{cb(state);}catch(e){console
 function set(key,v){
   if(!KEYS.includes(key))return;
   state[key]=clamp(key,parseFloat(v)||0);
+  scenario=null;
   syncPanels(); emit();
 }
 function reset(){
   KEYS.forEach(k=>state[k]=0);
+  scenario=null;
+  syncPanels(); emit();
+}
+function applyScenario(name){
+  const sc=SCENARIOS[name]; if(!sc)return;
+  KEYS.forEach(k=>state[k]=0);
+  Object.entries(sc.set).forEach(([k,v])=>state[k]=clamp(k,v));
+  scenario=name;
   syncPanels(); emit();
 }
 const panels=[];
@@ -187,6 +254,8 @@ function syncPanel(p){
     el.dataset.detail=a?a.detail:"";
     el.dataset.short=a?a.label:"";
   });
+  p.querySelectorAll("[data-scenario]").forEach(b=>
+    b.classList.toggle("on",b.dataset.scenario===scenario));
   const s=p.querySelector(".tinker-summary");
   if(s)s.textContent=summaryText();
 }
@@ -216,6 +285,10 @@ function mount(el,opts){
   el.innerHTML=
     `<div class="tinker-head"><span>${opts.title||"Tinker with supply and demand"}</span>`+
     `<button type="button" class="tinker-reset">Reset</button></div>`+
+    (opts.scenarios===false?"":`<div class="tk-scenarios"><span>Scenarios</span>`+
+      Object.entries(SCENARIOS).map(([k,sc])=>
+        `<button type="button" data-scenario="${k}" title="${sc.detail}">${sc.label}</button>`).join("")+
+      `</div>`)+
     `<div class="tinker-grid">`+inputs.map(k=>{
       if(PHYSICAL[k])return physCard(k);
       const l=SIMPLE.find(x=>x.key===k);
@@ -227,6 +300,7 @@ function mount(el,opts){
     input.addEventListener("input",()=>{
       state[input.dataset.tinker]=
         clamp(input.dataset.tinker,parseFloat(input.value)||0);
+      scenario=null;
       syncPanels(); // readouts only; sliders keep drag focus
       emit();
     });
@@ -238,9 +312,129 @@ function mount(el,opts){
     });
   });
   el.querySelector(".tinker-reset").addEventListener("click",reset);
+  el.querySelectorAll("[data-scenario]").forEach(b=>
+    b.addEventListener("click",()=>applyScenario(b.dataset.scenario)));
   panels.push(el);
   syncPanels(); persist();
 }
-window.Tinker={state,PHYSICAL,SIMPLE,mount,
-  onChange:cb=>listeners.push(cb),set,reset,active,summary,price,describe,analog,sgn};
+
+// Regional output bars: prior 6 months at the current annual rate
+// (baseline, world as it stands), then projected next 6 months under the
+// tinker. Supply change is allocated across regions by `weights`
+// (scenario-specific) or proportionally; the shock ramps in over ~2
+// months and partly recovers as spare capacity / rerouting responds.
+// A purple price path (right axis) shows baseline price and the tinkered
+// price from effectivePrice, so output and price move together.
+const RAMP=[0.85,1,1,0.95,0.9,0.85];
+function outputChart(canvas,opts){
+  if(!canvas)return;
+  const {regions,unit,supplyPct=0,weights=null}=opts;
+  const total=regions.reduce((t,r)=>t+r.value,0);
+  const delta=total*supplyPct/100;
+  const w=regions.map((r,i)=>weights&&weights[i]!=null?weights[i]:r.value/total);
+  const wSum=w.reduce((a,b)=>a+b,0)||1;
+  const proj=RAMP.map(f=>regions.map((r,i)=>
+    Math.max(0,r.value+delta*f*w[i]/wSum)));
+  const W=860,H=320,dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const top=26,bottom=H-34,left=52,right=W-16;
+  const maxV=total*1.08;
+  const bw=(right-left)/12;
+  const Y=v=>bottom-(bottom-top)*v/maxV;
+  ctx.clearRect(0,0,W,H);ctx.font="11px system-ui";
+  // gridlines + left axis (output)
+  ctx.fillStyle="#9db8d2";
+  [0,0.5,1].forEach(f=>{const v=total*f;
+    ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
+    ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
+    ctx.fillText(Math.round(v)+"" ,8,Y(v)+3);});
+  ctx.fillText(unit,8,16);
+  const months=["−6","−5","−4","−3","−2","−1","+1","+2","+3","+4","+5","+6"];
+  for(let m=0;m<12;m++){
+    const vals=m<6?regions.map(r=>r.value):proj[m-6];
+    let acc=0;
+    vals.forEach((v,i)=>{
+      const y1=Y(acc+v),y2=Y(acc);
+      ctx.fillStyle=regions[i].color;
+      ctx.globalAlpha=m<6?0.55:0.95;
+      ctx.fillRect(left+m*bw+3,y1,Math.max(4,bw-6),Math.max(0,y2-y1));
+      acc+=v;
+    });
+    ctx.globalAlpha=1;ctx.fillStyle="#9db8d2";
+    ctx.fillText(months[m],left+m*bw+bw/2-7,H-18);
+    if(m===5){ctx.fillText("today",left+6*bw-16,H-4);}
+  }
+  // divider at today
+  ctx.strokeStyle="rgba(214,236,255,.5)";ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(left+6*bw,top-6);ctx.lineTo(left+6*bw,bottom);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#9db8d2";
+  ctx.fillText("prior 6 months",left+4,16);
+  ctx.fillText("projected next 6 months",left+6*bw+8,16);
+  canvas.dataset.bars="12";
+  canvas.dataset.projectedTotal=proj[1].reduce((a,b)=>a+b,0).toFixed(2);
+  return {total,delta,proj};
+}
+
+// Global price line next to the output bars: prior 6 months baseline
+// (flat at today's price, or supplied history), projected next 6 months
+// under the tinker in purple, baseline dashed. Price ramps with the
+// same recognition/recovery shape as output.
+function priceChart(canvas,opts){
+  if(!canvas)return;
+  const {priceNow,pricePct=0,priceLo=null,priceHi=null,unit="",history=null}=opts;
+  const W=560,H=320,dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const top=26,bottom=H-34,left=52,right=W-16;
+  const hist=history&&history.length===6?history:Array(6).fill(priceNow);
+  const proj=RAMP.map(f=>priceNow*(1+pricePct*f/100));
+  const lo=priceLo!=null?RAMP.map(f=>priceNow*(1+priceLo*f/100)):null;
+  const hi=priceHi!=null?RAMP.map(f=>priceNow*(1+priceHi*f/100)):null;
+  const all=[...hist,...proj,...(lo||[]),...(hi||[])];
+  let mn=Math.min(...all),mx=Math.max(...all);
+  if(mx-mn<priceNow*0.1){mn-=priceNow*0.05;mx+=priceNow*0.05;}
+  const pad=(mx-mn)*0.12;mn-=pad;mx+=pad;
+  const X=m=>left+(right-left)*(m+0.5)/12;
+  const Y=v=>bottom-(bottom-top)*(v-mn)/(mx-mn);
+  const fmt=v=>unit+(v>=100?Math.round(v):v.toFixed(v>=10?0:2));
+  ctx.clearRect(0,0,W,H);ctx.font="11px system-ui";ctx.fillStyle="#9db8d2";
+  [mn+pad,(mn+mx)/2,mx-pad].forEach(v=>{
+    ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
+    ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
+    ctx.fillText(fmt(v),4,Y(v)+3);});
+  ctx.fillText("global price",left+4,16);
+  ctx.fillText("prior 6",left+4,H-4);
+  ctx.fillText("projected 6",X(6)+4,H-4);
+  // uncertainty band on projection
+  if(lo&&hi){ctx.beginPath();
+    hi.forEach((v,i)=>i?ctx.lineTo(X(6+i),Y(v)):ctx.moveTo(X(5),Y(hist[5])));
+    [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(11-i),Y(v)));
+    ctx.closePath();ctx.fillStyle="rgba(139,127,212,.18)";ctx.fill();}
+  // baseline dashed across all 12
+  ctx.strokeStyle="rgba(214,236,255,.55)";ctx.setLineDash([4,3]);ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(X(0),Y(priceNow));ctx.lineTo(X(11),Y(priceNow));ctx.stroke();
+  ctx.setLineDash([]);
+  // history solid blue, projection purple
+  ctx.strokeStyle="#6fd0ff";ctx.lineWidth=2;ctx.beginPath();
+  hist.forEach((v,m)=>m?ctx.lineTo(X(m),Y(v)):ctx.moveTo(X(m),Y(v)));ctx.stroke();
+  ctx.strokeStyle="#b8a9e8";ctx.beginPath();
+  ctx.moveTo(X(5),Y(hist[5]));
+  proj.forEach((v,i)=>ctx.lineTo(X(6+i),Y(v)));ctx.stroke();
+  for(let m=0;m<12;m++){const v=m<6?hist[m]:proj[m-6];
+    ctx.beginPath();ctx.arc(X(m),Y(v),3,0,7);
+    ctx.fillStyle=m<6?"#6fd0ff":"#b8a9e8";ctx.fill();}
+  ctx.strokeStyle="rgba(214,236,255,.5)";ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(left+(right-left)/2,top-6);
+  ctx.lineTo(left+(right-left)/2,bottom);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#b8a9e8";
+  if(pricePct)ctx.fillText(fmt(proj[1]),X(7)-14,Y(proj[1])-8);
+  canvas.dataset.projectedPrice=proj[1].toFixed(2);
+  return {proj};
+}
+window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,CROSS,mount,outputChart,priceChart,
+  onChange:cb=>listeners.push(cb),set,reset,applyScenario,
+  get scenario(){return scenario;},
+  active,summary,price,effectivePrice,describe,describeEffective,analog,sgn};
 })();
