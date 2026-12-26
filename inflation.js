@@ -1,6 +1,6 @@
 // Inflation page: yield curves, CPI, policy, driver bars + input lever.
 // Data: monitors/data/inflation.json
-const COLORS=["#7fb2e5","#ffb3a0","#9fd8b4","#e5d27f","#c39fe8","#7fe0d4","#e88fb0","#a8c686","#f0a868","#8fa8e8"];
+const COLORS=["#7fb2e5","#ffb3a0","#b8a9e8","#e5d27f","#c39fe8","#7fe0d4","#e88fb0","#a8c686","#f0a868","#8fa8e8"];
 const fmt=(v,d=2)=>v==null?"—":Number(v).toFixed(d);
 const sgn=(v,d=2)=>(v>=0?"+":"")+v.toFixed(d);
 // Physical levers map into the five sensitivity bars each country already
@@ -48,7 +48,7 @@ function spark(vals,color){
 }
 function driverBars(c){
   const ests=c.drivers.map(estimate);
-  // Scale fits both the green sensitivity bars and any lever estimate,
+  // Scale fits both the purple sensitivity bars and any lever estimate,
   // so dots/brackets never leave the track.
   const mx=Math.max(0.1,
     ...c.drivers.map(d=>Math.max(Math.abs(d.lo),Math.abs(d.hi))),
@@ -63,10 +63,10 @@ function driverBars(c){
       bracket=`<div class="imp-bracket"><span class="bl" style="left:${labelLeft}%">${sgn(e.mid)} pp</span>`+
         `<span class="br" style="left:${bl}%;width:${Math.max(1.5,br-bl)}%"></span></div>`;
       dot=`<div class="imp-dot" style="left:${bm}%" title="Estimated effect ${sgn(e.lo)} to ${sgn(e.hi)} pp"></div>`;
-      val=`<span style="color:#9fd8b4">${sgn(e.mid)} pp</span> <span class="k">(${sgn(e.lo)} to ${sgn(e.hi)})</span>`;
+      val=`<span style="color:#b8a9e8">${sgn(e.mid)} pp</span> <span class="k">(${sgn(e.lo)} to ${sgn(e.hi)})</span>`;
     }
     return `<div class="imp"><div class="imp-a">${d.input}</div>
-    <div class="imp-wrap">${bracket}<div class="imp-track"><div class="imp-zero"></div><div class="imp-bar" style="left:${l}%;width:${Math.max(1,r-l)}%;background:#7fc98a"></div>${dot}</div></div>
+    <div class="imp-wrap">${bracket}<div class="imp-track"><div class="imp-zero"></div><div class="imp-bar" style="left:${l}%;width:${Math.max(1,r-l)}%;background:#8b7fd4"></div>${dot}</div></div>
     <div class="imp-v">${val}</div></div>
     <div class="imp-m">${d.mechanism}</div>`;
   }).join("");
@@ -106,7 +106,7 @@ function renderCards(){
 Tinker.mount(document.getElementById("tinker"),{
   inputs:["corn","wheat","oil","chips","currency","wages","shelter"],
   title:"Move supply or demand \u2014 see the estimated inflation effect on every country",
-  note:"You move the physical world, not a price: supply delivered or demand, against world consumption. Elasticity turns the imbalance into an implied price range (grains 0.1\u20130.3, oil 0.05\u20130.15, chips 0.15\u20130.4 declared), and that range scales each country\u2019s bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) feed the food bar; <b>Oil</b> the oil bar; <b>Chips</b> (15%) the import-goods (currency) bar; Currency, Wages, Shelter their own bars. Dot = midpoint estimate; curly bracket above the green bar = the range, elasticity uncertainty included. Baseline bars never move \u2014 your tinker is added on top, here and on Agriculture, Energy, Chips and Events. Illustrative, not a forecast."});
+  note:"You move the physical world, not a price: supply delivered or demand, against world consumption. Elasticity turns the imbalance into an implied price range (grains 0.1\u20130.3, oil 0.05\u20130.15, chips 0.15\u20130.4 declared), and that range scales each country\u2019s bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) feed the food bar; <b>Oil</b> the oil bar; <b>Chips</b> (15%) the import-goods (currency) bar; Currency, Wages, Shelter their own bars. Dot = midpoint estimate; curly bracket above the purple bar = the range, elasticity uncertainty included. Baseline bars never move \u2014 your tinker is added on top, here and on Agriculture, Energy, Chips and Events. Illustrative, not a forecast."});
 Tinker.onChange(()=>{if(DATA)renderCards();});
 fetch("/monitors/data/inflation.json").then(r=>r.json()).then(data=>{
   DATA=data;

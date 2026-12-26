@@ -62,7 +62,7 @@ function impacts(e){
       bracket=`<div class="imp-bracket"><span class="bl" style="left:${labelLeft}%">with tinker ${sgn(combined)}%</span>`+
         `<span class="br" style="left:${bl}%;width:${Math.max(1.5,br-bl)}%"></span></div>`;
       dot=`<div class="imp-dot" style="left:${bm}%" title="Expected ${sgn(i.expected)}% baseline + your tinker ${sgn(deltas[j])}%"></div>`;
-      exp+=` · <span style="color:#9fd8b4">with tinker ${sgn(combined)}%</span>`;
+      exp+=` · <span style="color:#b8a9e8">with tinker ${sgn(combined)}%</span>`;
     }
     return `<div class="imp" title="${i.mechanism}"><span class="imp-a">${i.asset}</span>
       <span class="imp-wrap">${bracket}<span class="imp-track" style="display:block"><span class="imp-zero"></span><span class="imp-bar" style="left:${left}%;width:${width}%;background:${col}"></span>${dot}</span></span>
