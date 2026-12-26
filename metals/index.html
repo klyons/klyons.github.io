@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metals — Kelly Lyons</title>
+<link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
+<nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/metals/" aria-current="page">Metals</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
+<h1>Metals</h1>
+<div id="tinker"></div><div class="tk-note" id="tk-note"></div>
+<h2>Output by region &amp; price</h2>
+<div class="row" id="metal-tabs" style="margin:8px 0"></div>
+<div class="out-row"><canvas id="output-chart" style="aspect-ratio:860/320"></canvas><canvas id="price-chart" style="aspect-ratio:560/320"></canvas></div>
+<div class="out-legend" id="output-legend"></div>
+<div class="legend" id="output-note" style="color:#9db8d2;font-size:12.5px"></div>
+<h2>Who produces what · concentration</h2>
+<div id="cards" style="max-width:1100px;margin:0 auto;text-align:left;font-size:13.5px;line-height:1.55"></div>
+<div class="src" id="src"></div></div>
+<script src="/tinker.js"></script>
+<script>
+Tinker.mount(document.getElementById('tinker'),{inputs:['copper','oil','chips','corn','wheat'],
+ title:'Tinker with supply or demand — added on top of the baseline below',
+ note:'Copper lever: supply delivered or demand against ≈28.6 Mt/yr world refined use (ICSG 2025); elasticity 0.1–0.25 (declared) gives the implied price. Oil feeds copper through mine diesel, power and freight. Your tinker follows you to every page.'});
+const COLORS=['#4aa8ff','#6fd0ff','#8b7fd4','#7fe0d4','#9fb0ff','#33506b'];
+let DATA=null,cur='copper';
+function draw(){
+ if(!DATA)return;const m=DATA.metals[cur];
+ const regions=m.regions.map(([name,share],i)=>({name,value:m.world*share/100/12,color:COLORS[i%COLORS.length]}));
+ const isCu=cur==='copper';
+ const cp=isCu?Tinker.effectivePrice('copper'):null;
+ Tinker.outputChart(document.getElementById('output-chart'),
+  {regions,unit:m.unit.replace('/yr','/mo'),supplyPct:isCu?Tinker.state.copper_supply:0,
+   weights:(Tinker.scenario==='chilecopper'&&isCu)?[1,0,0,0,0,0]:null});
+ document.getElementById('output-legend').innerHTML=regions.map((r,i)=>
+  `<span><i style="background:${r.color}"></i>${r.name} ${m.regions[i][1]}%</span>`).join('');
+ const hist=m.price_history&&m.price_history.length===6?m.price_history:null;
+ Tinker.priceChart(document.getElementById('price-chart'),
+  {priceNow:m.price_now||100,pricePct:cp?cp.mid:0,priceLo:cp?cp.lo:null,priceHi:cp?cp.hi:null,
+   unit:m.price_now?'':'',history:hist});
+ document.getElementById('output-note').textContent=
+  m.label+': world '+m.world+' '+m.unit+'. Stacked bars: output by region at the current annual rate (USGS 2025 estimates; prior 6 months muted), projected next 6 '+(isCu?'under your copper tinker':'baseline — only copper has a tinker lever so far')+
+  '. Line: '+(m.price_now?('price '+m.punit+', prior 6 months real, projection purple'):'no liquid futures price — index 100 baseline')+
+  (m.lme_stocks_t?('. LME warehouse stocks '+m.lme_stocks_t.toLocaleString()+' t (23 Dec 2026, on-warrant only).'):'')+' '+m.note;
+ document.getElementById('tk-note').innerHTML=cp?`<b>Your tinker, added on top:</b> ${Tinker.describeEffective('copper')}`:'';
+ document.querySelectorAll('#metal-tabs button').forEach(b=>{
+  b.style.opacity=b.dataset.k===cur?'1':'0.55';});
+}
+fetch('/monitors/data/metals.json').then(r=>r.json()).then(d=>{DATA=d;
+ const tabs=document.getElementById('metal-tabs');
+ Object.entries(d.metals).forEach(([k,m])=>{
+  const b=document.createElement('button');b.textContent=m.label;b.dataset.k=k;
+  b.style.cssText='background:#0d1b29;color:#c9dcf0;border:1px solid #24405c;border-radius:14px;padding:5px 13px;cursor:pointer;font-size:12.5px';
+  b.onclick=()=>{cur=k;draw();};tabs.appendChild(b);});
+ document.getElementById('cards').innerHTML=Object.values(d.metals).map(m=>{
+  const top=m.regions[0];
+  return `<p><b style="color:#c9dcf0">${m.label}</b> — ${m.world} ${m.unit}; top producer ${top[0]} ${top[1]}%. ${m.note}</p>`;}).join('');
+ document.getElementById('src').textContent=d.source+' · annual shares are estimates, not monthly measurement · only copper has free monthly world balance (ICSG)';
+ draw();Tinker.onChange(draw);
+}).catch(e=>console.error(e));
+</script></body></html>

@@ -29,6 +29,8 @@ const PHYSICAL={
          elast:[0.05,0.15], min:-20,max:20,step:0.5, dec:1},
   chips:{label:"Chips", base:650,  unit:"$B/yr",  eats:"world buys ≈$650B of chips/yr",
          elast:[0.15,0.4], min:-25,max:25,step:1, dec:0},
+  copper:{label:"Copper", base:28.6, unit:"Mt/yr", eats:"world uses ≈28.6 Mt/yr refined copper (ICSG 2025)",
+         elast:[0.1,0.25], min:-20,max:20,step:0.5, dec:1},
 };
 
 // Scenario presets (declared approximate physical shocks). A preset only
@@ -63,6 +65,12 @@ const SCENARIOS={
   chipcap:{kind:"positive",label:"Chip capacity expansion",
     detail:"New fab capacity comes online: chips supply delivered +15% of world purchases (declared approximation).",
     set:{chips_supply:15}},
+  chilecopper:{kind:"negative",label:"Chile copper disruption (simulation)",
+    detail:"Chilean copper mines disrupted (strike/earthquake/power): Chile is ~23% of world mine output; copper supply delivered \u221210% of world refined use (declared approximation).",
+    set:{copper_supply:-10}},
+  copperboom:{kind:"positive",label:"Copper demand boom",
+    detail:"Grid/EV/data-center copper demand surge: copper demand +8% of world refined use (declared approximation).",
+    set:{copper_demand:8}},
   peace:{kind:"positive",label:"Peace dividend",
     detail:"Peace dividend: trade routes, exports and production normalize \u2014 oil supply +3%, corn +4%, wheat +4%, chips +5% of world (declared approximations).",
     set:{oil_supply:3,corn_supply:4,wheat_supply:4,chips_supply:5}},
@@ -110,6 +118,7 @@ const CROSS={
   wheat:[{from:"oil",coef:[0.05,0.10],label:"fertilizer, diesel & freight"}],
   chips:[{from:"oil",coef:[0.02,0.05],label:"fab power & freight"}],
   oil:  [],
+  copper:[{from:"oil",coef:[0.03,0.08],label:"mine diesel, power & freight"}],
 };
 // Historic scale analogs (approximate, declared): nearest episode by
 // physical quantity of net tightening (+) / loosening (−), log scale.
@@ -128,6 +137,9 @@ const ANALOGS={
   chips:{tight:[[10,"a fab outage"],[30,"Taiwan quake, 2024"],
         [65,"Covid shortage, 2021"],[110,"export controls"],[160,"Taiwan disruption"]],
        loose:[[30,"2023 chip bust"],[80,"a deep tech bust"],[140,"demand collapse"]]},
+  copper:{tight:[[0.3,"a single big mine outage"],[1,"Grasberg disruption"],
+        [2.5,"Chile-wide disruption"],[5,"two top producers down"]],
+       loose:[[0.5,"new mine ramp"],[1.5,"demand slowdown"],[4,"deep recession"]]},
 };
 function analog(key){
   const p=PHYSICAL[key]; if(!p)return null;

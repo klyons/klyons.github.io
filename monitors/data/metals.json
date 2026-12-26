@@ -1,0 +1,433 @@
+{
+ "asof": "2026-12-26",
+ "source": "USGS MCS 2026 (2025e shares); ICSG Dec 2026; LME stocks 23 Dec 2026; Yahoo futures",
+ "metals": {
+  "copper": {
+   "label": "Copper",
+   "world": 28.6,
+   "unit": "Mt/yr refined",
+   "sym": "HG=F",
+   "punit": "$/lb",
+   "regions": [
+    [
+     "Chile (mine)",
+     23
+    ],
+    [
+     "DR Congo",
+     14
+    ],
+    [
+     "Peru",
+     12
+    ],
+    [
+     "China (mine)",
+     8
+    ],
+    [
+     "Russia",
+     6
+    ],
+    [
+     "Rest of world",
+     37
+    ]
+   ],
+   "lme_stocks_t": 349800,
+   "note": "ICSG monthly: refined output Jan\u2013Oct 2026 +1.4% YoY, apparent surplus 257kt; mine output \u22120.5%. China refines ~48%.",
+   "price_history": [
+    6.436,
+    6.594,
+    6.559,
+    6.458,
+    5.455,
+    5.514
+   ],
+   "price_now": 5.514
+  },
+  "aluminium": {
+   "label": "Aluminium",
+   "world": 73,
+   "unit": "Mt/yr smelted",
+   "sym": "ALI=F",
+   "punit": "$/t",
+   "regions": [
+    [
+     "China",
+     60
+    ],
+    [
+     "India",
+     6
+    ],
+    [
+     "Russia",
+     5
+    ],
+    [
+     "Canada",
+     4
+    ],
+    [
+     "UAE",
+     4
+    ],
+    [
+     "Rest of world",
+     21
+    ]
+   ],
+   "lme_stocks_t": 223925,
+   "note": "Smelting follows cheap power; China ~60% and capped. Monthly IAI data partly free.",
+   "price_history": [
+    3334.75,
+    3376.5,
+    3285.0,
+    3310.5,
+    2735.5,
+    2644.5
+   ],
+   "price_now": 2644.5
+  },
+  "nickel": {
+   "label": "Nickel",
+   "world": 3.9,
+   "unit": "Mt/yr mine",
+   "sym": null,
+   "punit": "$/t",
+   "regions": [
+    [
+     "Indonesia",
+     67
+    ],
+    [
+     "Philippines",
+     7
+    ],
+    [
+     "Russia",
+     5
+    ],
+    [
+     "New Caledonia",
+     4
+    ],
+    [
+     "Canada",
+     4
+    ],
+    [
+     "Rest of world",
+     13
+    ]
+   ],
+   "lme_stocks_t": 260472,
+   "note": "Indonesia flooded the market; INSG monthly balance is member-only. LME price/stocks day-delayed free.",
+   "price_history": [],
+   "price_now": null
+  },
+  "zinc": {
+   "label": "Zinc",
+   "world": 12.5,
+   "unit": "Mt/yr mine",
+   "sym": null,
+   "punit": "$/t",
+   "regions": [
+    [
+     "China",
+     32
+    ],
+    [
+     "Peru",
+     11
+    ],
+    [
+     "Australia",
+     10
+    ],
+    [
+     "India",
+     7
+    ],
+    [
+     "USA",
+     6
+    ],
+    [
+     "Rest of world",
+     34
+    ]
+   ],
+   "lme_stocks_t": 140650,
+   "note": "ILZSG monthly balance member-only; USGS annual shares free.",
+   "price_history": [],
+   "price_now": null
+  },
+  "tin": {
+   "label": "Tin",
+   "world": 0.3,
+   "unit": "Mt/yr mine",
+   "sym": null,
+   "punit": "$/t",
+   "regions": [
+    [
+     "China",
+     24
+    ],
+    [
+     "Indonesia",
+     23
+    ],
+    [
+     "Myanmar",
+     15
+    ],
+    [
+     "Peru",
+     10
+    ],
+    [
+     "DR Congo",
+     8
+    ],
+    [
+     "Rest of world",
+     20
+    ]
+   ],
+   "lme_stocks_t": 3170,
+   "note": "Tiny market, thin LME stocks \u2014 squeezes happen. ITA data paid.",
+   "price_history": [],
+   "price_now": null
+  },
+  "lithium": {
+   "label": "Lithium",
+   "world": 0.29,
+   "unit": "Mt/yr Li content",
+   "sym": "LIT",
+   "punit": "ETF $",
+   "regions": [
+    [
+     "Australia",
+     32
+    ],
+    [
+     "China",
+     21
+    ],
+    [
+     "Chile",
+     19
+    ],
+    [
+     "Zimbabwe",
+     10
+    ],
+    [
+     "Argentina",
+     8
+    ],
+    [
+     "Rest of world",
+     10
+    ]
+   ],
+   "note": "No liquid futures benchmark; LIT ETF is a miner proxy, not lithium price. China refines ~75% (IEA).",
+   "price_history": [
+    76.37,
+    68.42,
+    59.81,
+    56.16,
+    55.42,
+    55.42
+   ],
+   "price_now": 55.42
+  },
+  "silver": {
+   "label": "Silver",
+   "world": 25,
+   "unit": "kt/yr mine",
+   "sym": "SI=F",
+   "punit": "$/oz",
+   "regions": [
+    [
+     "Mexico",
+     24
+    ],
+    [
+     "China",
+     14
+    ],
+    [
+     "Peru",
+     13
+    ],
+    [
+     "Chile",
+     8
+    ],
+    [
+     "Poland",
+     6
+    ],
+    [
+     "Rest of world",
+     35
+    ]
+   ],
+   "note": "Mostly by-product of lead/zinc/copper/gold mines \u2014 supply barely responds to silver price.",
+   "price_history": [
+    57.591,
+    66.221,
+    60.098,
+    49.097,
+    42.424,
+    42.753
+   ],
+   "price_now": 42.753
+  },
+  "gold": {
+   "label": "Gold",
+   "world": 3.6,
+   "unit": "kt/yr mine",
+   "sym": "GC=F",
+   "punit": "$/oz",
+   "regions": [
+    [
+     "China",
+     12
+    ],
+    [
+     "Russia",
+     10
+    ],
+    [
+     "Australia",
+     9
+    ],
+    [
+     "Canada",
+     7
+    ],
+    [
+     "USA",
+     5
+    ],
+    [
+     "Rest of world",
+     57
+    ]
+   ],
+   "note": "Above-ground stock ~200kt dwarfs annual mine flow; price is monetary, not industrial balance.",
+   "price_history": [
+    4107.0,
+    4481.5,
+    4186.7,
+    3898.9,
+    3646.7,
+    3646.7
+   ],
+   "price_now": 3646.7
+  },
+  "uranium": {
+   "label": "Uranium",
+   "world": 60,
+   "unit": "kt/yr U3O8",
+   "sym": "URA",
+   "punit": "ETF $",
+   "regions": [
+    [
+     "Kazakhstan",
+     43
+    ],
+    [
+     "Canada",
+     15
+    ],
+    [
+     "Namibia",
+     11
+    ],
+    [
+     "Australia",
+     9
+    ],
+    [
+     "Uzbekistan",
+     7
+    ],
+    [
+     "Rest of world",
+     15
+    ]
+   ],
+   "note": "WNA annual production; spot price via UxC/TradeTech paid. URA is a miner ETF proxy.",
+   "price_history": [
+    45.51,
+    39.85,
+    33.73,
+    29.84,
+    30.71,
+    30.71
+   ],
+   "price_now": 30.71
+  },
+  "cobalt": {
+   "label": "Cobalt",
+   "world": 0.31,
+   "unit": "Mt/yr mine",
+   "sym": null,
+   "punit": "$/t",
+   "regions": [
+    [
+     "DR Congo",
+     74
+    ],
+    [
+     "Indonesia",
+     14
+    ],
+    [
+     "Rest of world",
+     12
+    ]
+   ],
+   "note": "By-product of DRC copper / Indonesian nickel; China refines ~82%. No liquid futures.",
+   "price_history": [],
+   "price_now": null
+  },
+  "rareearths": {
+   "label": "Rare earths",
+   "world": 0.39,
+   "unit": "Mt/yr REO",
+   "sym": null,
+   "punit": "index",
+   "regions": [
+    [
+     "China",
+     69
+    ],
+    [
+     "USA",
+     13
+    ],
+    [
+     "Australia",
+     7
+    ],
+    [
+     "Myanmar",
+     6
+    ],
+    [
+     "Rest of world",
+     5
+    ]
+   ],
+   "note": "China mines 69% and separates ~90%+ of magnet rare earths; export licences since 2025. No futures price.",
+   "price_history": [],
+   "price_now": null
+  }
+ }
+}
