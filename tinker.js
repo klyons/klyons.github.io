@@ -581,10 +581,10 @@ function outputChart(canvas,opts){
   const hist=history||Array.from({length:6},()=>regions.map(r=>r.value));
   const maxTotal=Math.max(...hist.map(h=>h.reduce((a,b)=>a+b,0)),
     ...proj.map(h=>h.reduce((a,b)=>a+b,0)),total);
-  const W=860,H=320,dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=opts.width||860,H=opts.height||320,dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=W*dpr;canvas.height=H*dpr;
   const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-  const top=26,bottom=H-34,left=52,right=W-16;
+  const top=26,bottom=H-34,left=58,right=W-16;
   const maxV=maxTotal*1.08;
   const bw=(right-left)/12;
   const Y=v=>bottom-(bottom-top)*v/maxV;
@@ -594,7 +594,7 @@ function outputChart(canvas,opts){
   [0,0.5,1].forEach(f=>{const v=maxTotal*f;
     ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
     ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
-    ctx.fillText(Math.round(v)+"" ,8,Y(v)+3);});
+    ctx.fillText((maxTotal<1?v.toFixed(3):maxTotal<10?v.toFixed(2):Math.round(v))+"",8,Y(v)+3);});
   ctx.fillText(unit,8,16);
   const months=labels||["−6","−5","−4","−3","−2","−1","+1","+2","+3","+4","+5","+6"];
   for(let m=0;m<12;m++){
@@ -630,7 +630,7 @@ function outputChart(canvas,opts){
 function priceChart(canvas,opts){
   if(!canvas)return;
   const {priceNow,pricePct=0,priceLo=null,priceHi=null,unit="",history=null}=opts;
-  const W=560,H=320,dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=opts.width||560,H=opts.height||320,dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=W*dpr;canvas.height=H*dpr;
   const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
   const top=26,bottom=H-34,left=52,right=W-16;

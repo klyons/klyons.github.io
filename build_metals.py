@@ -46,6 +46,37 @@ METALS={
   "regions":[["China",69],["USA",13],["Australia",7],["Myanmar",6],["Rest of world",5]],
   "note":"China mines 69% and separates ~90%+ of magnet rare earths; export licences since 2025. No futures price."},
 }
+
+# Demand by end use: [label, share %] unless demand_values (absolute, share computed).
+# Sources per metal in demand_source; shares rounded, labelled by year on page.
+DEMAND={
+ "copper":{"year":2021,"source":"ICA/IWCC end-use","segments":[["Power grid",44],["Construction",20],["Appliances & electronics",14],["Transport",12],["Other",10]],
+  "note":"About 70% is electrical: grid, wiring, motors and electronics. Demand follows grid build-out, EVs and data centres."},
+ "aluminium":{"year":2020,"source":"CRU for IAI, semi-finished use","segments":[["Construction",25],["Transport",23],["Electrical",12],["Machinery",11],["Foil",9],["Packaging",8],["Consumer durables",6],["Other",6]],
+  "note":"Transport is the growth edge (EV lightweighting, solar frames); construction is the cyclical anchor."},
+ "nickel":{"year":2023,"source":"INSG World Nickel Factbook","segments":[["Stainless steel",65],["Batteries",16],["Alloys, plating & other",19]],
+  "note":"A stainless story with a battery kicker — and LFP chemistry (no nickel) caps the battery share."},
+ "zinc":{"year":2024,"source":"ILZSG/IZA end use","segments":[["Galvanizing steel",60],["Die-casting alloys",15],["Brass & bronze",14],["Chemicals & other",11]],
+  "note":"Zinc demand is steel demand: coating bridges, cars and towers against rust."},
+ "tin":{"year":2024,"source":"International Tin Association","segments":[["Solder",53],["Chemicals",16],["Tinplate (cans)",11],["Lead-acid batteries",8],["Tin-copper alloys",5],["Other",7]],
+  "note":"Over half is solder — tin is a bet on electronics and solar-panel production."},
+ "lithium":{"year":2025,"source":"USGS MCS 2026 global end use","segments":[["Batteries",88],["Ceramics & glass",4],["Lubricating greases",2],["Air treatment, casting, medical & other",6]],
+  "note":"Batteries took 88% in 2025, up from ~35% a decade earlier. Everything else is a rounding error now."},
+ "silver":{"year":2024,"source":"Silver Institute / Metals Focus, World Silver Survey 2025","total":1164.1,"total_unit":"Moz demand",
+  "values":[["Solar panels (PV)",197.6],["Other electrical & electronics",262.9],["Other industrial incl. brazing",220.0],["Jewellery",208.7],["Coins & bars (investment)",190.9],["Silverware",54.2],["Photography",25.5],["Net hedging",4.3]],
+  "note":"Industrial use is 58% and solar alone 17% — silver is an industrial metal with a monetary kicker. 2024 ran a 148.9 Moz deficit, the fourth straight."},
+ "gold":{"year":2024,"source":"World Gold Council / Metals Focus, Gold Demand Trends","total":4974.5,"total_unit":"t demand",
+  "values":[["Jewellery fabrication",2003.5],["Investment (bars, coins, ETFs)",1179.5],["Central banks",1044.6],["Technology",326.1],["OTC & other",420.7]],
+  "note":"Central banks + investors took ~45% of 2024 demand — gold demand is monetary first, jewellery second. Mine supply was 3,661t; recycling filled the rest."},
+ "uranium":{"year":2025,"source":"WNA World Nuclear Fuel Report 2025","total":68920,"total_unit":"tU reactor requirements",
+  "segments":[["Nuclear power reactors",100]],
+  "note":"Essentially one buyer: power reactors. Requirements ~68,920 tU in 2025 vs ~60kt mined — secondary supply covers the gap. Naval/research use is small and largely undisclosed."},
+ "cobalt":{"year":2024,"source":"Cobalt Institute / Benchmark, Cobalt Market Report","segments":[["EV batteries",43],["Portable electronics batteries",30],["Other batteries",3],["Superalloys (jet engines)",8],["Hard metals & catalysts",7],["Other industrial",9]],
+  "note":"Batteries are 76% of demand and face chemistry substitution (LFP uses none); superalloys have no substitute."},
+ "rareearths":{"year":2024,"source":"Natural Resources Canada end use","segments":[["Permanent magnets",47.6],["Catalysts",15.7],["Polishing powders",10.5],["Metallurgy",6.4],["Glass",5.9],["Ceramics",3.1],["Battery alloys & other",10.8]],
+  "note":"Magnets are ~48% of volume and most of the value — EV motors and wind turbines. Catalysts/polishing use the abundant light rare earths."},
+}
+
 def series(sym):
     if not sym:return []
     try:
@@ -60,7 +91,7 @@ def main():
     out={"asof":"2026-12-26","source":"USGS MCS 2026 (2025e shares); ICSG Dec 2026; LME stocks 23 Dec 2026; Yahoo futures",
          "metals":{}}
     for k,m in METALS.items():
-        d=dict(m);d["price_history"]=series(m["sym"])
+        d=dict(m);d["demand"]=DEMAND.get(k);d["price_history"]=series(m["sym"])
         d["price_now"]=d["price_history"][-1] if d["price_history"] else None
         out["metals"][k]=d;print(k,d["price_now"],len(d["price_history"]))
     OUT.write_text(json.dumps(out,indent=1));print("wrote",OUT)
