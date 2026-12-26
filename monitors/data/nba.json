@@ -1,556 +1,7 @@
 {
  "league": "NBA",
- "generated": "2026-12-25T21:03:10.504584+00:00",
+ "generated": "2026-12-26T14:45:59.173194+00:00",
  "games": [
-  {
-   "id": "401909098",
-   "start": "2026-12-25T19:30Z",
-   "name": "Miami Heat at Boston Celtics",
-   "home": {
-    "abbr": "BOS",
-    "name": "Boston Celtics",
-    "score": 60.0,
-    "record": "22-8",
-    "exp_pts": 115.8,
-    "inj_adj": 0.1,
-    "injuries": [
-     {
-      "player": "Amari Williams",
-      "pos": "F",
-      "status": "Out",
-      "type": "Teeth",
-      "return": "2026-12-28",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.1
-     }
-    ]
-   },
-   "away": {
-    "abbr": "MIA",
-    "name": "Miami Heat",
-    "score": 41.0,
-    "record": "20-10",
-    "exp_pts": 110.9,
-    "inj_adj": 0.0,
-    "injuries": []
-   },
-   "model_total": 226.6,
-   "sigma": 18.9,
-   "p_home_win": 0.665,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
-   "wx": "",
-   "notes": [
-    "BOS on back-to-back",
-    "MIA on back-to-back",
-    "rest MIA 1d / BOS 1d"
-   ],
-   "edge": null,
-   "mc": {
-    "sims": 1000,
-    "mean": 226.7,
-    "sd": 18.0,
-    "p10": 204.1,
-    "p50": 226.5,
-    "p90": 250.2,
-    "p_home_win_mc": 0.594,
-    "p_over_market_mc": null,
-    "hist": {
-     "lo": 182.2,
-     "width": 5.54,
-     "bins": [
-      14,
-      25,
-      25,
-      40,
-      65,
-      88,
-      117,
-      125,
-      117,
-      105,
-      88,
-      69,
-      65,
-      26,
-      31
-     ]
-    }
-   }
-  },
-  {
-   "id": "401909099",
-   "start": "2026-12-25T22:00Z",
-   "name": "Philadelphia 76ers at Los Angeles Lakers",
-   "home": {
-    "abbr": "LAL",
-    "name": "Los Angeles Lakers",
-    "score": 0.0,
-    "record": "23-7",
-    "exp_pts": 111.4,
-    "inj_adj": 7.97,
-    "injuries": [
-     {
-      "player": "Luka Doncic",
-      "pos": "G",
-      "status": "Out",
-      "type": "Quadriceps",
-      "return": "2026-12-27",
-      "value_pts": 7.97,
-      "basis": "36.0 ppg, 7.8 apg, 6.5 rpg, 36 mpg",
-      "impact_pts": 7.97
-     }
-    ]
-   },
-   "away": {
-    "abbr": "PHI",
-    "name": "Philadelphia 76ers",
-    "score": 0.0,
-    "record": "19-11",
-    "exp_pts": 110.3,
-    "inj_adj": 3.97,
-    "injuries": [
-     {
-      "player": "Joel Embiid",
-      "pos": "C",
-      "status": "Out",
-      "type": "Ankle",
-      "return": "2026-12-29",
-      "value_pts": 3.56,
-      "basis": "20.1 ppg, 4.3 apg, 8.8 rpg, 32 mpg",
-      "impact_pts": 2.99
-     },
-     {
-      "player": "LeBron James",
-      "pos": "F",
-      "status": "Day-To-Day",
-      "type": "Back",
-      "return": "2026-12-25",
-      "value_pts": 4.2,
-      "basis": "17.8 ppg, 6.5 apg, 6.4 rpg, 33 mpg",
-      "impact_pts": 1.93
-     },
-     {
-      "player": "Ariel Hukporti",
-      "pos": "C",
-      "status": "Out",
-      "type": "Achilles",
-      "return": "2027-10-01",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.03
-     }
-    ]
-   },
-   "model_total": 221.7,
-   "sigma": 18.9,
-   "p_home_win": 0.538,
-   "market_total": 218.5,
-   "kalshi_total": 218.7,
-   "book_provider": "DraftKings",
-   "book_details": "LAL -1.5",
-   "wx": "",
-   "notes": [
-    "LAL on back-to-back",
-    "PHI on back-to-back",
-    "rest PHI 1d / LAL 1d"
-   ],
-   "edge": null,
-   "mc": {
-    "sims": 1000,
-    "mean": 221.7,
-    "sd": 17.9,
-    "p10": 198.4,
-    "p50": 221.5,
-    "p90": 244.7,
-    "p_home_win_mc": 0.504,
-    "p_over_market_mc": 0.575,
-    "hist": {
-     "lo": 178.8,
-     "width": 5.49,
-     "bins": [
-      19,
-      23,
-      24,
-      57,
-      62,
-      95,
-      117,
-      138,
-      108,
-      95,
-      88,
-      75,
-      49,
-      25,
-      25
-     ]
-    }
-   }
-  },
-  {
-   "id": "401909100",
-   "start": "2026-12-26T01:00Z",
-   "name": "Oklahoma City Thunder at Minnesota Timberwolves",
-   "home": {
-    "abbr": "MIN",
-    "name": "Minnesota Timberwolves",
-    "score": 0.0,
-    "record": "21-10",
-    "exp_pts": 112.8,
-    "inj_adj": 3.67,
-    "injuries": [
-     {
-      "player": "Jonathan Kuminga",
-      "pos": "F",
-      "status": "Out",
-      "type": "Foot",
-      "return": "2026-12-27",
-      "value_pts": 1.7,
-      "basis": "14.4 ppg, 2.6 apg, 5.6 rpg, 32 mpg",
-      "impact_pts": 1.7
-     },
-     {
-      "player": "Terrence Shannon Jr.",
-      "pos": "G",
-      "status": "Out",
-      "type": "Wrist",
-      "return": "2026-12-27",
-      "value_pts": 1.51,
-      "basis": "13.7 ppg, 3.0 apg, 3.0 rpg, 25 mpg",
-      "impact_pts": 1.39
-     },
-     {
-      "player": "Bones Hyland",
-      "pos": "G",
-      "status": "Out",
-      "type": "Ankle",
-      "return": "2026-12-27",
-      "value_pts": 1.22,
-      "basis": "12.6 ppg, 3.4 apg, 2.2 rpg, 18 mpg",
-      "impact_pts": 1.22
-     },
-     {
-      "player": "Joan Beringer",
-      "pos": "F",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2026-12-27",
-      "value_pts": 0.74,
-      "basis": "5.3 ppg, 0.6 apg, 6.2 rpg, 17 mpg",
-      "impact_pts": 0.74
-     },
-     {
-      "player": "Anthony Edwards",
-      "pos": "G",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-01-18",
-      "value_pts": 5.5,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 0.48
-     },
-     {
-      "player": "Donte DiVincenzo",
-      "pos": "G",
-      "status": "Out",
-      "type": "Achilles",
-      "return": "2026-12-25",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.1
-     }
-    ]
-   },
-   "away": {
-    "abbr": "OKC",
-    "name": "Oklahoma City Thunder",
-    "score": 0.0,
-    "record": "16-14",
-    "exp_pts": 110.6,
-    "inj_adj": 2.1,
-    "injuries": [
-     {
-      "player": "Chet Holmgren",
-      "pos": "C",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-01-02",
-      "value_pts": 4.5,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 1.57
-     },
-     {
-      "player": "Ajay Mitchell",
-      "pos": "G",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-10-01",
-      "value_pts": 2.18,
-      "basis": "17.2 ppg, 4.0 apg, 3.5 rpg, 29 mpg",
-      "impact_pts": 0.54
-     },
-     {
-      "player": "Jalen Williams",
-      "pos": "G",
-      "status": "Out",
-      "type": "Leg",
-      "return": "2027-03-02",
-      "value_pts": 4.0,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 0.35
-     },
-     {
-      "player": "Jaylin Williams",
-      "pos": "F",
-      "status": "Out",
-      "type": "Illness",
-      "return": "2026-12-27",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.1
-     },
-     {
-      "player": "Thomas Sorber",
-      "pos": "C",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-01-31",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.03
-     },
-     {
-      "player": "Cason Wallace",
-      "pos": "G",
-      "status": "Out",
-      "type": "Shoulder",
-      "return": "2027-03-02",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.03
-     }
-    ]
-   },
-   "model_total": 223.4,
-   "sigma": 18.9,
-   "p_home_win": 0.576,
-   "market_total": 223.5,
-   "kalshi_total": 223.0,
-   "book_provider": "DraftKings",
-   "book_details": "MIN -4.5",
-   "wx": "",
-   "notes": [
-    "rest OKC 2d / MIN 2d"
-   ],
-   "edge": null,
-   "mc": {
-    "sims": 1000,
-    "mean": 223.4,
-    "sd": 17.9,
-    "p10": 199.9,
-    "p50": 223.2,
-    "p90": 246.9,
-    "p_home_win_mc": 0.527,
-    "p_over_market_mc": 0.488,
-    "hist": {
-     "lo": 180.3,
-     "width": 5.47,
-     "bins": [
-      18,
-      21,
-      26,
-      54,
-      62,
-      87,
-      118,
-      145,
-      107,
-      87,
-      97,
-      71,
-      57,
-      22,
-      28
-     ]
-    }
-   }
-  },
-  {
-   "id": "401909101",
-   "start": "2026-12-26T03:30Z",
-   "name": "Denver Nuggets at Golden State Warriors",
-   "home": {
-    "abbr": "GSW",
-    "name": "Golden State Warriors",
-    "score": 0.0,
-    "record": "15-15",
-    "exp_pts": 114.7,
-    "inj_adj": 3.05,
-    "injuries": [
-     {
-      "player": "Jimmy Butler III",
-      "pos": "F",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-01-15",
-      "value_pts": 4.0,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 1.4
-     },
-     {
-      "player": "Kristaps Porzingis",
-      "pos": "C",
-      "status": "Out",
-      "type": "Illness",
-      "return": "2027-01-02",
-      "value_pts": 3.5,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 1.22
-     },
-     {
-      "player": "Stephen Curry",
-      "pos": "G",
-      "status": "Day-To-Day",
-      "type": "Elbow",
-      "return": "2026-12-25",
-      "value_pts": 6.5,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 1.14
-     },
-     {
-      "player": "De'Anthony Melton",
-      "pos": "G",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2026-12-27",
-      "value_pts": 0.75,
-      "basis": "10.0 ppg, 3.2 apg, 3.8 rpg, 23 mpg",
-      "impact_pts": 0.72
-     },
-     {
-      "player": "Draymond Green",
-      "pos": "F",
-      "status": "Out",
-      "type": "Abdomen",
-      "return": "2026-12-25",
-      "value_pts": 0.15,
-      "basis": "4.1 ppg, 6.0 apg, 4.6 rpg, 26 mpg",
-      "impact_pts": 0.13
-     },
-     {
-      "player": "Moses Moody",
-      "pos": "G",
-      "status": "Out",
-      "type": "Knee",
-      "return": "2027-01-15",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.1
-     }
-    ]
-   },
-   "away": {
-    "abbr": "DEN",
-    "name": "Denver Nuggets",
-    "score": 0.0,
-    "record": "16-12",
-    "exp_pts": 114.4,
-    "inj_adj": 1.6,
-    "injuries": [
-     {
-      "player": "Rui Hachimura",
-      "pos": "F",
-      "status": "Out",
-      "type": "Illness",
-      "return": "2026-12-27",
-      "value_pts": 1.31,
-      "basis": "14.1 ppg, 1.5 apg, 6.1 rpg, 30 mpg",
-      "impact_pts": 1.31
-     },
-     {
-      "player": "Trevon Brazile",
-      "pos": "F",
-      "status": "Out",
-      "type": "Thumb",
-      "return": "2026-12-27",
-      "value_pts": 0.34,
-      "basis": "6.1 ppg, 0.3 apg, 4.6 rpg, 18 mpg",
-      "impact_pts": 0.34
-     },
-     {
-      "player": "DeMar DeRozan",
-      "pos": "G",
-      "status": "Out",
-      "type": "Personal",
-      "return": "2027-01-02",
-      "value_pts": 0.15,
-      "basis": "9.8 ppg, 2.2 apg, 2.3 rpg, 21 mpg",
-      "impact_pts": 0.15
-     },
-     {
-      "player": "Spencer Jones",
-      "pos": "F",
-      "status": "Out",
-      "type": "Thumb",
-      "return": "2026-12-27",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.1
-     }
-    ]
-   },
-   "model_total": 229.0,
-   "sigma": 18.9,
-   "p_home_win": 0.51,
-   "market_total": 235.5,
-   "kalshi_total": 235.9,
-   "book_provider": "DraftKings",
-   "book_details": "DEN -4.5",
-   "wx": "",
-   "notes": [
-    "rest DEN 2d / GSW 2d"
-   ],
-   "edge": {
-    "side": "under",
-    "diff_pp": -4.1,
-    "pts": -6.5
-   },
-   "mc": {
-    "sims": 1000,
-    "mean": 229.1,
-    "sd": 18.0,
-    "p10": 205.8,
-    "p50": 229.1,
-    "p90": 252.3,
-    "p_home_win_mc": 0.493,
-    "p_over_market_mc": 0.36,
-    "hist": {
-     "lo": 186.4,
-     "width": 5.41,
-     "bins": [
-      21,
-      19,
-      33,
-      45,
-      67,
-      102,
-      104,
-      123,
-      119,
-      101,
-      77,
-      77,
-      53,
-      31,
-      28
-     ]
-    }
-   }
-  },
   {
    "id": "401910187",
    "start": "2026-12-26T18:00Z",
@@ -560,8 +11,8 @@
     "name": "Washington Wizards",
     "score": 0.0,
     "record": "11-20",
-    "exp_pts": 110.7,
-    "inj_adj": 2.71,
+    "exp_pts": 110.0,
+    "inj_adj": 3.53,
     "injuries": [
      {
       "player": "Anthony Davis",
@@ -574,11 +25,21 @@
       "impact_pts": 2.63
      },
      {
+      "player": "Kyshawn George",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Groin",
+      "return": "2026-12-26",
+      "value_pts": 3.3,
+      "basis": "17.6 ppg, 4.3 apg, 4.7 rpg, 34 mpg",
+      "impact_pts": 1.65
+     },
+     {
       "player": "Tristan Vukcevic",
       "pos": "F",
       "status": "Out",
       "type": "Hip",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
@@ -610,8 +71,8 @@
     "name": "Portland Trail Blazers",
     "score": 0.0,
     "record": "17-13",
-    "exp_pts": 111.0,
-    "inj_adj": 2.52,
+    "exp_pts": 111.5,
+    "inj_adj": 2.17,
     "injuries": [
      {
       "player": "Damian Lillard",
@@ -622,16 +83,6 @@
       "value_pts": 2.91,
       "basis": "20.9 ppg, 4.2 apg, 3.2 rpg, 30 mpg",
       "impact_pts": 2.1
-     },
-     {
-      "player": "Ja Morant",
-      "pos": "G",
-      "status": "Day-To-Day",
-      "type": "Nose",
-      "return": "2026-12-26",
-      "value_pts": 4.0,
-      "basis": "star fallback (no ESPN stats)",
-      "impact_pts": 0.7
      },
      {
       "player": "Vit Krejci",
@@ -655,13 +106,13 @@
      }
     ]
    },
-   "model_total": 221.7,
+   "model_total": 221.5,
    "sigma": 18.9,
-   "p_home_win": 0.49,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "p_home_win": 0.449,
+   "market_total": 222.5,
+   "kalshi_total": 222.9,
+   "book_provider": "DraftKings",
+   "book_details": "POR -5.5",
    "wx": "",
    "notes": [
     "rest POR 2d / WAS 2d"
@@ -669,32 +120,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 221.7,
+    "mean": 221.5,
     "sd": 17.9,
-    "p10": 198.6,
+    "p10": 198.7,
     "p50": 221.4,
-    "p90": 244.4,
-    "p_home_win_mc": 0.475,
-    "p_over_market_mc": null,
+    "p90": 244.3,
+    "p_home_win_mc": 0.443,
+    "p_over_market_mc": 0.472,
     "hist": {
-     "lo": 178.2,
-     "width": 5.49,
+     "lo": 178.1,
+     "width": 5.47,
      "bins": [
+      20,
       19,
-      17,
-      29,
-      52,
-      63,
-      86,
+      30,
+      48,
+      68,
+      79,
       120,
-      132,
-      117,
+      127,
+      123,
       90,
-      90,
-      75,
-      60,
-      22,
-      28
+      91,
+      78,
+      52,
+      25,
+      30
      ]
     }
    }
@@ -708,7 +159,7 @@
     "name": "Atlanta Hawks",
     "score": 0.0,
     "record": "18-11",
-    "exp_pts": 110.4,
+    "exp_pts": 111.0,
     "inj_adj": 3.83,
     "injuries": [
      {
@@ -778,18 +229,28 @@
     "name": "Charlotte Hornets",
     "score": 0.0,
     "record": "11-18",
-    "exp_pts": 107.3,
-    "inj_adj": 2.62,
+    "exp_pts": 105.9,
+    "inj_adj": 4.6,
     "injuries": [
      {
       "player": "Moussa Diabate",
       "pos": "F",
-      "status": "Day-To-Day",
+      "status": "Out",
       "type": "Concussion",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 3.13,
       "basis": "9.8 ppg, 2.2 apg, 10.2 rpg, 30 mpg",
-      "impact_pts": 1.56
+      "impact_pts": 3.13
+     },
+     {
+      "player": "Coby White",
+      "pos": "G",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 1.98,
+      "basis": "18.1 ppg, 4.2 apg, 2.5 rpg, 26 mpg",
+      "impact_pts": 1.66
      },
      {
       "player": "Grayson Allen",
@@ -800,16 +261,6 @@
       "value_pts": 2.38,
       "basis": "14.0 ppg, 3.0 apg, 3.2 rpg, 28 mpg",
       "impact_pts": 1.19
-     },
-     {
-      "player": "Coby White",
-      "pos": "G",
-      "status": "Day-To-Day",
-      "type": "Groin",
-      "return": "2026-12-26",
-      "value_pts": 1.98,
-      "basis": "18.1 ppg, 4.2 apg, 2.5 rpg, 26 mpg",
-      "impact_pts": 0.83
      },
      {
       "player": "Kon Knueppel",
@@ -823,13 +274,13 @@
      }
     ]
    },
-   "model_total": 217.7,
+   "model_total": 217.0,
    "sigma": 18.9,
-   "p_home_win": 0.607,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "p_home_win": 0.671,
+   "market_total": 214.5,
+   "kalshi_total": 215.0,
+   "book_provider": "DraftKings",
+   "book_details": "ATL -5.5",
    "wx": "",
    "notes": [
     "rest CHA 2d / ATL 2d"
@@ -837,32 +288,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 217.7,
-    "sd": 17.7,
-    "p10": 194.5,
-    "p50": 217.8,
-    "p90": 240.7,
-    "p_home_win_mc": 0.552,
-    "p_over_market_mc": null,
+    "mean": 216.9,
+    "sd": 17.8,
+    "p10": 193.7,
+    "p50": 216.9,
+    "p90": 240.6,
+    "p_home_win_mc": 0.604,
+    "p_over_market_mc": 0.56,
     "hist": {
-     "lo": 174.9,
-     "width": 5.42,
+     "lo": 173.3,
+     "width": 5.47,
      "bins": [
-      21,
-      18,
-      29,
-      54,
-      60,
-      91,
-      117,
-      120,
-      126,
+      17,
+      19,
+      31,
+      51,
+      62,
+      90,
+      115,
+      118,
+      124,
+      96,
       87,
-      95,
-      74,
-      57,
-      25,
-      26
+      82,
+      52,
+      31,
+      25
      ]
     }
    }
@@ -877,7 +328,7 @@
     "score": 0.0,
     "record": "8-23",
     "exp_pts": 114.1,
-    "inj_adj": 1.82,
+    "inj_adj": 1.87,
     "injuries": [
      {
       "player": "Darryn Peterson",
@@ -898,6 +349,26 @@
       "value_pts": 0.15,
       "basis": "4.4 ppg, 0.9 apg, 1.8 rpg, 20 mpg",
       "impact_pts": 0.12
+     },
+     {
+      "player": "Lauri Markkanen",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Calf",
+      "return": "2026-12-26",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Jusuf Nurkic",
+      "pos": "C",
+      "status": "Day-To-Day",
+      "type": "Foot",
+      "return": "2026-12-26",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
      }
     ]
    },
@@ -907,7 +378,7 @@
     "score": 0.0,
     "record": "13-17",
     "exp_pts": 114.1,
-    "inj_adj": 1.71,
+    "inj_adj": 1.68,
     "injuries": [
      {
       "player": "Tyrese Haliburton",
@@ -938,26 +409,16 @@
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
-     },
-     {
-      "player": "Braden Smith",
-      "pos": "G",
-      "status": "Day-To-Day",
-      "type": "Illness",
-      "return": "2026-12-26",
-      "value_pts": 0.3,
-      "basis": "no stats",
-      "impact_pts": 0.05
      }
     ]
    },
    "model_total": 228.2,
    "sigma": 18.9,
-   "p_home_win": 0.503,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "p_home_win": 0.5,
+   "market_total": 232.5,
+   "kalshi_total": 233.2,
+   "book_provider": "DraftKings",
+   "book_details": "IND -2.5",
    "wx": "",
    "notes": [
     "rest IND 2d / UTA 2d"
@@ -971,7 +432,7 @@
     "p50": 228.2,
     "p90": 251.3,
     "p_home_win_mc": 0.482,
-    "p_over_market_mc": null,
+    "p_over_market_mc": 0.399,
     "hist": {
      "lo": 185.8,
      "width": 5.42,
@@ -1004,7 +465,7 @@
     "name": "Brooklyn Nets",
     "score": 0.0,
     "record": "11-19",
-    "exp_pts": 116.1,
+    "exp_pts": 115.4,
     "inj_adj": 0.03,
     "injuries": [
      {
@@ -1024,19 +485,9 @@
     "name": "New Orleans Pelicans",
     "score": 0.0,
     "record": "8-24",
-    "exp_pts": 110.0,
-    "inj_adj": 2.48,
+    "exp_pts": 111.6,
+    "inj_adj": 0.17,
     "injuries": [
-     {
-      "player": "Zion Williamson",
-      "pos": "F",
-      "status": "Day-To-Day",
-      "type": "Personal",
-      "return": "2026-12-26",
-      "value_pts": 4.75,
-      "basis": "22.5 ppg, 3.0 apg, 5.5 rpg, 34 mpg",
-      "impact_pts": 2.37
-     },
      {
       "player": "Karlo Matkovic",
       "pos": "F",
@@ -1052,20 +503,20 @@
       "pos": "G",
       "status": "Out",
       "type": "Foot",
-      "return": "2026-12-28",
+      "return": "2026-12-26",
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
      }
     ]
    },
-   "model_total": 226.1,
+   "model_total": 227.0,
    "sigma": 18.9,
-   "p_home_win": 0.701,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "p_home_win": 0.628,
+   "market_total": 225.5,
+   "kalshi_total": 225.2,
+   "book_provider": "DraftKings",
+   "book_details": "BKN -2.5",
    "wx": "",
    "notes": [
     "rest NOP 2d / BKN 2d"
@@ -1073,32 +524,32 @@
    "edge": null,
    "mc": {
     "sims": 1000,
-    "mean": 226.1,
+    "mean": 227.0,
     "sd": 18.0,
-    "p10": 203.5,
-    "p50": 226.1,
-    "p90": 249.3,
-    "p_home_win_mc": 0.626,
-    "p_over_market_mc": null,
+    "p10": 203.8,
+    "p50": 226.7,
+    "p90": 250.3,
+    "p_home_win_mc": 0.573,
+    "p_over_market_mc": 0.539,
     "hist": {
-     "lo": 181.0,
-     "width": 5.55,
+     "lo": 182.2,
+     "width": 5.6,
      "bins": [
-      13,
-      21,
+      15,
+      23,
       25,
-      40,
-      67,
-      77,
+      41,
+      63,
+      92,
       114,
-      119,
-      128,
-      112,
-      87,
-      79,
-      57,
-      29,
-      32
+      130,
+      124,
+      96,
+      91,
+      70,
+      63,
+      27,
+      26
      ]
     }
    }
@@ -1250,15 +701,46 @@
    "model_total": 217.4,
    "sigma": 18.9,
    "p_home_win": 0.651,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "market_total": 216.5,
+   "kalshi_total": 215.5,
+   "book_provider": "DraftKings",
+   "book_details": "ORL -3.5",
    "wx": "",
    "notes": [
     "rest TOR 2d / ORL 3d"
    ],
-   "edge": null
+   "edge": null,
+   "mc": {
+    "sims": 1000,
+    "mean": 217.4,
+    "sd": 17.7,
+    "p10": 194.3,
+    "p50": 217.6,
+    "p90": 240.5,
+    "p_home_win_mc": 0.589,
+    "p_over_market_mc": 0.533,
+    "hist": {
+     "lo": 174.9,
+     "width": 5.37,
+     "bins": [
+      20,
+      18,
+      30,
+      56,
+      60,
+      95,
+      112,
+      117,
+      114,
+      103,
+      86,
+      77,
+      57,
+      26,
+      29
+     ]
+    }
+   }
   },
   {
    "id": "401910192",
@@ -1277,7 +759,7 @@
       "pos": "F",
       "status": "Out",
       "type": "Calf",
-      "return": "2026-12-26",
+      "return": "2026-12-29",
       "value_pts": 2.26,
       "basis": "12.8 ppg, 2.4 apg, 7.5 rpg, 26 mpg",
       "impact_pts": 2.17
@@ -1293,16 +775,6 @@
       "impact_pts": 0.1
      },
      {
-      "player": "Noa Essengue",
-      "pos": "F",
-      "status": "Day-To-Day",
-      "type": "Hip",
-      "return": "2026-12-26",
-      "value_pts": 0.15,
-      "basis": "6.0 ppg, 0.6 apg, 3.0 rpg, 14 mpg",
-      "impact_pts": 0.07
-     },
-     {
       "player": "Patrick Williams",
       "pos": "F",
       "status": "Day-To-Day",
@@ -1310,6 +782,16 @@
       "return": "2026-12-26",
       "value_pts": 0.15,
       "basis": "6.6 ppg, 1.5 apg, 3.0 rpg, 20 mpg",
+      "impact_pts": 0.07
+     },
+     {
+      "player": "Noa Essengue",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Hip",
+      "return": "2026-12-26",
+      "value_pts": 0.15,
+      "basis": "6.0 ppg, 0.6 apg, 3.0 rpg, 14 mpg",
       "impact_pts": 0.07
      }
     ]
@@ -1327,7 +809,7 @@
       "pos": "C",
       "status": "Out",
       "type": "Hamstring",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
@@ -1357,15 +839,46 @@
    "model_total": 227.4,
    "sigma": 18.9,
    "p_home_win": 0.476,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "market_total": 225.5,
+   "kalshi_total": 225.4,
+   "book_provider": "DraftKings",
+   "book_details": "DET -3.5",
    "wx": "",
    "notes": [
     "rest DET 3d / CHI 3d"
    ],
-   "edge": null
+   "edge": null,
+   "mc": {
+    "sims": 1000,
+    "mean": 227.4,
+    "sd": 18.0,
+    "p10": 203.6,
+    "p50": 227.3,
+    "p90": 250.6,
+    "p_home_win_mc": 0.463,
+    "p_over_market_mc": 0.542,
+    "hist": {
+     "lo": 184.8,
+     "width": 5.49,
+     "bins": [
+      21,
+      20,
+      32,
+      52,
+      65,
+      106,
+      105,
+      134,
+      117,
+      96,
+      75,
+      80,
+      45,
+      30,
+      22
+     ]
+    }
+   }
   },
   {
    "id": "401910193",
@@ -1384,7 +897,7 @@
       "pos": "G",
       "status": "Out",
       "type": "Knee",
-      "return": "2026-12-26",
+      "return": "2026-12-29",
       "value_pts": 2.62,
       "basis": "19.4 ppg, 5.0 apg, 3.6 rpg, 31 mpg",
       "impact_pts": 2.1
@@ -1504,15 +1017,46 @@
    "model_total": 224.9,
    "sigma": 18.9,
    "p_home_win": 0.615,
-   "market_total": null,
-   "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
+   "market_total": 221.5,
+   "kalshi_total": 221.3,
+   "book_provider": "DraftKings",
+   "book_details": "DAL -3.5",
    "wx": "",
    "notes": [
     "rest PHX 2d / DAL 2d"
    ],
-   "edge": null
+   "edge": null,
+   "mc": {
+    "sims": 1000,
+    "mean": 224.9,
+    "sd": 17.9,
+    "p10": 201.5,
+    "p50": 224.4,
+    "p90": 248.5,
+    "p_home_win_mc": 0.559,
+    "p_over_market_mc": 0.579,
+    "hist": {
+     "lo": 180.3,
+     "width": 5.54,
+     "bins": [
+      13,
+      22,
+      25,
+      47,
+      60,
+      85,
+      110,
+      143,
+      117,
+      92,
+      93,
+      74,
+      63,
+      21,
+      35
+     ]
+    }
+   }
   },
   {
    "id": "401910194",
@@ -1523,28 +1067,28 @@
     "name": "LA Clippers",
     "score": 0.0,
     "record": "6-23",
-    "exp_pts": 110.1,
-    "inj_adj": 1.82,
+    "exp_pts": 108.9,
+    "inj_adj": 3.52,
     "injuries": [
      {
       "player": "Darius Garland",
       "pos": "G",
-      "status": "Day-To-Day",
+      "status": "Out",
       "type": "Ankle",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 3.23,
       "basis": "18.9 ppg, 6.8 apg, 2.0 rpg, 31 mpg",
-      "impact_pts": 1.61
+      "impact_pts": 3.23
      },
      {
       "player": "Isaiah Jackson",
       "pos": "F",
-      "status": "Day-To-Day",
+      "status": "Out",
       "type": "Illness",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 0.45,
       "basis": "7.1 ppg, 1.5 apg, 4.5 rpg, 16 mpg",
-      "impact_pts": 0.22
+      "impact_pts": 0.45
      },
      {
       "player": "Bradley Beal",
@@ -1555,16 +1099,6 @@
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
-     },
-     {
-      "player": "Keaton Wagler",
-      "pos": "G",
-      "status": "Day-To-Day",
-      "type": "Groin",
-      "return": "2026-12-26",
-      "value_pts": 0.15,
-      "basis": "11.2 ppg, 2.4 apg, 3.4 rpg, 22 mpg",
-      "impact_pts": 0.07
      },
      {
       "player": "Jordan Miller",
@@ -1583,7 +1117,7 @@
     "name": "Memphis Grizzlies",
     "score": 0.0,
     "record": "21-11",
-    "exp_pts": 113.7,
+    "exp_pts": 114.2,
     "inj_adj": 0.26,
     "injuries": [
      {
@@ -1591,7 +1125,7 @@
       "pos": "C",
       "status": "Out",
       "type": "Ankle",
-      "return": "2026-12-26",
+      "return": "2026-12-27",
       "value_pts": 0.3,
       "basis": "no stats",
       "impact_pts": 0.1
@@ -1648,16 +1182,1363 @@
      }
     ]
    },
-   "model_total": 223.8,
+   "model_total": 223.1,
    "sigma": 18.9,
-   "p_home_win": 0.375,
+   "p_home_win": 0.321,
+   "market_total": 219.5,
+   "kalshi_total": 218.9,
+   "book_provider": "DraftKings",
+   "book_details": "MEM -8.5",
+   "wx": "",
+   "notes": [
+    "rest MEM 3d / LAC 3d"
+   ],
+   "edge": null,
+   "mc": {
+    "sims": 1000,
+    "mean": 223.1,
+    "sd": 17.9,
+    "p10": 200.2,
+    "p50": 223.1,
+    "p90": 245.8,
+    "p_home_win_mc": 0.354,
+    "p_over_market_mc": 0.582,
+    "hist": {
+     "lo": 179.8,
+     "width": 5.55,
+     "bins": [
+      20,
+      17,
+      36,
+      46,
+      68,
+      85,
+      130,
+      127,
+      121,
+      97,
+      85,
+      73,
+      46,
+      24,
+      25
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910195",
+   "start": "2026-12-27T20:30Z",
+   "name": "Oklahoma City Thunder at Houston Rockets",
+   "home": {
+    "abbr": "HOU",
+    "name": "Houston Rockets",
+    "score": 0.0,
+    "record": "22-8",
+    "exp_pts": 115.1,
+    "inj_adj": 2.33,
+    "injuries": [
+     {
+      "player": "Jabari Smith Jr.",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 2.33,
+      "basis": "15.1 ppg, 1.9 apg, 6.4 rpg, 32 mpg",
+      "impact_pts": 2.33
+     }
+    ]
+   },
+   "away": {
+    "abbr": "OKC",
+    "name": "Oklahoma City Thunder",
+    "score": 0.0,
+    "record": "17-14",
+    "exp_pts": 110.4,
+    "inj_adj": 2.1,
+    "injuries": [
+     {
+      "player": "Chet Holmgren",
+      "pos": "C",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-02",
+      "value_pts": 4.5,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 1.57
+     },
+     {
+      "player": "Ajay Mitchell",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-10-01",
+      "value_pts": 2.18,
+      "basis": "17.2 ppg, 4.0 apg, 3.5 rpg, 29 mpg",
+      "impact_pts": 0.54
+     },
+     {
+      "player": "Jalen Williams",
+      "pos": "G",
+      "status": "Out",
+      "type": "Leg",
+      "return": "2027-03-02",
+      "value_pts": 4.0,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 0.35
+     },
+     {
+      "player": "Jaylin Williams",
+      "pos": "F",
+      "status": "Out",
+      "type": "Illness",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Thomas Sorber",
+      "pos": "C",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-31",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     },
+     {
+      "player": "Cason Wallace",
+      "pos": "G",
+      "status": "Out",
+      "type": "Shoulder",
+      "return": "2027-03-02",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 225.4,
+   "sigma": 18.9,
+   "p_home_win": 0.66,
    "market_total": null,
    "kalshi_total": null,
    "book_provider": null,
    "book_details": null,
    "wx": "",
    "notes": [
-    "rest MEM 3d / LAC 3d"
+    "OKC on back-to-back",
+    "rest OKC 1d / HOU 3d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910196",
+   "start": "2026-12-27T23:00Z",
+   "name": "Washington Wizards at Cleveland Cavaliers",
+   "home": {
+    "abbr": "CLE",
+    "name": "Cleveland Cavaliers",
+    "score": 0.0,
+    "record": "14-17",
+    "exp_pts": 117.6,
+    "inj_adj": 0.15,
+    "injuries": [
+     {
+      "player": "Jaylon Tyson",
+      "pos": "G",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-31",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Nae'Qwan Tomlin",
+      "pos": "F",
+      "status": "Out",
+      "type": "Back",
+      "return": "2027-01-06",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "away": {
+    "abbr": "WAS",
+    "name": "Washington Wizards",
+    "score": 0.0,
+    "record": "11-20",
+    "exp_pts": 110.0,
+    "inj_adj": 3.53,
+    "injuries": [
+     {
+      "player": "Anthony Davis",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Back",
+      "return": "2026-12-26",
+      "value_pts": 5.25,
+      "basis": "24.3 ppg, 2.5 apg, 11.3 rpg, 35 mpg",
+      "impact_pts": 2.63
+     },
+     {
+      "player": "Kyshawn George",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Groin",
+      "return": "2026-12-26",
+      "value_pts": 3.3,
+      "basis": "17.6 ppg, 4.3 apg, 4.7 rpg, 34 mpg",
+      "impact_pts": 1.65
+     },
+     {
+      "player": "Tristan Vukcevic",
+      "pos": "F",
+      "status": "Out",
+      "type": "Hip",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Justin Champagnie",
+      "pos": "F",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2027-02-25",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     },
+     {
+      "player": "Jamir Watkins",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-04-02",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 227.6,
+   "sigma": 18.9,
+   "p_home_win": 0.746,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest WAS 3d / CLE 3d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910197",
+   "start": "2026-12-27T23:00Z",
+   "name": "Charlotte Hornets at Miami Heat",
+   "home": {
+    "abbr": "MIA",
+    "name": "Miami Heat",
+    "score": 0.0,
+    "record": "20-11",
+    "exp_pts": 116.0,
+    "inj_adj": 0.0,
+    "injuries": []
+   },
+   "away": {
+    "abbr": "CHA",
+    "name": "Charlotte Hornets",
+    "score": 0.0,
+    "record": "11-18",
+    "exp_pts": 107.8,
+    "inj_adj": 4.6,
+    "injuries": [
+     {
+      "player": "Moussa Diabate",
+      "pos": "F",
+      "status": "Out",
+      "type": "Concussion",
+      "return": "2026-12-27",
+      "value_pts": 3.13,
+      "basis": "9.8 ppg, 2.2 apg, 10.2 rpg, 30 mpg",
+      "impact_pts": 3.13
+     },
+     {
+      "player": "Coby White",
+      "pos": "G",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 1.98,
+      "basis": "18.1 ppg, 4.2 apg, 2.5 rpg, 26 mpg",
+      "impact_pts": 1.66
+     },
+     {
+      "player": "Grayson Allen",
+      "pos": "G",
+      "status": "Day-To-Day",
+      "type": "Knee",
+      "return": "2026-12-26",
+      "value_pts": 2.38,
+      "basis": "14.0 ppg, 3.0 apg, 3.2 rpg, 28 mpg",
+      "impact_pts": 1.19
+     },
+     {
+      "player": "Kon Knueppel",
+      "pos": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2026-12-29",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "model_total": 223.8,
+   "sigma": 18.9,
+   "p_home_win": 0.763,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest CHA 3d / MIA 2d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910198",
+   "start": "2026-12-27T23:00Z",
+   "name": "Brooklyn Nets at New York Knicks",
+   "home": {
+    "abbr": "NYK",
+    "name": "New York Knicks",
+    "score": 0.0,
+    "record": "15-16",
+    "exp_pts": 111.2,
+    "inj_adj": 1.74,
+    "injuries": [
+     {
+      "player": "Landry Shamet",
+      "pos": "G",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2026-12-27",
+      "value_pts": 1.63,
+      "basis": "11.6 ppg, 1.9 apg, 2.4 rpg, 28 mpg",
+      "impact_pts": 1.63
+     },
+     {
+      "player": "Miles McBride",
+      "pos": "G",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "6.7 ppg, 1.0 apg, 1.8 rpg, 18 mpg",
+      "impact_pts": 0.13
+     },
+     {
+      "player": "Mohamed Diawara",
+      "pos": "F",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "away": {
+    "abbr": "BKN",
+    "name": "Brooklyn Nets",
+    "score": 0.0,
+    "record": "11-19",
+    "exp_pts": 108.7,
+    "inj_adj": 0.03,
+    "injuries": [
+     {
+      "player": "Nolan Traore",
+      "pos": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 219.9,
+   "sigma": 18.9,
+   "p_home_win": 0.585,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest BKN 3d / NYK 2d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910199",
+   "start": "2026-12-27T23:00Z",
+   "name": "Milwaukee Bucks at Orlando Magic",
+   "home": {
+    "abbr": "ORL",
+    "name": "Orlando Magic",
+    "score": 0.0,
+    "record": "15-14",
+    "exp_pts": 113.2,
+    "inj_adj": 5.02,
+    "injuries": [
+     {
+      "player": "Franz Wagner",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-29",
+      "value_pts": 5.15,
+      "basis": "24.7 ppg, 7.7 apg, 6.8 rpg, 36 mpg",
+      "impact_pts": 4.73
+     },
+     {
+      "player": "Goga Bitadze",
+      "pos": "C",
+      "status": "Out",
+      "type": "Pectoral",
+      "return": "2027-10-01",
+      "value_pts": 0.42,
+      "basis": "5.7 ppg, 0.9 apg, 6.1 rpg, 19 mpg",
+      "impact_pts": 0.11
+     },
+     {
+      "player": "Paolo Banchero",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-29",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Noah Penda",
+      "pos": "F",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-06",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Jonathan Isaac",
+      "pos": "F",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-29",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Izaiyah Nelson",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-01",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Jase Richardson",
+      "pos": "G",
+      "status": "Day-To-Day",
+      "type": "Concussion",
+      "return": "2026-12-26",
+      "value_pts": 0.15,
+      "basis": "4.3 ppg, 1.7 apg, 1.3 rpg, 15 mpg",
+      "impact_pts": 0.06
+     }
+    ]
+   },
+   "away": {
+    "abbr": "MIL",
+    "name": "Milwaukee Bucks",
+    "score": 0.0,
+    "record": "5-27",
+    "exp_pts": 107.4,
+    "inj_adj": 4.22,
+    "injuries": [
+     {
+      "player": "Tyler Herro",
+      "pos": "G",
+      "status": "Out",
+      "type": "Back",
+      "return": "2026-12-27",
+      "value_pts": 3.24,
+      "basis": "20.9 ppg, 4.6 apg, 4.0 rpg, 32 mpg",
+      "impact_pts": 3.24
+     },
+     {
+      "player": "Jaime Jaquez Jr.",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 1.67,
+      "basis": "14.8 ppg, 3.0 apg, 5.0 rpg, 28 mpg",
+      "impact_pts": 1.61
+     },
+     {
+      "player": "Nate Ament",
+      "pos": "F",
+      "status": "Out",
+      "type": "Back",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "6.9 ppg, 0.7 apg, 3.1 rpg, 19 mpg",
+      "impact_pts": 0.15
+     },
+     {
+      "player": "Caris LeVert",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Myles Turner",
+      "pos": "C",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-12",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "model_total": 220.6,
+   "sigma": 18.9,
+   "p_home_win": 0.692,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest MIL 3d / ORL 3d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910200",
+   "start": "2026-12-27T23:00Z",
+   "name": "Utah Jazz at Sacramento Kings",
+   "home": {
+    "abbr": "SAC",
+    "name": "Sacramento Kings",
+    "score": 0.0,
+    "record": "4-25",
+    "exp_pts": 115.1,
+    "inj_adj": 0.21,
+    "injuries": [
+     {
+      "player": "Leaky Black",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.15,
+      "basis": "3.6 ppg, 1.3 apg, 2.8 rpg, 16 mpg",
+      "impact_pts": 0.14
+     },
+     {
+      "player": "Keegan Murray",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-31",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Ben Simmons",
+      "pos": "G",
+      "status": "Out",
+      "type": "Achilles",
+      "return": "2027-10-01",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "away": {
+    "abbr": "UTA",
+    "name": "Utah Jazz",
+    "score": 0.0,
+    "record": "8-23",
+    "exp_pts": 113.0,
+    "inj_adj": 1.87,
+    "injuries": [
+     {
+      "player": "Darryn Peterson",
+      "pos": "G",
+      "status": "Out",
+      "type": "Groin",
+      "return": "2026-12-30",
+      "value_pts": 1.76,
+      "basis": "15.6 ppg, 3.9 apg, 4.0 rpg, 31 mpg",
+      "impact_pts": 1.76
+     },
+     {
+      "player": "Josh Green",
+      "pos": "G",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-30",
+      "value_pts": 0.15,
+      "basis": "4.4 ppg, 0.9 apg, 1.8 rpg, 20 mpg",
+      "impact_pts": 0.12
+     },
+     {
+      "player": "Lauri Markkanen",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Calf",
+      "return": "2026-12-26",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "Jusuf Nurkic",
+      "pos": "C",
+      "status": "Day-To-Day",
+      "type": "Foot",
+      "return": "2026-12-26",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     }
+    ]
+   },
+   "model_total": 228.2,
+   "sigma": 18.9,
+   "p_home_win": 0.572,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest UTA 3d / SAC 3d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910201",
+   "start": "2026-12-28T00:00Z",
+   "name": "Portland Trail Blazers at Detroit Pistons",
+   "home": {
+    "abbr": "DET",
+    "name": "Detroit Pistons",
+    "score": 0.0,
+    "record": "17-13",
+    "exp_pts": 112.8,
+    "inj_adj": 0.2,
+    "injuries": [
+     {
+      "player": "Jalen Duren",
+      "pos": "C",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Cade Cunningham",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Taurean Prince",
+      "pos": "F",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "away": {
+    "abbr": "POR",
+    "name": "Portland Trail Blazers",
+    "score": 0.0,
+    "record": "17-13",
+    "exp_pts": 108.0,
+    "inj_adj": 2.17,
+    "injuries": [
+     {
+      "player": "Damian Lillard",
+      "pos": "G",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2027-01-02",
+      "value_pts": 2.91,
+      "basis": "20.9 ppg, 4.2 apg, 3.2 rpg, 30 mpg",
+      "impact_pts": 2.1
+     },
+     {
+      "player": "Vit Krejci",
+      "pos": "G",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2027-01-12",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Shaedon Sharpe",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-03-02",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 220.8,
+   "sigma": 18.9,
+   "p_home_win": 0.662,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest POR 3d / DET 4d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910202",
+   "start": "2026-12-28T00:00Z",
+   "name": "Atlanta Hawks at San Antonio Spurs",
+   "home": {
+    "abbr": "SAS",
+    "name": "San Antonio Spurs",
+    "score": 0.0,
+    "record": "27-6",
+    "exp_pts": 113.0,
+    "inj_adj": 2.16,
+    "injuries": [
+     {
+      "player": "De'Aaron Fox",
+      "pos": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-06",
+      "value_pts": 2.28,
+      "basis": "12.7 ppg, 5.8 apg, 4.0 rpg, 30 mpg",
+      "impact_pts": 2.01
+     },
+     {
+      "player": "Keldon Johnson",
+      "pos": "F",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-01",
+      "value_pts": 0.15,
+      "basis": "8.3 ppg, 2.2 apg, 5.2 rpg, 23 mpg",
+      "impact_pts": 0.15
+     },
+     {
+      "player": "Jayden Quaintance",
+      "pos": "F",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-01",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Maliq Brown",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Lower Leg",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     }
+    ]
+   },
+   "away": {
+    "abbr": "ATL",
+    "name": "Atlanta Hawks",
+    "score": 0.0,
+    "record": "18-11",
+    "exp_pts": 106.7,
+    "inj_adj": 3.83,
+    "injuries": [
+     {
+      "player": "Jalen Johnson",
+      "pos": "F",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-29",
+      "value_pts": 3.91,
+      "basis": "19.7 ppg, 6.2 apg, 8.9 rpg, 33 mpg",
+      "impact_pts": 3.28
+     },
+     {
+      "player": "Aaron Wiggins",
+      "pos": "G",
+      "status": "Out",
+      "type": "Achilles",
+      "return": "2027-01-10",
+      "value_pts": 0.84,
+      "basis": "13.7 ppg, 2.2 apg, 3.3 rpg, 26 mpg",
+      "impact_pts": 0.84
+     },
+     {
+      "player": "Mouhamed Gueye",
+      "pos": "F",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2027-01-07",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "CJ McCollum",
+      "pos": "G",
+      "status": "Out",
+      "type": "Calf",
+      "return": "2026-12-29",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Asa Newell",
+      "pos": "F",
+      "status": "Out",
+      "type": "Toe",
+      "return": "2027-03-17",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     },
+     {
+      "player": "Henri Veesaar",
+      "pos": "C",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-07-01",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 219.8,
+   "sigma": 18.9,
+   "p_home_win": 0.708,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest ATL 4d / SAS 2d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910203",
+   "start": "2026-12-28T01:00Z",
+   "name": "Indiana Pacers at Denver Nuggets",
+   "home": {
+    "abbr": "DEN",
+    "name": "Denver Nuggets",
+    "score": 0.0,
+    "record": "17-12",
+    "exp_pts": 115.7,
+    "inj_adj": 1.6,
+    "injuries": [
+     {
+      "player": "Rui Hachimura",
+      "pos": "F",
+      "status": "Out",
+      "type": "Illness",
+      "return": "2026-12-27",
+      "value_pts": 1.31,
+      "basis": "14.1 ppg, 1.5 apg, 6.1 rpg, 30 mpg",
+      "impact_pts": 1.31
+     },
+     {
+      "player": "Trevon Brazile",
+      "pos": "F",
+      "status": "Out",
+      "type": "Thumb",
+      "return": "2026-12-27",
+      "value_pts": 0.34,
+      "basis": "6.1 ppg, 0.3 apg, 4.6 rpg, 18 mpg",
+      "impact_pts": 0.34
+     },
+     {
+      "player": "DeMar DeRozan",
+      "pos": "G",
+      "status": "Out",
+      "type": "Personal",
+      "return": "2027-01-02",
+      "value_pts": 0.15,
+      "basis": "9.8 ppg, 2.2 apg, 2.3 rpg, 21 mpg",
+      "impact_pts": 0.15
+     },
+     {
+      "player": "Spencer Jones",
+      "pos": "F",
+      "status": "Out",
+      "type": "Thumb",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "away": {
+    "abbr": "IND",
+    "name": "Indiana Pacers",
+    "score": 0.0,
+    "record": "13-17",
+    "exp_pts": 113.0,
+    "inj_adj": 1.68,
+    "injuries": [
+     {
+      "player": "Tyrese Haliburton",
+      "pos": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-09",
+      "value_pts": 4.5,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 1.57
+     },
+     {
+      "player": "Quenton Jackson",
+      "pos": "G",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2027-03-02",
+      "value_pts": 0.58,
+      "basis": "9.1 ppg, 2.6 apg, 3.2 rpg, 21 mpg",
+      "impact_pts": 0.12
+     },
+     {
+      "player": "Ben Sheppard",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-02",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "model_total": 228.7,
+   "sigma": 18.9,
+   "p_home_win": 0.591,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "DEN on back-to-back",
+    "rest IND 3d / DEN 1d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910204",
+   "start": "2026-12-28T01:30Z",
+   "name": "Minnesota Timberwolves at Golden State Warriors",
+   "home": {
+    "abbr": "GSW",
+    "name": "Golden State Warriors",
+    "score": 0.0,
+    "record": "15-16",
+    "exp_pts": 112.5,
+    "inj_adj": 2.42,
+    "injuries": [
+     {
+      "player": "Jimmy Butler III",
+      "pos": "F",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-15",
+      "value_pts": 4.0,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 1.4
+     },
+     {
+      "player": "Kristaps Porzingis",
+      "pos": "C",
+      "status": "Out",
+      "type": "Illness",
+      "return": "2027-01-02",
+      "value_pts": 3.5,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 1.22
+     },
+     {
+      "player": "De'Anthony Melton",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.75,
+      "basis": "10.0 ppg, 3.2 apg, 3.8 rpg, 23 mpg",
+      "impact_pts": 0.72
+     },
+     {
+      "player": "Moses Moody",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-15",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     }
+    ]
+   },
+   "away": {
+    "abbr": "MIN",
+    "name": "Minnesota Timberwolves",
+    "score": 0.0,
+    "record": "21-11",
+    "exp_pts": 112.0,
+    "inj_adj": 2.13,
+    "injuries": [
+     {
+      "player": "Jonathan Kuminga",
+      "pos": "F",
+      "status": "Day-To-Day",
+      "type": "Foot",
+      "return": "2026-12-27",
+      "value_pts": 1.7,
+      "basis": "14.4 ppg, 2.6 apg, 5.6 rpg, 32 mpg",
+      "impact_pts": 0.85
+     },
+     {
+      "player": "Joan Beringer",
+      "pos": "F",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-27",
+      "value_pts": 0.74,
+      "basis": "5.3 ppg, 0.6 apg, 6.2 rpg, 17 mpg",
+      "impact_pts": 0.74
+     },
+     {
+      "player": "Terrence Shannon Jr.",
+      "pos": "G",
+      "status": "Day-To-Day",
+      "type": "Wrist",
+      "return": "2026-12-27",
+      "value_pts": 1.51,
+      "basis": "13.7 ppg, 3.0 apg, 3.0 rpg, 25 mpg",
+      "impact_pts": 0.69
+     },
+     {
+      "player": "Bones Hyland",
+      "pos": "G",
+      "status": "Day-To-Day",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 1.22,
+      "basis": "12.6 ppg, 3.4 apg, 2.2 rpg, 18 mpg",
+      "impact_pts": 0.61
+     },
+     {
+      "player": "Anthony Edwards",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-18",
+      "value_pts": 5.5,
+      "basis": "star fallback (no ESPN stats)",
+      "impact_pts": 0.48
+     },
+     {
+      "player": "Jaylen Clark",
+      "pos": "G",
+      "status": "Day-To-Day",
+      "type": "Hamstring",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     }
+    ]
+   },
+   "model_total": 224.5,
+   "sigma": 18.9,
+   "p_home_win": 0.517,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "GSW on back-to-back",
+    "rest MIN 2d / GSW 1d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910205",
+   "start": "2026-12-28T02:00Z",
+   "name": "Philadelphia 76ers at LA Clippers",
+   "home": {
+    "abbr": "LAC",
+    "name": "LA Clippers",
+    "score": 0.0,
+    "record": "6-23",
+    "exp_pts": 111.0,
+    "inj_adj": 3.52,
+    "injuries": [
+     {
+      "player": "Darius Garland",
+      "pos": "G",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 3.23,
+      "basis": "18.9 ppg, 6.8 apg, 2.0 rpg, 31 mpg",
+      "impact_pts": 3.23
+     },
+     {
+      "player": "Isaiah Jackson",
+      "pos": "F",
+      "status": "Out",
+      "type": "Illness",
+      "return": "2026-12-27",
+      "value_pts": 0.45,
+      "basis": "7.1 ppg, 1.5 apg, 4.5 rpg, 16 mpg",
+      "impact_pts": 0.45
+     },
+     {
+      "player": "Bradley Beal",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2026-12-31",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Jordan Miller",
+      "pos": "G",
+      "status": "Out",
+      "type": "Shoulder",
+      "return": "2027-03-02",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "away": {
+    "abbr": "PHI",
+    "name": "Philadelphia 76ers",
+    "score": 0.0,
+    "record": "20-11",
+    "exp_pts": 110.7,
+    "inj_adj": 3.01,
+    "injuries": [
+     {
+      "player": "Joel Embiid",
+      "pos": "C",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-29",
+      "value_pts": 3.56,
+      "basis": "20.1 ppg, 4.3 apg, 8.8 rpg, 32 mpg",
+      "impact_pts": 2.99
+     },
+     {
+      "player": "Ariel Hukporti",
+      "pos": "C",
+      "status": "Out",
+      "type": "Achilles",
+      "return": "2027-10-01",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 221.7,
+   "sigma": 18.9,
+   "p_home_win": 0.509,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest PHI 2d / LAC 3d"
+   ],
+   "edge": null
+  },
+  {
+   "id": "401910206",
+   "start": "2026-12-28T02:00Z",
+   "name": "Memphis Grizzlies at Los Angeles Lakers",
+   "home": {
+    "abbr": "LAL",
+    "name": "Los Angeles Lakers",
+    "score": 0.0,
+    "record": "23-8",
+    "exp_pts": 109.2,
+    "inj_adj": 7.97,
+    "injuries": [
+     {
+      "player": "Luka Doncic",
+      "pos": "G",
+      "status": "Out",
+      "type": "Quadriceps",
+      "return": "2026-12-27",
+      "value_pts": 7.97,
+      "basis": "36.0 ppg, 7.8 apg, 6.5 rpg, 36 mpg",
+      "impact_pts": 7.97
+     }
+    ]
+   },
+   "away": {
+    "abbr": "MEM",
+    "name": "Memphis Grizzlies",
+    "score": 0.0,
+    "record": "21-11",
+    "exp_pts": 115.5,
+    "inj_adj": 0.26,
+    "injuries": [
+     {
+      "player": "Quinten Post",
+      "pos": "C",
+      "status": "Out",
+      "type": "Ankle",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Karim Lopez",
+      "pos": "F",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2026-12-29",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Ty Jerome",
+      "pos": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "return": "2027-01-03",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.1
+     },
+     {
+      "player": "Lawson Lovering",
+      "pos": "C",
+      "status": "Day-To-Day",
+      "type": "Toe",
+      "return": "2026-12-27",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.05
+     },
+     {
+      "player": "GG Jackson",
+      "pos": "F",
+      "status": "Out",
+      "type": "Foot",
+      "return": "2027-01-18",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     },
+     {
+      "player": "Richie Saunders",
+      "pos": "G",
+      "status": "Out",
+      "type": "Knee",
+      "return": "2027-01-18",
+      "value_pts": 0.3,
+      "basis": "no stats",
+      "impact_pts": 0.03
+     }
+    ]
+   },
+   "model_total": 224.6,
+   "sigma": 18.9,
+   "p_home_win": 0.292,
+   "market_total": null,
+   "kalshi_total": null,
+   "book_provider": null,
+   "book_details": null,
+   "wx": "",
+   "notes": [
+    "rest MEM 4d / LAL 2d"
    ],
    "edge": null
   }

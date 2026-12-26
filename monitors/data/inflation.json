@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T00:54:59+00:00",
+ "generated": "2026-12-26T14:49:22+00:00",
  "countries": [
   {
    "country": "United States",
@@ -647,9 +647,7 @@
    "real10": -0.3,
    "breakeven10": null,
    "ten_y": 3.2953301081,
-   "gaps": [
-    "stale (source failed, last good kept): curve,curve_date,curve_source"
-   ],
+   "gaps": [],
    "drivers": [
     {
      "input": "Oil +10%",
@@ -681,11 +679,6 @@
      "hi": 0.35,
      "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
     }
-   ],
-   "stale": [
-    "curve",
-    "curve_date",
-    "curve_source"
    ]
   },
   {
@@ -1664,7 +1657,7 @@
   "UK BoE: ok 17 Dec 2026",
   "Eurostat HICP: ok {'EA20': ('2026-11', 3.6), 'DE': ('2026-11', 2.7), 'FR': ('2026-11', 3.1), 'IT': ('2026-11', 5.6)}",
   "Eurostat core: ok ",
-  "ECB euro curve: FAIL HTTPSConnectionPool(host='data-api.ecb.europa.eu', port=443): Read timed out. (read timeout=40)",
+  "ECB euro curve: ok 9 tenors 2026-12-23",
   "ECB IRS FR: ok 2026-11",
   "ECB IRS DE: ok 2026-11",
   "ECB IRS IT: ok 2026-11",
