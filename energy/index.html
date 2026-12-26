@@ -234,7 +234,8 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
 }).catch(e=>console.error(e));
 // Who supplies the world + shock model (mirrors Agriculture).
 Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(()=>null),
- fetch('/monitors/data/energy_prices.json').then(r=>r.json()).catch(()=>null)]).then(([S,P])=>{
+ fetch('/monitors/data/energy_prices.json').then(r=>r.json()).catch(()=>null),
+ fetch('/monitors/data/production_monthly.json').then(r=>r.json()).catch(()=>null)]).then(([S,P,PM])=>{
  if(!S)return;
  const el=document.getElementById('supply');
  for(const [fuel,color,label] of [['oil','#4aa8ff','Oil'],['gas','#9fb0ff','Natural gas']]){
@@ -330,8 +331,13 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
     d.world_prod-regions.reduce((t,r)=>t+r.value,0);
   const weights=(Tinker.scenario&&SCEN_W[Tinker.scenario]&&
     SCEN_W[Tinker.scenario][shock.fuel])||null;
+  const pm=isOil&&PM?PM.oil:null;
+  const monLbl=a=>a.map(m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5)-1]);
   Tinker.outputChart(document.getElementById('output-chart'),
-    {regions,unit:d.unit+' delivered',supplyPct,weights});
+    {regions:pm?pm.regions.map((r,i)=>({...r,value:pm.projected_base[0][i]})):regions,
+     unit:pm?'Mbbl/d crude':d.unit+' delivered',supplyPct,weights,
+     history:pm?pm.history:null,projectedBase:pm?pm.projected_base:null,
+     labels:pm?[...monLbl(pm.months),'+1','+2','+3','+4','+5','+6']:null});
   document.getElementById('output-legend').innerHTML=regions.map(r=>
     `<span><i style="background:${r.color}"></i>${r.name} ${r.value.toFixed(1)}</span>`).join('');
   const cur=P?P.fuels[shock.fuel].current:null;
@@ -341,7 +347,8 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
      history:P.fuels[shock.fuel].monthly.slice(-6).map(h=>h[1])});
   const delta=d.world_prod*supplyPct/100;
   document.getElementById('output-note').textContent=
-   `Stacked bars: actual ${shock.fuel} output by region at the current annual rate (prior 6 months, muted), `+
+   (pm?`Stacked bars: reported monthly crude production by region, ${pm.months[0]} to ${pm.months[5]} (JODI, muted; Russia/Iran/Iraq/UAE estimated at 2024 rates, late reporters carried forward), projected next 6 months from the latest 3-month average under your tinker (solid). `:
+   `Stacked bars: actual ${shock.fuel} output by region at the current annual rate (prior 6 months, muted), `)+
    `projected next 6 months under your tinker (solid). Line: global price, baseline dashed, tinkered projection purple. `+
    (isOil?(supplyPct?`Delivered change ${delta>=0?'+':''}${delta.toFixed(1)} Mbbl/d`+
      (Tinker.scenario?` (${Tinker.SCENARIOS[Tinker.scenario].label})`:'')+'.'

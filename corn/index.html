@@ -132,7 +132,7 @@ function liveRows(r){const s=r.stats,d=s.ytd_rain_mm-s.ytd_rain_hist_mm,pct=Math
   ['Days ≥95°F',`${s.days_95f} this year vs ${s.days_95f_hist} avg`]];}
 
 Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
- fetch('/monitors/data/supply.json').then(r=>r.json()).catch(()=>null),fetch('/monitors/data/grain_prices.json').then(r=>r.json()).catch(()=>null)]).then(([C,S,P])=>{
+ fetch('/monitors/data/supply.json').then(r=>r.json()).catch(()=>null),fetch('/monitors/data/grain_prices.json').then(r=>r.json()).catch(()=>null),fetch('/monitors/data/production_monthly.json').then(r=>r.json()).catch(()=>null)]).then(([C,S,P,PM])=>{
  if(S){const el=document.getElementById('supply');
   for(const [crop,color] of [['wheat',WHEAT],['corn',CORN]]){const d=S.crops[crop];
    const max=Math.max(...d.top.flatMap(r=>[r.prod_share,r.export_share]));
@@ -226,8 +226,14 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
      d.world_prod_mmt/12-regions.reduce((t,r)=>t+r.value,0);
    const weights=(Tinker.scenario&&SCEN_W[Tinker.scenario]&&
      SCEN_W[Tinker.scenario][shock.crop])||null;
+   const pm=PM?PM[shock.crop]:null;
+   const monLbl=a=>a.map(m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5)-1]);
    Tinker.outputChart(document.getElementById('output-chart'),
-     {regions,unit:'MMT/mo delivered',supplyPct,weights});
+     {regions:pm?pm.regions.map((r,i)=>({...r,value:pm.annual_mmt[i]/12})):regions,
+      unit:pm?'MMT harvested':"MMT/mo delivered",supplyPct,weights,
+      history:pm?pm.history:null,projectedBase:pm?pm.projected_base:null,
+      deltaMode:'proportional',
+      labels:pm?[...monLbl(pm.months),...monLbl(pm.projected_months)]:null});
    document.getElementById('output-legend').innerHTML=regions.map(r=>
      `<span><i style="background:${r.color}"></i>${r.name} ${r.value.toFixed(0)}</span>`).join('');
    const cur=P?P.crops[shock.crop].current:null;
@@ -237,7 +243,8 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
       history:P.crops[shock.crop].monthly.slice(-6).map(h=>h[1])});
    const delta=d.world_prod_mmt*supplyPct/100;
    document.getElementById('output-note').textContent=
-    `Stacked bars: actual ${shock.crop} output by region at the current annual rate (prior 6 months, muted), `+
+    (pm?`Stacked bars: ${shock.crop} harvested by region and month — USDA annual production allocated to typical harvest months (muted), projected harvest next 6 months under your tinker (solid). Grain is an annual harvest, so harvest months tower; stocks and trade smooth delivered supply between them. `:
+    `Stacked bars: actual ${shock.crop} output by region at the current annual rate (prior 6 months, muted), `)+
     `projected next 6 months under your tinker (solid). Line: global price ¢/bu, baseline dashed, tinkered projection purple`+
     (cross?`, including ${cross.lo>=0?'+':''}${Math.round(cross.lo)}–${Math.round(cross.hi)}% from oil via fertilizer, diesel & freight.`:
      '. Move a lever or pick a scenario above — Hormuz reaches here through oil.');

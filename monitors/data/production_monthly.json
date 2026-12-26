@@ -1,0 +1,466 @@
+{
+ "generated": "2026-12-26",
+ "oil": {
+  "unit": "Mbbl/d crude",
+  "months": [
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "history": [
+   [
+    18.73,
+    19.82,
+    12.22,
+    6.24,
+    8.05,
+    5.84
+   ],
+   [
+    18.97,
+    19.68,
+    12.17,
+    6.18,
+    8.06,
+    5.5
+   ],
+   [
+    20.6,
+    19.71,
+    12.21,
+    6.25,
+    8.29,
+    7.05
+   ],
+   [
+    21.98,
+    19.98,
+    11.95,
+    5.55,
+    8.34,
+    6.97
+   ],
+   [
+    20.12,
+    19.97,
+    12.11,
+    5.59,
+    8.34,
+    7.02
+   ],
+   [
+    22.1,
+    20.01,
+    12.18,
+    5.67,
+    8.35,
+    6.98
+   ]
+  ],
+  "regions": [
+   {
+    "name": "Middle East",
+    "color": "#4aa8ff"
+   },
+   {
+    "name": "North America",
+    "color": "#6fd0ff"
+   },
+   {
+    "name": "Russia & Caspian",
+    "color": "#8b7fd4"
+   },
+   {
+    "name": "Asia",
+    "color": "#9fb0ff"
+   },
+   {
+    "name": "South America",
+    "color": "#7fe0d4"
+   },
+   {
+    "name": "Rest of world",
+    "color": "#33506b"
+   }
+  ],
+  "projected_base": [
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ],
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ],
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ],
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ],
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ],
+   [
+    21.4,
+    19.99,
+    12.08,
+    5.6,
+    8.34,
+    6.99
+   ]
+  ],
+  "reporters": [
+   65,
+   65,
+   66,
+   60,
+   56,
+   54
+  ],
+  "carried_forward_mbbl_d": [
+   0.56,
+   0.56,
+   0.56,
+   1.09,
+   7.22,
+   8.66
+  ],
+  "source": "JODI-Oil monthly crude production by country, grouped; Russia/Iran/Iraq/UAE do not report to JODI and are held at 2024 annual rates (~19 Mbbl/d estimated, inside Middle East and Russia & Caspian segments). Crude only, excludes NGLs/biofuels. Reporting lag ~2 months; latest month shown is the last with 50+ reporting countries.",
+  "nonreporting_estimate_mbbl_d": 21.7
+ },
+ "corn": {
+  "unit": "MMT harvested in month",
+  "annual_mmt": [
+   444.3,
+   307.0,
+   198.0,
+   93.7,
+   69.3,
+   169.7
+  ],
+  "regions": [
+   {
+    "name": "North America",
+    "color": "#6fd0ff"
+   },
+   {
+    "name": "China",
+    "color": "#4aa8ff"
+   },
+   {
+    "name": "South America",
+    "color": "#7fe0d4"
+   },
+   {
+    "name": "Europe & Black Sea",
+    "color": "#8b7fd4"
+   },
+   {
+    "name": "Asia ex-China",
+    "color": "#9fb0ff"
+   },
+   {
+    "name": "Rest of world",
+    "color": "#33506b"
+   }
+  ],
+  "months": [
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "history": [
+   [
+    0.0,
+    0.0,
+    39.6,
+    0.0,
+    0.0,
+    13.6
+   ],
+   [
+    0.0,
+    0.0,
+    39.6,
+    0.0,
+    0.0,
+    13.6
+   ],
+   [
+    22.2,
+    30.7,
+    19.8,
+    9.4,
+    0.0,
+    17.0
+   ],
+   [
+    66.6,
+    107.5,
+    9.9,
+    23.4,
+    10.4,
+    17.0
+   ],
+   [
+    199.9,
+    153.5,
+    0.0,
+    42.2,
+    20.8,
+    17.0
+   ],
+   [
+    133.3,
+    15.3,
+    0.0,
+    18.7,
+    17.3,
+    10.2
+   ]
+  ],
+  "projected_months": [
+   "2026-12",
+   "2027-01",
+   "2027-02",
+   "2027-03",
+   "2027-04",
+   "2027-05"
+  ],
+  "projected_base": [
+   [
+    22.2,
+    0.0,
+    0.0,
+    0.0,
+    6.9,
+    6.8
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.9,
+    13.6
+   ],
+   [
+    0.0,
+    0.0,
+    9.9,
+    0.0,
+    6.9,
+    13.6
+   ],
+   [
+    0.0,
+    0.0,
+    19.8,
+    0.0,
+    0.0,
+    17.0
+   ],
+   [
+    0.0,
+    0.0,
+    29.7,
+    0.0,
+    0.0,
+    17.0
+   ],
+   [
+    0.0,
+    0.0,
+    29.7,
+    0.0,
+    0.0,
+    13.6
+   ]
+  ],
+  "source": "USDA PSD annual production allocated to typical harvest months (USDA crop calendars). Grain production is an annual harvest -- no measured monthly production series exists; bars show when the crop comes off the field, so harvest months tower over planting months. Stocks and trade smooth delivered supply between harvests."
+ },
+ "wheat": {
+  "unit": "MMT harvested in month",
+  "annual_mmt": [
+   292.1,
+   260.3,
+   79.0,
+   32.5,
+   24.0,
+   141.1
+  ],
+  "regions": [
+   {
+    "name": "Asia",
+    "color": "#4aa8ff"
+   },
+   {
+    "name": "Europe & Black Sea",
+    "color": "#8b7fd4"
+   },
+   {
+    "name": "North America",
+    "color": "#6fd0ff"
+   },
+   {
+    "name": "Oceania",
+    "color": "#7fe0d4"
+   },
+   {
+    "name": "South America",
+    "color": "#a9b8ff"
+   },
+   {
+    "name": "Rest of world",
+    "color": "#33506b"
+   }
+  ],
+  "months": [
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "history": [
+   [
+    43.8,
+    39.0,
+    15.8,
+    0.0,
+    0.0,
+    19.8
+   ],
+   [
+    14.6,
+    117.1,
+    27.6,
+    0.0,
+    0.0,
+    19.8
+   ],
+   [
+    0.0,
+    78.1,
+    23.7,
+    0.0,
+    0.0,
+    14.1
+   ],
+   [
+    0.0,
+    26.0,
+    11.8,
+    0.0,
+    0.0,
+    8.5
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.2,
+    5.6
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    8.1,
+    7.2,
+    5.6
+   ]
+  ],
+  "projected_months": [
+   "2026-12",
+   "2027-01",
+   "2027-02",
+   "2027-03",
+   "2027-04",
+   "2027-05"
+  ],
+  "projected_base": [
+   [
+    0.0,
+    0.0,
+    0.0,
+    14.6,
+    10.8,
+    5.6
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    8.1,
+    4.8,
+    11.3
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.6,
+    0.0,
+    8.5
+   ],
+   [
+    73.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    11.3
+   ],
+   [
+    102.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    14.1
+   ],
+   [
+    58.4,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    16.9
+   ]
+  ],
+  "source": "USDA PSD annual production allocated to typical harvest months (USDA crop calendars). Grain production is an annual harvest -- no measured monthly production series exists; bars show when the crop comes off the field, so harvest months tower over planting months. Stocks and trade smooth delivered supply between harvests."
+ }
+}

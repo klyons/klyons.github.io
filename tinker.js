@@ -552,31 +552,41 @@ function mount(el,opts){
 const RAMP=[0.85,1,1,0.95,0.9,0.85];
 function outputChart(canvas,opts){
   if(!canvas)return;
-  const {regions,unit,supplyPct=0,weights=null}=opts;
+  const {regions,unit,supplyPct=0,weights=null,history=null,
+    projectedBase=null,labels=null,deltaMode=null}=opts;
   const total=regions.reduce((t,r)=>t+r.value,0);
   const delta=total*supplyPct/100;
   const w=regions.map((r,i)=>weights&&weights[i]!=null?weights[i]:r.value/total);
   const wSum=w.reduce((a,b)=>a+b,0)||1;
-  const proj=RAMP.map(f=>regions.map((r,i)=>
-    Math.max(0,r.value+delta*f*w[i]/wSum)));
+  const proj=RAMP.map((f,m)=>regions.map((r,i)=>{
+    const base=projectedBase?projectedBase[m][i]:r.value;
+    // deltaMode 'proportional': supply % of that month's baseline output
+    // (harvest seasonality); default: absolute delta vs annual-rate total
+    const d=deltaMode==='proportional'
+      ? (projectedBase?projectedBase[m].reduce((a,b)=>a+b,0):total)*supplyPct/100
+      : delta;
+    return Math.max(0,base+d*f*w[i]/wSum);}));
+  const hist=history||Array.from({length:6},()=>regions.map(r=>r.value));
+  const maxTotal=Math.max(...hist.map(h=>h.reduce((a,b)=>a+b,0)),
+    ...proj.map(h=>h.reduce((a,b)=>a+b,0)),total);
   const W=860,H=320,dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=W*dpr;canvas.height=H*dpr;
   const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
   const top=26,bottom=H-34,left=52,right=W-16;
-  const maxV=total*1.08;
+  const maxV=maxTotal*1.08;
   const bw=(right-left)/12;
   const Y=v=>bottom-(bottom-top)*v/maxV;
   ctx.clearRect(0,0,W,H);ctx.font="11px system-ui";
   // gridlines + left axis (output)
   ctx.fillStyle="#9db8d2";
-  [0,0.5,1].forEach(f=>{const v=total*f;
+  [0,0.5,1].forEach(f=>{const v=maxTotal*f;
     ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
     ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
     ctx.fillText(Math.round(v)+"" ,8,Y(v)+3);});
   ctx.fillText(unit,8,16);
-  const months=["−6","−5","−4","−3","−2","−1","+1","+2","+3","+4","+5","+6"];
+  const months=labels||["−6","−5","−4","−3","−2","−1","+1","+2","+3","+4","+5","+6"];
   for(let m=0;m<12;m++){
-    const vals=m<6?regions.map(r=>r.value):proj[m-6];
+    const vals=m<6?hist[m]:proj[m-6];
     let acc=0;
     vals.forEach((v,i)=>{
       const y1=Y(acc+v),y2=Y(acc);
