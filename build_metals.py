@@ -77,6 +77,32 @@ DEMAND={
   "note":"Magnets are ~48% of volume and most of the value — EV motors and wind turbines. Catalysts/polishing use the abundant light rare earths."},
 }
 
+# Real monthly supply history where a free series exists. Values Mt/month.
+# Copper: ICSG refinery production by geographical area, Dec 2026 bulletin
+# Table 2 (Jul-Oct 2026 exact, preliminary) + Aug 2026 bulletin world
+# totals for May/Jun (2.423/2.372 Mt); May/Jun regional split estimated by
+# scaling the Jan-Jun regional average (Jan-Oct minus Jul-Oct, /6) to the
+# reported world total -- labelled on the page, not presented as reported.
+# Aluminium: IAI primary production by region Jun-Nov 2026 as reported
+# monthly (Informist/IAI releases; Sep GCC revised 306->325kt in the Oct
+# release). Jun Europe/Americas split estimated; Rest = reported total
+# minus named regions (Africa + Oceania + IAI unreported estimate).
+MONTHLY={
+ "copper":{"kind":"monthly","unit":"Mt/mo refined","months":["2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"],
+  "regions":["Asia","Africa","America","Europe","Oceania"],
+  "history":[[1.5122,0.2713,0.3006,0.3136,0.0252],[1.4804,0.2656,0.2943,0.3070,0.0247],
+             [1.5087,0.2838,0.2750,0.3246,0.0269],[1.5260,0.2844,0.2871,0.3297,0.0269],
+             [1.4771,0.2746,0.2853,0.3254,0.0245],[1.5032,0.2819,0.3080,0.3368,0.0260]],
+  "source":"ICSG Copper Bulletin Dec 2026, Table 2: refinery production by geographical area, Jul–Oct 2026 preliminary; May–Jun world totals from Aug 2026 bulletin, regional split estimated from Jan–Jun average. Refinery geography, not mine: Asia refines ~61%, Chile/Peru mine it.",
+  "note":"Monthly refinery output, not flat: Sep dip 2.387 Mt, Oct rebound 2.456 Mt."},
+ "aluminium":{"kind":"monthly","unit":"Mt/mo primary","months":["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],
+  "regions":["China","Europe inc. Russia","Asia ex China","GCC (Gulf)","Americas","Rest of world"],
+  "history":[[3.712,0.620,0.409,0.276,0.450,0.513],[3.860,0.643,0.422,0.293,0.458,0.484],
+             [3.874,0.643,0.422,0.299,0.458,0.484],[3.750,0.624,0.410,0.325,0.450,0.455],
+             [3.870,0.647,0.430,0.352,0.490,0.462],[3.757,0.626,0.417,0.368,0.452,0.472]],
+  "source":"IAI monthly primary aluminium production by region, Jun–Nov 2026 (China estimated by IAI; Rest = Africa + Oceania + unreported estimate, residual to reported total; Jun Europe/Americas split estimated). Gulf output still ~30% below pre-war after Hormuz disruption, recovering Jun 276kt → Nov 368kt.",
+  "note":"Monthly smelter output: Jun trough 5.98 Mt, Oct 6.25 Mt, Nov 6.09 Mt (30-day month)."},
+}
 def series(sym):
     if not sym:return []
     try:
@@ -91,7 +117,7 @@ def main():
     out={"asof":"2026-12-26","source":"USGS MCS 2026 (2025e shares); ICSG Dec 2026; LME stocks 23 Dec 2026; Yahoo futures",
          "metals":{}}
     for k,m in METALS.items():
-        d=dict(m);d["demand"]=DEMAND.get(k);d["price_history"]=series(m["sym"])
+        d=dict(m);d["demand"]=DEMAND.get(k);d["supply_monthly"]=MONTHLY.get(k);d["price_history"]=series(m["sym"])
         d["price_now"]=d["price_history"][-1] if d["price_history"] else None
         out["metals"][k]=d;print(k,d["price_now"],len(d["price_history"]))
     OUT.write_text(json.dumps(out,indent=1));print("wrote",OUT)

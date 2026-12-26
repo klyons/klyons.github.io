@@ -76,7 +76,7 @@ and gold's price is monetary, set against a ~200kt above-ground stock, not annua
 Lithium, uranium, cobalt, rare earths: annual production and concentration only; no liquid futures benchmark exists,
 so any ETF shown is a miner proxy, labelled as such, never the metal's price.</p>
 <p><b>Demand</b> is end-use share by year and source on each metal (World Gold Council for gold, Silver Institute for silver, ICA/IAI/INSG/ILZSG/ITA/Cobalt Institute/NRCan/USGS/WNA for the rest) — annual structure, not monthly flow.</p>
-<p>Regional shares are USGS 2025 estimates repeated at the annual rate — labelled, not monthly measurement.
+<p>Copper and aluminium bars are real monthly output (ICSG refinery by region; IAI smelter by region). Every other metal has no free monthly series, so its bars show the USGS 2025 annual rate, labelled annual rate — not monthly history.
 Only copper carries a tinker lever so far; other metals show baseline output until their data earns one.</p>
 </details>
 <div class="src" id="src"></div></div>
@@ -89,7 +89,9 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['copper','oil','chips','
 const PRODUCER_COLORS={'Chile':'#e08a4c','DR Congo':'#c45b8a','Peru':'#d4b84a','China':'#d45b5b','Russia':'#8b7fd4',
 'India':'#e0a44c','Canada':'#d47a7a','UAE':'#b8a94c','Indonesia':'#4cc48a','Philippines':'#6fd0a8','New Caledonia':'#4ca8c4',
 'Australia':'#4aa8ff','USA':'#6f8fff','Zimbabwe':'#a8c44c','Argentina':'#6fc4d4','Mexico':'#4cc47a','Poland':'#c44c6f',
-'Kazakhstan':'#4cd4c4','Namibia':'#d48a4c','Uzbekistan':'#7a9fd4','Myanmar':'#a44cc4','Rest of world':'#33506b'};
+'Kazakhstan':'#4cd4c4','Namibia':'#d48a4c','Uzbekistan':'#7a9fd4','Myanmar':'#a44cc4','Rest of world':'#33506b',
+'Asia':'#d45b5b','Africa':'#c45b8a','America':'#e08a4c','Europe':'#8b7fd4','Oceania':'#4ca8c4',
+'Europe inc. Russia':'#8b7fd4','Asia ex China':'#4cc48a','GCC (Gulf)':'#d4b84a','Americas':'#6f8fff'};
 const FALLBACK=['#4aa8ff','#6fd0ff','#8b7fd4','#7fe0d4','#9fb0ff','#e0a44c'];
 const producerColor=(name,i)=>PRODUCER_COLORS[name.replace(/ \(.*\)/,'')]||FALLBACK[i%FALLBACK.length];
 const DEMAND_COLORS=['#4aa8ff','#e08a4c','#7fe0d4','#d4b84a','#c45b8a','#8b7fd4','#4cc48a','#d45b5b','#6f8fff','#33506b'];
@@ -129,28 +131,43 @@ function draw(){
  if(!DATA)return;const m=DATA.metals[cur];
  document.getElementById('hero-title').textContent=m.label+(cur==='copper'?' — the monthly-balance metal':'');
  heroCards(cur,m);
- const regions=m.regions.map(([name,share],i)=>({name,value:m.world*share/100/12,color:producerColor(name,i)}));
+ const sm=m.supply_monthly;
+ const regions=sm?sm.regions.map((name,i)=>({name,
+   value:sm.history.slice(-3).reduce((s,h)=>s+h[i],0)/3,color:producerColor(name,i)}))
+  :m.regions.map(([name,share],i)=>({name,value:m.world*share/100/12,color:producerColor(name,i)}));
  const isCu=cur==='copper';
  const cp=isCu?Tinker.effectivePrice('copper'):null;
  const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
+ const monNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  Tinker.outputChart(oc,
-  {regions,unit:m.unit.replace('/yr','/mo'),width:ow,height:Math.round(ow*0.44),supplyPct:isCu?Tinker.state.copper_supply:0,
-   weights:(Tinker.scenario==='chilecopper'&&isCu)?[1,0,0,0,0,0]:null});
+  {regions,unit:sm?sm.unit:m.unit.replace('/yr','/mo'),width:ow,height:Math.round(ow*0.44),
+   supplyPct:isCu?Tinker.state.copper_supply:0,
+   history:sm?sm.history:null,
+   projectedBase:sm?Array.from({length:6},()=>regions.map(r=>r.value)):null,
+   labels:sm?[...sm.months.map(x=>monNames[+x.slice(5)-1]),'+1','+2','+3','+4','+5','+6']
+           :['annual','rate','—','no','monthly','series','+1','+2','+3','+4','+5','+6'],
+   weights:(Tinker.scenario==='chilecopper'&&isCu)?[0,0,1,0,0]:null});
+ const latest=sm?sm.history[sm.history.length-1]:null;
+ const latestTot=latest?latest.reduce((a,b)=>a+b,0):0;
  document.getElementById('output-legend').innerHTML=regions.map((r,i)=>
-  `<span><i style="background:${r.color}"></i>${r.name} ${m.regions[i][1]}%</span>`).join('');
+  `<span><i style="background:${r.color}"></i>${r.name} ${sm?Math.round(latest[i]/latestTot*100):m.regions[i][1]}%</span>`).join('');
  const hist=m.price_history&&m.price_history.length===6?m.price_history:null;
  const pc=document.getElementById('price-chart'),pw=Math.max(300,Math.min(560,pc.clientWidth||560));
  Tinker.priceChart(pc,
   {priceNow:m.price_now||100,width:pw,height:Math.round(pw*0.68),pricePct:cp?cp.mid:0,priceLo:cp?cp.lo:null,priceHi:cp?cp.hi:null,
    unit:m.price_now?'':'',history:hist});
- document.getElementById('output-note').textContent=
-  'Stacked bars: output by region at the current annual rate (USGS 2025 estimates; prior 6 months muted), projected next 6 '+
-  (isCu?'under your copper tinker':'baseline — only copper has a tinker lever so far')+
-  '. Line: '+(m.price_now?('price '+m.punit+', prior 6 months real, projection purple'):'no liquid futures price — index 100 baseline')+
-  '. '+m.note;
+ document.getElementById('output-note').textContent=sm?
+  ('Stacked bars: real monthly output '+sm.months[0]+' to '+sm.months[5]+' (muted), projected next 6 from the latest 3-month average '+
+   (isCu?'under your copper tinker':'baseline')+'. '+sm.source+' '+sm.note+
+   ' Line: '+(m.price_now?('price '+m.punit+', prior 6 months real, projection purple'):'no liquid futures price — index 100 baseline')+'. '+m.note)
+  :('Stacked bars: annual output by producer at the annual rate (USGS 2025 estimates) — no free monthly series exists for '+m.label.toLowerCase()+
+   ', so the left bars are the annual rate repeated and labelled as such, not monthly history. Projected next 6 baseline.'+
+   ' Line: '+(m.price_now?('price '+m.punit+', prior 6 months real, projection purple'):'no liquid futures price — index 100 baseline')+'. '+m.note);
  const days=lmeDays(m);
  document.getElementById('supply-title').textContent='Supply by producer — '+m.label;
- document.getElementById('supply-sub').textContent='Stacked output, colour = producing country (same colour on every metal). Prior 6 months muted at the annual rate; projected next 6 '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.');
+ document.getElementById('supply-sub').textContent=sm?
+  ('Real monthly output, colour = producing region. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 from latest 3-month average '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
+  :('Annual rate only — no free monthly series for this metal; left bars are labelled annual rate, not history. Colour = producing country.'+(days!=null?' Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':''));
  document.getElementById('price-sub').textContent=m.price_now?('Prior 6 months real ('+m.punit+'), projection purple, baseline dashed.'):'No liquid futures price — index 100 baseline.';
  renderDemand(m);
  document.getElementById('tk-note').innerHTML=cp?`<b>Your tinker, added on top:</b> ${Tinker.describeEffective('copper')}`:'';
@@ -190,7 +207,7 @@ fetch('/monitors/data/metals.json').then(r=>r.json()).then(d=>{DATA=d;
     const show=!q||c.dataset.name.includes(q);
     c.style.display=show?'':'none';any=any||show;});
    sec.style.display=any?'':'none';});});
- document.getElementById('src').textContent=d.source+' · annual shares are estimates, not monthly measurement · only copper has free monthly world balance (ICSG)';
+ document.getElementById('src').textContent=d.source+' · annual shares are estimates, not monthly measurement · copper (ICSG) and aluminium (IAI) monthly; rest annual USGS';
  draw();Tinker.onChange(draw);
  let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});
 }).catch(e=>console.error(e));

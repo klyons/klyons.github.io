@@ -36,15 +36,6 @@
    ],
    "lme_stocks_t": 349800,
    "note": "ICSG monthly: refined output Jan\u2013Oct 2026 +1.4% YoY, apparent surplus 257kt; mine output \u22120.5%. China refines ~48%.",
-   "price_history": [
-    6.436,
-    6.594,
-    6.559,
-    6.458,
-    5.455,
-    5.514
-   ],
-   "price_now": 5.514,
    "demand": {
     "year": 2021,
     "source": "ICA/IWCC end-use",
@@ -71,7 +62,81 @@
      ]
     ],
     "note": "About 70% is electrical: grid, wiring, motors and electronics. Demand follows grid build-out, EVs and data centres."
-   }
+   },
+   "supply_monthly": {
+    "kind": "monthly",
+    "unit": "Mt/mo refined",
+    "months": [
+     "2026-05",
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10"
+    ],
+    "regions": [
+     "Asia",
+     "Africa",
+     "America",
+     "Europe",
+     "Oceania"
+    ],
+    "history": [
+     [
+      1.5122,
+      0.2713,
+      0.3006,
+      0.3136,
+      0.0252
+     ],
+     [
+      1.4804,
+      0.2656,
+      0.2943,
+      0.307,
+      0.0247
+     ],
+     [
+      1.5087,
+      0.2838,
+      0.275,
+      0.3246,
+      0.0269
+     ],
+     [
+      1.526,
+      0.2844,
+      0.2871,
+      0.3297,
+      0.0269
+     ],
+     [
+      1.4771,
+      0.2746,
+      0.2853,
+      0.3254,
+      0.0245
+     ],
+     [
+      1.5032,
+      0.2819,
+      0.308,
+      0.3368,
+      0.026
+     ]
+    ],
+    "source": "ICSG Copper Bulletin Dec 2026, Table 2: refinery production by geographical area, Jul\u2013Oct 2026 preliminary; May\u2013Jun world totals from Aug 2026 bulletin, regional split estimated from Jan\u2013Jun average. Refinery geography, not mine: Asia refines ~61%, Chile/Peru mine it.",
+    "note": "Monthly refinery output, not flat: Sep dip 2.387 Mt, Oct rebound 2.456 Mt."
+   },
+   "price_history": [
+    6.436,
+    6.594,
+    6.559,
+    6.458,
+    5.455,
+    5.514
+   ],
+   "price_now": 5.514
   },
   "aluminium": {
    "label": "Aluminium",
@@ -107,15 +172,6 @@
    ],
    "lme_stocks_t": 223925,
    "note": "Smelting follows cheap power; China ~60% and capped. Monthly IAI data partly free.",
-   "price_history": [
-    3334.75,
-    3376.5,
-    3285.0,
-    3310.5,
-    2735.5,
-    2644.5
-   ],
-   "price_now": 2644.5,
    "demand": {
     "year": 2020,
     "source": "CRU for IAI, semi-finished use",
@@ -154,7 +210,88 @@
      ]
     ],
     "note": "Transport is the growth edge (EV lightweighting, solar frames); construction is the cyclical anchor."
-   }
+   },
+   "supply_monthly": {
+    "kind": "monthly",
+    "unit": "Mt/mo primary",
+    "months": [
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10",
+     "2026-11"
+    ],
+    "regions": [
+     "China",
+     "Europe inc. Russia",
+     "Asia ex China",
+     "GCC (Gulf)",
+     "Americas",
+     "Rest of world"
+    ],
+    "history": [
+     [
+      3.712,
+      0.62,
+      0.409,
+      0.276,
+      0.45,
+      0.513
+     ],
+     [
+      3.86,
+      0.643,
+      0.422,
+      0.293,
+      0.458,
+      0.484
+     ],
+     [
+      3.874,
+      0.643,
+      0.422,
+      0.299,
+      0.458,
+      0.484
+     ],
+     [
+      3.75,
+      0.624,
+      0.41,
+      0.325,
+      0.45,
+      0.455
+     ],
+     [
+      3.87,
+      0.647,
+      0.43,
+      0.352,
+      0.49,
+      0.462
+     ],
+     [
+      3.757,
+      0.626,
+      0.417,
+      0.368,
+      0.452,
+      0.472
+     ]
+    ],
+    "source": "IAI monthly primary aluminium production by region, Jun\u2013Nov 2026 (China estimated by IAI; Rest = Africa + Oceania + unreported estimate, residual to reported total; Jun Europe/Americas split estimated). Gulf output still ~30% below pre-war after Hormuz disruption, recovering Jun 276kt \u2192 Nov 368kt.",
+    "note": "Monthly smelter output: Jun trough 5.98 Mt, Oct 6.25 Mt, Nov 6.09 Mt (30-day month)."
+   },
+   "price_history": [
+    3334.75,
+    3376.5,
+    3285.0,
+    3310.5,
+    2735.5,
+    2644.5
+   ],
+   "price_now": 2644.5
   },
   "nickel": {
    "label": "Nickel",
@@ -190,8 +327,6 @@
    ],
    "lme_stocks_t": 260472,
    "note": "Indonesia flooded the market; INSG monthly balance is member-only. LME price/stocks day-delayed free.",
-   "price_history": [],
-   "price_now": null,
    "demand": {
     "year": 2023,
     "source": "INSG World Nickel Factbook",
@@ -210,7 +345,10 @@
      ]
     ],
     "note": "A stainless story with a battery kicker \u2014 and LFP chemistry (no nickel) caps the battery share."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [],
+   "price_now": null
   },
   "zinc": {
    "label": "Zinc",
@@ -246,8 +384,6 @@
    ],
    "lme_stocks_t": 140650,
    "note": "ILZSG monthly balance member-only; USGS annual shares free.",
-   "price_history": [],
-   "price_now": null,
    "demand": {
     "year": 2024,
     "source": "ILZSG/IZA end use",
@@ -270,7 +406,10 @@
      ]
     ],
     "note": "Zinc demand is steel demand: coating bridges, cars and towers against rust."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [],
+   "price_now": null
   },
   "tin": {
    "label": "Tin",
@@ -306,8 +445,6 @@
    ],
    "lme_stocks_t": 3170,
    "note": "Tiny market, thin LME stocks \u2014 squeezes happen. ITA data paid.",
-   "price_history": [],
-   "price_now": null,
    "demand": {
     "year": 2024,
     "source": "International Tin Association",
@@ -338,7 +475,10 @@
      ]
     ],
     "note": "Over half is solder \u2014 tin is a bet on electronics and solar-panel production."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [],
+   "price_now": null
   },
   "lithium": {
    "label": "Lithium",
@@ -373,15 +513,6 @@
     ]
    ],
    "note": "No liquid futures benchmark; LIT ETF is a miner proxy, not lithium price. China refines ~75% (IEA).",
-   "price_history": [
-    76.37,
-    68.42,
-    59.81,
-    56.16,
-    55.42,
-    55.42
-   ],
-   "price_now": 55.42,
    "demand": {
     "year": 2025,
     "source": "USGS MCS 2026 global end use",
@@ -404,7 +535,17 @@
      ]
     ],
     "note": "Batteries took 88% in 2025, up from ~35% a decade earlier. Everything else is a rounding error now."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [
+    76.37,
+    68.42,
+    59.81,
+    56.16,
+    55.42,
+    55.42
+   ],
+   "price_now": 55.42
   },
   "silver": {
    "label": "Silver",
@@ -439,15 +580,6 @@
     ]
    ],
    "note": "Mostly by-product of lead/zinc/copper/gold mines \u2014 supply barely responds to silver price.",
-   "price_history": [
-    57.591,
-    66.221,
-    60.098,
-    49.097,
-    42.424,
-    42.753
-   ],
-   "price_now": 42.753,
    "demand": {
     "year": 2024,
     "source": "Silver Institute / Metals Focus, World Silver Survey 2025",
@@ -488,7 +620,17 @@
      ]
     ],
     "note": "Industrial use is 58% and solar alone 17% \u2014 silver is an industrial metal with a monetary kicker. 2024 ran a 148.9 Moz deficit, the fourth straight."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [
+    57.591,
+    66.221,
+    60.098,
+    49.097,
+    42.424,
+    42.753
+   ],
+   "price_now": 42.753
   },
   "gold": {
    "label": "Gold",
@@ -523,15 +665,6 @@
     ]
    ],
    "note": "Above-ground stock ~200kt dwarfs annual mine flow; price is monetary, not industrial balance.",
-   "price_history": [
-    4107.0,
-    4481.5,
-    4186.7,
-    3898.9,
-    3646.7,
-    3646.7
-   ],
-   "price_now": 3646.7,
    "demand": {
     "year": 2024,
     "source": "World Gold Council / Metals Focus, Gold Demand Trends",
@@ -560,7 +693,17 @@
      ]
     ],
     "note": "Central banks + investors took ~45% of 2024 demand \u2014 gold demand is monetary first, jewellery second. Mine supply was 3,661t; recycling filled the rest."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [
+    4107.0,
+    4481.5,
+    4186.7,
+    3898.9,
+    3646.7,
+    3646.7
+   ],
+   "price_now": 3646.7
   },
   "uranium": {
    "label": "Uranium",
@@ -595,15 +738,6 @@
     ]
    ],
    "note": "WNA annual production; spot price via UxC/TradeTech paid. URA is a miner ETF proxy.",
-   "price_history": [
-    45.51,
-    39.85,
-    33.73,
-    29.84,
-    30.71,
-    30.71
-   ],
-   "price_now": 30.71,
    "demand": {
     "year": 2025,
     "source": "WNA World Nuclear Fuel Report 2025",
@@ -616,7 +750,17 @@
      ]
     ],
     "note": "Essentially one buyer: power reactors. Requirements ~68,920 tU in 2025 vs ~60kt mined \u2014 secondary supply covers the gap. Naval/research use is small and largely undisclosed."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [
+    45.51,
+    39.85,
+    33.73,
+    29.84,
+    30.71,
+    30.71
+   ],
+   "price_now": 30.71
   },
   "cobalt": {
    "label": "Cobalt",
@@ -639,8 +783,6 @@
     ]
    ],
    "note": "By-product of DRC copper / Indonesian nickel; China refines ~82%. No liquid futures.",
-   "price_history": [],
-   "price_now": null,
    "demand": {
     "year": 2024,
     "source": "Cobalt Institute / Benchmark, Cobalt Market Report",
@@ -671,7 +813,10 @@
      ]
     ],
     "note": "Batteries are 76% of demand and face chemistry substitution (LFP uses none); superalloys have no substitute."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [],
+   "price_now": null
   },
   "rareearths": {
    "label": "Rare earths",
@@ -702,8 +847,6 @@
     ]
    ],
    "note": "China mines 69% and separates ~90%+ of magnet rare earths; export licences since 2025. No futures price.",
-   "price_history": [],
-   "price_now": null,
    "demand": {
     "year": 2024,
     "source": "Natural Resources Canada end use",
@@ -738,7 +881,10 @@
      ]
     ],
     "note": "Magnets are ~48% of volume and most of the value \u2014 EV motors and wind turbines. Catalysts/polishing use the abundant light rare earths."
-   }
+   },
+   "supply_monthly": null,
+   "price_history": [],
+   "price_now": null
   }
  }
 }
