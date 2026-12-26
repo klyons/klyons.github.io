@@ -36,15 +36,36 @@ const PHYSICAL={
 // across every page like any other tinker. Cross-input propagation below
 // then feeds e.g. an oil shock into corn/wheat prices.
 const SCENARIOS={
-  hormuz:{label:"Hormuz closure",
+  hormuz:{kind:"negative",label:"Hormuz closure",
     detail:"Strait of Hormuz closed: ~20 Mbbl/d of oil flow stopped, ~13 Mbbl/d net of bypass pipelines (oil supply \u221215% of world).",
     set:{oil_supply:-15}},
-  taiwan:{label:"Taiwan war",
+  taiwan:{kind:"negative",label:"Taiwan war",
     detail:"War over Taiwan: most Taiwan chip output and packaging stopped (chips supply \u221225%, the lever maximum), regional shipping/insurance cuts oil delivered \u22123%.",
     set:{chips_supply:-25,oil_supply:-3}},
-  panama:{label:"Panama Canal closing",
+  panama:{kind:"negative",label:"Panama Canal closing",
     detail:"Panama Canal closed: LPG/products and container rerouting \u2014 oil delivered \u22121%, corn \u22122%, wheat \u22121%, chips \u22123% (declared approximations).",
     set:{oil_supply:-1,corn_supply:-2,wheat_supply:-1,chips_supply:-3}},
+  // Positive and demand-side shocks: loosening supply, collapsing or
+  // booming demand. Same physical levers, opposite sign — prices fall
+  // when supply rises or demand collapses, rise when demand booms.
+  covid:{kind:"positive",label:"Covid demand collapse",
+    detail:"Pandemic demand collapse, 2020 scale: oil demand \u221210% of world (peak months were deeper), corn demand \u22123%, wheat \u22122%, chips \u22125% before the later shortage (declared approximations).",
+    set:{oil_demand:-10,corn_demand:-3,wheat_demand:-2,chips_demand:-5}},
+  reopening:{kind:"positive",label:"Reopening boom",
+    detail:"Demand boom / reopening surge: oil demand +6% of world, corn +3%, wheat +2%, chips +10% as factories, travel and device demand restart faster than supply (declared approximations).",
+    set:{oil_demand:6,corn_demand:3,wheat_demand:2,chips_demand:10}},
+  bumper:{kind:"positive",label:"Bumper harvest",
+    detail:"Bumper harvests in the big breadbaskets: corn supply delivered +8% of world consumption, wheat +8% (declared approximations).",
+    set:{corn_supply:8,wheat_supply:8}},
+  opec:{kind:"positive",label:"OPEC spare release",
+    detail:"OPEC spare capacity released / supply surge: oil supply delivered +6% of world, roughly 5 Mbbl/d (declared approximation).",
+    set:{oil_supply:6}},
+  chipcap:{kind:"positive",label:"Chip capacity expansion",
+    detail:"New fab capacity comes online: chips supply delivered +15% of world purchases (declared approximation).",
+    set:{chips_supply:15}},
+  peace:{kind:"positive",label:"Peace dividend",
+    detail:"Peace dividend: trade routes, exports and production normalize \u2014 oil supply +3%, corn +4%, wheat +4%, chips +5% of world (declared approximations).",
+    set:{oil_supply:3,corn_supply:4,wheat_supply:4,chips_supply:5}},
 };
 // Cross-input price propagation: % price move in source -> % price move in
 // target, declared ranges. Oil -> grains is fertilizer (gas/oil), diesel
@@ -102,18 +123,32 @@ const rangeOf=key=>{
 const clamp=(key,v)=>{const r=rangeOf(key);return Math.max(r.min,Math.min(r.max,v));};
 const state={}; KEYS.forEach(k=>state[k]=0);
 let scenario=null;
+let customName=""; // visitor's own named shock; lever values carry it
 const STORE="ocw-tinker-v2"; // v1 was price levers; physical semantics differ
+const CUSTOM_STORE="ocw-custom-shocks-v1";
+function cleanName(v){return String(v||"").replace(/[<>]/g,"").trim().slice(0,60);}
+let savedCustoms=[];
+try{
+  const arr=JSON.parse(localStorage.getItem(CUSTOM_STORE)||"[]");
+  if(Array.isArray(arr))savedCustoms=arr.filter(c=>c&&cleanName(c.name)&&c.set)
+    .slice(0,24).map(c=>({name:cleanName(c.name),set:c.set}));
+}catch(e){}
+function persistCustoms(){
+  try{localStorage.setItem(CUSTOM_STORE,JSON.stringify(savedCustoms));}catch(e){}
+}
 try{
   const saved=JSON.parse(localStorage.getItem(STORE)||"{}");
   KEYS.forEach(k=>{const v=parseFloat(saved[k]);
     if(isFinite(v))state[k]=clamp(k,v);});
   if(SCENARIOS[saved.scenario])scenario=saved.scenario;
+  customName=cleanName(saved.customName);
 }catch(e){}
 try{
   const q=new URLSearchParams(location.search);
   KEYS.forEach(k=>{const v=parseFloat(q.get(k));
     if(isFinite(v))state[k]=clamp(k,v);});
   if(SCENARIOS[q.get("scenario")])scenario=q.get("scenario");
+  if(q.get("custom"))customName=cleanName(q.get("custom"));
 }catch(e){}
 const listeners=[];
 const sgn=(v,d=0)=>(v>=0?"+":"")+Number(v).toFixed(d);
@@ -180,25 +215,28 @@ function fmtSimple(l,v){
 function active(){return KEYS.some(k=>state[k]!==0);}
 function summary(){
   const parts=[];
-  if(scenario)parts.push("Scenario: "+SCENARIOS[scenario].label);
+  if(customName)parts.push("Your shock: "+customName);
+  else if(scenario)parts.push("Scenario: "+SCENARIOS[scenario].label);
   Object.keys(PHYSICAL).forEach(k=>{const d=describe(k);if(d)parts.push(d);});
   SIMPLE.forEach(l=>{if(state[l.key]!==0)
     parts.push(l.label+" "+fmtSimple(l,state[l.key]));});
   return parts.join(" · ");
 }
 function persist(){
-  try{localStorage.setItem(STORE,JSON.stringify({...state,scenario}));}catch(e){}
+  try{localStorage.setItem(STORE,JSON.stringify({...state,scenario,customName}));}catch(e){}
   try{
     const q=new URLSearchParams(location.search);
     KEYS.forEach(k=>{
       if(state[k]!==0)q.set(k,state[k]);else q.delete(k);
     });
     if(scenario)q.set("scenario",scenario);else q.delete("scenario");
+    if(customName)q.set("custom",customName);else q.delete("custom");
     const qs=q.toString();
     history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
   }catch(e){}
   const qs=[...KEYS.filter(k=>state[k]!==0).map(k=>k+"="+state[k]),
-    ...(scenario?["scenario="+scenario]:[])].join("&");
+    ...(scenario?["scenario="+scenario]:[]),
+    ...(customName?["custom="+encodeURIComponent(customName)]:[])].join("&");
   document.querySelectorAll("nav.site a").forEach(a=>{
     const href=a.getAttribute("href")||"";
     if(!href.startsWith("/"))return;
@@ -209,20 +247,46 @@ function emit(){persist();listeners.forEach(cb=>{try{cb(state);}catch(e){console
 function set(key,v){
   if(!KEYS.includes(key))return;
   state[key]=clamp(key,parseFloat(v)||0);
-  scenario=null;
+  scenario=null; customName="";
   syncPanels(); emit();
 }
 function reset(){
   KEYS.forEach(k=>state[k]=0);
-  scenario=null;
+  scenario=null; customName="";
   syncPanels(); emit();
 }
 function applyScenario(name){
   const sc=SCENARIOS[name]; if(!sc)return;
   KEYS.forEach(k=>state[k]=0);
   Object.entries(sc.set).forEach(([k,v])=>state[k]=clamp(k,v));
-  scenario=name;
+  scenario=name; customName="";
   syncPanels(); emit();
+}
+// Visitor-built shock: a name plus supply/demand % per physical input.
+// Saved in this browser, and the share URL carries name + lever values,
+// so anyone opening the link sees the same shock on every page.
+function applyCustom(name,setValues,save){
+  KEYS.forEach(k=>state[k]=0);
+  Object.entries(setValues||{}).forEach(([k,v])=>{
+    if(KEYS.includes(k))state[k]=clamp(k,parseFloat(v)||0);});
+  scenario=null;
+  customName=cleanName(name)||"My shock";
+  if(save){
+    const set={};
+    KEYS.forEach(k=>{if(state[k]!==0)set[k]=state[k];});
+    savedCustoms=[{name:customName,set},
+      ...savedCustoms.filter(c=>c.name!==customName)].slice(0,24);
+    persistCustoms(); renderSavedCustoms();
+  }
+  syncPanels(); emit();
+}
+function shareURL(){
+  const q=new URLSearchParams();
+  KEYS.forEach(k=>{if(state[k]!==0)q.set(k,state[k]);});
+  if(scenario)q.set("scenario",scenario);
+  if(customName)q.set("custom",customName);
+  const qs=q.toString();
+  return location.origin+location.pathname+(qs?"?"+qs:"");
 }
 const panels=[];
 function summaryText(){
@@ -256,6 +320,11 @@ function syncPanel(p){
   });
   p.querySelectorAll("[data-scenario]").forEach(b=>
     b.classList.toggle("on",b.dataset.scenario===scenario));
+  p.querySelectorAll("[data-custom-key]").forEach(el=>{
+    if(document.activeElement!==el)el.value=state[el.dataset.customKey]||0;
+  });
+  const nameEl=p.querySelector(".tk-custom-name");
+  if(nameEl&&document.activeElement!==nameEl)nameEl.value=customName;
   const s=p.querySelector(".tinker-summary");
   if(s)s.textContent=summaryText();
 }
@@ -277,6 +346,58 @@ function simpleCard(l){
     `<input type="range" data-tinker="${l.key}" min="${l.min}" max="${l.max}" `+
     `step="${l.step}" value="${state[l.key]}" aria-label="${l.label} change"></label>`;
 }
+function renderSavedCustoms(){
+  panels.forEach(p=>{
+    const box=p.querySelector(".tk-saved"); if(!box)return;
+    box.innerHTML="";
+    if(!savedCustoms.length)return;
+    const lab=document.createElement("span");
+    lab.textContent="Saved:"; box.appendChild(lab);
+    savedCustoms.forEach(c=>{
+      const b=document.createElement("button");
+      b.type="button"; b.textContent=c.name;
+      b.className=customName===c.name?"on":"";
+      b.title="Apply your saved shock";
+      b.addEventListener("click",()=>applyCustom(c.name,c.set,false));
+      const x=document.createElement("button");
+      x.type="button"; x.textContent="\u00d7"; x.className="tk-saved-x";
+      x.title="Delete saved shock "+c.name;
+      x.setAttribute("aria-label","Delete saved shock "+c.name);
+      x.addEventListener("click",()=>{
+        savedCustoms=savedCustoms.filter(s=>s.name!==c.name);
+        persistCustoms(); renderSavedCustoms();
+      });
+      box.appendChild(b); box.appendChild(x);
+    });
+  });
+}
+function customBuilder(){
+  const rows=Object.entries(PHYSICAL).map(([k,p])=>
+    `<div class="tk-custom-row"><span>${p.label}</span>`+
+    ["supply","demand"].map(kind=>
+      `<label>${kind==="supply"?"Supply":"Demand"} %`+
+      `<input type="number" data-custom-key="${k}_${kind}" min="${p.min}" `+
+      `max="${p.max}" step="${p.step}" value="${state[k+"_"+kind]||0}" `+
+      `aria-label="${p.label} ${kind} change, percent of world consumption"></label>`
+    ).join("")+`</div>`).join("");
+  return `<details class="tk-custom"><summary>Make your own shock</summary>`+
+    `<div class="tk-custom-head">`+
+    `<input type="text" class="tk-custom-name" maxlength="60" `+
+    `placeholder="Name it \u2014 e.g. Drought + embargo" aria-label="Custom shock name">`+
+    `<button type="button" class="tk-custom-save">Save &amp; apply</button>`+
+    `<button type="button" class="tk-custom-share">Copy share link</button></div>`+
+    `<div class="tk-custom-grid">${rows}</div>`+
+    `<div class="tk-saved"></div><div class="tk-custom-status"></div>`+
+    `<div class="tinker-note">Percent of world consumption, supply delivered `+
+    `or demand, per input. Saved in this browser; the share link carries `+
+    `the name and values to every page.</div></details>`;
+}
+function scenarioRow(kind,title){
+  const btns=Object.entries(SCENARIOS).filter(([,sc])=>sc.kind===kind)
+    .map(([k,sc])=>`<button type="button" data-scenario="${k}" `+
+      `title="${sc.detail}">${sc.label}</button>`).join("");
+  return btns?`<div class="tk-scenarios"><span>${title}</span>${btns}</div>`:"";
+}
 function mount(el,opts){
   if(!el)return;
   opts=opts||{};
@@ -285,22 +406,25 @@ function mount(el,opts){
   el.innerHTML=
     `<div class="tinker-head"><span>${opts.title||"Tinker with supply and demand"}</span>`+
     `<button type="button" class="tinker-reset">Reset</button></div>`+
-    (opts.scenarios===false?"":`<div class="tk-scenarios"><span>Scenarios</span>`+
-      Object.entries(SCENARIOS).map(([k,sc])=>
-        `<button type="button" data-scenario="${k}" title="${sc.detail}">${sc.label}</button>`).join("")+
-      `</div>`)+
+    // Plain numeric supply/demand sliders first and prominent: a visitor
+    // can simply lower oil output, no region attribution required. Region
+    // allocation happens only for named geographic scenarios; manual and
+    // custom shocks spread proportionally in the output bars.
     `<div class="tinker-grid">`+inputs.map(k=>{
       if(PHYSICAL[k])return physCard(k);
       const l=SIMPLE.find(x=>x.key===k);
       return l?simpleCard(l):"";
     }).join("")+`</div>`+
+    (opts.scenarios===false?"":scenarioRow("negative","Negative shocks")+
+      scenarioRow("positive","Positive &amp; demand"))+
+    (opts.custom===false?"":customBuilder())+
     `<div class="tinker-summary"></div>`+
     (opts.note?`<div class="tinker-note">${opts.note}</div>`:"");
   el.querySelectorAll("[data-tinker]").forEach(input=>{
     input.addEventListener("input",()=>{
       state[input.dataset.tinker]=
         clamp(input.dataset.tinker,parseFloat(input.value)||0);
-      scenario=null;
+      scenario=null; customName="";
       syncPanels(); // readouts only; sliders keep drag focus
       emit();
     });
@@ -314,7 +438,32 @@ function mount(el,opts){
   el.querySelector(".tinker-reset").addEventListener("click",reset);
   el.querySelectorAll("[data-scenario]").forEach(b=>
     b.addEventListener("click",()=>applyScenario(b.dataset.scenario)));
+  const saveBtn=el.querySelector(".tk-custom-save");
+  if(saveBtn)saveBtn.addEventListener("click",()=>{
+    const set={};
+    el.querySelectorAll("[data-custom-key]").forEach(inp=>{
+      const v=parseFloat(inp.value)||0;
+      if(v!==0)set[inp.dataset.customKey]=v;
+    });
+    const status=el.querySelector(".tk-custom-status");
+    if(!Object.keys(set).length){
+      if(status)status.textContent="Set at least one supply or demand % first.";
+      return;
+    }
+    const name=el.querySelector(".tk-custom-name").value;
+    applyCustom(name,set,true);
+    if(status)status.textContent="Saved \u201c"+customName+"\u201d \u2014 it follows you across pages.";
+  });
+  const shareBtn=el.querySelector(".tk-custom-share");
+  if(shareBtn)shareBtn.addEventListener("click",async()=>{
+    const url=shareURL();
+    const status=el.querySelector(".tk-custom-status");
+    try{await navigator.clipboard.writeText(url);
+      if(status)status.textContent="Share link copied.";
+    }catch(e){if(status)status.textContent=url;}
+  });
   panels.push(el);
+  renderSavedCustoms();
   syncPanels(); persist();
 }
 
@@ -434,7 +583,9 @@ function priceChart(canvas,opts){
   return {proj};
 }
 window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,CROSS,mount,outputChart,priceChart,
-  onChange:cb=>listeners.push(cb),set,reset,applyScenario,
+  onChange:cb=>listeners.push(cb),set,reset,applyScenario,applyCustom,shareURL,
   get scenario(){return scenario;},
+  get customName(){return customName;},
+  get savedCustoms(){return savedCustoms;},
   active,summary,price,effectivePrice,describe,describeEffective,analog,sgn};
 })();
