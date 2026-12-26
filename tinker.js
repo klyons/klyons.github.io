@@ -36,13 +36,13 @@ const PHYSICAL={
 // across every page like any other tinker. Cross-input propagation below
 // then feeds e.g. an oil shock into corn/wheat prices.
 const SCENARIOS={
-  hormuz:{kind:"negative",label:"Hormuz closure",
+  hormuz:{kind:"negative",label:"Hormuz closure (simulation)",
     detail:"Strait of Hormuz closed: ~20 Mbbl/d of oil flow stopped, ~13 Mbbl/d net of bypass pipelines (oil supply \u221215% of world).",
     set:{oil_supply:-15}},
-  taiwan:{kind:"negative",label:"Taiwan war",
+  taiwan:{kind:"negative",label:"War in Taiwan (simulation)",
     detail:"War over Taiwan: most Taiwan chip output and packaging stopped (chips supply \u221225%, the lever maximum), regional shipping/insurance cuts oil delivered \u22123%.",
     set:{chips_supply:-25,oil_supply:-3}},
-  panama:{kind:"negative",label:"Panama Canal closing",
+  panama:{kind:"negative",label:"Closing the Panama Canal (simulation)",
     detail:"Panama Canal closed: LPG/products and container rerouting \u2014 oil delivered \u22121%, corn \u22122%, wheat \u22121%, chips \u22123% (declared approximations).",
     set:{oil_supply:-1,corn_supply:-2,wheat_supply:-1,chips_supply:-3}},
   // Positive and demand-side shocks: loosening supply, collapsing or
