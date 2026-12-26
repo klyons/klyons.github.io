@@ -109,10 +109,8 @@
    "model_total": 221.5,
    "sigma": 18.9,
    "p_home_win": 0.449,
-   "market_total": 222.5,
+   "market_total": 222.9,
    "kalshi_total": 222.9,
-   "book_provider": "DraftKings",
-   "book_details": "POR -5.5",
    "wx": "",
    "notes": [
     "rest POR 2d / WAS 2d"
@@ -148,7 +146,11 @@
       30
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910188",
@@ -277,10 +279,8 @@
    "model_total": 217.0,
    "sigma": 18.9,
    "p_home_win": 0.671,
-   "market_total": 214.5,
+   "market_total": 215.0,
    "kalshi_total": 215.0,
-   "book_provider": "DraftKings",
-   "book_details": "ATL -5.5",
    "wx": "",
    "notes": [
     "rest CHA 2d / ATL 2d"
@@ -316,7 +316,11 @@
       25
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910189",
@@ -415,10 +419,8 @@
    "model_total": 228.2,
    "sigma": 18.9,
    "p_home_win": 0.5,
-   "market_total": 232.5,
+   "market_total": 233.2,
    "kalshi_total": 233.2,
-   "book_provider": "DraftKings",
-   "book_details": "IND -2.5",
    "wx": "",
    "notes": [
     "rest IND 2d / UTA 2d"
@@ -454,7 +456,11 @@
       25
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910190",
@@ -513,10 +519,8 @@
    "model_total": 227.0,
    "sigma": 18.9,
    "p_home_win": 0.628,
-   "market_total": 225.5,
+   "market_total": 225.2,
    "kalshi_total": 225.2,
-   "book_provider": "DraftKings",
-   "book_details": "BKN -2.5",
    "wx": "",
    "notes": [
     "rest NOP 2d / BKN 2d"
@@ -552,7 +556,11 @@
       26
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910191",
@@ -701,10 +709,8 @@
    "model_total": 217.4,
    "sigma": 18.9,
    "p_home_win": 0.651,
-   "market_total": 216.5,
+   "market_total": 215.5,
    "kalshi_total": 215.5,
-   "book_provider": "DraftKings",
-   "book_details": "ORL -3.5",
    "wx": "",
    "notes": [
     "rest TOR 2d / ORL 3d"
@@ -740,7 +746,11 @@
       29
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910192",
@@ -839,10 +849,8 @@
    "model_total": 227.4,
    "sigma": 18.9,
    "p_home_win": 0.476,
-   "market_total": 225.5,
+   "market_total": 225.4,
    "kalshi_total": 225.4,
-   "book_provider": "DraftKings",
-   "book_details": "DET -3.5",
    "wx": "",
    "notes": [
     "rest DET 3d / CHI 3d"
@@ -878,7 +886,11 @@
       22
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910193",
@@ -1017,10 +1029,8 @@
    "model_total": 224.9,
    "sigma": 18.9,
    "p_home_win": 0.615,
-   "market_total": 221.5,
+   "market_total": 221.3,
    "kalshi_total": 221.3,
-   "book_provider": "DraftKings",
-   "book_details": "DAL -3.5",
    "wx": "",
    "notes": [
     "rest PHX 2d / DAL 2d"
@@ -1056,7 +1066,11 @@
       35
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910194",
@@ -1185,10 +1199,8 @@
    "model_total": 223.1,
    "sigma": 18.9,
    "p_home_win": 0.321,
-   "market_total": 219.5,
+   "market_total": 218.9,
    "kalshi_total": 218.9,
-   "book_provider": "DraftKings",
-   "book_details": "MEM -8.5",
    "wx": "",
    "notes": [
     "rest MEM 3d / LAC 3d"
@@ -1224,7 +1236,11 @@
       25
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910195",
@@ -1325,14 +1341,16 @@
    "p_home_win": 0.66,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "OKC on back-to-back",
     "rest OKC 1d / HOU 3d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910196",
@@ -1433,13 +1451,15 @@
    "p_home_win": 0.746,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest WAS 3d / CLE 3d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910197",
@@ -1509,13 +1529,15 @@
    "p_home_win": 0.763,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest CHA 3d / MIA 2d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910198",
@@ -1586,13 +1608,15 @@
    "p_home_win": 0.585,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest BKN 3d / NYK 2d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910199",
@@ -1743,13 +1767,15 @@
    "p_home_win": 0.692,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest MIL 3d / ORL 3d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910200",
@@ -1850,13 +1876,15 @@
    "p_home_win": 0.572,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest UTA 3d / SAC 3d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910201",
@@ -1947,13 +1975,15 @@
    "p_home_win": 0.662,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest POR 3d / DET 4d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910202",
@@ -2084,13 +2114,15 @@
    "p_home_win": 0.708,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest ATL 4d / SAS 2d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910203",
@@ -2191,14 +2223,16 @@
    "p_home_win": 0.591,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "DEN on back-to-back",
     "rest IND 3d / DEN 1d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910204",
@@ -2329,14 +2363,16 @@
    "p_home_win": 0.517,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "GSW on back-to-back",
     "rest MIN 2d / GSW 1d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910205",
@@ -2427,13 +2463,15 @@
    "p_home_win": 0.509,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest PHI 2d / LAC 3d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401910206",
@@ -2534,13 +2572,15 @@
    "p_home_win": 0.292,
    "market_total": null,
    "kalshi_total": null,
-   "book_provider": null,
-   "book_details": null,
    "wx": "",
    "notes": [
     "rest MEM 4d / LAL 2d"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   }
  ],
  "model": {

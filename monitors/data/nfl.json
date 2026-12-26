@@ -189,19 +189,13 @@
    "model_total": 45.4,
    "sigma": 13.6,
    "p_home_win": 0.483,
-   "market_total": 54.5,
+   "market_total": 54.2,
    "kalshi_total": 54.2,
-   "book_provider": "DraftKings",
-   "book_details": "CIN -9.5",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
    ],
-   "edge": {
-    "side": "under",
-    "diff_pp": -6.0,
-    "pts": -9.1
-   },
+   "edge": null,
    "mc": {
     "sims": 1000,
     "mean": 45.4,
@@ -232,7 +226,11 @@
       14
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873147",
@@ -421,10 +419,8 @@
    "model_total": 39.7,
    "sigma": 13.6,
    "p_home_win": 0.602,
-   "market_total": 42.5,
+   "market_total": 42.8,
    "kalshi_total": 42.8,
-   "book_provider": "DraftKings",
-   "book_details": "MIN -7",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
@@ -460,7 +456,11 @@
       13
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873146",
@@ -649,10 +649,8 @@
    "model_total": 43.3,
    "sigma": 13.6,
    "p_home_win": 0.48,
-   "market_total": 41.5,
+   "market_total": 41.4,
    "kalshi_total": 41.4,
-   "book_provider": "DraftKings",
-   "book_details": "TB -3",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
@@ -688,7 +686,11 @@
       12
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873150",
@@ -877,10 +879,8 @@
    "model_total": 41.6,
    "sigma": 13.6,
    "p_home_win": 0.518,
-   "market_total": 42.5,
+   "market_total": 42.0,
    "kalshi_total": 42.0,
-   "book_provider": "DraftKings",
-   "book_details": "LAC -4.5",
    "wx": "outdoor, 77\u00b0F, wind 5 mph, dry",
    "notes": [
     "weather adj -1.1 pts"
@@ -916,7 +916,11 @@
       15
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873148",
@@ -1105,10 +1109,8 @@
    "model_total": 43.5,
    "sigma": 13.6,
    "p_home_win": 0.614,
-   "market_total": 45.5,
+   "market_total": null,
    "kalshi_total": null,
-   "book_provider": "DraftKings",
-   "book_details": "NO -6.5",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
@@ -1144,7 +1146,11 @@
       16
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873151",
@@ -1333,10 +1339,8 @@
    "model_total": 41.5,
    "sigma": 13.6,
    "p_home_win": 0.599,
-   "market_total": 41.5,
+   "market_total": 41.3,
    "kalshi_total": 41.3,
-   "book_provider": "DraftKings",
-   "book_details": "NYJ -3",
    "wx": "outdoor, 46\u00b0F, wind 5 mph, dry",
    "notes": [
     "weather adj -1.1 pts"
@@ -1372,7 +1376,11 @@
       20
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873144",
@@ -1561,10 +1569,8 @@
    "model_total": 42.9,
    "sigma": 13.6,
    "p_home_win": 0.47,
-   "market_total": 42.5,
+   "market_total": 42.8,
    "kalshi_total": 42.8,
-   "book_provider": "DraftKings",
-   "book_details": "CAR -3",
    "wx": "outdoor, 46\u00b0F, wind 5 mph, dry",
    "notes": [
     "weather adj -1.1 pts"
@@ -1600,7 +1606,11 @@
       12
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873149",
@@ -1789,10 +1799,8 @@
    "model_total": 42.2,
    "sigma": 13.6,
    "p_home_win": 0.506,
-   "market_total": 41.5,
+   "market_total": 41.4,
    "kalshi_total": 41.4,
-   "book_provider": "DraftKings",
-   "book_details": "BAL -3",
    "wx": "outdoor, 44\u00b0F, wind 4 mph, dry",
    "notes": [
     "weather adj -0.8 pts"
@@ -1828,7 +1836,11 @@
       14
      ]
     }
-   }
+   },
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873152",
@@ -2017,15 +2029,17 @@
    "model_total": 50.0,
    "sigma": 13.6,
    "p_home_win": 0.567,
-   "market_total": 51.5,
+   "market_total": 52.4,
    "kalshi_total": 52.4,
-   "book_provider": "DraftKings",
-   "book_details": "LV -3",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873153",
@@ -2214,15 +2228,17 @@
    "model_total": 44.1,
    "sigma": 13.6,
    "p_home_win": 0.53,
-   "market_total": 46.5,
+   "market_total": 47.3,
    "kalshi_total": 47.3,
-   "book_provider": "DraftKings",
-   "book_details": "SF -2.5",
    "wx": "outdoor, 46\u00b0F, wind 3 mph, dry",
    "notes": [
     "weather adj -0.7 pts"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   },
   {
    "id": "401873154",
@@ -2411,15 +2427,17 @@
    "model_total": 50.0,
    "sigma": 13.6,
    "p_home_win": 0.446,
-   "market_total": 55.5,
+   "market_total": null,
    "kalshi_total": null,
-   "book_provider": "DraftKings",
-   "book_details": "JAX -3.5",
    "wx": "dome / roof closed",
    "notes": [
     "weather adj -0.9 pts"
    ],
-   "edge": null
+   "edge": null,
+   "market_source": "Kalshi",
+   "kalshi_stale": false,
+   "kalshi_p_home_win": null,
+   "kalshi_best": null
   }
  ],
  "model": {

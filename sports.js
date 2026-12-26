@@ -43,18 +43,19 @@
   function gameCard(g){
     const ph=Math.round(g.p_home_win*100), pa=100-ph;
     const fav = ph>=pa ? g.home : g.away, fp=Math.max(ph,pa);
-    const mkt = g.market_total!=null ? g.market_total : (g.kalshi_total!=null? g.kalshi_total+" (Kalshi)":"—");
-    const edge = g.edge ? `<span class="edge">◆ model ${g.edge.side} · ${g.edge.pts>0?"+":""}${g.edge.pts} pts vs market (${g.edge.diff_pp>0?"+":""}${g.edge.diff_pp}pp)</span>` : "";
+    const mkt = g.kalshi_total!=null ? g.kalshi_total : "—";
+    const edge = g.edge ? `<span class="edge">◆ Kalshi edge spot: model ${g.edge.side} ${g.edge.strike} @ ${Math.round(g.edge.price*100)}¢ · model ${Math.round(g.edge.model_p*100)}% · +${g.edge.diff_pp}pp after fees · ${g.edge.pts>0?"+":""}${g.edge.pts} pts vs Kalshi total</span>` : "";
+    const best = (!g.edge && g.kalshi_best) ? `<div class="inj k">Best Kalshi strike: ${g.kalshi_best.side} ${g.kalshi_best.strike} @ ${Math.round(g.kalshi_best.price*100)}¢, model ${Math.round(g.kalshi_best.model_p*100)}% (${g.kalshi_best.net_pp>0?"+":""}${g.kalshi_best.net_pp}pp after fees) — no edge flag</div>` : "";
     return `<article class="game">
       <div class="ghead"><span>${esc(g.away.name)} <span class="k">${esc(g.away.record)}</span> at ${esc(g.home.name)} <span class="k">${esc(g.home.record)}</span></span><span class="k">${fmtT(g.start)}</span></div>
       <div class="winbar" title="Win probability"><div class="away" style="width:${pa}%"></div><div class="home" style="width:${ph}%"></div></div>
       <div class="gnums">
-        <div><b>${fp}%</b><span>${esc(fav.abbr)} win probability</span></div>
+        <div><b>${fp}%</b><span>${esc(fav.abbr)} win probability (model${g.kalshi_p_home_win!=null?` · Kalshi ${Math.round((ph>=pa?g.kalshi_p_home_win:1-g.kalshi_p_home_win)*100)}%`:""})</span></div>
         <div><b>${g.away.exp_pts}–${g.home.exp_pts}</b><span>expected score ${esc(g.away.abbr)}–${esc(g.home.abbr)}</span></div>
         <div><b>${g.model_total}</b><span>model total (±${g.sigma})</span></div>
-        <div><b>${mkt}</b><span>market total${g.book_provider?" · "+esc(g.book_provider):""}</span></div>
+        <div><b>${mkt}</b><span>Kalshi implied total${g.kalshi_stale?" (last good)":""}</span></div>
       </div>
-      ${edge?`<div>${edge}</div>`:""}
+      ${edge?`<div>${edge}</div>`:""}${best}
       ${g.mc?mcHtml(g):""}
       ${g.wx?`<div class="inj"><span class="k">Weather:</span> ${esc(g.wx)}</div>`:""}
       ${g.notes.length?`<div class="inj k">${esc(g.notes.join(" · "))}</div>`:""}
@@ -65,11 +66,11 @@
     const h=g.mc.hist, mx=Math.max(...h.bins);
     const bars=h.bins.map((b,i)=>{
       const mid=h.lo+h.width*(i+0.5);
-      const over=g.market_total!=null && mid>g.market_total;
+      const over=g.kalshi_total!=null && mid>g.kalshi_total;
       return `<div title="${mid.toFixed(0)} pts: ${(100*b/g.mc.sims).toFixed(1)}%" style="flex:1;height:${Math.max(4,100*b/mx)}%;background:${over?"#9fc3e8":"#3d6f9e"};border-radius:2px 2px 0 0"></div>`;
     }).join("");
     return `<div class="inj"><span class="k">Monte Carlo</span> ${g.mc.sims} simulated games · total ${g.mc.p10}–${g.mc.p90} (middle 80%), median ${g.mc.p50} ±${g.mc.sd}`+
-      (g.mc.p_over_market_mc!=null?` · over market in ${Math.round(g.mc.p_over_market_mc*100)}% of sims`:"")+
+      (g.mc.p_over_market_mc!=null?` · over Kalshi total in ${Math.round(g.mc.p_over_market_mc*100)}% of sims`:"")+
       `<div style="display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:6px">${bars}</div></div>`;
   }
   async function load(){
@@ -77,7 +78,7 @@
     try{
       const d=await (await fetch(window.SPORTS_DATA_URL+"?v="+Date.now())).json();
       document.getElementById("generated").textContent=
-        "Model run "+new Date(d.generated).toLocaleString()+" · "+d.games.length+" games today + tomorrow · ◆ = selective disagreement flag (most games: none)";
+        "Model run "+new Date(d.generated).toLocaleString()+" · "+d.games.length+" games today + tomorrow · market = Kalshi ladders · ◆ = selective edge spot ("+d.games.filter(g=>g.edge).length+" of "+d.games.length+" games; most games: none)";
       el.innerHTML=d.games.map(gameCard).join("")||"<p>No upcoming games.</p>";
     }catch(e){ el.innerHTML="<p>Data unavailable right now.</p>"; }
   }

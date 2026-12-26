@@ -2,10 +2,16 @@
 """NBA/NFL win-probability + point-total model for Our Connected World.
 
 Data (all free, no keys):
-  ESPN site API   scoreboard (schedule, scores, DraftKings odds when present),
+  ESPN site API   scoreboard (schedule, scores; no book odds used),
                   injuries (status, type, return date, position),
                   statistics/byathlete (NBA scoring/minutes -> player value)
-  Kalshi public   KXNBATOTAL / KXNFLTOTAL ladders -> implied total
+  Kalshi public   KXNBATOTAL / KXNFLTOTAL ladders -> implied total +
+                  best executable strike; KXNBAGAME / KXNFLGAME -> win prob.
+                  Kalshi is the ONLY market source (Kelly Dec 26 2026:
+                  instead of DraftKings, look for edge on Kalshi totals;
+                  some games will have it, most will not). On a Kalshi
+                  fetch failure (e.g. 429) the last-good Kalshi total is
+                  carried and labelled stale, with NO edge flag.
   Open-Meteo      NFL game-time forecast at stadium coords (outdoor only)
 
 Model (mechanism-first, same construction as totals-study backtest):
@@ -34,9 +40,11 @@ Model (mechanism-first, same construction as totals-study backtest):
   current top Luka ~8.0, median rotation ~1.2.
   Win prob = Normal CDF(expected margin / margin sigma).
   Total distribution = Normal(mu, sigma) from backtest residuals.
-  Edge flag: |model mu - market total| >= threshold (NBA 4, NFL 3) AND
-  model prob vs market-implied prob >= 4pp. Selective by design: most
-  games no flag. Backtest verdict: closing totals are efficient vs this
+  Edge flag (selective, aligned with totals-study shadow logger):
+  |model mu - Kalshi implied total| >= 5 pts NBA / 4.5 NFL AND best
+  near-line strike (within 0.15 sigma of implied total, spread <= 10c; wider strikes manufacture fake edge from temperature shrinkage toward 50/50)
+  has model prob beating the executable Kalshi price by >= 4pp NET of
+  Kalshi taker fee 0.07*p*(1-p). Most games: no flag, by design. Backtest verdict: closing totals are efficient vs this
   model; flags are monitoring spots, not proven edge.
 
 Usage: build_sports.py NBA|NFL   (wrappers build_nba.py / build_nfl.py)
@@ -65,11 +73,11 @@ META = {  # totals-study train-fit (~/workspace/totals-study/totals_model_meta.j
     "recal": {"NBA": (-134.55, 1.616), "NFL": (-18.19, 1.409)},
     "temp_T": 4.0}
 CFG = {
- "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", league_pts=110.0,
+ "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", game_series="KXNBAGAME", league_pts=110.0,
              sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
              hist_n=30, min_games=5, shrink_w=20, edge_pts=5.0,
              inj_cap=11.0, inj_weight=1.0, days_back=75),
- "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", league_pts=23.0,
+ "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", game_series="KXNFLGAME", league_pts=23.0,
              sigma=META["nfl_sigma"], margin_sigma=13.45, hca=1.8,
              hist_n=24, min_games=4, shrink_w=12, edge_pts=4.5,
              inj_cap=7.0, inj_weight=0.5, days_back=150)}
@@ -150,23 +158,11 @@ def espn_events(league, cfg, days_fwd=8):
                 teams[t["homeAway"]] = {
                     "abbr": ABBR.get(ab, ab), "name": t["team"]["displayName"],
                     "score": float(t.get("score") or 0), "record": rec}
-            odds = (c.get("odds") or [{}])[0]
-            oo = uo = None
-            try:
-                oo = float(odds["total"]["over"]["close"]["odds"])
-                uo = float(odds["total"]["under"]["close"]["odds"])
-            except Exception:
-                pass
             if (e.get("season") or {}).get("type") == 1:
                 continue  # preseason: not representative scoring
             out.append({"id": e["id"], "date": e["date"], "name": e["name"],
                         "home": teams.get("home"), "away": teams.get("away"),
-                        "completed": bool(e["status"]["type"].get("completed")),
-                        "book_total": odds.get("overUnder"),
-                        "book_over_odds": oo, "book_under_odds": uo,
-                        "book_spread": odds.get("spread"),
-                        "book_details": odds.get("details"),
-                        "book_provider": (odds.get("provider") or {}).get("name")})
+                        "completed": bool(e["status"]["type"].get("completed"))})
     json.dump(cache, open(cache_f, "w"))
     return out
 
@@ -319,46 +315,97 @@ def injuries(league, cfg):
         out[abbr] = rows
     return out
 
-def kalshi_implied(cfg):
-    """(away,home) pair string -> implied total mu from ladder mids."""
-    out, cursor = {}, ""
-    markets = []
+def _kalshi_series(series):
+    out, cursor = [], ""
+    while True:
+        u = (f"https://api.elections.kalshi.com/trade-api/v2/markets"
+             f"?series_ticker={series}&status=open&limit=1000")
+        if cursor:
+            u += f"&cursor={cursor}"
+        d = get(u); out += d.get("markets", [])
+        cursor = d.get("cursor", "")
+        if not cursor:
+            return out
+
+def kalshi_markets(cfg):
+    """pair (away+home concat) -> {total, ladder[], p_win{abbr:prob}}.
+    Totals ladder mids -> implied total mu (median strike+sigma*Phi^-1(mid));
+    game-winner mids normalized across the two sides. Fetch failure
+    (429 etc.) returns {} for that series; caller carries last-good."""
+    out = {}
     try:
-        while True:
-            u = (f"https://api.elections.kalshi.com/trade-api/v2/markets"
-                 f"?series_ticker={cfg['series']}&status=open&limit=1000")
-            if cursor:
-                u += f"&cursor={cursor}"
-            d = get(u); markets += d.get("markets", [])
-            cursor = d.get("cursor", "")
-            if not cursor:
-                break
+        ladders = defaultdict(list)
+        for m in _kalshi_series(cfg["series"]):
+            ladders[m["event_ticker"]].append(m)
+        for ev, ladder in ladders.items():
+            pair = ev.split("-")[-1][7:]  # e.g. 26DEC25DENGSW -> DENGSW
+            rows, implied = [], []
+            for m in sorted(ladder, key=lambda x: float(x["floor_strike"])):
+                bid = float(m.get("yes_bid_dollars") or 0)
+                ask = float(m.get("yes_ask_dollars") or 1)
+                mid = (bid + ask) / 2
+                rows.append({"strike": float(m["floor_strike"]), "bid": bid,
+                             "ask": ask, "mid": round(mid, 4),
+                             "volume": float(m.get("volume_fp") or 0)})
+                if 0.02 < mid < 0.98:
+                    implied.append(float(m["floor_strike"])
+                                   + cfg["sigma"] * NORM.inv_cdf(mid))
+            if implied:
+                implied.sort()
+                out[pair] = {"total": round(implied[len(implied) // 2], 1),
+                             "ladder": rows, "p_win": {}}
     except Exception as e:
-        print(f"kalshi fail {e}", file=sys.stderr); return out
-    ladders = defaultdict(list)
-    for m in markets:
-        ladders[m["event_ticker"]].append(m)
-    for ev, ladder in ladders.items():
-        pair = ev.split("-")[-1][7:]  # e.g. 26DEC25DENGSW -> DENGSW
-        implied = []
-        for m in ladder:
+        print(f"kalshi totals fail {e}", file=sys.stderr)
+    try:
+        games = defaultdict(dict)
+        for m in _kalshi_series(cfg["game_series"]):
+            pair = m["event_ticker"].split("-")[-1][7:]
+            team = m["ticker"].split("-")[-1]
             bid = float(m.get("yes_bid_dollars") or 0)
             ask = float(m.get("yes_ask_dollars") or 1)
-            mid = (bid + ask) / 2
-            if 0.02 < mid < 0.98:
-                implied.append(float(m["floor_strike"])
-                               + cfg["sigma"] * NORM.inv_cdf(mid))
-        if implied:
-            implied.sort()
-            out[pair] = round(implied[len(implied) // 2], 1)
+            if 0 < bid < ask < 1:
+                games[pair][team] = (bid + ask) / 2
+        for pair, sides in games.items():
+            tot = sum(sides.values())
+            if tot > 0 and len(sides) == 2:
+                out.setdefault(pair, {"total": None, "ladder": [], "p_win": {}})
+                out[pair]["p_win"] = {k: round(v / tot, 3) for k, v in sides.items()}
+    except Exception as e:
+        print(f"kalshi game fail {e}", file=sys.stderr)
     return out
 
-def devig_p(oo, uo):
-    if oo is None or uo is None:
+def model_p_over(mu, sigma, strike):
+    """Temperature-shrunk model P(total > strike); same as shadow logger."""
+    p_raw = min(0.999, max(0.001, 1 - NORM.cdf((strike - mu) / sigma)))
+    return 1 / (1 + math.exp(-math.log(p_raw / (1 - p_raw)) / META["temp_T"]))
+
+def best_kalshi_edge(cfg, mu, kal):
+    """Best near-line executable strike vs model, net of taker fee.
+    Returns dict or None. Selective: within 0.5 sigma of Kalshi implied
+    total, spread <= 10c (wide/stale quotes manufacture fake edge)."""
+    if not kal or kal.get("total") is None:
         return None
-    imp = lambda o: -o / (-o + 100) if o < 0 else 100 / (o + 100)
-    po, pu = imp(oo), imp(uo)
-    return po / (po + pu)
+    best = None
+    for r in kal["ladder"]:
+        if abs(r["strike"] - kal["total"]) > 0.15 * cfg["sigma"]:
+            continue
+        if r["ask"] - r["bid"] > 0.10 or not (0 < r["bid"] < r["ask"] < 1):
+            continue
+        mp = model_p_over(mu, cfg["sigma"], r["strike"])
+        fee = lambda p: 0.07 * p * (1 - p)
+        cands = [("over", r["ask"], mp - r["ask"] - fee(r["ask"])),
+                 ("under", round(1 - r["bid"], 4),
+                  r["bid"] - mp - fee(1 - r["bid"]))]
+        for side, price, net in cands:
+            if best is None or net > best["net"]:
+                best = {"side": side, "strike": r["strike"], "price": price,
+                        "model_p": round(mp if side == "over" else 1 - mp, 3),
+                        "net": net, "net_pp": round(net * 100, 1),
+                        "spread_c": round((r["ask"] - r["bid"]) * 100, 1),
+                        "volume": r["volume"]}
+    if best:
+        best.pop("net")
+    return best
 
 # --- Nested Monte Carlo (Kelly spec Dec 25 2026) ---
 # Outer loop B=50 parameter draws (pace/drives, efficiency matchup,
@@ -437,7 +484,17 @@ def build(league):
     events = espn_events(league, cfg)
     hist, last = team_rates(cfg, events)
     inj = injuries(league, cfg)
-    kal = kalshi_implied(cfg)
+    kal = kalshi_markets(cfg)
+    # last-good Kalshi totals by ESPN id (429 resilience; labelled stale,
+    # never edge-flagged)
+    prev = {}
+    try:
+        _pp = os.path.join(ROOT, "monitors", "data", f"{league.lower()}.json")
+        for _g in json.load(open(_pp)).get("games", []):
+            if _g.get("kalshi_total") is not None:
+                prev[str(_g["id"])] = _g
+    except Exception:
+        pass
     games = []
     # Kelly scope Dec 25 2026: today + tomorrow only (America/Los_Angeles
     # calendar days), not the whole week. Intensive nested Monte Carlo
@@ -519,23 +576,26 @@ def build(league):
         mu = exp_home + exp_away
         margin = exp_home - exp_away
         p_home = NORM.cdf(margin / cfg["margin_sigma"])
-        market_total = e["book_total"]
-        kal_total = kal.get(away + home) or kal.get(home + away)
+        k = kal.get(away + home) or kal.get(home + away)
+        kal_total = k["total"] if k else None
+        kal_p_home = (k.get("p_win") or {}).get(home) if k else None
+        kal_stale = False
         if start <= now:
             kal_total = None  # in-play ladder is not a pregame total
-        ref_total = market_total if market_total else kal_total
+            kal_p_home = None
+        elif kal_total is None and str(e["id"]) in prev:
+            kal_total = prev[str(e["id"])]["kalshi_total"]
+            kal_p_home = prev[str(e["id"])].get("kalshi_p_home_win")
+            kal_stale = True
+        best = best_kalshi_edge(cfg, mu, k) if (k and start > now) else None
         edge = None
-        if ref_total and start > now:
-            p_raw = 1 - NORM.cdf((ref_total - mu) / cfg["sigma"])
-            p_raw = min(0.999, max(0.001, p_raw))
-            import math as _m
-            p_model_over = 1 / (1 + _m.exp(-_m.log(p_raw/(1-p_raw)) / META["temp_T"]))
-            p_mkt = devig_p(e["book_over_odds"], e["book_under_odds"]) or 0.5
-            diff_pp = (p_model_over - p_mkt) * 100
-            if abs(mu - ref_total) >= cfg["edge_pts"] and abs(diff_pp) >= 4:
-                edge = {"side": "over" if diff_pp > 0 else "under",
-                        "diff_pp": round(diff_pp, 1),
-                        "pts": round(mu - ref_total, 1)}
+        if (best and not kal_stale and kal_total is not None
+                and abs(mu - kal_total) >= cfg["edge_pts"]
+                and best["net_pp"] >= 4.0):
+            edge = {"side": best["side"], "strike": best["strike"],
+                    "price": best["price"], "model_p": best["model_p"],
+                    "diff_pp": best["net_pp"],
+                    "pts": round(mu - kal_total, 1)}
         games.append({
             "id": e["id"], "start": e["date"], "name": e["name"],
             "home": {**e["home"], "exp_pts": round(exp_home, 1),
@@ -546,12 +606,12 @@ def build(league):
                      "injuries": inj.get(away, [])[:8]},
             "model_total": round(mu, 1), "sigma": round(cfg["sigma"], 1),
             "p_home_win": round(p_home, 3),
-            "market_total": market_total, "kalshi_total": kal_total,
-            "book_provider": e["book_provider"],
-            "book_details": e["book_details"],
+            "market_total": kal_total, "kalshi_total": kal_total,
+            "market_source": "Kalshi", "kalshi_stale": kal_stale,
+            "kalshi_p_home_win": kal_p_home, "kalshi_best": best,
             "wx": wx_note, "notes": notes, "edge": edge})
     for g in games[:8]:  # intensive MC cap: next 8 chronological
-        ref = g["market_total"] if g["market_total"] else g["kalshi_total"]
+        ref = g["kalshi_total"]
         g["mc"] = nested_mc(league, g["home"]["exp_pts"], g["away"]["exp_pts"], ref)
     data = {"league": league, "generated": now.isoformat(), "games": games,
             "model": {"sigma": cfg["sigma"], "margin_sigma": cfg["margin_sigma"],
@@ -561,8 +621,9 @@ def build(league):
     print(f"{league}: {len(games)} games -> {path}")
     for g in games:
         print(f"  {g['away']['abbr']}@{g['home']['abbr']} {g['start']} "
-              f"model {g['model_total']} mkt {g['market_total']} "
-              f"kalshi {g['kalshi_total']} p_home {g['p_home_win']} "
+              f"model {g['model_total']} kalshi {g['kalshi_total']}"
+              f"{' (stale)' if g['kalshi_stale'] else ''} "
+              f"p_home {g['p_home_win']} kalshi_p_home {g['kalshi_p_home_win']} "
               f"edge {g['edge']} wx {g['wx']}")
     return data
 
