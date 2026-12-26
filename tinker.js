@@ -588,7 +588,7 @@ function outputChart(canvas,opts){
   const maxV=maxTotal*1.08;
   const bw=(right-left)/12;
   const Y=v=>bottom-(bottom-top)*v/maxV;
-  ctx.clearRect(0,0,W,H);ctx.font="11px system-ui";
+  ctx.clearRect(0,0,W,H);ctx.font=(W<480?"10px":"11px")+" system-ui";ctx.textAlign="left";
   // gridlines + left axis (output)
   ctx.fillStyle="#9db8d2";
   [0,0.5,1].forEach(f=>{const v=maxTotal*f;
@@ -607,17 +607,20 @@ function outputChart(canvas,opts){
       ctx.fillRect(left+m*bw+3,y1,Math.max(4,bw-6),Math.max(0,y2-y1));
       acc+=v;
     });
-    ctx.globalAlpha=1;ctx.fillStyle="#9db8d2";
-    ctx.fillText(months[m],left+m*bw+bw/2-7,H-18);
-    if(m===5){ctx.fillText("today",left+6*bw-16,H-4);}
+    ctx.globalAlpha=1;ctx.fillStyle="#9db8d2";ctx.textAlign="center";
+    if(months[m])ctx.fillText(months[m],left+m*bw+bw/2,H-18);
+    if(m===5){ctx.fillText("today",left+6*bw,H-4);}
+    ctx.textAlign="left";
   }
   // divider at today
   ctx.strokeStyle="rgba(214,236,255,.5)";ctx.setLineDash([4,3]);
   ctx.beginPath();ctx.moveTo(left+6*bw,top-6);ctx.lineTo(left+6*bw,bottom);ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle="#9db8d2";
-  ctx.fillText("prior 6 months",left+4,16);
-  ctx.fillText("projected next 6 months",left+6*bw+8,16);
+  const priorX=Math.max(left+4,8+ctx.measureText(unit).width+12);
+  ctx.fillText("prior 6 months",priorX,16);
+  const projLabel="projected next 6 months";
+  ctx.fillText(projLabel,Math.min(left+6*bw+8,right-ctx.measureText(projLabel).width),16);
   canvas.dataset.bars="12";
   canvas.dataset.projectedTotal=proj[1].reduce((a,b)=>a+b,0).toFixed(2);
   return {total,delta,proj};

@@ -128,6 +128,40 @@
     "source": "ICSG Copper Bulletin Dec 2026, Table 2: refinery production by geographical area, Jul\u2013Oct 2026 preliminary; May\u2013Jun world totals from Aug 2026 bulletin, regional split estimated from Jan\u2013Jun average. Refinery geography, not mine: Asia refines ~61%, Chile/Peru mine it.",
     "note": "Monthly refinery output, not flat: Sep dip 2.387 Mt, Oct rebound 2.456 Mt."
    },
+   "mines": {
+    "year": 2024,
+    "unit": "kt Cu",
+    "world": "~23 Mt world mine output",
+    "source": "Mining.com top-10 copper mines 2024 (company reports)",
+    "mines": [
+     [
+      "Escondida",
+      "Chile",
+      1278
+     ],
+     [
+      "Grasberg",
+      "Indonesia",
+      816
+     ],
+     [
+      "Collahuasi",
+      "Chile",
+      559
+     ],
+     [
+      "Tenke Fungurume",
+      "DR Congo",
+      450
+     ],
+     [
+      "Cerro Verde",
+      "Peru",
+      447
+     ]
+    ],
+    "note": "One mine, Escondida, is ~5-6% of world mine supply. Grasberg shut Sep 2025 after a mud rush \u2014 single-mine risk is real."
+   },
    "price_history": [
     6.436,
     6.594,
@@ -283,6 +317,7 @@
     "source": "IAI monthly primary aluminium production by region, Jun\u2013Nov 2026 (China estimated by IAI; Rest = Africa + Oceania + unreported estimate, residual to reported total; Jun Europe/Americas split estimated). Gulf output still ~30% below pre-war after Hormuz disruption, recovering Jun 276kt \u2192 Nov 368kt.",
     "note": "Monthly smelter output: Jun trough 5.98 Mt, Oct 6.25 Mt, Nov 6.09 Mt (30-day month)."
    },
+   "mines": null,
    "price_history": [
     3334.75,
     3376.5,
@@ -347,6 +382,7 @@
     "note": "A stainless story with a battery kicker \u2014 and LFP chemistry (no nickel) caps the battery share."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [],
    "price_now": null
   },
@@ -408,6 +444,7 @@
     "note": "Zinc demand is steel demand: coating bridges, cars and towers against rust."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [],
    "price_now": null
   },
@@ -477,6 +514,7 @@
     "note": "Over half is solder \u2014 tin is a bet on electronics and solar-panel production."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [],
    "price_now": null
   },
@@ -537,6 +575,40 @@
     "note": "Batteries took 88% in 2025, up from ~35% a decade earlier. Everything else is a rounding error now."
    },
    "supply_monthly": null,
+   "mines": {
+    "year": 2024,
+    "unit": "kt LCE, approx",
+    "world": "~1.18 Mt LCE world output",
+    "source": "Operator reports, LCE approximations (spodumene concentrate converted; brine as chemicals)",
+    "mines": [
+     [
+      "Salar de Atacama (SQM)",
+      "Chile",
+      200
+     ],
+     [
+      "Greenbushes",
+      "Australia",
+      190
+     ],
+     [
+      "Pilgangoora",
+      "Australia",
+      85
+     ],
+     [
+      "Salar de Atacama (Albemarle)",
+      "Chile",
+      50
+     ],
+     [
+      "Arcadia",
+      "Zimbabwe",
+      30
+     ]
+    ],
+    "note": "Two operations \u2014 Atacama brine and Greenbushes hard rock \u2014 are roughly a third of world lithium supply."
+   },
    "price_history": [
     76.37,
     68.42,
@@ -622,6 +694,40 @@
     "note": "Industrial use is 58% and solar alone 17% \u2014 silver is an industrial metal with a monetary kicker. 2024 ran a 148.9 Moz deficit, the fourth straight."
    },
    "supply_monthly": null,
+   "mines": {
+    "year": 2024,
+    "unit": "Moz Ag",
+    "world": "819.7 Moz world mine output",
+    "source": "Mining.com top-20 silver mines 2024 (Silver Institute/Metals Focus)",
+    "mines": [
+     [
+      "KGHM operations (combined)",
+      "Poland",
+      43.3
+     ],
+     [
+      "Penasquito",
+      "Mexico",
+      33.0
+     ],
+     [
+      "Juanicipio",
+      "Mexico",
+      18.6
+     ],
+     [
+      "San Cristobal",
+      "Bolivia",
+      15.4
+     ],
+     [
+      "Saucito",
+      "Mexico",
+      14.5
+     ]
+    ],
+    "note": "Top silver sources are mostly by-product of copper/lead-zinc mines \u2014 silver supply follows other metals' economics."
+   },
    "price_history": [
     57.591,
     66.221,
@@ -695,6 +801,35 @@
     "note": "Central banks + investors took ~45% of 2024 demand \u2014 gold demand is monetary first, jewellery second. Mine supply was 3,661t; recycling filled the rest."
    },
    "supply_monthly": null,
+   "mines": {
+    "year": 2024,
+    "unit": "Moz Au",
+    "world": "3,661 t world mine output",
+    "source": "Mining.com top-20 gold mines 2024; Muruntau estimated (operator does not report mine-level)",
+    "mines": [
+     [
+      "Nevada Gold Mines (complex)",
+      "USA",
+      2.7
+     ],
+     [
+      "Muruntau",
+      "Uzbekistan",
+      2.68
+     ],
+     [
+      "Grasberg",
+      "Indonesia",
+      1.86
+     ],
+     [
+      "Olimpiada",
+      "Russia",
+      1.44
+     ]
+    ],
+    "note": "Even the biggest gold complex is only ~2.3% of mine supply, and mine flow is small next to the ~200kt above-ground stock."
+   },
    "price_history": [
     4107.0,
     4481.5,
@@ -752,6 +887,7 @@
     "note": "Essentially one buyer: power reactors. Requirements ~68,920 tU in 2025 vs ~60kt mined \u2014 secondary supply covers the gap. Naval/research use is small and largely undisclosed."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [
     45.51,
     39.85,
@@ -815,6 +951,7 @@
     "note": "Batteries are 76% of demand and face chemistry substitution (LFP uses none); superalloys have no substitute."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [],
    "price_now": null
   },
@@ -883,6 +1020,7 @@
     "note": "Magnets are ~48% of volume and most of the value \u2014 EV motors and wind turbines. Catalysts/polishing use the abundant light rare earths."
    },
    "supply_monthly": null,
+   "mines": null,
    "price_history": [],
    "price_now": null
   }

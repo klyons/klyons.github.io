@@ -8,23 +8,26 @@
 .metric .v{font-size:21px;color:#e6f0fa;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .metric .s{font-size:12px;color:#9db8d2;line-height:1.4}
 .up{color:#7fe0d4}.down{color:#e8a0a0}
-.group{max-width:1100px;margin:22px auto 0;text-align:left}
+.group{max-width:1240px;margin:22px auto 0;text-align:left}
 .group h3{margin:0 0 2px;color:#c9dcf0;font-size:16px}
 .group .gdesc{color:#7fa3c4;font-size:12.5px;margin:0 0 10px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.mcard{background:#0d1b29;border:1px solid #24405c;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:#c9dcf0;font:inherit;width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr));gap:12px}
+.mcard{display:block;background:#0d1b29;border:1px solid #24405c;border-radius:10px;padding:13px 15px;cursor:pointer;text-align:left;color:#c9dcf0;font:inherit;width:100%;min-width:0;overflow:hidden}
 .mcard:hover{border-color:#4aa8ff}
 .mcard.sel{border-color:#8b7fd4;box-shadow:0 0 0 1px #8b7fd4 inset}
 .mcard .nm{font-size:15px;color:#e6f0fa;display:flex;justify-content:space-between;gap:8px}
 .mcard .badge{font-size:10.5px;color:#7fa3c4;border:1px solid #24405c;border-radius:9px;padding:1px 7px;white-space:nowrap}
-.mcard .line{font-size:12.5px;color:#9db8d2;margin-top:5px;line-height:1.45}
-.mcard .bar{height:5px;background:#16283c;border-radius:3px;margin-top:7px;overflow:hidden}
-.mcard .bar i{display:block;height:100%;background:#4aa8ff}
+.mcard .line{display:block;font-size:12.5px;color:#9db8d2;margin-top:5px;line-height:1.45}
+.mcard .supplybar{display:flex;width:100%;height:11px;background:#16283c;border-radius:4px;margin-top:9px;overflow:hidden}
+.mcard .supplybar i{display:block;height:100%;flex:0 0 auto;min-width:2px}
+.mcard .supplylegend{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:11.5px;color:#9db8d2;line-height:1.5}
+.mcard .supplylegend span{white-space:nowrap}
+.mcard .supplylegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .browsebar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px auto 0;max-width:1100px}
 .browsebar input{background:#0d1b29;color:#e6f0fa;border:1px solid #24405c;border-radius:14px;padding:6px 14px;font-size:13px;min-width:min(260px,80vw)}
 details.method{max-width:1100px;margin:24px auto 0;text-align:left;color:#9db8d2;font-size:13px;line-height:1.6}
 details.method summary{cursor:pointer;color:#c9dcf0}
-.metal-panes{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;max-width:1240px;margin:14px auto 0;align-items:stretch}
+.metal-panes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;max-width:1240px;margin:14px auto 0;align-items:stretch}
 .pane{background:#0d1b29;border:1px solid #24405c;border-radius:12px;padding:14px 16px 12px;text-align:left;min-width:0;overflow:hidden}
 .pane h3{margin:0 0 2px;color:#e6f0fa;font-size:15px;font-weight:500}
 .pane .psub{color:#7fa3c4;font-size:12px;margin:0 0 8px;line-height:1.45}
@@ -40,6 +43,14 @@ details.method summary{cursor:pointer;color:#c9dcf0}
 .dlegend b{color:#e6f0fa;font-weight:500}
 .dlegend .abs{color:#7fa3c4}
 .dnote{color:#9db8d2;font-size:13px;line-height:1.55;margin:12px 0 0}
+.mine-pane{max-width:1240px;margin:14px auto 0}
+.minerow{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) minmax(110px,auto);gap:6px 14px;align-items:center;margin-top:9px}
+.minerow .mn{font-size:13px;color:#e6f0fa;line-height:1.35;min-width:0}
+.minerow .mn span{display:block;font-size:11.5px;color:#7fa3c4}
+.minerow .mtrack{height:14px;background:#16283c;border-radius:4px;overflow:hidden;min-width:0}
+.minerow .mtrack i{display:block;height:100%;border-radius:4px}
+.minerow .mv{font-size:12.5px;color:#9db8d2;text-align:right;white-space:nowrap}
+@media(max-width:640px){.minerow{grid-template-columns:minmax(110px,150px) minmax(0,1fr)}.minerow .mv{grid-column:2;text-align:left}}
 @media(max-width:900px){.metal-panes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .v{font-size:18px}.pane{padding:12px}.dbar{height:28px}}
 </style></head><body><div class="wrap">
@@ -59,6 +70,8 @@ Copper leads — it is the only one with a free monthly world balance. Pick any 
   <canvas id="price-chart"></canvas>
   <div class="legend" id="output-note" style="color:#9db8d2;font-size:12.5px;line-height:1.5;margin-top:10px"></div></section>
 </div>
+<section class="pane mine-pane" id="mine-pane" hidden><h3 id="mine-title">Top mines</h3><p class="psub" id="mine-sub"></p>
+ <div id="mine-rows"></div><p class="dnote" id="mine-note"></p></section>
 <section class="pane demand-pane"><h3 id="demand-title">Demand — who uses it</h3><p class="psub" id="demand-sub"></p>
  <div class="dbar" id="demand-bar"></div><div class="dlegend" id="demand-legend"></div>
  <p class="dnote" id="demand-note"></p></section>
@@ -91,7 +104,8 @@ const PRODUCER_COLORS={'Chile':'#e08a4c','DR Congo':'#c45b8a','Peru':'#d4b84a','
 'Australia':'#4aa8ff','USA':'#6f8fff','Zimbabwe':'#a8c44c','Argentina':'#6fc4d4','Mexico':'#4cc47a','Poland':'#c44c6f',
 'Kazakhstan':'#4cd4c4','Namibia':'#d48a4c','Uzbekistan':'#7a9fd4','Myanmar':'#a44cc4','Rest of world':'#33506b',
 'Asia':'#d45b5b','Africa':'#c45b8a','America':'#e08a4c','Europe':'#8b7fd4','Oceania':'#4ca8c4',
-'Europe inc. Russia':'#8b7fd4','Asia ex China':'#4cc48a','GCC (Gulf)':'#d4b84a','Americas':'#6f8fff'};
+'Europe inc. Russia':'#8b7fd4','Asia ex China':'#4cc48a','GCC (Gulf)':'#d4b84a','Americas':'#6f8fff',
+'Bolivia':'#d4c44c','Ghana':'#4cc48a','Mali':'#e0a44c','Brazil':'#7fe0d4','Turkey':'#c48a4c'};
 const FALLBACK=['#4aa8ff','#6fd0ff','#8b7fd4','#7fe0d4','#9fb0ff','#e0a44c'];
 const producerColor=(name,i)=>PRODUCER_COLORS[name.replace(/ \(.*\)/,'')]||FALLBACK[i%FALLBACK.length];
 const DEMAND_COLORS=['#4aa8ff','#e08a4c','#7fe0d4','#d4b84a','#c45b8a','#8b7fd4','#4cc48a','#d45b5b','#6f8fff','#33506b'];
@@ -102,7 +116,7 @@ const GROUPS=[
 const TIER={copper:'monthly balance · ICSG',aluminium:'monthly smelter · IAI',nickel:'annual · USGS',zinc:'annual · USGS',
  tin:'annual · USGS',silver:'annual · USGS',gold:'annual · USGS',lithium:'annual · USGS',uranium:'annual · WNA',
  cobalt:'annual · USGS',rareearths:'annual · USGS'};
-let DATA=null,cur='copper';
+let DATA=null,cur=new URLSearchParams(location.search).get('metal')||'copper';
 const fmt=(x,d=2)=>x==null?'—':Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
 function priceInfo(m){
  if(!m.price_now&&m.lme_stocks_t)return{main:'LME-priced',sub:'price not in our free feed yet; warehouse stocks below are live',badge:'LME stocks'};
@@ -145,7 +159,7 @@ function draw(){
    history:sm?sm.history:null,
    projectedBase:sm?Array.from({length:6},()=>regions.map(r=>r.value)):null,
    labels:sm?[...sm.months.map(x=>monNames[+x.slice(5)-1]),'+1','+2','+3','+4','+5','+6']
-           :['annual','rate','—','no','monthly','series','+1','+2','+3','+4','+5','+6'],
+           :(ow<480?['','','annual rate','','','','+1','+2','+3','+4','+5','+6']:['','','annual rate','','','no monthly series','+1','+2','+3','+4','+5','+6']),
    weights:(Tinker.scenario==='chilecopper'&&isCu)?[0,0,1,0,0]:null});
  const latest=sm?sm.history[sm.history.length-1]:null;
  const latestTot=latest?latest.reduce((a,b)=>a+b,0):0;
@@ -169,9 +183,22 @@ function draw(){
   ('Real monthly output, colour = producing region. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 from latest 3-month average '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
   :('Annual rate only — no free monthly series for this metal; left bars are labelled annual rate, not history. Colour = producing country.'+(days!=null?' Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':''));
  document.getElementById('price-sub').textContent=m.price_now?('Prior 6 months real ('+m.punit+'), projection purple, baseline dashed.'):'No liquid futures price — index 100 baseline.';
- renderDemand(m);
+ renderDemand(m);renderMines(m);
  document.getElementById('tk-note').innerHTML=cp?`<b>Your tinker, added on top:</b> ${Tinker.describeEffective('copper')}`:'';
  document.querySelectorAll('.mcard').forEach(b=>b.classList.toggle('sel',b.dataset.k===cur));}
+function renderMines(m){
+ const pane=document.getElementById('mine-pane'),d=m.mines;
+ if(!d){pane.hidden=true;return;}
+ pane.hidden=false;
+ const max=Math.max(...d.mines.map(x=>x[2]));
+ const worldNum={'copper':23000,'gold':117.7,'silver':819.7,'lithium':1180}[cur];
+ document.getElementById('mine-title').textContent='Top mines — where '+m.label.toLowerCase()+' supply actually comes from';
+ document.getElementById('mine-sub').textContent=d.year+' output, colour = country (same palette as the supply bars) · '+d.world+' · '+d.source;
+ document.getElementById('mine-rows').innerHTML=d.mines.map(([name,country,v])=>
+  `<div class="minerow"><div class="mn">${name}<span>${country}</span></div>
+   <div class="mtrack"><i style="width:${Math.max(2,v/max*100)}%;background:${producerColor(country,0)}"></i></div>
+   <div class="mv">${fmt(v,v<10?2:0)} ${d.unit} · ~${(v/worldNum*100).toFixed(1)}% of world</div></div>`).join('');
+ document.getElementById('mine-note').textContent=d.note;}
 function renderDemand(m){
  const d=m.demand,bar=document.getElementById('demand-bar'),leg=document.getElementById('demand-legend');
  document.getElementById('demand-title').textContent='Demand — who uses '+m.label.toLowerCase();
@@ -184,12 +211,19 @@ function renderDemand(m){
 function card(k,m){
  const p=priceInfo(m),days=lmeDays(m),top=m.regions[0];
  const tight=days!=null?days.toFixed(1)+' warehouse days':top[0].replace(/ \(.*\)/,'')+' '+top[1]+'% of world';
+ const segs=m.regions.map(([name,share],i)=>
+  `<i style="width:${share}%;background:${producerColor(name,i)}" title="${name} ${share}% of world output"></i>`).join('');
+ const leg=m.regions.slice(0,3).map(([name,share],i)=>
+  `<span><i style="background:${producerColor(name,i)}"></i>${name.replace(/ \(.*\)/,'')} ${share}%</span>`).join('')+
+  (m.regions.length>3?`<span>+${m.regions.length-3} more</span>`:'');
+ const mine=m.mines?` · top mine ${m.mines.mines[0][0]} (${m.mines.mines[0][1]})`:'';
  return `<button class="mcard" data-k="${k}" data-name="${m.label.toLowerCase()}">
   <span class="nm">${m.label}<span class="badge">${p.badge}</span></span>
   <span class="line">${p.main} · ${tight}</span>
-  <span class="bar"><i style="width:${top[1]}%"></i></span>
-  <span class="line">top producer ${top[0]} ${top[1]}%</span></button>`;}
-fetch('/monitors/data/metals.json').then(r=>r.json()).then(d=>{DATA=d;
+  <span class="supplybar" role="img" aria-label="Supply by country: ${m.regions.map(r=>r[0]+' '+r[1]+'%').join(', ')}">${segs}</span>
+  <span class="supplylegend">${leg}</span>
+  <span class="line">supply by country${mine}</span></button>`;}
+fetch('/monitors/data/metals.json').then(r=>r.json()).then(d=>{DATA=d;if(!d.metals[cur])cur='copper';
  const copperBtn=card('copper',d.metals.copper);
  document.getElementById('groups').innerHTML=
   `<section class="group"><h3>Copper</h3><p class="gdesc">The hero above — monthly world balance, warehouse stocks, futures price, and the tinker lever.</p>

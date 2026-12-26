@@ -103,6 +103,24 @@ MONTHLY={
   "source":"IAI monthly primary aluminium production by region, Jun–Nov 2026 (China estimated by IAI; Rest = Africa + Oceania + unreported estimate, residual to reported total; Jun Europe/Americas split estimated). Gulf output still ~30% below pre-war after Hormuz disruption, recovering Jun 276kt → Nov 368kt.",
   "note":"Monthly smelter output: Jun trough 5.98 Mt, Oct 6.25 Mt, Nov 6.09 Mt (30-day month)."},
 }
+# Top mines/operations, 2024 output (company reports via Mining.com rankings;
+# lithium LCE approximations, spodumene converted). share = % of world mine
+# output that year. Colour on page = country, same palette as supply bars.
+MINES={
+ "copper":{"year":2024,"unit":"kt Cu","world":"~23 Mt world mine output","source":"Mining.com top-10 copper mines 2024 (company reports)",
+  "mines":[["Escondida","Chile",1278],["Grasberg","Indonesia",816],["Collahuasi","Chile",559],["Tenke Fungurume","DR Congo",450],["Cerro Verde","Peru",447]],
+  "note":"One mine, Escondida, is ~5-6% of world mine supply. Grasberg shut Sep 2025 after a mud rush — single-mine risk is real."},
+ "gold":{"year":2024,"unit":"Moz Au","world":"3,661 t world mine output","source":"Mining.com top-20 gold mines 2024; Muruntau estimated (operator does not report mine-level)",
+  "mines":[["Nevada Gold Mines (complex)","USA",2.70],["Muruntau","Uzbekistan",2.68],["Grasberg","Indonesia",1.86],["Olimpiada","Russia",1.44]],
+  "note":"Even the biggest gold complex is only ~2.3% of mine supply, and mine flow is small next to the ~200kt above-ground stock."},
+ "silver":{"year":2024,"unit":"Moz Ag","world":"819.7 Moz world mine output","source":"Mining.com top-20 silver mines 2024 (Silver Institute/Metals Focus)",
+  "mines":[["KGHM operations (combined)","Poland",43.3],["Penasquito","Mexico",33.0],["Juanicipio","Mexico",18.6],["San Cristobal","Bolivia",15.4],["Saucito","Mexico",14.5]],
+  "note":"Top silver sources are mostly by-product of copper/lead-zinc mines — silver supply follows other metals' economics."},
+ "lithium":{"year":2024,"unit":"kt LCE, approx","world":"~1.18 Mt LCE world output","source":"Operator reports, LCE approximations (spodumene concentrate converted; brine as chemicals)",
+  "mines":[["Salar de Atacama (SQM)","Chile",200],["Greenbushes","Australia",190],["Pilgangoora","Australia",85],["Salar de Atacama (Albemarle)","Chile",50],["Arcadia","Zimbabwe",30]],
+  "note":"Two operations — Atacama brine and Greenbushes hard rock — are roughly a third of world lithium supply."},
+}
+
 def series(sym):
     if not sym:return []
     try:
@@ -117,7 +135,7 @@ def main():
     out={"asof":"2026-12-26","source":"USGS MCS 2026 (2025e shares); ICSG Dec 2026; LME stocks 23 Dec 2026; Yahoo futures",
          "metals":{}}
     for k,m in METALS.items():
-        d=dict(m);d["demand"]=DEMAND.get(k);d["supply_monthly"]=MONTHLY.get(k);d["price_history"]=series(m["sym"])
+        d=dict(m);d["demand"]=DEMAND.get(k);d["supply_monthly"]=MONTHLY.get(k);d["mines"]=MINES.get(k);d["price_history"]=series(m["sym"])
         d["price_now"]=d["price_history"][-1] if d["price_history"] else None
         out["metals"][k]=d;print(k,d["price_now"],len(d["price_history"]))
     OUT.write_text(json.dumps(out,indent=1));print("wrote",OUT)
