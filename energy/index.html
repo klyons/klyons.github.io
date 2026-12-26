@@ -52,9 +52,14 @@ temperature demand builds over weeks. The premium decays with a ~4–6 month hal
 rerouting and demand destruction respond — none modelled dynamically here.<br><br>
 <b>Temperature</b> is a demand shock: colder than normal raises heating demand (gas ≈ +0.25% of world demand per °F,
 oil ≈ +0.05%/°F); hotter raises cooling/power burn for gas, partly offsetting. Shown as equivalent supply loss.<br><br>
-<b>Term structure.</b> Futures = spot + carry (interest + storage − convenience yield). Tight oil markets normally sit in
-backwardation; contango is bounded by storage arbitrage. A shock steepens backwardation near-term, relaxing as tightness
-decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic, not a forecast.</span></span></h3>
+<b>Term structure, simulated.</b> Each of 400 Monte Carlo paths carries spot and the whole futures curve together.
+Spot noise mean-reverts; a shock adds a tightness (convenience-yield) premium that recognises in days and decays over
+~7 months as spare capacity, stocks and rerouting respond. A futures price for delivery in m months is that path's
+expected spot then, plus carry (interest + storage − normal convenience yield). Because the premium decays with
+tenor, front months move most and far months least: tightness flips the curve into backwardation, relaxing back
+toward contango. Baseline (dashed) is the same 400 paths with no shock, so it never moves when you tinker; bands
+are the middle 80% of simulated curves. Hover or tap a trajectory point to see the curve at that date. Gas
+seasonality is not modelled. Illustrative arithmetic, not a forecast.</span></span></h3>
 <div class="ctl"><span>Commodity</span><button data-fuel="oil" class="on">Oil</button><button data-fuel="gas">Gas</button>
 <span style="color:#9db8d2;font-size:12.5px">Driven by the tinker above — scenarios and levers there, no second set of inputs here.</span></div>
 <div class="out-row"><canvas id="output-chart" style="aspect-ratio:860/320"></canvas><canvas id="price-chart" style="aspect-ratio:560/320"></canvas></div>
@@ -63,7 +68,7 @@ decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic
 <div class="shock-row"><div><canvas id="shock-chart" style="aspect-ratio:860/300"></canvas>
 <div class="legend" id="shock-chart-note"></div></div>
 <div><canvas id="shock-curve" style="aspect-ratio:560/240"></canvas>
-<div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div></div></div>
+<div class="legend" id="shock-curve-note">Hover or tap a trajectory point to see the simulated futures curve there — baseline dashed, tinker purple.</div></div></div>
 <div class="out" id="shock-out"></div><div class="tk-note" id="tk-note"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Oil elasticity −0.05 to −0.15, gas −0.1 to −0.3,
 before spare capacity, strategic stocks or rerouting respond.</div></div>
@@ -246,22 +251,16 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
  const shock={fuel:'oil'};
  const ELAS={oil:[0.05,0.15],gas:[0.1,0.3]},VOL={oil:0.35,gas:0.55};
  let traj=null;
- function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
-  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
  function simulate(shockPct){
-  const P0=P.fuels[shock.fuel].current,vol=VOL[shock.fuel]/Math.sqrt(12);
-  const rand=rng(999+Math.round(shockPct*10)+(shock.fuel==='oil'?1:2));
-  const months=12,paths=[],tau=0.3,[eLo,eHi]=ELAS[shock.fuel];
-  for(let i=0;i<400;i++){const e=eLo+(eHi-eLo)*rand(),jump=(shockPct/100)/e;
-   let noise=0;const path=[];
-   for(let t=0;t<=months;t++){if(t>0){const u=Math.max(rand(),1e-9),v=rand();
-     noise+=vol*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-    const prem=jump*(1-Math.exp(-t/tau))*Math.exp(-Math.max(0,t-1)/7);
-    path.push(P0*(1+prem)*Math.exp(noise-0.5*vol*vol*t));}
-   paths.push(path);}
-  const q=(t,f)=>{const a=paths.map(p=>p[t]).sort((x,y)=>x-y);return a[Math.floor(f*(a.length-1))];};
-  traj={P0,months,med:[],lo:[],hi:[],jump:(shockPct/100)/((eLo+eHi)/2)};
-  for(let t=0;t<=months;t++){traj.med.push(q(t,.5));traj.lo.push(q(t,.1));traj.hi.push(q(t,.9));}}
+  // Paired Monte Carlo term structure (tinker.js): same 400 paths run
+  // baseline and tinker; spot noise mean-reverts, tightness premium
+  // recognises in days (tau 0.3mo) and decays over ~7 months, so the
+  // futures curve shifts front months hardest. Fixed seed per fuel:
+  // baseline never moves when levers move.
+  traj=Tinker.termStructure({P0:P.fuels[shock.fuel].current,shockPct,
+   elas:ELAS[shock.fuel],vol:VOL[shock.fuel],
+   carry:shock.fuel==='oil'?0.005:0.012,tau:0.3,decay:7,
+   seed:shock.fuel==='oil'?1001:1002});}
  const fmt$=v=>'$'+(v>=20?Math.round(v):v.toFixed(2));
  function drawChart(){
   const c=document.getElementById('shock-chart'),ctx=c.getContext('2d');
@@ -282,38 +281,26 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   ctx.beginPath();ctx.moveTo(X(x0-1),Y(hist.at(-1)[1]));
   traj.med.forEach((v,t)=>ctx.lineTo(X(x0+t),Y(v)));
   ctx.strokeStyle='#b8a9e8';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(X(x0-1),Y(hist.at(-1)[1]));
+  traj.baseline.med.forEach((v,t)=>ctx.lineTo(X(x0+t),Y(v)));
+  ctx.strokeStyle='#6fd0ff';ctx.setLineDash([5,4]);ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
   traj.pts=traj.med.map((v,t)=>[X(x0+t),Y(v),t]);
   for(const [x,y] of traj.pts){ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fillStyle='#d6ecff';ctx.fill();}
   ctx.fillStyle='#9db8d2';ctx.fillText(hist[0][0],46,H-8);
   ctx.fillText('today',X(x0)-14,H-8);ctx.fillText('+12 mo',W-52,H-8);
   document.getElementById('shock-chart-note').textContent=
    `${P.fuels[shock.fuel].unit}, past 4 years and 12-month Monte Carlo trajectory under your tinker `+
-   `(median + 10–90% band, 400 paths). Hover a point for the futures curve at that date.`;}
+   `(purple median + 10–90% band, 400 paths; dashed blue = baseline, same paths, no shock). Hover or tap a point for the simulated futures curve at that date.`;}
  function drawCurve(t){
-  const c=document.getElementById('shock-curve'),ctx=c.getContext('2d');
-  const W=560,H=240,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const spot=traj.med[t],tight=traj.jump*Math.exp(-t/7),mats=[0,2,4,6,9,12];
-  const carry=shock.fuel==='oil'?0.005:0.012;
-  const curve=mats.map(m=>spot*(1+tight*Math.exp(-m/4))/(1+tight)*(1+carry*m));
-  const lo=mats.map((m,i)=>curve[i]*traj.lo[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
-  const hi=mats.map((m,i)=>curve[i]*traj.hi[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
-  let mn=Math.min(...lo),mx=Math.max(...hi);const pad=(mx-mn)*.1+0.01;mn-=pad;mx+=pad;
-  const X=m=>46+(W-70)*m/12,Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
-  ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
-  for(const v of [mn+pad,mx-pad]){ctx.fillText(fmt$(v),4,Y(v)+3);
-   ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-24,Y(v));ctx.stroke();}
-  ctx.beginPath();hi.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
-  [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(mats[mats.length-1-i]),Y(v)));ctx.closePath();
-  ctx.fillStyle='rgba(139,127,212,.18)';ctx.fill();
-  ctx.beginPath();curve.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
-  ctx.strokeStyle='#b8a9e8';ctx.lineWidth=1.8;ctx.stroke();
-  curve.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(mats[i]),Y(v),3.2,0,7);ctx.fillStyle='#d6ecff';ctx.fill();
-   ctx.fillStyle='#9db8d2';ctx.fillText(mats[i]===0?'spot':'+'+mats[i]+'mo',X(mats[i])-12,H-8);});
-  const shape=curve.at(-1)>curve[0]*1.01?'contango (far months above spot: storage/carry dominates)'
-   :curve.at(-1)<curve[0]*0.99?'backwardation (near months bid up: tightness dominates)':'roughly flat';
+  const r=Tinker.drawTermCurve(document.getElementById('shock-curve'),traj,t,fmt$);
+  if(!r)return;
+  const sgn=v=>(v>=0?'+':'')+Math.round(v)+'%';
   document.getElementById('shock-curve-note').textContent=
-   `Futures curve ${t===0?'today':'+'+t+' months'} under your tinker: ${shape}. `+
-   `Spot ${fmt$(curve[0])} → +12mo ${fmt$(curve.at(-1))} (median, 10–90% band).`;}
+   `Simulated futures curve ${t===0?'today':'+'+t+' months'}: ${r.shape}. `+
+   `Near (+${r.frontMat}mo) ${fmt$(r.front)} vs baseline ${fmt$(r.baseFront)} (${sgn(r.shiftFront)}); `+
+   `far (+${r.backMat}mo) ${fmt$(r.far)} vs baseline ${fmt$(r.baseFar)} (${sgn(r.shiftBack)}) — `+
+   `the shock hits front months hardest and fades with tenor as tightness decays. `+
+   `Bands are the middle 80% of 400 simulated curves.`;}
  // Regional delivered output, grouped from the supply table (2024 shares).
  const REGIONS={
   oil:[['Middle East',['Saudi Arabia','Iran','Iraq','United Arab Emirates','Kuwait'],'#4aa8ff'],
@@ -382,10 +369,12 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   document.querySelectorAll('#shock [data-fuel]').forEach(x=>x.classList.toggle('on',x===b));runShock();});
  document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
  const chart=document.getElementById('shock-chart');
- chart.addEventListener('pointermove',e=>{if(!traj||!traj.pts)return;
+ const pickPt=e=>{if(!traj||!traj.pts)return;
   const r=chart.getBoundingClientRect(),mx=(e.clientX-r.left)*860/r.width,my=(e.clientY-r.top)*300/r.height;
   let best=null,bd=1e9;for(const pt of traj.pts){const dd=(pt[0]-mx)**2+(pt[1]-my)**2;if(dd<bd){bd=dd;best=pt;}}
-  if(best&&bd<2500)drawCurve(best[2]);});
+  if(best&&bd<2500)drawCurve(best[2]);};
+ chart.addEventListener('pointermove',pickPt);
+ chart.addEventListener('pointerdown',pickPt);
  runShock();Tinker.onChange(()=>runShock());
 }).catch(e=>console.error(e));
 fetch('/monitors/data/oil_model.json').then(r=>r.json()).then(M=>{

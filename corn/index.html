@@ -41,9 +41,14 @@ absorbable, a loss near stocks is not.<br><br>
 greenness and official estimates ratchet the crop down; temperature builds over a season (yield sensitivity corn −4.1%/°F,
 wheat −3.3%/°F). The premium then decays with a ~4-month half-life as stocks draw, demand rations, crops substitute, and the
 next hemisphere harvest arrives.<br><br>
-<b>Term structure.</b> Futures = spot + carry (interest + storage − convenience yield). Normal times: contango, far months above
-spot. A shock spikes convenience yield — physical grain now is valuable — so near months bid up hardest and the curve flips to
-backwardation; it relaxes back toward contango as tightness decays. Hover trajectory points to see the curve rotate.<br><br>
+<b>Term structure, simulated.</b> Each of 400 Monte Carlo paths carries spot and the whole futures curve together.
+Spot noise mean-reverts; a shock adds a convenience-yield premium — physical grain now is valuable — that recognises
+over ~1 month and decays over ~6 months as stocks draw, demand rations and the next hemisphere harvest arrives. A
+futures price for delivery in m months is that path's expected spot then, plus carry (interest + storage − normal
+convenience yield). Because the premium decays with tenor, front months move most and far months least: tightness
+flips the curve from contango into backwardation, relaxing back as it fades. Baseline (dashed) is the same 400 paths
+with no shock, so it never moves when you tinker; bands are the middle 80% of simulated curves. Hover or tap a
+trajectory point to see the curve at that date.<br><br>
 Illustrative arithmetic, not a forecast: elasticity does not yet vary with stocks-to-use, decay is not tied to the harvest
 calendar, and there is no cross-crop substitution or export-ban cascade.</span></span></h3>
 <div class="ctl"><span>Crop</span><button data-crop="wheat">Wheat</button><button data-crop="corn" class="on">Corn</button>
@@ -54,7 +59,7 @@ calendar, and there is no cross-crop substitution or export-ban cascade.</span><
 <div class="shock-row"><div><canvas id="shock-chart" style="aspect-ratio:860/300"></canvas>
 <div class="legend" id="shock-chart-note"></div></div>
 <div><canvas id="shock-curve" style="aspect-ratio:560/240"></canvas>
-<div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div></div></div>
+<div class="legend" id="shock-curve-note">Hover or tap a trajectory point to see the simulated futures curve there — baseline dashed, tinker purple.</div></div></div>
 <div class="out" id="shock-out"></div><div class="tk-note" id="tk-note"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Price range uses short-run demand elasticity −0.1 to −0.3
 (grain demand barely budges within a season, so small supply losses move price a lot), before stocks, substitution,
@@ -142,24 +147,17 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    `Region hovers cite country shares as proxy for the subnational region.`;
   const shock={crop:'corn'};
   let traj=null;
-  function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
-   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-  // shockPct = net physical imbalance % (demand - supply); crossPct =
-  // price % arriving from oil, added directly to the premium.
-  function simulate(shockPct,crossPct){
-   const P0=P.crops[shock.crop].current,vol=(shock.crop==='corn'?.28:.30)/Math.sqrt(12);
-   const rand=rng(12345+Math.round(shockPct*10)+(shock.crop==='corn'?1:2));
-   const months=12,paths=[],tau=0.8;
-   for(let i=0;i<400;i++){const e=0.1+0.2*rand(),jump=(shockPct/100)/e;
-    let noise=0;const path=[];
-    for(let t=0;t<=months;t++){if(t>0){const u=Math.max(rand(),1e-9),v=rand();
-      noise+=vol*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-     const prem=(jump*(1-Math.exp(-t/tau))+(crossPct/100)*(1-Math.exp(-t/2)))*Math.exp(-Math.max(0,t-1)/6);
-     path.push(P0*(1+prem)*Math.exp(noise-0.5*vol*vol*t));}
-    paths.push(path);}
-   const q=(t,f)=>{const a=paths.map(p=>p[t]).sort((x,y)=>x-y);return a[Math.floor(f*(a.length-1))];};
-   traj={P0,months,med:[],lo:[],hi:[],jump:shockPct/100/0.2+crossPct/100};
-   for(let t=0;t<=months;t++){traj.med.push(q(t,.5));traj.lo.push(q(t,.1));traj.hi.push(q(t,.9));}
+  // shockPct = net physical imbalance % (demand - supply); cross =
+  // price % range arriving from oil, drawn per path. Paired Monte Carlo
+  // term structure (tinker.js): same 400 paths baseline + tinker, spot
+  // noise mean-reverts, convenience-yield premium recognises over
+  // ~1 month (tau 0.8) and decays over ~6 months to next harvest, so
+  // front futures move hardest. Fixed seed per crop: baseline fixed.
+  function simulate(shockPct,cross){
+   traj=Tinker.termStructure({P0:P.crops[shock.crop].current,shockPct,
+    crossLo:cross?cross.lo:0,crossHi:cross?cross.hi:0,
+    elas:[0.1,0.3],vol:shock.crop==='corn'?0.28:0.30,
+    carry:0.008,tau:0.8,decay:6,seed:shock.crop==='corn'?2001:2002});
    return traj;}
   function drawChart(){
    const c=document.getElementById('shock-chart'),ctx=c.getContext('2d');
@@ -180,37 +178,27 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    ctx.beginPath();ctx.moveTo(X(x0-1),Y(hist.at(-1)[1]));
    traj.med.forEach((v,t)=>ctx.lineTo(X(x0+t),Y(v)));
    ctx.strokeStyle='#b8a9e8';ctx.lineWidth=1.8;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(X(x0-1),Y(hist.at(-1)[1]));
+   traj.baseline.med.forEach((v,t)=>ctx.lineTo(X(x0+t),Y(v)));
+   ctx.strokeStyle='#6fd0ff';ctx.setLineDash([5,4]);ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
    traj.pts=traj.med.map((v,t)=>[X(x0+t),Y(v),t]);
    for(const [x,y] of traj.pts){ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fillStyle='#d6ecff';ctx.fill();}
    ctx.fillStyle='#9db8d2';ctx.fillText(hist[0][0],46,H-8);
    ctx.fillText('today',X(x0)-14,H-8);ctx.fillText('+12 mo',W-52,H-8);
    document.getElementById('shock-chart-note').textContent=
     `${shock.crop} front-month ¢/bu, past 4 years and 12-month Monte Carlo trajectory under your tinker `+
-    `(median + 10–90% band, 400 paths). Hover a point for the futures curve at that date.`;}
+    `(purple median + 10–90% band, 400 paths; dashed blue = baseline, same paths, no shock). Hover or tap a point for the simulated futures curve at that date.`;}
   function drawCurve(t){
-   const c=document.getElementById('shock-curve'),ctx=c.getContext('2d');
-   const W=560,H=240,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-   const spot=traj.med[t],tight=traj.jump*Math.exp(-t/6),mats=[0,2,4,6,9,12];
-   const curve=mats.map(m=>spot*(1+tight*Math.exp(-m/4))/(1+tight)*(1+0.008*m));
-   const lo=mats.map((m,i)=>curve[i]*traj.lo[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
-   const hi=mats.map((m,i)=>curve[i]*traj.hi[Math.min(12,t+m)]/traj.med[Math.min(12,t+m)]);
-   let mn=Math.min(...lo),mx=Math.max(...hi);const pad=(mx-mn)*.1+1;mn-=pad;mx+=pad;
-   const X=m=>46+(W-70)*m/12,Y=v=>H-28-(H-48)*(v-mn)/(mx-mn);
-   ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.fillStyle='#9db8d2';
-   for(const v of [mn+pad,mx-pad]){ctx.fillText(Math.round(v)+'¢',4,Y(v)+3);
-    ctx.strokeStyle='rgba(120,170,220,.15)';ctx.beginPath();ctx.moveTo(46,Y(v));ctx.lineTo(W-24,Y(v));ctx.stroke();}
-   ctx.beginPath();hi.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
-   [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(mats[mats.length-1-i]),Y(v)));ctx.closePath();
-   ctx.fillStyle='rgba(139,127,212,.18)';ctx.fill();
-   ctx.beginPath();curve.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(0),Y(v)));
-   ctx.strokeStyle='#b8a9e8';ctx.lineWidth=1.8;ctx.stroke();
-   curve.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(mats[i]),Y(v),3.2,0,7);ctx.fillStyle='#d6ecff';ctx.fill();
-    ctx.fillStyle='#9db8d2';ctx.fillText(mats[i]===0?'spot':'+'+mats[i]+'mo',X(mats[i])-12,H-8);});
-   const shape=curve.at(-1)>curve[0]*1.01?'contango (far months above spot: carry/storage dominates)'
-    :curve.at(-1)<curve[0]*0.99?'backwardation (near months bid up: tightness dominates)':'roughly flat';
+   const fmt=v=>Math.round(v)+'¢';
+   const r=Tinker.drawTermCurve(document.getElementById('shock-curve'),traj,t,fmt);
+   if(!r)return;
+   const sgn=v=>(v>=0?'+':'')+Math.round(v)+'%';
    document.getElementById('shock-curve-note').textContent=
-    `Futures curve ${t===0?'today':'+'+t+' months'} under your tinker: ${shape}. `+
-    `Spot ${Math.round(curve[0])}¢ → +12mo ${Math.round(curve.at(-1))}¢ (median, 10–90% band).`;}
+    `Simulated futures curve ${t===0?'today':'+'+t+' months'}: ${r.shape}. `+
+    `Near (+${r.frontMat}mo) ${fmt(r.front)} vs baseline ${fmt(r.baseFront)} (${sgn(r.shiftFront)}); `+
+    `far (+${r.backMat}mo) ${fmt(r.far)} vs baseline ${fmt(r.baseFar)} (${sgn(r.shiftBack)}) — `+
+    `the shock hits front months hardest and fades with tenor as tightness decays toward next harvest. `+
+    `Bands are the middle 80% of 400 simulated curves.`;}
   const REGIONS={
    corn:[['North America',['United States','Canada','Mexico'],'#6fd0ff'],
          ['China',['China'],'#4aa8ff'],
@@ -265,15 +253,17 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    if(tk&&P){tk.innerHTML=!eff?'':`<b>Your tinker:</b> baseline ${shock.crop} is ${Math.round(cur)}¢/bu (world as it stands). `+
     `${Tinker.describeEffective(shock.crop)} → ≈${Math.round(cur*(1+eff.mid/100))}¢/bu. `+
     `See the inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`;}
-   if(P){simulate(net,cross?cross.mid:0);drawChart();drawCurve(0);}}
+   if(P){simulate(net,cross);drawChart();drawCurve(0);}}
   document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
    document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));runShock();});
   document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
   const chart=document.getElementById('shock-chart');
-  chart.addEventListener('pointermove',e=>{if(!traj||!traj.pts)return;
+  const pickPt=e=>{if(!traj||!traj.pts)return;
    const r=chart.getBoundingClientRect(),mx=(e.clientX-r.left)*860/r.width,my=(e.clientY-r.top)*300/r.height;
    let best=null,bd=1e9;for(const pt of traj.pts){const d=(pt[0]-mx)**2+(pt[1]-my)**2;if(d<bd){bd=d;best=pt;}}
-   if(best&&bd<2500)drawCurve(best[2]);});
+   if(best&&bd<2500)drawCurve(best[2]);};
+  chart.addEventListener('pointermove',pickPt);
+  chart.addEventListener('pointerdown',pickPt);
   Tinker.mount(document.getElementById('tinker'),{inputs:['corn','wheat','oil','chips'],
    title:'Tinker with supply or demand — the shock model below follows',
    note:'Physical levers and scenarios (Hormuz, Taiwan, Panama) set supply delivered or demand against world consumption. Elasticity turns imbalance into implied price; oil also feeds corn/wheat through fertilizer, diesel and freight. Baseline stays as it stands; your tinker follows you to Energy, Chips, Inflation and Events.'});

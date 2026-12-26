@@ -657,8 +657,136 @@ function priceChart(canvas,opts){
   canvas.dataset.projectedPrice=proj[1].toFixed(2);
   return {proj};
 }
+// Monte Carlo term structure: spot AND the whole futures curve, path by
+// path. Each of 400 paths draws an elasticity (so the same physical
+// imbalance prices differently), a mean-reverting spot-noise state, and a
+// tightness / convenience-yield premium that recognises fast, then
+// decays as spare capacity, stocks, rerouting and the next harvest
+// respond. A futures price for delivery in m months is that path's
+// expected spot then, plus carry (interest + storage − normal
+// convenience yield): F(t,m) = P0·exp(φ^m·x_t + premium(t+m) + carry·m).
+// Because the premium decays with tenor, a shock moves front months
+// hardest and far months least — backwardation under tightness, relaxing
+// toward contango. Baseline and tinker run on the SAME paths (paired,
+// fixed seed): baseline is the world as it stands and never moves when
+// levers move; the tinker is the added premium on top. Bands are the
+// middle 80% (10–90%) of simulated curves at each horizon/tenor.
+// Premium is in log terms (sign·ln(1+|jump|)) so a demand collapse can
+// floor toward zero but never price negative.
+function termStructure(opts){
+  const {P0,shockPct=0,crossLo=0,crossHi=0,elas,vol,carry=0.005,
+    tau=0.3,decay=7,seed=1001,paths=400,months=12,
+    mats=[0,1,2,4,6,9,12]}=opts;
+  let s=seed|0;
+  const rand=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);
+    t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const gauss=()=>{const u=Math.max(rand(),1e-9),v=rand();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const phi=0.92,volM=vol/Math.sqrt(12);
+  const shape=(t,tauX)=>(1-Math.exp(-t/tauX))*Math.exp(-Math.max(0,t-1)/decay);
+  const logPrem=j=>Math.sign(j)*Math.log1p(Math.abs(j));
+  // Per path: spot noise x[t], premium log-levels for direct + cross.
+  const sims=[];
+  for(let i=0;i<paths;i++){
+    const e=elas[0]+(elas[1]-elas[0])*rand();
+    const k=logPrem((shockPct/100)/e);
+    const cross=(crossLo+(crossHi-crossLo)*rand())/100;
+    const kc=logPrem(cross);
+    const x=[0];
+    for(let t=1;t<=months;t++)x.push(phi*x[t-1]+volM*gauss());
+    sims.push({x,k,kc});
+  }
+  const prem=(p,t)=>p.k*shape(t,tau)+p.kc*shape(t,2);
+  const quant=(vals,f)=>{const a=[...vals].sort((a,b)=>a-b);
+    return a[Math.floor(f*(a.length-1))];};
+  const pack=fn=>{ // fn(path,t,m|null) -> price; m null = spot at t
+    const med=[],lo=[],hi=[],curveMed=[],curveLo=[],curveHi=[];
+    for(let t=0;t<=months;t++){
+      const spot=sims.map(p=>fn(p,t,null));
+      med.push(quant(spot,.5));lo.push(quant(spot,.1));hi.push(quant(spot,.9));
+      const cm=[],cl=[],ch=[];
+      for(const m of mats){const v=sims.map(p=>fn(p,t,m));
+        cm.push(quant(v,.5));cl.push(quant(v,.1));ch.push(quant(v,.9));}
+      curveMed.push(cm);curveLo.push(cl);curveHi.push(ch);
+    }
+    return {med,lo,hi,curveMed,curveLo,curveHi};
+  };
+  const baseline=pack((p,t,m)=>m==null
+    ?P0*Math.exp(p.x[t])
+    :P0*Math.exp(Math.pow(phi,m)*p.x[t]+carry*m));
+  const tinker=pack((p,t,m)=>m==null
+    ?P0*Math.exp(p.x[t]+prem(p,t))
+    :P0*Math.exp(Math.pow(phi,m)*p.x[t]+prem(p,t+m)+carry*m));
+  return {P0,months,mats,paths,baseline,tinker,
+    // Back-compat spot trajectory = tinker spot.
+    med:tinker.med,lo:tinker.lo,hi:tinker.hi};
+}
+
+// Draw baseline (dashed blue, faint band) vs tinker (purple, band)
+// simulated futures curves at horizon t. Returns plain facts for the
+// note under the chart; fmt formats a price for axis/note.
+function drawTermCurve(canvas,sim,t,fmt){
+  if(!canvas||!sim)return null;
+  const W=560,H=240,dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const mats=sim.mats,B=sim.baseline,T=sim.tinker;
+  const all=[...B.curveLo[t],...B.curveHi[t],...T.curveLo[t],...T.curveHi[t]];
+  let mn=Math.min(...all),mx=Math.max(...all);
+  if(mx-mn<sim.P0*0.05){mn-=sim.P0*0.025;mx+=sim.P0*0.025;}
+  const pad=(mx-mn)*0.1;mn-=pad;mx+=pad;
+  const left=52,right=W-18,top=24,bottom=H-30;
+  const X=m=>left+(right-left)*m/12,Y=v=>bottom-(bottom-top)*(v-mn)/(mx-mn);
+  ctx.clearRect(0,0,W,H);ctx.font="12px system-ui";ctx.fillStyle="#9db8d2";
+  [mn+pad,mx-pad].forEach(v=>{ctx.fillText(fmt(v),4,Y(v)+4);
+    ctx.strokeStyle="rgba(120,170,220,.15)";ctx.beginPath();
+    ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();});
+  const band=(lo,hi,fill)=>{ctx.beginPath();
+    hi.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(mats[0]),Y(v)));
+    [...lo].reverse().forEach((v,i)=>ctx.lineTo(X(mats[mats.length-1-i]),Y(v)));
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();};
+  const line=(vals,color,dash)=>{ctx.beginPath();
+    vals.forEach((v,i)=>i?ctx.lineTo(X(mats[i]),Y(v)):ctx.moveTo(X(mats[0]),Y(v)));
+    ctx.strokeStyle=color;ctx.lineWidth=1.9;ctx.setLineDash(dash||[]);ctx.stroke();
+    ctx.setLineDash([]);};
+  band(B.curveLo[t],B.curveHi[t],"rgba(111,208,255,.10)");
+  band(T.curveLo[t],T.curveHi[t],"rgba(139,127,212,.20)");
+  line(B.curveMed[t],"#6fd0ff",[5,4]);
+  line(T.curveMed[t],"#b8a9e8");
+  T.curveMed[t].forEach((v,i)=>{ctx.beginPath();ctx.arc(X(mats[i]),Y(v),3.2,0,7);
+    ctx.fillStyle="#d6ecff";ctx.fill();});
+  ctx.fillStyle="#9db8d2";
+  mats.forEach(m=>{const label=m===0?"spot":"+"+m+"mo";
+    ctx.fillText(label,Math.min(right-34,Math.max(left-8,X(m)-14)),H-10);});
+  // Minimal in-chart key: purple tinker, dashed baseline.
+  ctx.strokeStyle="#b8a9e8";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(left+2,14);ctx.lineTo(left+22,14);ctx.stroke();
+  ctx.fillStyle="#c6d3df";ctx.fillText("tinker",left+26,18);
+  ctx.strokeStyle="#6fd0ff";ctx.setLineDash([5,4]);ctx.beginPath();
+  ctx.moveTo(left+76,14);ctx.lineTo(left+96,14);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillText("baseline",left+100,18);
+  ctx.fillStyle="#9db8d2";ctx.fillText("bands: middle 80% of curves",left+162,18);
+  const fi=mats.indexOf(1)>=0?mats.indexOf(1):0,bi=mats.length-1;
+  const shift=i=>(T.curveMed[t][i]/B.curveMed[t][i]-1)*100;
+  const front=T.curveMed[t][fi],far=T.curveMed[t][bi];
+  const dShift=shift(fi)-shift(bi);
+  const shape=far<front*0.99?"backwardation (near months bid up: tightness dominates)"
+    :far>front*1.01?(dShift>3?"contango, flattening (tightness bids up near months, carry still wins far out)"
+      :dShift<-3?"contango, steepening (near months soften first: storage/carry dominates)"
+      :"contango (far months above near: storage/carry dominates)")
+    :"roughly flat";
+  canvas.dataset.horizon=t;
+  canvas.dataset.frontShift=shift(fi).toFixed(1);
+  canvas.dataset.backShift=shift(bi).toFixed(1);
+  canvas.dataset.shape=shape.split(" ")[0];
+  return {shape,front,far,frontMat:mats[fi],backMat:mats[bi],
+    baseFront:B.curveMed[t][fi],baseFar:B.curveMed[t][bi],
+    shiftFront:shift(fi),shiftBack:shift(bi),
+    spot:T.curveMed[t][0],baseSpot:B.curveMed[t][0]};
+}
 loadEventScenarios();
 window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,EVENT_SCENARIOS,CROSS,mount,outputChart,priceChart,
+  termStructure,drawTermCurve,
   onChange:cb=>listeners.push(cb),set,reset,applyScenario,applyCustom,shareURL,
   get scenario(){return scenario;},
   get customName(){return customName;},
