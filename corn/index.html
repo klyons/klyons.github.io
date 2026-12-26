@@ -31,6 +31,7 @@
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
+<div id="tinker"></div>
 <div class="shock" id="shock"><h3 style="margin:0">Shock model <span class="fn" tabindex="0" id="shock-fn">†<span class="tip">
 <b>Methodology.</b> Supply shares are USDA FAS PSD 2026/27 country production and exports; region hovers cite the country as proxy.
 Price magnitude = world supply loss % ÷ short-run demand elasticity (drawn −0.1 to −0.3 per Monte Carlo path): grain demand barely
@@ -54,7 +55,7 @@ calendar, and there is no cross-crop substitution or export-ban cascade.</span><
 <div class="legend" id="shock-chart-note"></div>
 <canvas id="shock-curve" style="width:100%;max-width:560px;aspect-ratio:560/240;display:block"></canvas>
 <div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div>
-<div class="out" id="shock-out"></div>
+<div class="out" id="shock-out"></div><div class="tk-note" id="tk-note"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Price range uses short-run demand elasticity −0.1 to −0.3
 (grain demand barely budges within a season, so small supply losses move price a lot), before stocks, substitution,
 or next harvest respond. Ending stocks are the buffer: a loss small vs stocks is absorbable, a loss near stocks is not.</div></div>
@@ -62,7 +63,7 @@ or next harvest respond. Ending stocks are the buffer: a loss small vs stocks is
 <h2>Grain shipping lanes</h2><div class="grid2" id="shipcards"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
+<script src="/tinker.js"></script><script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
 const CORN='#6fd0ff',WHEAT='#a9b8ff';
 // Crop facts per region (approximate recent-season figures; national totals where noted).
@@ -235,6 +236,12 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
     [stockPct.toFixed(0)+'%','of world ending stocks ('+d.ending_stocks_mmt+' MMT buffer)'],
     ['+'+lo.toFixed(0)+'–'+hi.toFixed(0)+'%','illustrative price pressure, elasticity −0.3 to −0.1']]
     .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
+   const tk=document.getElementById('tk-note');
+   if(tk&&P){const cur=P.crops[shock.crop].current,tv=Tinker.state[shock.crop],ov=Tinker.state.oil;
+    tk.innerHTML=(tv===0&&ov===0)?'':
+     `<b>Your tinker, added on top:</b> baseline ${shock.crop} is ${Math.round(cur)}\u00a2/bu (world as it stands).`+
+     (tv!==0?` ${shock.crop[0].toUpperCase()+shock.crop.slice(1)} ${tv>0?'+':''}${tv}% \u2192 \u2248${Math.round(cur*(1+tv/100))}\u00a2 before any shock; this shock's +${lo.toFixed(0)}\u2013${hi.toFixed(0)}% pressure would apply on top of that, \u2248${Math.round(cur*(1+tv/100)*(1+lo/100))}\u2013${Math.round(cur*(1+tv/100)*(1+hi/100))}\u00a2.`:'')+
+     (ov!==0?` Oil ${ov>0?'+':''}${ov}% also raises fertilizer/freight costs \u2014 see its inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`:'');}
    if(P){simulate(100*(lost-tempLoss)/d.world_prod_mmt,100*tempLoss/d.world_prod_mmt);drawChart();drawCurve(0);}}
   document.querySelectorAll('#shock [data-crop]').forEach(b=>b.onclick=()=>{shock.crop=b.dataset.crop;
    document.querySelectorAll('#shock [data-crop]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('shock-fn').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
@@ -250,6 +257,10 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
    let best=null,bd=1e9;for(const pt of traj.pts){const d=(pt[0]-mx)**2+(pt[1]-my)**2;if(d<bd){bd=d;best=pt;}}
    if(best&&bd<2500)drawCurve(best[2]);});
   fillCountries();runShock();
+  Tinker.mount(document.getElementById('tinker'),{inputs:['corn','wheat','oil'],
+   title:'Tinker with an input — added on top of the shock model below',
+   note:'Baseline prices and shock ranges stay as they are. Your corn/wheat/oil tinker follows you to Energy, Chips, Inflation and Events.'});
+  Tinker.onChange(()=>runShock());
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}
  const hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;

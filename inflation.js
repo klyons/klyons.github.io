@@ -19,12 +19,7 @@ const LEVERS=[
   {key:"wages",   label:"Wages",    unit:"pp", min:-2,  max:3,   step:0.25, match:/^Wage/,           factor:v=>v},
   {key:"shelter", label:"Shelter",  unit:"pp", min:-2,  max:3,   step:0.25, match:/^Shelter/,        factor:v=>v},
 ];
-const leverState={}; LEVERS.forEach(l=>leverState[l.key]=0);
-// Shareable presets, e.g. /inflation/?corn=40&wheat=30&oil=50&chips=100
-try{const q=new URLSearchParams(location.search);
-  LEVERS.forEach(l=>{const v=parseFloat(q.get(l.key));
-    if(isFinite(v))leverState[l.key]=Math.max(l.min,Math.min(l.max,v));});
-}catch(e){}
+const leverState=Tinker.state; // shared across pages (tinker.js)
 // Estimated pp range for one driver bar: sum of every lever feeding its
 // channel (corn+wheat -> food, chips+currency -> import goods, ...).
 // Null when no lever feeding this bar has moved.
@@ -101,30 +96,11 @@ function renderCards(){
     </div>`;
   }).join("");
 }
-function renderLever(){
-  document.getElementById("lever-grid").innerHTML=LEVERS.map(l=>{
-    const v=leverState[l.key];
-    const shown=l.unit==="pp"?sgn(v,2).replace(/0$/,"")+" pp":sgn(v,0)+"%";
-    return `<label>${l.label}<b>${v===0?"no change":shown}</b>
-      <input type="range" data-lever="${l.key}" min="${l.min}" max="${l.max}" step="${l.step}" value="${v}"
-        aria-label="${l.label} change"></label>`;
-  }).join("");
-  document.querySelectorAll("[data-lever]").forEach(el=>{
-    el.addEventListener("input",()=>{
-      leverState[el.dataset.lever]=parseFloat(el.value);
-      // Update readout in place (rebuilding would lose slider drag focus).
-      const l=LEVERS.find(x=>x.key===el.dataset.lever), v=leverState[l.key];
-      el.closest("label").querySelector("b").textContent=
-        v===0?"no change":(l.unit==="pp"?sgn(v,2).replace(/0$/,"")+" pp":sgn(v,0)+"%");
-      if(DATA)renderCards();
-    });
-  });
-}
-document.getElementById("lever-reset").addEventListener("click",()=>{
-  LEVERS.forEach(l=>leverState[l.key]=0);
-  renderLever(); if(DATA)renderCards();
-});
-renderLever();
+Tinker.mount(document.getElementById("tinker"),{
+  inputs:["corn","wheat","oil","chips","currency","wages","shelter"],
+  title:"Move an input \u2014 see the estimated inflation effect on every country",
+  note:"How inputs map to each country's five bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) feed the food bar; <b>Oil</b> the oil bar; <b>Chips</b> (15%) the import-goods (currency) bar; Currency, Wages, Shelter their own bars. Dot = estimate for that country; curly bracket above the green bar = the range. Baseline bars never move \u2014 your tinker is added on top, here and on Agriculture, Energy, Chips and Events. Illustrative, not a forecast."});
+Tinker.onChange(()=>{if(DATA)renderCards();});
 fetch("/monitors/data/inflation.json").then(r=>r.json()).then(data=>{
   DATA=data;
   document.getElementById("generated").textContent=

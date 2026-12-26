@@ -2,14 +2,26 @@
 <link rel="stylesheet" href="/site.css"></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/" aria-current="page">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
 <h1>Chips</h1><div id="globe" class="globe"></div>
+<div id="tinker"></div><div class="tk-note" id="tk-note"></div>
 <h2>Where chips are made</h2><div class="grid2" id="maps"></div>
 <h2>Electronics shipping lanes</h2><div class="grid2" id="shipcards"></div>
 <h2>Export momentum · YoY, 3-month avg</h2><div class="grid2" id="yoy"></div>
 <h2>Export levels</h2><div class="grid2" id="lvl"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
+<script src="/tinker.js"></script><script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
+Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','currency'],
+ title:'Tinker with an input \u2014 added on top of the baseline below',
+ note:'Fab shares and export data stay as they are \u2014 a price tinker does not move physical capacity. Your tinker follows you to Agriculture, Energy, Inflation and Events.'});
+(function(){const el=document.getElementById('tk-note');
+ const draw=()=>{const c=Tinker.state.chips,o=Tinker.state.oil,cu=Tinker.state.currency;
+  el.innerHTML=(c===0&&o===0&&cu===0)?'':
+   `<b>Your tinker, added on top:</b>`+
+   (c!==0?` chip prices ${c>0?'+':''}${c}% \u2014 through the import-goods channel (15% weight, as on Inflation) that is roughly ${c>0?'+':''}${(0.15*c/10).toFixed(1)}\u00d7 each country's currency-bar sensitivity; per-country numbers are on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page, and Taiwan-event expected chip impact on <a href="/events/" style="color:#9fc3e8">Events</a>.`:'')+
+   (o!==0?` Oil ${o>0?'+':''}${o}% raises fab power and freight costs (fabs are power-hungry; TSMC alone uses ~8% of Taiwan's power).`:'')+
+   (cu!==0?` Currency ${cu>0?'+':''}${cu}% changes local-currency chip costs for importers.`:'');};
+ draw();Tinker.onChange(draw);})();
 const LOGIC='#7fd4ff',MEM='#9fb0ff',TOOL='#d6ecff',PKG='#4aa8ff';
 const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
 const POINTS=[

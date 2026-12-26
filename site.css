@@ -39,3 +39,19 @@ h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;
 .shipcard dl{margin:0;font-size:13.5px;line-height:1.5}.shipcard dt{color:#7fb2e5;font-size:12px}.shipcard dd{margin:0 0 8px;color:#c6d3df}
 .shipnote{max-width:760px;margin:20px auto 0;font-size:12.5px;line-height:1.6;color:#8a9bac}
 @media (max-width:640px){.shipcard{padding:16px 14px}.shipcard svg text{font-size:15px}.shipcard .nums b{font-size:21px}}
+
+/* Shared tinker lever: subtle panel, baseline estimates unchanged,
+   tinker shows as dot/bracket/annotation overlays (.tk-*). */
+.tinker{max-width:980px;margin:16px auto 0;border:1px solid #14202c;border-radius:10px;background:#060c13;padding:12px 16px;text-align:left}
+.tinker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#9fc3e8}
+.tinker-head button{background:none;border:1px solid #33506b;color:#9fc3e8;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.tinker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.tinker-grid label{font-size:12px;color:#8a9bac;display:block;min-width:0}
+.tinker-grid label b{display:block;color:#d6ecff;font-weight:400;font-size:13px;margin-bottom:4px;white-space:nowrap}
+.tinker-grid input[type=range]{width:100%;accent-color:#7fc98a;margin:0}
+.tinker-summary{font-size:12px;color:#9fd8b4;margin-top:8px;line-height:1.45}
+.tinker-note{font-size:11.5px;color:#8a9bac;margin-top:6px;line-height:1.5}
+.tk-note{max-width:980px;margin:10px auto 0;text-align:left;font-size:13px;line-height:1.55;color:#c6d3df;border:1px dashed rgba(127,201,138,.4);border-radius:10px;padding:10px 14px;background:rgba(127,201,138,.05)}
+.tk-note b{color:#9fd8b4;font-weight:500}
+.tk-note:empty{display:none}
+@media (max-width:640px){.tinker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tinker{padding:12px}}

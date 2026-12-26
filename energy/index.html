@@ -40,6 +40,7 @@
 <h2>Futures structure</h2><div class="grid2" id="struct"></div>
 <h2>Who supplies the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
+<div id="tinker"></div>
 <div class="shock" id="shock"><h3 style="margin:0">Shock model <span class="fn" tabindex="0" id="shock-fn">†<span class="tip">
 <b>Methodology.</b> Production shares: Our World in Data / Energy Institute, 2024. Exports are approximate rounded 2024 figures
 (crude Mbbl/d, OPEC/EIA; gas pipeline+LNG Bcf/d, EIA) — shares are indicative, not precise. Price magnitude = world supply
@@ -63,13 +64,13 @@ decays. Hover trajectory points to see the curve rotate. Illustrative arithmetic
 <div class="legend" id="shock-chart-note"></div>
 <canvas id="shock-curve" style="width:100%;max-width:560px;aspect-ratio:560/240;display:block"></canvas>
 <div class="legend" id="shock-curve-note">Hover a trajectory point to see the futures curve there.</div>
-<div class="out" id="shock-out"></div>
+<div class="out" id="shock-out"></div><div class="tk-note" id="tk-note"></div>
 <div class="legend" style="margin-top:12px">Illustrative arithmetic, not a forecast. Oil elasticity −0.05 to −0.15, gas −0.1 to −0.3,
 before spare capacity, strategic stocks or rerouting respond.</div></div>
 <div class="shock" id="oil-model"><h3 style="margin:0">Oil price model</h3>
 <div class="legend" id="om-note" style="margin-bottom:6px">Loading…</div>
 <canvas id="om-chart" style="width:100%;max-width:860px;aspect-ratio:860/300;display:block"></canvas>
-<div class="out" id="om-out"></div>
+<div class="out" id="om-out"></div><div class="tk-note" id="om-tk-note"></div>
 <div class="explain"><div><h4>Why the model says about $82–83</h4><div id="om-why"></div>
 <p>Each step adds one ingredient. The balance of supply and demand pulls the price down a little, spare capacity pulls it down more, busy tanker traffic suggests oil is moving freely, and the small chance of a big shock pushes it back up.</p></div>
 <div><h4>What could move the price a lot?</h4><p>These are what-if cases, not predictions. The price shown is roughly where oil could go <b>while the disruption lasts</b>, using the same maths as the model. Big losses move the price far more than the size of the loss, because people cannot quickly use much less oil.</p></div></div>
@@ -88,8 +89,11 @@ before spare capacity, strategic stocks or rerouting respond.</div></div>
 <div id="regions"></div>
 <div class="src" id="src"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
+<script src="/tinker.js"></script><script src="/globe.js"></script><script src="/maps.js"></script><script src="/charts.js"></script><script src="/ships.js"></script>
 <script>
+Tinker.mount(document.getElementById('tinker'),{inputs:['oil','corn','wheat','chips'],
+ title:'Tinker with an input \u2014 added on top of the models below',
+ note:'Baseline shock ranges and the oil price model stay as they are. Your tinker follows you to Agriculture, Chips, Inflation and Events.'});
 const OIL='#4aa8ff',OFF='#7fc4ff',HEAVY='#2f7fd8',CHOKE='#d6ecff',REF='#9fb0ff',TERM='#6fe3ff';
 const F=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
 const POINTS=[
@@ -344,6 +348,9 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
    buffer,
    ['+'+Math.round(lo)+'–'+Math.round(hi)+'%','illustrative price pressure, elasticity −'+eHi+' to −'+eLo]]
    .map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
+  const tk=document.getElementById('tk-note');
+  if(tk&&P){const cur=P.fuels[shock.fuel].current,tv=shock.fuel==='oil'?Tinker.state.oil:0;
+   tk.innerHTML=tv===0?'':`<b>Your tinker, added on top:</b> baseline ${shock.fuel} is ${fmt$(cur)} (world as it stands). Oil ${tv>0?'+':''}${tv}% \u2192 \u2248${fmt$(cur*(1+tv/100))} before any shock; this shock's +${Math.round(lo)}\u2013${Math.round(hi)}% pressure would apply on top, \u2248${fmt$(cur*(1+tv/100)*(1+lo/100))}\u2013${fmt$(cur*(1+tv/100)*(1+hi/100))}. See the inflation effect on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page.`;}
   if(P){simulate(100*base*shock.pct/100/d.world_prod,tempPct);drawChart();drawCurve(0);}}
  document.querySelectorAll('#shock [data-fuel]').forEach(b=>b.onclick=()=>{shock.fuel=b.dataset.fuel;
   document.querySelectorAll('#shock [data-fuel]').forEach(x=>x.classList.toggle('on',x===b));fillSelect();runShock();});
@@ -358,9 +365,12 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   const r=chart.getBoundingClientRect(),mx=(e.clientX-r.left)*860/r.width,my=(e.clientY-r.top)*300/r.height;
   let best=null,bd=1e9;for(const pt of traj.pts){const dd=(pt[0]-mx)**2+(pt[1]-my)**2;if(dd<bd){bd=dd;best=pt;}}
   if(best&&bd<2500)drawCurve(best[2]);});
- fillSelect();runShock();
+ fillSelect();runShock();Tinker.onChange(()=>runShock());
 }).catch(e=>console.error(e));
 fetch('/monitors/data/oil_model.json').then(r=>r.json()).then(M=>{
+ const omTk=()=>{const el=document.getElementById('om-tk-note'),tv=Tinker.state.oil;
+  el.innerHTML=tv===0?'':`<b>Your tinker, added on top:</b> baseline Brent $${M.brent_current}, model middle prediction $${M.mc_12m.median} in 12 months. Oil ${tv>0?'+':''}${tv}% shifts the starting point to \u2248$${Math.round(M.brent_current*(1+tv/100))}; shifting the whole prediction range by the same proportion gives \u2248$${Math.round(M.mc_12m.p25*(1+tv/100))}\u2013$${Math.round(M.mc_12m.p75*(1+tv/100))}, middle \u2248$${Math.round(M.mc_12m.median*(1+tv/100))}. Simple proportional shift, illustrative \u2014 the baseline model above is unchanged.`;};
+ omTk();Tinker.onChange(omTk);
  const c=document.getElementById('om-chart'),dpr=devicePixelRatio||1;
  c.width=860*dpr;c.height=300*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
  const hist=M.history.slice(-36),fan=M.fan,n=hist.length+12;

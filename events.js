@@ -1,7 +1,28 @@
 // Events page: tail-event probabilities over time.
+// Baseline impact bars are the world as it stands; the shared tinker
+// (tinker.js) adds a dot/bracket overlay on matched inputs only.
 (function(){
 const pct=p=>p==null?"—":(p*100).toFixed(p<0.02?2:1)+"%";
 const chg=c=>c==null?"":` <span class="${c>0?"up":c<0?"down":"k"}">${c>0?"+":""}${(c*100).toFixed(1)}pp</span>`;
+const sgn=(v,d=1)=>(v>=0?"+":"")+Number(v).toFixed(d);
+// Which tinker inputs feed which impact asset, and with what weight.
+// Oil/chips move their own asset 1:1; corn/wheat feed a food asset at the
+// same declared weights as the Inflation page (0.30 / 0.25).
+const FEED=[
+  {key:"oil",  match:/oil|brent|energy/i,          w:1},
+  {key:"chips",match:/chip|semiconductor|electronics/i, w:1},
+  {key:"corn", match:/food|grain/i,                 w:0.30},
+  {key:"wheat",match:/food|grain/i,                 w:0.25},
+];
+function tinkerDelta(asset){
+  let d=0,active=false;
+  FEED.forEach(f=>{
+    if(!f.match.test(asset))return;
+    const v=Tinker.state[f.key]; if(v===0)return;
+    active=true; d+=f.w*v;
+  });
+  return active?d:null;
+}
 function spark(cv,hist){
   const dpr=window.devicePixelRatio||1,w=cv.clientWidth||300,h=64;
   cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
@@ -19,27 +40,43 @@ function spark(cv,hist){
 }
 function impacts(e){
   if(!e.impacts||!e.impacts.length)return "";
-  const mx=Math.max(...e.impacts.flatMap(i=>[Math.abs(i.low),Math.abs(i.high)]),1);
-  const rows=e.impacts.map(i=>{
+  const deltas=e.impacts.map(i=>tinkerDelta(i.asset));
+  // Scale fits baseline bars and any tinker dot, so nothing leaves the track.
+  const mx=Math.max(1,
+    ...e.impacts.flatMap(i=>[Math.abs(i.low),Math.abs(i.high)]),
+    ...e.impacts.map((i,j)=>deltas[j]==null?0:Math.abs((i.expected||0)+deltas[j])));
+  const pos=v=>Math.max(1,Math.min(99,50+v/mx*48));
+  const rows=e.impacts.map((i,j)=>{
     const lo=Math.min(i.low,i.high),hi=Math.max(i.low,i.high);
-    const left=Math.min(Math.max(50+lo/mx*48,1),98),
-          width=Math.min(Math.max((hi-lo)/mx*48,1.5),99-left);
+    const left=pos(lo),width=Math.max(1.5,pos(hi)-left);
     const col=i.mid>=0?"#e8a37c":"#7fb8a4";
     const rng=`${i.low>0?"+":""}${i.low}% to ${i.high>0?"+":""}${i.high}%`;
-    const exp=i.expected==null?"":` · expected ${i.expected>0?"+":""}${i.expected}%`;
+    let exp=i.expected==null?"":` · expected ${i.expected>0?"+":""}${i.expected}%`;
+    let bracket="",dot="";
+    if(deltas[j]!=null&&i.expected!=null){
+      const combined=i.expected+deltas[j];
+      const bl=pos(Math.min(i.expected,combined)),br=pos(Math.max(i.expected,combined));
+      const bm=pos(combined);
+      const labelLeft=Math.max(12,Math.min(88,bm));
+      bracket=`<div class="imp-bracket"><span class="bl" style="left:${labelLeft}%">with tinker ${sgn(combined)}%</span>`+
+        `<span class="br" style="left:${bl}%;width:${Math.max(1.5,br-bl)}%"></span></div>`;
+      dot=`<div class="imp-dot" style="left:${bm}%" title="Expected ${sgn(i.expected)}% baseline + your tinker ${sgn(deltas[j])}%"></div>`;
+      exp+=` · <span style="color:#9fd8b4">with tinker ${sgn(combined)}%</span>`;
+    }
     return `<div class="imp" title="${i.mechanism}"><span class="imp-a">${i.asset}</span>
-      <span class="imp-track"><span class="imp-zero"></span><span class="imp-bar" style="left:${left}%;width:${width}%;background:${col}"></span></span>
+      <span class="imp-wrap">${bracket}<span class="imp-track" style="display:block"><span class="imp-zero"></span><span class="imp-bar" style="left:${left}%;width:${width}%;background:${col}"></span>${dot}</span></span>
       <span class="imp-v">${rng}${exp}</span></div>
       <div class="imp-m">${i.mechanism}</div>`;
   }).join("");
   const also=e.also&&e.also.length?`<p class="inj"><span class="k">Also disrupted:</span> ${e.also.join(" · ")}</p>`:"";
   return `<p class="inj"><span class="k">If it happens — estimated moves (illustrative ranges):</span></p>${rows}${also}`;
 }
-fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
-  document.getElementById("generated").textContent=
-    "Updated "+d.generated.slice(0,10)+" · probabilities are prediction-market prices, not forecasts of record";
+let DATA=null;
+function render(){
+  if(!DATA)return;
   const root=document.getElementById("events");
-  d.events.forEach(e=>{
+  root.innerHTML="";
+  DATA.events.forEach(e=>{
     const m=e.market,card=document.createElement("div");card.className="game";
     const heads=e.headlines.map(h=>`<div>· <a href="${h.url}" target="_blank" rel="noopener">${h.title}</a></div>`).join("");
     card.innerHTML=`
@@ -59,5 +96,16 @@ fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
     root.appendChild(card);
     spark(card.querySelector(".spark"),e.history||[]);
   });
+}
+Tinker.mount(document.getElementById("tinker"),{
+  inputs:["corn","wheat","oil","chips"],
+  title:"Tinker with an input — see it added to each event's expected impact",
+  note:"Baseline bars and expected moves stay as they are. Your tinker adds a dot and bracket on matched inputs only (oil, chips, and food via corn/wheat at Inflation-page weights): expected move plus your input change, roughly additive. Probabilities themselves do not move — tinkering with prices is not evidence an event got likelier."});
+Tinker.onChange(render);
+fetch("/monitors/data/events.json").then(r=>r.json()).then(d=>{
+  DATA=d;
+  document.getElementById("generated").textContent=
+    "Updated "+d.generated.slice(0,10)+" · probabilities are prediction-market prices, not forecasts of record";
+  render();
 }).catch(()=>{document.getElementById("generated").textContent="Data unavailable.";});
 })();

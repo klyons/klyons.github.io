@@ -24,16 +24,7 @@
 .imp-bracket .br::after{content:"";position:absolute;left:50%;top:-4px;width:5px;height:5px;border-left:1px solid #9fd8b4;border-top:1px solid #9fd8b4;transform:translateX(-50%) rotate(45deg);background:#060c13}
 .imp-bracket .bl{position:absolute;top:-3px;transform:translateX(-50%);font-size:10px;color:#9fd8b4;white-space:nowrap}
 .imp-dot{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #2e7d4f;transform:translate(-50%,-50%);box-sizing:border-box;z-index:2}
-.lever{max-width:980px;margin:16px auto 0;border:1px solid #14202c;border-radius:10px;background:#060c13;padding:12px 16px;text-align:left}
-.lever-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#9fc3e8}
-.lever-head button{background:none;border:1px solid #33506b;color:#9fc3e8;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
-.lever-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
-.lever-grid label{font-size:12px;color:#8a9bac;display:block}
-.lever-grid label b{display:block;color:#d6ecff;font-weight:400;font-size:13px;margin-bottom:4px;white-space:nowrap}
-.lever-grid input[type=range]{width:100%;accent-color:#7fc98a;margin:0}
-.lever-note{font-size:11.5px;color:#8a9bac;margin-top:8px}
 .lever-total{font-size:13px;color:#9fd8b4;margin:-2px 0 8px}
-@media (max-width:640px){.lever-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .imp-v{min-width:0;overflow-wrap:break-word}
 .imp-m{font-size:11px;color:#8a9bac;margin:1px 0 0 138px;line-height:1.35}
 @media (max-width:640px){
@@ -57,11 +48,7 @@ table.matrix th,table.matrix td{border-bottom:1px solid #14202c;padding:5px 9px;
 <p class="k" id="generated" style="font-size:12.5px"></p>
 <svg id="curvechart" viewBox="0 0 980 380" role="img" aria-label="Yield curves"></svg>
 <p class="legend" id="legend"></p>
-<div class="lever" id="lever">
-<div class="lever-head"><span>Move an input — see the estimated inflation effect on every country</span><button type="button" id="lever-reset">Reset</button></div>
-<div class="lever-grid" id="lever-grid"></div>
-<div class="lever-note">How inputs map to each country's five bars: <b>Corn</b> (30% weight) and <b>Wheat</b> (25%) → food bar · <b>Oil</b> → oil bar · <b>Chips</b> (15%) → import-goods (currency) bar · Currency, Wages, Shelter → their own bars. Dot = our estimate for that country; curly bracket above the green bar = the range. Per-country pass-through comes from each bar's own range — illustrative, not a forecast.</div>
-</div>
+<div id="tinker"></div>
 <div id="cards"></div>
 <h2 style="margin-top:36px">Coverage — G20 completeness</h2>
 <div class="matrixwrap"><table class="matrix" id="matrix"></table></div>
@@ -74,5 +61,5 @@ table.matrix th,table.matrix td{border-bottom:1px solid #14202c;padding:5px 9px;
 <p><b>Decomposition, simply.</b> Inflation ≈ core trend (wages, shelter, services — slow) + energy contribution + food contribution + currency/import prices. Headline jumps are usually the last three; whether they persist depends on whether they leak into the first. That leak — expectations and wage-setting — is what policy rates are trying to prevent.</p>
 <p><b>Sources.</b> US Treasury, Bank of England, ECB, Bundesbank, Eurostat, Japan Ministry of Finance, Bank of Canada, Reserve Bank of Australia, BLS, World Bank. Updated daily; a source that fails keeps its last good value and the coverage table shows the gap. Illustrative tracking, not advice.</p></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
-<script src="/inflation.js"></script>
+<script src="/tinker.js"></script><script src="/inflation.js"></script>
 </body></html>
