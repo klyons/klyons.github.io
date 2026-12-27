@@ -36,9 +36,9 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.hei
  wx.font='300 '+fs+'px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
  wx.fillText('Our Connected',W/2,H*.36);wx.fillText('World',W/2,H*.36+fs*1.25);
  const img=wx.getImageData(0,0,W,H).data;pts=[];
- const step=Math.max(5,Math.round(W/220));
+ const step=Math.max(4.7,W/232); // slightly denser cloud, not a lot
  for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)
-  if(img[(y*W+xx)*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,
+  if(img[(Math.floor(y)*W+Math.floor(xx))*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,glow:0,
    dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});}
 build();addEventListener('resize',build);
 cloud.addEventListener('pointerenter',()=>{hover=true;document.getElementById('title').style.opacity=0;});
@@ -46,20 +46,30 @@ cloud.addEventListener('pointerleave',()=>{hover=false;document.getElementById('
 cloud.addEventListener('pointermove',e=>{const r=cloud.getBoundingClientRect();
  mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;});
 cloud.addEventListener('click',e=>{if(e.target===c){hover=!hover;document.getElementById('title').style.opacity=hover?0:1;}});
-(function draw(t){x.clearRect(0,0,W,H);disperse+=((hover?1:0)-disperse)*.008;
- smx+=(mx-smx)*.012;smy+=(my-smy)*.012; // cloud follows the mouse, slowly
+let last=0;
+(function draw(t){const dt=Math.min(50,Math.max(1,t-last||16.7));last=t;
+ const ease=r=>1-Math.exp(-r*dt); // frame-rate independent, so motion stays smooth
+ x.clearRect(0,0,W,H);disperse+=((hover?1:0)-disperse)*ease(.00045);
+ const d=disperse*disperse*(3-2*disperse); // smoothstep: gentle start and settle
+ smx+=(mx-smx)*ease(.0007);smy+=(my-smy)*ease(.0007); // cloud follows the mouse, slowly
  for(const p of pts){
-  const tx=hover?W*(.06+.88*p.dx)+Math.sin(t/1600+p.p)*26+(smx-.5)*W*.22
-                :p.hx+Math.sin(t/1800+p.p)*2;
-  const ty=hover?H*(.05+.9*p.dy)+Math.cos(t/1900+p.p)*20+(smy-.42)*H*.22
-                :p.hy+Math.cos(t/2000+p.p)*2;
-  p.x+=(tx-p.x)*(hover?.006:.03);p.y+=(ty-p.y)*(hover?.006:.03); // slow dispersal
-  x.globalAlpha=disperse*.55;x.beginPath();x.arc(p.x,p.y,1.7,0,7);x.fillStyle='#cfe0f2';x.fill();}
- x.globalAlpha=disperse*.32;x.strokeStyle='#9fc3e8';x.lineWidth=.6;
- const R=hover?110:34;
+  const ox=W*(.06+.88*p.dx)+Math.sin(t/2200+p.p)*22+(smx-.5)*W*.22;
+  const oy=H*(.05+.9*p.dy)+Math.cos(t/2500+p.p)*17+(smy-.42)*H*.22;
+  const tx=p.hx+Math.sin(t/2400+p.p)*2+(ox-p.hx)*d; // targets blend, never jump
+  const ty=p.hy+Math.cos(t/2600+p.p)*2+(oy-p.hy)*d;
+  p.x+=(tx-p.x)*ease(.0009);p.y+=(ty-p.y)*ease(.0009);p.want=0;}
+ const R=34+76*d,links=[];
  for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+10,pts.length);j++){
-  const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y;
-  if(dx*dx+dy*dy<R*R){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
+  const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<R){const s=1-dist/R;links.push([a,b,s]); // strength fades in as a connection forms
+   if(s>a.want)a.want=s;if(s>b.want)b.want=s;}}
+ x.strokeStyle='#9fc3e8';x.lineWidth=.6;
+ for(const [a,b,s] of links){x.globalAlpha=disperse*.30*s*s;
+  x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+ x.fillStyle='#cfe0f2';
+ for(const p of pts){p.glow+=(p.want-p.glow)*ease(.0025); // brightness eases, no flicker
+  x.globalAlpha=disperse*(.50+.30*p.glow); // lifts ever so slightly when connected
+  x.beginPath();x.arc(p.x,p.y,1.6+.35*p.glow,0,7);x.fill();}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
 </script>
 <footer>Portland, Oregon</footer>
