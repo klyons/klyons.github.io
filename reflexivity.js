@@ -6,9 +6,12 @@
 // wages feed back into prices, rates feed back into demand — and the
 // wave returns to the good it started in. This is a small linear
 // propagation model with declared coefficients and lags, drawn as
-// translucent blue globes sized by economic importance. Like ripples
-// on water, each globe sheds expanding rings as it changes, and the
-// connecting lines are thicker where the channel matters more.
+// translucent blue globes sized by economic importance, floating in
+// a point cloud. The shock sends a ripple through that cloud — the
+// points are displaced and brightened as the wavefront passes — and
+// when the wave reaches another globe, that globe changes and sends
+// its own ripple back out toward the others. The connecting lines
+// are thicker where the channel matters more.
 // Illustrative arithmetic, not a
 // forecast: coefficients are round, declared assumptions (see page).
 (function(){
@@ -140,6 +143,55 @@ let localImpulses={oil:50};
 let localLabel="Oil price +50% (illustrative)";
 let sim=simulate(localImpulses),pk=peaks(sim);
 let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
+// Ripple emissions: one per globe per month it actually changes.
+// Amplitude is that month's change, normalised and soft-capped;
+// sign is the sign of the globe's level, so a decaying positive
+// shock still sheds a rising (purple) wave, just a weaker one, and
+// a collapse sheds salmon. This is what makes the cascade honest:
+// oil emits at month 0, fertilizer/freight/gas start emitting at
+// month 1 when the wave reaches them, food a month or two later,
+// wages much later still — each globe the ripple reaches changes
+// and sends ripples of its own back out toward the others.
+let emissions=[];
+function buildEmissions(){
+  emissions=[];
+  NODES.forEach(n=>{
+    const scale=n.unit==="pp"?.18:6;
+    for(let t=0;t<=MONTHS;t++){
+      const prev=t===0?0:sim[t-1][n.id];
+      const ch=sim[t][n.id]-prev;
+      const amp=Math.tanh(Math.abs(ch)/scale);
+      if(amp<.10)continue;
+      emissions.push({id:n.id,t,amp,
+        sign:sim[t][n.id]<0?-1:1});
+    }
+  });
+}
+buildEmissions();
+// The point cloud itself: a jittered grid filling the stage, cached
+// per size. Points are the medium the ripples travel through.
+let cloudCache={key:"",pts:[]};
+function pointCloud(W,H){
+  const spacing=W<560?10:11;
+  const key=W+"x"+H+"x"+spacing;
+  if(cloudCache.key===key)return cloudCache.pts;
+  const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
+    return s-Math.floor(s);};
+  const pts=[];
+  for(let gy=spacing*.5,i=0;gy<H;gy+=spacing,i++)
+    for(let gx=spacing*.5,j=0;gx<W;gx+=spacing,j++){
+      const x=gx+(hash(i,j)-.5)*spacing*.85;
+      const y=gy+(hash(j,i+40)-.5)*spacing*.85;
+      // Gentle vignette: the field thins toward the edges.
+      const ex=Math.min(x,W-x)/W,ey=Math.min(y,H-y)/H;
+      const edge=Math.min(1,Math.min(ex,ey)*7);
+      pts.push({x,y,seed:hash(i+90,j+7),
+        base:.025+.075*hash(j+13,i+71)*edge,
+        r:.55+.6*hash(i+31,j+57)});
+    }
+  cloudCache={key,pts};
+  return pts;
+}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function tinkerImpulses(){
@@ -157,7 +209,7 @@ function tinkerImpulses(){
 function recompute(){
   const ti=tinkerImpulses();
   const imp=ti||localImpulses;
-  sim=simulate(imp);pk=peaks(sim);
+  sim=simulate(imp);pk=peaks(sim);buildEmissions();
   $("shock-note").innerHTML=ti
     ?"<b>From your tinker settings</b> (they follow you across pages): "+
       Object.entries(imp).map(([k,v])=>byId[k].label+" "+fmt(v,byId[k].unit)).join(" · ")+
@@ -199,6 +251,67 @@ function draw(now){
   // identity frame to frame — the cloud drifts, it does not flicker.
   const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
     return s-Math.floor(s);};
+  // The point cloud, and the ripples travelling through it. Each
+  // emission is a wavefront expanding from its globe at a fixed
+  // speed (in model months, so scrubbing replays the cascade);
+  // points near the crest are pushed outward (inward for a cooling
+  // wave), brightened and swollen, with a fainter wake trailing
+  // behind the crest. Waves from different globes superpose, so
+  // where they cross the field brightens — interference. The
+  // shocked globe ripples first; as its wavefront reaches the next
+  // globe, that globe has started changing in the model and emits
+  // waves of its own, back out toward the others.
+  const speed=Math.hypot(W,H)*.15;      // px per model month
+  const packetW=Math.max(11,speed*.10); // crest width, px
+  const waves=[];
+  emissions.forEach(e=>{
+    const age=t-e.t;
+    if(age<0||age>8)return;
+    const dim=(active&&e.id!==active&&!neighbours.has(e.id))?.30:1;
+    waves.push({id:e.id,x:pos[e.id].x,y:pos[e.id].y,R:age*speed,
+      amp:e.amp*Math.exp(-age/3.4)*dim,sign:e.sign});
+  });
+  ctx.globalCompositeOperation="lighter";
+  pointCloud(W,H).forEach(p=>{
+    let dx=reduced?0:Math.sin(nowEff/2600+p.seed*39)*.7;
+    let dy=reduced?0:Math.cos(nowEff/3100+p.seed*53)*.7;
+    let energy=0,signed=0;
+    for(let wi=0;wi<waves.length;wi++){
+      const w=waves[wi];
+      const vx=p.x-w.x,vy=p.y-w.y;
+      // Squared-distance annulus reject: most points are nowhere
+      // near a given crest, and this keeps the field at 60fps.
+      const d2=vx*vx+vy*vy,outer=w.R+3*packetW;
+      if(d2>outer*outer)continue;
+      const inner=w.R-3.4*packetW;
+      if(inner>0&&d2<inner*inner)continue;
+      const d=Math.sqrt(d2)||1;
+      const z=(d-w.R)/packetW;
+      // Sharp crest plus a fainter wake ring trailing behind it.
+      const a=w.amp*(Math.exp(-1.4*z*z)+
+        .25*Math.exp(-Math.pow((z+1.9)/.6,2)));
+      if(a<.004)continue;
+      energy+=a;signed+=w.sign*a;
+      const push=a*9.5*w.sign;
+      dx+=vx/d*push;dy+=vy/d*push;
+    }
+    const dm=Math.hypot(dx,dy);
+    if(dm>11){dx*=11/dm;dy*=11/dm;}
+    const twinkle=reduced?1:.86+.28*Math.sin(nowEff/950+p.seed*47);
+    const alpha=Math.min(.95,(p.base+Math.min(.9,energy*1.3))*twinkle);
+    // Base steel blue, lifted toward lavender by a rising wave,
+    // toward salmon by a cooling one.
+    const lift=Math.min(1,energy*1.45);
+    const target=signed<0?[255,179,160]:[184,169,232];
+    const cr=Math.round(120+(target[0]-120)*lift);
+    const cg=Math.round(170+(target[1]-170)*lift);
+    const cb=Math.round(220+(target[2]-220)*lift);
+    ctx.beginPath();
+    ctx.arc(p.x+dx,p.y+dy,p.r*(1+Math.min(1.3,energy)*1.2),0,7);
+    ctx.fillStyle="rgba("+cr+","+cg+","+cb+","+alpha.toFixed(3)+")";
+    ctx.fill();
+  });
+  ctx.globalCompositeOperation="source-over";
   // Channel importance, dimensionless: how much a typical move in the
   // source (10% for a goods price, 1pp for a macro rate) moves the
   // target, relative to a typical move there. This puts %->%, %->pp
@@ -269,58 +382,8 @@ function draw(now){
       ctx.closePath();ctx.fill();
     });
   });
-  // Ripples on water: each globe that is changing sheds expanding
-  // concentric rings, like a stone dropped in a pond. Rings thin and
-  // fade as they spread; a faster change makes stronger ripples, and
-  // as the wave reaches the next globe that globe starts rippling in
-  // turn — propagation you can watch. Purple-blue for a rising wave,
-  // salmon for cooling. Kept faint: the globes stay the subject.
-  // Additive blending: where ripples from different globes cross,
-  // they brighten — interference, like light on water.
-  ctx.globalCompositeOperation="lighter";
-  NODES.forEach((n,ni)=>{
-    const ch=levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1));
-    const scale=n.unit==="pp"?.35:6;
-    // Splash size is both how fast the globe is changing and how far
-    // it sits from baseline — the shocked globe ripples hardest at
-    // month 0, then each globe the wave reaches takes over.
-    const displaced=Math.abs(levelAt(n.id,t))/(n.unit==="pp"?1.5:40);
-    const strength=Math.min(1,Math.max(Math.abs(ch)/scale,displaced*.9));
-    if(strength<.08)return;
-    const rgb=ch<0?"255,179,160":"159,195,232";
-    const dim=(active&&n.id!==active&&!neighbours.has(n.id))?.25:1;
-    for(let k=0;k<3;k++){
-      const ph=((nowEff/3600)+k/3+hash(ni,11))%1;
-      const R=pos[n.id].r*(1.06+ph*1.85);
-      const fade=Math.pow(1-ph,1.6);
-      const alpha=fade*(.06+.38*strength)*dim;
-      if(alpha<=.004)continue;
-      ctx.beginPath();
-      ctx.ellipse(pos[n.id].x,pos[n.id].y,R,R*.92,0,0,7);
-      // Radial-gradient stroke: the ring has soft edges, brightest
-      // at its crest, dissolving inward and outward like water.
-      const rg=ctx.createRadialGradient(
-        pos[n.id].x,pos[n.id].y,R*.84,pos[n.id].x,pos[n.id].y,R*1.05);
-      rg.addColorStop(0,"rgba("+rgb+",0)");
-      rg.addColorStop(.72,"rgba("+rgb+","+(alpha*.5).toFixed(3)+")");
-      rg.addColorStop(.9,"rgba("+rgb+","+alpha.toFixed(3)+")");
-      rg.addColorStop(1,"rgba("+rgb+",0)");
-      ctx.strokeStyle=rg;
-      ctx.lineWidth=1.1+2.6*(1-ph);
-      ctx.shadowColor="rgba("+rgb+","+(alpha*.8).toFixed(3)+")";
-      ctx.shadowBlur=9*strength*(1-ph);
-      ctx.stroke();
-      ctx.shadowBlur=0;
-      // A fainter inner echo, so each ripple reads as water, not wire.
-      const R2=R*.93;
-      ctx.beginPath();
-      ctx.ellipse(pos[n.id].x,pos[n.id].y,R2,R2*.92,0,0,7);
-      ctx.strokeStyle="rgba("+rgb+","+(alpha*.45).toFixed(3)+")";
-      ctx.lineWidth=.4+.8*(1-ph);
-      ctx.stroke();
-    }
-  });
-  ctx.globalCompositeOperation="source-over";
+  // The stroked ripple rings are gone: the point cloud itself is
+  // the water now, and the wavefronts above are the ripples.
   // Globes: translucent blue, sized by importance, vibrating with the
   // size of this month's change, glowing with the level.
   NODES.forEach(n=>{
@@ -329,7 +392,18 @@ function draw(now){
     const ch=levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1));
     const vib=reduced?0:Math.min(.07,Math.abs(ch)/(n.unit==="pp"?2:25)*.07);
     const r=p.r*(1+vib*Math.sin(now/90+n.x*20));
-    const glow=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60));
+    // Arrival flash: a wavefront from another globe crossing this
+    // one lights it — the moment the ripple reaches a point and
+    // that point starts sending ripples of its own.
+    let impact=0;
+    waves.forEach(w=>{
+      if(w.id===n.id)return;
+      const d=Math.hypot(p.x-w.x,p.y-w.y);
+      const z=(d-w.R)/packetW;
+      if(z>-3&&z<3)impact+=w.amp*Math.exp(-z*z);
+    });
+    const glow=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
+      Math.min(.6,impact*.55));
     // Soft halo behind a disturbed globe.
     if(glow>.04){
       const halo=ctx.createRadialGradient(p.x,p.y,r*.6,p.x,p.y,r*2.3);
@@ -462,7 +536,7 @@ function drawTable(){
 }
 function frame(ts){
   if(playing&&!reduced){
-    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*2.2);
+    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*1.8);
     if(monthF>=MONTHS)playing=false,$("play").textContent="Replay";
     $("scrub").value=Math.round(monthF);
     drawChart();drawMacro();
