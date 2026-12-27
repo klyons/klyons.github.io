@@ -275,7 +275,7 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=Math.max(1,Math
  wx.font='300 '+fs+'px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
  wx.fillText('Our Connected',W/2,H*.36);wx.fillText('World',W/2,H*.36+fs*1.25);
  const img=wx.getImageData(0,0,W,H).data;pts=[];
- const step=Math.max(1,Math.min(2.05,fs/60)); // many more, finer dots: coasts read as defined outlines
+ const step=Math.max(.75,Math.min(1.55,fs/75)); // even more, finer dots: coasts read as defined outlines
  for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)
   if(img[(Math.floor(y)*W+Math.floor(xx))*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,glow:0,city:false,
    dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});
@@ -286,7 +286,7 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=Math.max(1,Math
  // at most a whisper of polar crop on short, wide viewports.
  const scale=Math.min(W/4.97,H*1.07/2.89);
  const proj=(lon,lat)=>{const q=winkel(lon,lat);
-  return [W/2+(q[0]-.057)*scale,H/2-(q[1]-.018)*scale];};
+  return [W/2+(q[0]-.057)*scale,H/2+96-(q[1]-.018)*scale];}; // world sits ~1in lower, clear of the nav
  // About one dot in seven becomes a city, spread through the title so the morph stays even.
  const nCity=Math.min(360,CITIES.length,pts.length,Math.max(1,Math.round(pts.length*.15)));
  for(let k=0;k<nCity;k++){const p=pts[Math.floor((k+.5)*pts.length/nCity)];
@@ -351,8 +351,8 @@ let last=0;
  x.fillStyle='#cfe0f2';
  for(const p of pts){p.glow+=(p.want-p.glow)*ease(.0025); // brightness eases, no flicker
   // Cities lift ever so slightly brighter and larger once the world has formed.
-  x.globalAlpha=Math.min(1,disperse*(.46-.05*s+.26*p.glow+(p.city?.28*s:0)));
-  x.beginPath();x.arc(p.x,p.y,1+.25*p.glow+(p.city?.6*s:0),0,7);x.fill();}
+  x.globalAlpha=Math.min(1,disperse*(.42-.05*s+.26*p.glow+(p.city?.28*s:0)));
+  x.beginPath();x.arc(p.x,p.y,.85+.25*p.glow+(p.city?.6*s:0),0,7);x.fill();}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
 </script>
 <footer>Portland, Oregon</footer>
