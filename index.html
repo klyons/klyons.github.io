@@ -29,17 +29,46 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 </div>
 <script>
 (function(){const cloud=document.getElementById('cloud'),c=document.getElementById('dots'),x=c.getContext('2d');
-let W=0,H=0,pts=[],hover=false,disperse=0,mx=.5,my=.42,smx=.5,smy=.42;
+let W=0,H=0,pts=[],hover=false,disperse=0,settle=0,mx=.5,my=.42,smx=.5,smy=.42;
+// Coarse continent outlines (lon,lat), hand-simplified: enough to read as the world, soft enough to stay gentle.
+const LAND=[
+[[-168,66],[-158,71],[-140,70],[-125,70],[-110,68],[-95,69],[-85,69],[-78,62],[-65,60],[-55,52],[-60,46],[-70,42],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-90,21],[-87,21],[-88,16],[-83,15],[-79,9],[-77,8],[-83,9],[-90,14],[-95,16],[-105,20],[-110,24],[-114,29],[-117,33],[-122,37],[-124,46],[-130,54],[-140,60],[-152,60],[-162,58]],
+[[-58,64],[-52,60],[-44,60],[-40,63],[-32,68],[-22,70],[-20,76],[-30,82],[-45,80],[-55,76],[-58,70]],
+[[-77,8],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-28],[-52,-33],[-58,-39],[-62,-41],[-65,-45],[-67,-50],[-68,-55],[-71,-54],[-74,-50],[-73,-44],[-72,-37],[-71,-30],[-70,-20],[-75,-15],[-79,-8],[-81,-4],[-80,1],[-77,4]],
+[[-6,35],[10,37],[11,34],[20,32],[30,31],[34,28],[38,22],[40,15],[43,12],[48,11],[51,12],[51,10],[46,5],[41,-2],[40,-10],[38,-18],[35,-24],[32,-29],[27,-34],[20,-35],[17,-32],[14,-22],[12,-15],[13,-8],[9,-1],[9,4],[4,6],[-2,5],[-8,4],[-13,8],[-17,15],[-16,20],[-15,25],[-10,31]],
+[[44,-16],[49,-14],[50,-18],[47,-24],[45,-25],[43,-21],[43,-17]],
+[[-9,37],[-9,43],[-2,44],[-1,46],[-5,48],[0,50],[5,53],[8,55],[8,57],[5,58],[5,60],[10,63],[14,67],[18,69],[25,71],[35,67],[45,68],[55,69],[68,70],[80,73],[95,76],[105,77],[115,73],[130,72],[145,72],[160,70],[175,66],[178,65],[170,60],[162,58],[156,51],[142,50],[141,45],[135,40],[129,38],[122,37],[120,32],[122,28],[118,25],[110,20],[108,15],[109,12],[106,9],[103,8],[100,6],[98,10],[97,15],[92,16],[91,22],[88,22],[86,20],[80,15],[77,8],[72,20],[66,25],[61,25],[57,27],[52,26],[50,29],[48,30],[55,24],[59,22],[55,17],[48,14],[43,12],[39,20],[35,28],[34,31],[36,36],[30,36],[27,37],[22,37],[19,40],[16,40],[18,40],[15,44],[12,44],[7,44],[3,43],[0,39],[-2,37]],
+[[-5,50],[-3,53],[-5,55],[-3,58],[-1,57],[0,53],[1,51]],
+[[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,45],[139,40],[136,35],[131,33]],
+[[95,5],[100,0],[104,-3],[106,-6],[102,-4],[97,2]],
+[[109,1],[113,4],[117,6],[119,1],[117,-3],[110,-3]],
+[[131,-1],[138,-2],[146,-6],[150,-9],[147,-9],[140,-8],[133,-4]],
+[[114,-22],[113,-26],[115,-34],[118,-35],[124,-33],[130,-32],[135,-35],[138,-36],[140,-38],[145,-38],[150,-37],[153,-32],[153,-27],[151,-24],[149,-20],[146,-19],[143,-15],[142,-11],[141,-13],[141,-17],[136,-15],[136,-12],[132,-11],[130,-12],[126,-14],[122,-17],[118,-20]],
+[[173,-35],[176,-38],[174,-41],[172,-41],[174,-37]],
+[[168,-46],[171,-42],[174,-42],[172,-44],[169,-47]],
+[[-180,-68],[-140,-72],[-100,-70],[-60,-66],[-30,-70],[0,-70],[40,-68],[80,-67],[120,-66],[160,-70],[180,-68],[180,-75],[-180,-75]]];
 function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.height=r.height;
  const word=document.createElement('canvas');word.width=W;word.height=H;
  const wx=word.getContext('2d');const fs=Math.min(W/9.5,120);
  wx.font='300 '+fs+'px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
  wx.fillText('Our Connected',W/2,H*.36);wx.fillText('World',W/2,H*.36+fs*1.25);
  const img=wx.getImageData(0,0,W,H).data;pts=[];
- const step=Math.max(4.7,W/232); // slightly denser cloud, not a lot
+ const step=W<600?Math.max(2.6,W/150):Math.max(4.7,W/232); // slightly denser; phones need enough dots to draw coasts
  for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)
   if(img[(Math.floor(y)*W+Math.floor(xx))*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,glow:0,
-   dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});}
+   dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});
+ // Give every point a home on a continent outline, spaced evenly along the coasts.
+ const scale=Math.min(W*(W<H*.75?1.10:.97)/360,H*.94/158),segs=[];let total=0;
+ const proj=([lon,lat])=>[W/2+lon*scale,H/2-(lat-4)*scale];
+ LAND.forEach((poly,pi)=>{const w=pi===LAND.length-1?.3:1; // Antarctica is a whisper, not a quarter of the dots
+  for(let i=0;i<poly.length;i++){
+  const a=proj(poly[i]),b=proj(poly[(i+1)%poly.length]);
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1])*w;segs.push([a,b,len]);total+=len;}});
+ let si=0,used=0;
+ pts.forEach((p,k)=>{const want=(k+.5)/pts.length*total;
+  while(si<segs.length-1&&used+segs[si][2]<want){used+=segs[si][2];si++;}
+  const [a,b,len]=segs[si],f=len?Math.min(1,(want-used)/len):0;
+  p.cx=a[0]+(b[0]-a[0])*f;p.cy=a[1]+(b[1]-a[1])*f;});}
 build();addEventListener('resize',build);
 cloud.addEventListener('pointerenter',()=>{hover=true;document.getElementById('title').style.opacity=0;});
 cloud.addEventListener('pointerleave',()=>{hover=false;document.getElementById('title').style.opacity=1;});
@@ -50,16 +79,22 @@ let last=0;
 (function draw(t){const dt=Math.min(50,Math.max(1,t-last||16.7));last=t;
  const ease=r=>1-Math.exp(-r*dt); // frame-rate independent, so motion stays smooth
  x.clearRect(0,0,W,H);disperse+=((hover?1:0)-disperse)*ease(.00045);
+ // Once dispersed, the cloud slowly gathers into the continents and rests there.
+ settle+=(((hover&&disperse>.55)?1:0)-settle)*ease(hover?.00022:.0006);
  const d=disperse*disperse*(3-2*disperse); // smoothstep: gentle start and settle
+ const s=settle*settle*(3-2*settle);
  smx+=(mx-smx)*ease(.0007);smy+=(my-smy)*ease(.0007); // cloud follows the mouse, slowly
  for(const p of pts){
-  const ox=W*(.06+.88*p.dx)+Math.sin(t/2200+p.p)*22+(smx-.5)*W*.22;
-  const oy=H*(.05+.9*p.dy)+Math.cos(t/2500+p.p)*17+(smy-.42)*H*.22;
-  const tx=p.hx+Math.sin(t/2400+p.p)*2+(ox-p.hx)*d; // targets blend, never jump
-  const ty=p.hy+Math.cos(t/2600+p.p)*2+(oy-p.hy)*d;
+  const breathe=1-.75*s; // near-still once formed, just a faint breath
+  const ox=W*(.06+.88*p.dx)+Math.sin(t/2200+p.p)*22*breathe+(smx-.5)*W*.22*(1-s);
+  const oy=H*(.05+.9*p.dy)+Math.cos(t/2500+p.p)*17*breathe+(smy-.42)*H*.22*(1-s);
+  const gx=ox+(p.cx-ox)*s+Math.sin(t/3000+p.p)*1.5*s; // continent home
+  const gy=oy+(p.cy-oy)*s+Math.cos(t/3400+p.p)*1.5*s;
+  const tx=p.hx+Math.sin(t/2400+p.p)*2+(gx-p.hx)*d; // targets blend, never jump
+  const ty=p.hy+Math.cos(t/2600+p.p)*2+(gy-p.hy)*d;
   p.x+=(tx-p.x)*ease(.0009);p.y+=(ty-p.y)*ease(.0009);p.want=0;}
- const R=34+76*d,links=[];
- for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+10,pts.length);j++){
+ const R=34+76*d*(1-.72*s),links=[],reach=Math.round(9-7*s); // web narrows to tracing the coasts
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<Math.min(i+1+reach,pts.length);j++){
   const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
   if(dist<R){const s=1-dist/R;links.push([a,b,s]); // strength fades in as a connection forms
    if(s>a.want)a.want=s;if(s>b.want)b.want=s;}}
@@ -68,7 +103,7 @@ let last=0;
   x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
  x.fillStyle='#cfe0f2';
  for(const p of pts){p.glow+=(p.want-p.glow)*ease(.0025); // brightness eases, no flicker
-  x.globalAlpha=disperse*(.50+.30*p.glow); // lifts ever so slightly when connected
+  x.globalAlpha=disperse*(.50-.06*s+.28*p.glow); // lifts ever so slightly when connected
   x.beginPath();x.arc(p.x,p.y,1.6+.35*p.glow,0,7);x.fill();}
  x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
 </script>
