@@ -93,7 +93,7 @@ const EDGES=[
  ["inflation","oil",1.5,3,"expectations, hoarding, nominal drift"],
  ["inflation","copper",2,3,"real-asset demand"],
 ];
-const MONTHS=36;
+const MONTHS=12;
 // Simulate monthly deviations from baseline. impulses: {nodeId: % price
 // jump at month 0} for physical nodes (pp for wages/inflation/rates).
 // The fundamental impulse decays with the node's tau (spare capacity,
@@ -142,7 +142,8 @@ const $=id=>document.getElementById(id);
 const fmt=(v,unit)=>((v>=0?"+":"")+v.toFixed(Math.abs(v)>=10?0:1)+
   (unit==="pp"?" pp":"%"));
 let localImpulses={oil:50};
-let localLabel="Oil price +50% (illustrative)";
+let localLabel="Starting example: oil +50%";
+let currentImpulses={...localImpulses};
 let sim=simulate(localImpulses),pk=peaks(sim);
 let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
 let hoverEdge=null,pinnedEdge=null,edgeGeom=[];
@@ -221,13 +222,12 @@ function tinkerImpulses(){
 function recompute(){
   const ti=tinkerImpulses();
   const imp=ti||localImpulses;
+  currentImpulses={...imp};
   sim=simulate(imp);pk=peaks(sim);buildEmissions();
   $("shock-note").innerHTML=ti
-    ?"<b>From your tinker settings</b> (they follow you across pages): "+
-      Object.entries(imp).map(([k,v])=>byId[k].label+" "+fmt(v,byId[k].unit)).join(" · ")+
-      ". Reset the tinker to use the local shock instead."
-    :"<b>"+localLabel+"</b> — or move the tinker levers below / pick a "+
-      "pre-set shock there, and this model takes its impulses from them.";
+    ?"<b>Your shock:</b> "+
+      Object.entries(imp).map(([k,v])=>byId[k].label+" "+fmt(v,byId[k].unit)).join(" · ")
+    :"<b>"+localLabel+"</b> — move a lever or pick a shock to make it yours.";
   drawChart();drawMacro();drawTable();
   $("scrub").value=Math.round(monthF);
 }
@@ -610,13 +610,13 @@ function lineChart(cv,ids,unit){
     ctx.strokeStyle=v===0?"rgba(214,236,255,.35)":"rgba(120,170,220,.15)";
     ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();
     ctx.fillText(fmt(v,unit),2,Y(v)+3);});
-  [0,12,24,36].forEach(t=>ctx.fillText(t+"mo",X(t)-10,H-8));
+  [0,3,6,9,12].forEach(t=>ctx.fillText(t+"mo",Math.max(L,Math.min(X(t)-10,W-34)),H-8));
   ids.forEach(id=>{
     ctx.strokeStyle=colors[id];ctx.lineWidth=1.9;ctx.beginPath();
     sim.forEach((r,t)=>t?ctx.lineTo(X(t),Y(r[id])):ctx.moveTo(X(t),Y(r[id])));
     ctx.stroke();
     ctx.fillStyle=colors[id];
-    ctx.fillText(byId[id].label,X(pk[id].at)-14,Y(pk[id].peak)-6);
+    ctx.fillText(byId[id].label,Math.max(L,Math.min(X(pk[id].at)-14,W-74)),Y(pk[id].peak)-6);
   });
   // Scrub marker.
   ctx.strokeStyle="rgba(184,169,232,.6)";ctx.setLineDash([4,3]);
@@ -631,65 +631,70 @@ function drawTable(){
     const p=pk[n.id];
     return "<tr><td>"+n.label+"</td><td>"+fmt(sim[0][n.id],n.unit)+
       "</td><td>"+fmt(p.peak,n.unit)+"</td><td>month "+p.at+
-      "</td><td>"+fmt(p.final,n.unit)+"</td><td class='k'>"+n.note+"</td></tr>";
+      "</td><td>"+fmt(p.final,n.unit)+"</td></tr>";
   }).join("");
   $("peaks").innerHTML="<tr><th>Globe</th><th>Month 0</th><th>Peak</th>"+
-    "<th>When</th><th>Month 36</th><th>Why this size</th></tr>"+rows;
+    "<th>When</th><th>Month 12</th></tr>"+rows;
   const inf=pk.inflation;
   $("verdict").innerHTML="Inflation peaks at <b>"+fmt(inf.peak,"pp")+
     "</b> in month "+inf.at+"; wages peak "+fmt(pk.wages.peak,"pp")+
     " (month "+pk.wages.at+"), policy rates "+fmt(pk.rates.peak,"pp")+
-    " (month "+pk.rates.at+"). The gap between the first price jump "+
-    "and those later peaks is the reflexivity: second-round wage and "+
-    "rate responses, feeding back into the goods that started it.";
+    " (month "+pk.rates.at+") within the 12 months.";
 }
 function frame(ts){
   if(playing&&!reduced){
     // Deliberately slow — 0.45 model months per second, a quarter of
     // the old pace — so a ripple can be watched crossing the cloud,
     // striking the next globe, and setting off its own ripple.
-    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*.45);
-    if(monthF>=MONTHS)playing=false,$("play").textContent="Replay";
+    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*.5);
+    if(monthF>=MONTHS){playing=false;setPlayLabel("↻ Replay 12 months");}
     $("scrub").value=monthF.toFixed(1);
     drawChart();drawMacro();
   }
   lastTs=ts;draw(ts);
   requestAnimationFrame(frame);
 }
+function setPlayLabel(text){
+  document.querySelectorAll(".play-btn").forEach(b=>b.textContent=text);
+}
 document.addEventListener("DOMContentLoaded",()=>{
   if(window.Tinker){
-    Tinker.mount($("tinker"),{inputs:["oil","corn","wheat","chips","copper","wages","shelter"],
-      note:"Physical levers, as everywhere on this site: supply delivered or demand, % of world consumption. Their implied prices become this model's starting impulses."});
-    Tinker.onChange(()=>{monthF=0;recompute();});
+    Tinker.mount($("tinker"),{title:"Supply and demand",
+      inputs:["oil","corn","wheat","chips","copper","wages","shelter"]});
+    Tinker.onChange(()=>{
+      monthF=0;playing=false;setPlayLabel("▶ Play 12 months");
+      $("save-status").textContent="";recompute();
+    });
   }
-  document.querySelectorAll("[data-preset]").forEach(b=>{
+  document.querySelectorAll(".play-btn").forEach(b=>{
     b.addEventListener("click",()=>{
-      const p=JSON.parse(b.dataset.preset);
-      localImpulses=p.imp;localLabel=p.label;monthF=0;
-      if(window.Tinker&&Tinker.active())Tinker.reset();else recompute();
-      playing=!reduced;$("play").textContent=playing?"Pause":"Play";
+      if(reduced){
+        monthF=MONTHS;playing=false;
+        setPlayLabel("↻ Replay 12 months");drawChart();drawMacro();return;
+      }
+      if(monthF>=MONTHS)monthF=0;
+      playing=!playing;
+      setPlayLabel(playing?"❚❚ Pause":"▶ Play 12 months");
     });
   });
-  $("src").addEventListener("change",e=>{
-    const v=parseFloat($("mag").value)||0;
-    localImpulses={};localImpulses[e.target.value]=v;
-    localLabel=byId[e.target.value].label+" price "+fmt(v,"%");
-    monthF=0;recompute();
-  });
-  $("mag").addEventListener("input",e=>{
-    const src=$("src").value,v=parseFloat(e.target.value)||0;
-    $("mag-val").textContent=fmt(v,"%");
-    localImpulses={};localImpulses[src]=v;
-    localLabel=byId[src].label+" price "+fmt(v,"%");
-    recompute();
-  });
-  $("play").addEventListener("click",()=>{
-    if(monthF>=MONTHS)monthF=0;
-    playing=!playing;$("play").textContent=playing?"Pause":"Play";
+  $("save").addEventListener("click",async()=>{
+    const url=(window.Tinker&&Tinker.active())
+      ?Tinker.shareURL()
+      :location.origin+location.pathname+"?shock=oil50";
+    try{localStorage.setItem("ocw-reflexivity-scenario",
+      JSON.stringify({savedAt:new Date().toISOString(),url,
+        impulses:currentImpulses}));}catch(e){}
+    try{
+      await navigator.clipboard.writeText(url);
+      $("save-status").textContent="Saved — share link copied.";
+    }catch(e){
+      $("save-status").textContent="Saved in this browser: "+url;
+    }
   });
   $("scrub").addEventListener("input",e=>{
     monthF=parseFloat(e.target.value);playing=false;
-    $("play").textContent="Play";drawChart();drawMacro();
+    setPlayLabel(monthF>=MONTHS?"↻ Replay 12 months":"▶ Play 12 months");
+    drawChart();drawMacro();
   });
   const cv=$("waves"),tip=$("tip");
   const importanceOf=edge=>{
@@ -841,7 +846,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(Number.isFinite(qmonth)){
     monthF=Math.min(MONTHS,Math.max(0,qmonth));
     $("scrub").value=Math.round(monthF);drawChart();drawMacro();
-  }else if(!reduced){playing=true;$("play").textContent="Pause";}
+  }
+  setPlayLabel(monthF>=MONTHS?"↻ Replay 12 months":"▶ Play 12 months");
   requestAnimationFrame(frame);
 });
 })();

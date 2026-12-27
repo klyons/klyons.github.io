@@ -4,182 +4,94 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/site.css">
 <style>
-#stage{position:relative;max-width:1180px;margin:10px auto 0}
+.scenario-pane{max-width:1180px;margin:14px auto 0;border:1px solid rgba(139,127,212,.4);
+border-radius:14px;background:linear-gradient(180deg,rgba(20,36,58,.72),rgba(6,12,19,.94));
+padding:16px 18px 14px;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.scenario-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.scenario-head h2{margin:0;font-size:20px;letter-spacing:.08em;color:#e8f2fb}
+.scenario-head p{margin:3px 0 0;font-size:13px;color:#9db8d2}
+.scenario-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.scenario-actions button,.controls button{background:#0d2136;color:#c6d3df;
+border:1px solid rgba(139,127,212,.55);border-radius:999px;padding:9px 18px;
+font:inherit;font-size:14px;cursor:pointer}
+.scenario-actions button:hover,.controls button:hover{border-color:#b8a9e8;color:#fff}
+.scenario-actions .play-btn{background:#4b3f9e;border-color:#8b7fd4;color:#fff;font-weight:600;
+box-shadow:0 0 22px rgba(139,127,212,.35)}
+#save-status{flex-basis:100%;min-height:18px;font-size:12.5px;color:#b8a9e8;text-align:right}
+.scenario-pane .tinker{max-width:none;margin:8px 0 0;border:0;background:transparent;padding:0}
+.scenario-pane .tinker-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.scenario-pane .tinker-summary{display:none}
+#shock-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#c6d3df}
+#shock-note b{color:#b8a9e8}
+#stage{position:relative;max-width:1180px;margin:14px auto 0}
 #waves{width:100%;height:min(62vw,640px);min-height:430px;display:block;touch-action:pan-y}
 #tip{position:absolute;z-index:5;max-width:min(330px,86vw);background:rgba(5,12,22,.96);
 border:1px solid #33506b;border-radius:9px;padding:9px 12px;color:#c9dcf0;font-size:12.5px;
 line-height:1.55;text-align:left;pointer-events:none}
 #tip .k{color:#8a9bac}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px auto 0;max-width:980px}
-.controls button,.controls select{background:#0d2136;color:#c6d3df;border:1px solid rgba(139,127,212,.45);
-border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
-.controls button:hover{border-color:#8b7fd4;color:#e8f2fb}
-.controls label{font-size:13px;color:#9db8d2;display:flex;gap:8px;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px auto 0;max-width:980px}
 .controls input[type=range]{accent-color:#8b7fd4}
 #scrub{flex:1 1 220px}
 #month-label{font-size:13px;color:#b8a9e8;min-width:250px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;
-max-width:980px;margin:8px auto 0;font-size:12.5px;color:#8a9bac}
-.legend b{font-weight:600}
-#shock-note{max-width:980px;margin:12px auto 0;font-size:13.5px;line-height:1.6;color:#c6d3df}
-#shock-note b{color:#b8a9e8}
+.legend{max-width:980px;margin:8px auto 0;font-size:12.5px;color:#8a9bac;line-height:1.5}
 .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:1180px;margin:18px auto 0}
 .pane{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:14px 16px;text-align:left;min-width:0}
-.pane h3{margin:0 0 4px;font-weight:400;font-size:15px;color:#d6ecff}
-.pane p{margin:0 0 8px;font-size:12.5px;color:#8a9bac;line-height:1.5}
+.pane h3{margin:0 0 8px;font-weight:400;font-size:15px;color:#d6ecff}
 .pane canvas{width:100%;height:240px;display:block}
 #verdict{max-width:860px;margin:20px auto 0;font-size:15px;line-height:1.65;color:#c6d3df}
 #verdict b{color:#b8a9e8}
 .tablewrap{overflow-x:auto;max-width:1180px;margin:14px auto 0}
 table.peaks{border-collapse:collapse;margin:0 auto;font-size:13px;color:#c6d3df;text-align:left}
 table.peaks th,table.peaks td{border-bottom:1px solid #14202c;padding:6px 12px;white-space:nowrap}
-table.peaks td.k{color:#8a9bac;white-space:normal;min-width:220px}
-.method{max-width:840px;margin:36px auto 0;text-align:left;color:#c6d3df;font-size:14.5px;line-height:1.65}
-.method h2{text-align:left}
+.method{max-width:860px;margin:38px auto 0;text-align:left;color:#c6d3df;font-size:14.5px;line-height:1.7}
+.method h2{text-align:left;margin-bottom:10px}
+.method p{margin:0}
 @media(max-width:820px){.panes{grid-template-columns:minmax(0,1fr)}
-#waves{height:118vw;min-height:500px}#month-label{min-width:0;width:100%}}
+.scenario-pane .tinker-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.scenario-pane .tk-phys{padding:7px 8px}
+.scenario-pane .tk-phys-head span{font-size:10px}
+#waves{height:118vw;min-height:500px}#month-label{min-width:0;width:100%}
+.scenario-pane{padding:14px}.scenario-actions{width:100%}
+.scenario-actions button{flex:1 1 150px}#save-status{text-align:left}}
 </style></head><body>
 <div class="wrap"><nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/metals/">Metals</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/reflexivity/" aria-current="page">Reflexivity</a><a href="/about/">About</a></nav>
 <h1>Reflexivity</h1>
-<p style="max-width:780px;margin:0 auto;color:#c6d3df;line-height:1.65;font-size:15px">
-A price shock does not stop at the first price. It travels — oil into
-fertilizer and freight, those into corn and wheat, food and energy into
-inflation, inflation into wage demands and interest rates — and then
-the wave comes back into the good it started in. Each soft, irregular
-blob is sized by its importance in the world economy, suspended in a
-cloud of pale points that is always there, ever so slightly moving.
-The shock sends a ripple through that cloud — watch the points lift
-and brighten as the wavefront passes — and when the ripple reaches
-another blob, that blob changes and sends ripples of its own back
-out toward the others. Blobs are joined by curved currents, one for
-each direction of push, thicker where that direction matters more,
-with faint pulses drifting the way the push runs. Hover or tap a blob
-for its channels, or hover a current between blobs to see what that
-channel is doing in this simulation.</p>
 
-<div class="controls" aria-label="Shock controls">
-<button type="button" data-preset='{"label":"Oil price +50%","imp":{"oil":50}}'>Oil +50%</button>
-<button type="button" data-preset='{"label":"Hormuz closure (simulation): oil +150%","imp":{"oil":150,"gas":60}}'>Hormuz (simulation)</button>
-<button type="button" data-preset='{"label":"War in Taiwan (simulation): chips +90%, oil +30%","imp":{"chips":90,"oil":30}}'>Taiwan war (simulation)</button>
-<button type="button" data-preset='{"label":"Covid demand collapse: oil −40%, corn −15%, chips −20%","imp":{"oil":-40,"corn":-15,"chips":-20}}'>Covid collapse</button>
-<button type="button" data-preset='{"label":"Bumper harvest: corn and wheat −30%","imp":{"corn":-30,"wheat":-30}}'>Bumper harvest</button>
-<label>Shock
-<select id="src" aria-label="Shock source">
-<option value="oil">Oil</option><option value="gas">Natural gas</option>
-<option value="corn">Corn</option><option value="wheat">Wheat</option>
-<option value="chips">Chips</option><option value="copper">Copper</option>
-<option value="fertilizer">Fertilizer</option><option value="freight">Freight</option>
-</select></label>
-<label><input type="range" id="mag" min="-60" max="200" step="5" value="50"
-aria-label="Shock size, percent price change"><span id="mag-val">+50%</span></label>
-</div>
+<section class="scenario-pane" aria-label="Set the shock">
+<div class="scenario-head">
+<div><h2>Set the shock</h2>
+<p>Adjust supply and demand, then play the next 12 months.</p></div>
+<div class="scenario-actions">
+<button type="button" class="play-btn">▶ Play 12 months</button>
+<button type="button" id="save">Save scenario</button>
+<span id="save-status" aria-live="polite"></span>
+</div></div>
+<div id="tinker"></div>
+<p id="shock-note"></p>
+</section>
 
 <div id="stage"><canvas id="waves" role="img"
-aria-label="Animated soft blobs for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance, suspended in a pale point cloud that drifts gently even at rest; a shock sends a ripple through the points, and each blob the ripple reaches changes and emits ripples of its own; curved currents between blobs are thicker where the channel is more important"></canvas>
+aria-label="Animated soft blobs for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance and suspended in a pale point cloud; a shock sends a ripple through the points, and each blob it reaches changes and emits ripples of its own; curved currents between blobs are thicker where the channel is more important"></canvas>
 <div id="tip" hidden></div></div>
-<div class="legend" aria-label="How to read the graph">
-<span><b style="color:#b8a9e8">purple current</b> pushes out of the blob you hover</span>
-<span><b style="color:#6fd0ff">cyan current</b> pushes into it</span>
-<span>current thickness = that direction's importance; pulses drift the way the push runs</span>
-<span>ripples in the point cloud = the shock travelling; each blob it reaches emits its own</span>
-<span>the cloud drifts gently even at rest — faint idle ripples when paused</span>
-<span>hover or tap a blob to light its neighbourhood</span>
-<span>hover or tap a current to see that channel explained in this simulation</span>
-</div>
+<p class="legend">Hover or tap a blob or a current to see its channels · current thickness = that direction's importance · ripples = the shock travelling</p>
 
 <div class="controls">
-<button type="button" id="play">Play</button>
-<input type="range" id="scrub" min="0" max="36" step="0.1" value="0"
-aria-label="Scrub through 36 months">
+<button type="button" class="play-btn">▶ Play 12 months</button>
+<input type="range" id="scrub" min="0" max="12" step="0.1" value="0"
+aria-label="Scrub through 12 months">
 <span id="month-label"></span>
 </div>
-<p id="shock-note"></p>
-<div id="tinker"></div>
 
 <div class="panes">
-<div class="pane"><h3>Goods prices</h3>
-<p>Deviation from baseline, %. The first jump is the shock; later humps
-are the wave arriving from other goods — and returning.</p>
-<canvas id="paths"></canvas></div>
-<div class="pane"><h3>Inflation, wages, rates</h3>
-<p>Percentage points above baseline. Inflation moves first, wages and
-policy rates answer later — that lag is where second-round effects live.</p>
-<canvas id="macro"></canvas></div>
+<div class="pane"><h3>Goods prices, % from baseline</h3><canvas id="paths"></canvas></div>
+<div class="pane"><h3>Inflation, wages, rates, pp from baseline</h3><canvas id="macro"></canvas></div>
 </div>
 
 <p id="verdict"></p>
 <div class="tablewrap"><table class="peaks" id="peaks"></table></div>
 
-<div class="method"><h2>How the model works</h2>
-<p><b>The wave.</b> Each blob holds a deviation from baseline — percent
-for goods prices, percentage points for inflation, wages and policy
-rates. Every month, each blob moves partway toward a target: its own
-decaying fundamental shock (spare capacity, rerouting and the next
-harvest erode it) plus contributions arriving over channels from other
-blobs, each with its own strength and lag in months. Oil reaches
-fertilizer in 1 month (coefficient 0.30), fertilizer reaches corn in 3
-(0.18), corn reaches inflation in 4 (0.007&nbsp;pp per %), inflation
-reaches wages in 6 (0.45), wages feed back into inflation in 3 (0.35),
-inflation reaches policy rates in 2 (0.55), and rates cool goods demand
-6 months later (oil −3.5% per pp, copper −6%). Hover any blob to see
-its outgoing channels, or hover a current itself for its coefficient,
-lag and what it is contributing at the current month of the simulation. The picture is a ripple in a point cloud: the
-blobs — soft, irregular nebulae with no hard edge, slowly changing
-shape — are suspended in a sparse field of pale white-blue points
-that drifts gently even at rest, and a blob
-that changes sends a wavefront out through them — points on the crest
-are displaced outward, brightened and swollen, with a fainter wake
-trailing behind,
-blue-purple for a rising wave and salmon for cooling. When that
-wavefront reaches another blob, the blob's blue deepens as it is struck,
-changes in the model, and emits ripples of its own back out toward
-the others — oil first, then fertilizer and freight, then food, then
-inflation, wages and rates, and finally back into oil. Where ripples
-from different blobs cross, the points brighten: interference. A
-blob emits in proportion to how much it changed that month, so the
-cascade you watch is the model's own sequence of changes, not
-decoration. (Paused, each blob sheds a far fainter idle ripple on a
-slow cycle, just so the cloud is never quite still; those stop while
-the cascade plays.) Channels are drawn as curved, tapered currents
-rather than lines: one current for each direction of push, bowing
-away from its return current so the pair forms a soft lens, narrow
-where it leaves the source and dissolving to a point as it arrives,
-with faint pulses drifting from source to target to show which way
-the push runs — no arrowheads. Each current's thickness is that
-direction's importance — how much a
-typical move in the source (10% for a goods price, 1&nbsp;pp for a macro
-rate) moves the target — so asymmetry shows at a glance: oil pushes gas
-far harder than gas pushes oil, and no current that way means no
-channel that way at all. The thickest currents — gas into fertilizer, inflation
-into wages and rates, rates into copper — are where the economy is most
-tightly coupled. Brightness, by contrast, is the wave actually flowing
-right now.</p>
-<p><b>Why inflation prints immediately, then again.</b> Energy is in the
-basket now, so month 0 already shows fast pass-through. The larger hump
-months later is food, freight and goods arriving — and the tail after
-that is wages and expectations, the genuinely reflexive part: people
-reacting to inflation become a cause of inflation. Central banks react
-to that tail, which is why rates peak after inflation and then push
-goods prices below where the wave alone would have left them.</p>
-<p><b>Blob sizes</b> are log-scaled from rough annual flows: inflation
-and wages are the whole economy repricing and being paid, so they dwarf
-any single commodity market; oil (~$2.8T/yr) outweighs chips
-(~$650B/yr), which outweigh corn or wheat. Sizes are declared
-approximations for visual proportion, not measured shares.</p>
-<p><b>Limits, plainly.</b> This is linear, illustrative arithmetic with
-round declared coefficients — not estimated econometrics and not a
-forecast. Real pass-through depends on inventories, contracts,
-subsidies, exchange rates, credibility of the central bank, and whether
-the shock is expected to last; none of that is in here. Coefficients
-are symmetric, so collapses mirror booms, which real economies do not
-quite do. What the model is for: seeing the order, the lags and the
-feedback — why an oil shock is still raising food prices when oil
-itself has already come back down.</p>
-<p><b>Tinker integration.</b> The levers above are the same physical
-supply/demand settings used across this site; their implied prices
-become the starting impulses here, and pre-set shocks in that dropdown
-(Hormuz, Taiwan, Covid…) drive this page too. Baseline estimates never
-move — everything shown is deviation added on top.</p></div>
+<div class="method"><h2>Methodology</h2>
+<p>We measure reflexivity as a wave moving through a network of deviations from baseline: each blob — oil, gas, freight, fertilizer, wheat, corn, chips and copper in percent, wages, inflation and policy rates in percentage points — is sized log-scale by its rough annual flow in the world economy, and the 40 directed currents between them each carry a declared coefficient and lag in months (oil reaches fertilizer in 1 month at 0.30, fertilizer reaches corn in 3 at 0.18, corn reaches inflation in 4 at 0.007&nbsp;pp per %, inflation reaches wages in 6 at 0.45 and policy rates in 2 at 0.55, wages feed back into inflation in 3 at 0.35, and rates then cool goods demand 6 months later), with each current drawn thicker where a typical move in its source moves its target more, so the asymmetry of push is visible at a glance; your tinker settings — physical supply delivered or demand against world consumption, turned into implied prices by each input's elasticity range — become the starting impulses, the fundamental shock then decays as spare capacity, rerouting and the next harvest erode it, and every month each blob moves partway toward that decaying impulse plus the lagged contributions arriving over its currents, which is why inflation prints immediately from fast energy pass-through, humps again months later as food and freight arrive, and tails into wages and rates that feed back into the goods that started it; the picture follows the arithmetic rather than decorating it, with each blob emitting a ripple through the point cloud in proportion to how much it changed that month, so the cascade you watch is the model's own sequence of arrivals. The coefficients are round, declared assumptions — linear, symmetric, with no inventories, contracts, subsidies, exchange rates or central-bank credibility — so this is illustrative measurement of order, lags and feedback over a 12-month window (which truncates the slower wage tail), not estimated econometrics and not a forecast, and the baseline itself never moves: everything shown is deviation added on top of the world as it stands.</p></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
 <script src="/tinker.js"></script><script src="/reflexivity.js"></script>
 </body></html>
