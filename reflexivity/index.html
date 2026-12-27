@@ -18,6 +18,9 @@ border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
 .controls input[type=range]{accent-color:#8b7fd4}
 #scrub{flex:1 1 220px}
 #month-label{font-size:13px;color:#b8a9e8;min-width:250px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;
+max-width:980px;margin:8px auto 0;font-size:12.5px;color:#8a9bac}
+.legend b{font-weight:600}
 #shock-note{max-width:980px;margin:12px auto 0;font-size:13.5px;line-height:1.6;color:#c6d3df}
 #shock-note b{color:#b8a9e8}
 .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:1180px;margin:18px auto 0}
@@ -43,8 +46,11 @@ A price shock does not stop at the first price. It travels — oil into
 fertilizer and freight, those into corn and wheat, food and energy into
 inflation, inflation into wage demands and interest rates — and then
 the wave comes back into the good it started in. Each globe is sized by
-its importance in the world economy; watch it vibrate as the wave
-arrives. Hover or tap a globe for its channels.</p>
+its importance in the world economy; like ripples on water, it sheds
+expanding rings as the wave moves through it. Each pair of globes is
+joined by two parallel lines — one for each direction of push, thicker
+where that direction matters more. Hover or tap a globe for its
+channels.</p>
 
 <div class="controls" aria-label="Shock controls">
 <button type="button" data-preset='{"label":"Oil price +50%","imp":{"oil":50}}'>Oil +50%</button>
@@ -64,8 +70,15 @@ aria-label="Shock size, percent price change"><span id="mag-val">+50%</span></la
 </div>
 
 <div id="stage"><canvas id="waves" role="img"
-aria-label="Animated globes for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance, with waves travelling between them"></canvas>
+aria-label="Animated globes for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance, shedding water-like ripples as prices change, connected by lines whose thickness shows how important each channel is"></canvas>
 <div id="tip" hidden></div></div>
+<div class="legend" aria-label="How to read the graph">
+<span><b style="color:#b8a9e8">— purple</b> pushes out of the globe you hover</span>
+<span><b style="color:#6fd0ff">— cyan</b> pushes into it</span>
+<span>line thickness = that direction's importance</span>
+<span>ripples = a globe changing</span>
+<span>hover or tap a globe to light its neighbourhood</span>
+</div>
 
 <div class="controls">
 <button type="button" id="play">Play</button>
@@ -102,9 +115,20 @@ fertilizer in 1 month (coefficient 0.30), fertilizer reaches corn in 3
 reaches wages in 6 (0.45), wages feed back into inflation in 3 (0.35),
 inflation reaches policy rates in 2 (0.55), and rates cool goods demand
 6 months later (oil −3.5% per pp, copper −6%). Hover any globe to see
-its outgoing channels. The waves travel as faint point clouds — purple
-for positive waves, salmon for cooling ones — and a globe changing fast
-sheds a dissolving ring of points.</p>
+its outgoing channels. The picture is ripples on water: a globe that is
+changing sheds faint expanding rings — blue-purple for a rising wave,
+salmon for cooling — thinning and fading as they spread, and each globe
+the wave reaches starts rippling in turn. Every connected pair of globes
+has two parallel lines, offset either side of the centreline: one for
+the push each way, arrowhead pointing into the globe being pushed.
+Each line's thickness is that direction's importance — how much a
+typical move in the source (10% for a goods price, 1&nbsp;pp for a macro
+rate) moves the target — so asymmetry shows at a glance: oil pushes gas
+far harder than gas pushes oil, and a faint hairline means no channel
+that way at all. The thickest lines — gas into fertilizer, inflation
+into wages and rates, rates into copper — are where the economy is most
+tightly coupled. Brightness, by contrast, is the wave actually flowing
+right now.</p>
 <p><b>Why inflation prints immediately, then again.</b> Energy is in the
 basket now, so month 0 already shows fast pass-through. The larger hump
 months later is food, freight and goods arriving — and the tail after

@@ -6,8 +6,9 @@
 // wages feed back into prices, rates feed back into demand — and the
 // wave returns to the good it started in. This is a small linear
 // propagation model with declared coefficients and lags, drawn as
-// translucent blue globes sized by economic importance, with waves
-// travelling the channels between them as subtle point clouds.
+// translucent blue globes sized by economic importance. Like ripples
+// on water, each globe sheds expanding rings as it changes, and the
+// connecting lines are thicker where the channel matters more.
 // Illustrative arithmetic, not a
 // forecast: coefficients are round, declared assumptions (see page).
 (function(){
@@ -138,7 +139,7 @@ const fmt=(v,unit)=>((v>=0?"+":"")+v.toFixed(Math.abs(v)>=10?0:1)+
 let localImpulses={oil:50};
 let localLabel="Oil price +50% (illustrative)";
 let sim=simulate(localImpulses),pk=peaks(sim);
-let monthF=0,playing=false,lastTs=0,hover=null;
+let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function tinkerImpulses(){
@@ -185,100 +186,223 @@ function draw(now){
   const pos={};NODES.forEach(n=>pos[n.id]={x:n.x*W,y:n.y*H,r:radius(n,W)});
   const t=monthF;
   const nowEff=reduced?0:now;
+  // Hover adjacency: the active globe (hovered, or pinned by tap)
+  // lights its neighbourhood — outgoing pushes purple, incoming
+  // pushes cyan — and dims the rest of the graph.
+  const active=pinned||hover;
+  const neighbours=new Set();
+  if(active)EDGES.forEach(([f,to])=>{
+    if(f===active)neighbours.add(to);
+    if(to===active)neighbours.add(f);
+  });
   // Deterministic pseudo-random in [0,1) so each particle keeps its
   // identity frame to frame — the cloud drifts, it does not flicker.
   const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
     return s-Math.floor(s);};
-  const dot=(x,y,r,rgb,a)=>{
-    if(a<=.004)return;
-    ctx.beginPath();ctx.arc(x,y,r,0,7);
-    ctx.fillStyle="rgba("+rgb+","+a.toFixed(3)+")";ctx.fill();
-  };
-  // Channels: a barely-there guide line, brighter where the wave is
-  // actually flowing. The wave itself is a point cloud (below).
-  EDGES.forEach(([from,to,coef,lag],ei)=>{
-    const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
-    const a=Math.min(.30,.03+flow*.035);
-    ctx.strokeStyle="rgba(111,208,255,"+a.toFixed(3)+")";
-    ctx.lineWidth=.8+Math.min(1.4,flow*.16);
-    ctx.beginPath();ctx.moveTo(pos[from].x,pos[from].y);
-    ctx.lineTo(pos[to].x,pos[to].y);ctx.stroke();
-    // Point-cloud wave travelling the channel: a loose cluster of
-    // small points around a moving front, spread across the channel,
-    // trailing behind it, each point twinkling gently. Density and
-    // brightness grow with flow; colour is sign (purple positive,
-    // salmon cooling), kept translucent so it stays subtle.
-    if(flow<=.25)return;
-    const rgb=coef<0?"255,179,160":"184,169,232";
-    const dx=pos[to].x-pos[from].x,dy=pos[to].y-pos[from].y;
-    const len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
-    const strength=Math.min(1,flow/6);
-    const count=Math.round(14+34*strength);
-    const front=((nowEff/2600)+hash(ei,7))%1;
-    for(let i=0;i<count;i++){
-      const h1=hash(ei*64+i,1),h2=hash(ei*64+i,2),h3=hash(ei*64+i,3);
-      // Points trail the front by up to ~22% of the channel.
-      let ph=front-h1*.22;ph-=Math.floor(ph);
-      // Perpendicular spread, widest mid-channel, pinched at globes.
-      const spread=(h2-.5)*2*(4+9*Math.sin(Math.PI*ph));
-      const x=pos[from].x+dx*ph-uy*spread;
-      const y=pos[from].y+dy*ph+ux*spread;
-      const twinkle=.55+.45*Math.sin(nowEff/700+i*1.7+ei);
-      const fade=Math.sin(Math.PI*Math.min(1,Math.max(0,ph)));
-      const alpha=(.15+.45*strength)*twinkle*(.35+.65*fade)*(1-h1*.55);
-      dot(x,y,.7+h3*1.3,rgb,alpha);
-    }
+  // Channel importance, dimensionless: how much a typical move in the
+  // source (10% for a goods price, 1pp for a macro rate) moves the
+  // target, relative to a typical move there. This puts %->%, %->pp
+  // and pp->% coefficients on one scale, so line width can honestly
+  // mean "this connection matters more".
+  const scaleOf=id=>byId[id].unit==="pp"?1:10;
+  const importance=([from,to,coef])=>
+    Math.abs(coef)*scaleOf(from)/scaleOf(to);
+  const maxImp=Math.max(...EDGES.map(importance));
+  // Channels come in directional pairs: for every connected pair of
+  // globes, two parallel lines offset either side of the centreline —
+  // one for the push A->B, one for B->A — each with width set by that
+  // direction's importance, so asymmetry is visible at a glance (oil
+  // pushes gas far harder than gas pushes oil). A direction with no
+  // channel is a faint hairline: importance zero, honestly drawn.
+  // Brightness is the wave actually flowing that way right now, and a
+  // small arrowhead at the target end says which way the push runs.
+  const pairMap={};
+  EDGES.forEach(edge=>{
+    const key=[edge[0],edge[1]].sort().join("|");
+    (pairMap[key]=pairMap[key]||{})[edge[0]+">"+edge[1]]=edge;
   });
-  // Expanding point-cloud rings from nodes changing fastest this
-  // month: points scattered around a growing circumference with
-  // radial jitter, thinning and fading as they expand — a ripple
-  // dissolving into the background, not a drawn circle.
-  NODES.forEach((n,ni)=>{
-    const ch=Math.abs(levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1)));
-    const scale=n.unit==="pp"?.35:6;
-    if(ch<scale*.25)return;
-    const strength=Math.min(1,ch/scale);
-    for(let k=0;k<2;k++){
-      const ph=((nowEff/2600)+k*.5+hash(ni,11))%1;
-      const R=pos[n.id].r*(1.08+ph*1.25);
-      const count=Math.round((26+34*strength)*(1-ph*.35));
-      for(let i=0;i<count;i++){
-        const h1=hash(ni*128+k*64+i,4),h2=hash(ni*128+k*64+i,5),
-              h3=hash(ni*128+k*64+i,6);
-        if(h3<ph*.45)continue; // cloud thins as it expands
-        const ang=(i/count)*Math.PI*2+(h1-.5)*.22+ph*.35;
-        const rr=R+(h2-.5)*R*.16;
-        const alpha=(1-ph)*(.11+.36*strength)*(.5+.5*h1);
-        dot(pos[n.id].x+Math.cos(ang)*rr,pos[n.id].y+Math.sin(ang)*rr,
-            .55+h2*1.05,"159,195,232",alpha);
+  ctx.lineCap="round";
+  Object.entries(pairMap).forEach(([key,dirs])=>{
+    const [a,b]=key.split("|");
+    [[a,b],[b,a]].forEach(([from,to])=>{
+      const edge=dirs[from+">"+to];
+      const dx=pos[to].x-pos[from].x,dy=pos[to].y-pos[from].y;
+      const len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+      // Offset to the left of the direction of travel: the return
+      // line, travelling the other way, lands on the opposite side.
+      const off=W<560?1.9:2.7;
+      const ox=-uy*off,oy=ux*off;
+      // Trim to the globe rims so the pair reads as two tracks
+      // between nexuses, not lines through the globes.
+      const x1=pos[from].x+ux*pos[from].r*.72+ox;
+      const y1=pos[from].y+uy*pos[from].r*.72+oy;
+      const x2=pos[to].x-ux*pos[to].r*.82+ox;
+      const y2=pos[to].y-uy*pos[to].r*.82+oy;
+      if(!edge){
+        if(active&&from!==active&&to!==active)return;
+        ctx.strokeStyle="rgba(111,208,255,.045)";
+        ctx.lineWidth=.5;
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        return;
       }
+      const [, ,coef,lag]=edge;
+      const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
+      const imp=importance(edge)/maxImp;
+      let alpha=Math.min(.42,.05+.13*imp+flow*.03);
+      const width=.6+3.1*Math.sqrt(imp);
+      let rgb="111,208,255";
+      if(active){
+        if(from===active){rgb="184,169,232";alpha=Math.min(.85,alpha+.38);}
+        else if(to===active){rgb="111,208,255";alpha=Math.min(.85,alpha+.38);}
+        else alpha*=.16;
+      }
+      ctx.strokeStyle="rgba("+rgb+","+alpha.toFixed(3)+")";
+      ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      // Arrowhead: small, sized with the line, pointing into target.
+      const ah=3.2+width*1.15;
+      ctx.fillStyle="rgba("+rgb+","+Math.min(.8,alpha+.14).toFixed(3)+")";
+      ctx.beginPath();
+      ctx.moveTo(x2+ux*ah*.55,y2+uy*ah*.55);
+      ctx.lineTo(x2-ux*ah*.45-uy*ah*.34,y2-uy*ah*.45+ux*ah*.34);
+      ctx.lineTo(x2-ux*ah*.45+uy*ah*.34,y2-uy*ah*.45-ux*ah*.34);
+      ctx.closePath();ctx.fill();
+    });
+  });
+  // Ripples on water: each globe that is changing sheds expanding
+  // concentric rings, like a stone dropped in a pond. Rings thin and
+  // fade as they spread; a faster change makes stronger ripples, and
+  // as the wave reaches the next globe that globe starts rippling in
+  // turn — propagation you can watch. Purple-blue for a rising wave,
+  // salmon for cooling. Kept faint: the globes stay the subject.
+  // Additive blending: where ripples from different globes cross,
+  // they brighten — interference, like light on water.
+  ctx.globalCompositeOperation="lighter";
+  NODES.forEach((n,ni)=>{
+    const ch=levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1));
+    const scale=n.unit==="pp"?.35:6;
+    // Splash size is both how fast the globe is changing and how far
+    // it sits from baseline — the shocked globe ripples hardest at
+    // month 0, then each globe the wave reaches takes over.
+    const displaced=Math.abs(levelAt(n.id,t))/(n.unit==="pp"?1.5:40);
+    const strength=Math.min(1,Math.max(Math.abs(ch)/scale,displaced*.9));
+    if(strength<.08)return;
+    const rgb=ch<0?"255,179,160":"159,195,232";
+    const dim=(active&&n.id!==active&&!neighbours.has(n.id))?.25:1;
+    for(let k=0;k<3;k++){
+      const ph=((nowEff/3600)+k/3+hash(ni,11))%1;
+      const R=pos[n.id].r*(1.06+ph*1.85);
+      const fade=Math.pow(1-ph,1.6);
+      const alpha=fade*(.06+.38*strength)*dim;
+      if(alpha<=.004)continue;
+      ctx.beginPath();
+      ctx.ellipse(pos[n.id].x,pos[n.id].y,R,R*.92,0,0,7);
+      // Radial-gradient stroke: the ring has soft edges, brightest
+      // at its crest, dissolving inward and outward like water.
+      const rg=ctx.createRadialGradient(
+        pos[n.id].x,pos[n.id].y,R*.84,pos[n.id].x,pos[n.id].y,R*1.05);
+      rg.addColorStop(0,"rgba("+rgb+",0)");
+      rg.addColorStop(.72,"rgba("+rgb+","+(alpha*.5).toFixed(3)+")");
+      rg.addColorStop(.9,"rgba("+rgb+","+alpha.toFixed(3)+")");
+      rg.addColorStop(1,"rgba("+rgb+",0)");
+      ctx.strokeStyle=rg;
+      ctx.lineWidth=1.1+2.6*(1-ph);
+      ctx.shadowColor="rgba("+rgb+","+(alpha*.8).toFixed(3)+")";
+      ctx.shadowBlur=9*strength*(1-ph);
+      ctx.stroke();
+      ctx.shadowBlur=0;
+      // A fainter inner echo, so each ripple reads as water, not wire.
+      const R2=R*.93;
+      ctx.beginPath();
+      ctx.ellipse(pos[n.id].x,pos[n.id].y,R2,R2*.92,0,0,7);
+      ctx.strokeStyle="rgba("+rgb+","+(alpha*.45).toFixed(3)+")";
+      ctx.lineWidth=.4+.8*(1-ph);
+      ctx.stroke();
     }
   });
+  ctx.globalCompositeOperation="source-over";
   // Globes: translucent blue, sized by importance, vibrating with the
   // size of this month's change, glowing with the level.
   NODES.forEach(n=>{
     const p=pos[n.id],v=levelAt(n.id,t);
+    ctx.globalAlpha=(active&&n.id!==active&&!neighbours.has(n.id))?.32:1;
     const ch=levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1));
     const vib=reduced?0:Math.min(.07,Math.abs(ch)/(n.unit==="pp"?2:25)*.07);
     const r=p.r*(1+vib*Math.sin(now/90+n.x*20));
     const glow=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60));
-    const g=ctx.createRadialGradient(p.x-r*.35,p.y-r*.4,r*.1,p.x,p.y,r);
-    g.addColorStop(0,"rgba(214,236,255,"+(.55+.35*glow)+")");
-    g.addColorStop(.55,"rgba(77,127,168,"+(.42+.3*glow)+")");
-    g.addColorStop(1,"rgba(26,66,99,.30)");
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=g;ctx.fill();
-    ctx.strokeStyle=v<-.01?"rgba(255,179,160,.75)":"rgba(159,195,232,.8)";
-    ctx.lineWidth=hover===n.id?2.4:1.2;ctx.stroke();
-    // Latitude hint — a globe, not a disc.
-    ctx.beginPath();ctx.ellipse(p.x,p.y,r*.96,r*.38,0,0,7);
-    ctx.strokeStyle="rgba(214,236,255,.20)";ctx.lineWidth=1;ctx.stroke();
+    // Soft halo behind a disturbed globe.
+    if(glow>.04){
+      const halo=ctx.createRadialGradient(p.x,p.y,r*.6,p.x,p.y,r*2.3);
+      halo.addColorStop(0,"rgba(111,208,255,"+(.16*glow).toFixed(3)+")");
+      halo.addColorStop(1,"rgba(111,208,255,0)");
+      ctx.beginPath();ctx.arc(p.x,p.y,r*2.3,0,7);
+      ctx.fillStyle=halo;ctx.fill();
+    }
+    // A glowing translucent sphere, lit from the upper left: bright
+    // near the light, deepening through steel blue to a dark
+    // terminator at the lower right, with a luminous rim.
+    const signRgb=v<-.01?"255,179,160":"159,195,232";
+    const g=ctx.createRadialGradient(
+      p.x-r*.38,p.y-r*.42,r*.05,p.x-r*.10,p.y-r*.12,r*1.45);
+    g.addColorStop(0,"rgba(238,248,255,"+(.78+.20*glow).toFixed(3)+")");
+    g.addColorStop(.20,"rgba(159,195,232,"+(.58+.28*glow).toFixed(3)+")");
+    g.addColorStop(.48,"rgba(77,127,168,"+(.46+.30*glow).toFixed(3)+")");
+    g.addColorStop(.76,"rgba(31,74,110,.42)");
+    g.addColorStop(1,"rgba(10,30,50,.55)");
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=g;
+    ctx.shadowColor="rgba("+signRgb+","+(.35+.45*glow).toFixed(3)+")";
+    ctx.shadowBlur=10+20*glow+(active===n.id?10:0);
+    ctx.fill();ctx.shadowBlur=0;
+    // Inner glow: light gathered inside the glass.
+    const inner=ctx.createRadialGradient(
+      p.x-r*.15,p.y-r*.18,0,p.x,p.y,r);
+    inner.addColorStop(0,"rgba(184,222,255,"+(.20+.30*glow).toFixed(3)+")");
+    inner.addColorStop(.65,"rgba(111,208,255,.05)");
+    inner.addColorStop(1,"rgba(111,208,255,0)");
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+    ctx.fillStyle=inner;ctx.fill();
+    // Meridians and latitudes, clipped to the sphere.
+    ctx.save();
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.clip();
+    ctx.strokeStyle="rgba(214,236,255,.16)";ctx.lineWidth=1;
+    [.38,.72].forEach(f=>{
+      ctx.beginPath();ctx.ellipse(p.x,p.y,r*f,r*.98,0,0,7);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(p.x,p.y,r*.98,r*f,0,0,7);ctx.stroke();
+    });
+    // Specular highlight — a soft wet-glass glint, upper left.
+    const spec=ctx.createRadialGradient(
+      p.x-r*.38,p.y-r*.44,0,p.x-r*.38,p.y-r*.44,r*.42);
+    spec.addColorStop(0,"rgba(255,255,255,.85)");
+    spec.addColorStop(.35,"rgba(240,249,255,.34)");
+    spec.addColorStop(1,"rgba(240,249,255,0)");
+    ctx.beginPath();ctx.arc(p.x-r*.38,p.y-r*.44,r*.42,0,7);
+    ctx.fillStyle=spec;ctx.fill();
+    ctx.restore();
+    // Rim: full luminous edge, brightest toward the light.
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+    ctx.strokeStyle="rgba("+signRgb+",.55)";
+    ctx.lineWidth=active===n.id?2.6:1.2;ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,r-.6,Math.PI*.72,Math.PI*1.62);
+    ctx.strokeStyle="rgba(240,249,255,.75)";
+    ctx.lineWidth=1.7;
+    ctx.shadowColor="rgba(214,236,255,.8)";ctx.shadowBlur=7;
+    ctx.stroke();ctx.shadowBlur=0;
+    // Bounce light along the lower-right rim.
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,r-.6,Math.PI*.08,Math.PI*.52);
+    ctx.strokeStyle="rgba(111,208,255,.34)";
+    ctx.lineWidth=1.3;ctx.stroke();
     ctx.fillStyle="#e6f0fa";ctx.textAlign="center";
+    ctx.shadowColor="rgba(2,8,16,.9)";ctx.shadowBlur=4;
     ctx.font="600 "+(W<560?10.5:12.5)+"px system-ui";
     ctx.fillText(n.label,p.x,p.y-r-7);
     ctx.font=(W<560?10:11.5)+"px system-ui";
     ctx.fillStyle=Math.abs(v)<.05?"#8a9bac":(v<0?"#ffb3a0":"#b8a9e8");
     ctx.fillText(fmt(v,n.unit),p.x,p.y+4);
+    ctx.shadowBlur=0;
   });
+  ctx.globalAlpha=1;
   $("month-label").textContent="Month "+Math.round(t)+
     " · inflation "+fmt(levelAt("inflation",t),"pp")+
     " · wages "+fmt(levelAt("wages",t),"pp")+
@@ -382,6 +506,18 @@ document.addEventListener("DOMContentLoaded",()=>{
     $("play").textContent="Play";drawChart();drawMacro();
   });
   const cv=$("waves"),tip=$("tip");
+  const importanceOf=edge=>{
+    const sc=id=>byId[id].unit==="pp"?1:10;
+    return Math.abs(edge[2])*sc(edge[0])/sc(edge[1]);
+  };
+  const coefText=edge=>{
+    const [from,to,coef]=edge;
+    const fu=byId[from].unit,tu=byId[to].unit;
+    if(fu==="%"&&tu==="%")return coef.toFixed(2)+" % per %";
+    if(fu==="%"&&tu==="pp")return coef.toFixed(3)+" pp per %";
+    if(fu==="pp"&&tu==="%")return coef.toFixed(1)+" % per pp";
+    return coef.toFixed(2)+" pp per pp";
+  };
   const pick=e=>{
     const r=cv.getBoundingClientRect();
     const x=e.clientX-r.left,y=e.clientY-r.top;
@@ -391,23 +527,49 @@ document.addEventListener("DOMContentLoaded",()=>{
       if(d<radius(n,r.width)+8&&d<bd){bd=d;best=n;}
     });
     hover=best?best.id:null;
-    if(best){
-      const outs=EDGES.filter(ed=>ed[0]===best.id)
-        .map(ed=>"→ "+byId[ed[1]].label+" ("+ed[4]+", "+ed[3]+"mo lag)").join("<br>");
-      tip.innerHTML="<b>"+best.label+"</b> "+fmt(levelAt(best.id,monthF),best.unit)+
-        " now · peak "+fmt(pk[best.id].peak,best.unit)+" month "+pk[best.id].at+
-        "<br><span class='k'>"+best.note+"</span>"+(outs?"<br>"+outs:"");
+    cv.style.cursor=best?"pointer":"";
+    const show=best||(pinned?byId[pinned]:null);
+    if(show){
+      const outs=EDGES.filter(ed=>ed[0]===show.id)
+        .sort((a,b)=>importanceOf(b)-importanceOf(a));
+      const ins=EDGES.filter(ed=>ed[1]===show.id)
+        .sort((a,b)=>importanceOf(b)-importanceOf(a));
+      const line=(ed,other,arrow)=>arrow+" "+byId[other].label+
+        " <span class='k'>"+coefText(ed)+", "+ed[3]+"mo lag · "+ed[4]+"</span>";
+      tip.innerHTML="<b>"+show.label+"</b> "+fmt(levelAt(show.id,monthF),show.unit)+
+        " now · peak "+fmt(pk[show.id].peak,show.unit)+" month "+pk[show.id].at+
+        "<br><span class='k'>"+show.note+"</span>"+
+        (outs.length?"<br><b style='color:#b8a9e8'>Pushes</b><br>"+
+          outs.map(ed=>line(ed,ed[1],"→")).join("<br>"):"")+
+        (ins.length?"<br><b style='color:#6fd0ff'>Pushed by</b><br>"+
+          ins.map(ed=>line(ed,ed[0],"←")).join("<br>"):"")+
+        "<br><span class='k'>"+(pinned===show.id?
+          "Pinned — tap again to release.":"Tap to pin this neighbourhood.")+"</span>";
       tip.hidden=false;
-      tip.style.left=Math.min(x+14,r.width-250)+"px";
+      tip.style.left=Math.max(4,Math.min(x+14,r.width-340))+"px";
       tip.style.top=Math.max(4,y-10)+"px";
     }else tip.hidden=true;
+    return best;
   };
   cv.addEventListener("pointermove",pick);
-  cv.addEventListener("pointerdown",pick);
-  cv.addEventListener("pointerleave",()=>{hover=null;tip.hidden=true;});
+  cv.addEventListener("pointerdown",e=>{
+    const best=pick(e);
+    pinned=best?(pinned===best.id?null:best.id):null;
+    pick(e);
+  });
+  cv.addEventListener("pointerleave",()=>{
+    hover=null;if(!pinned)tip.hidden=true;
+  });
   addEventListener("resize",()=>{drawChart();drawMacro();});
+  const params=new URLSearchParams(location.search);
+  const qnode=params.get("node");
+  if(qnode&&byId[qnode])pinned=qnode;
+  const qmonth=parseFloat(params.get("month"));
   recompute();
-  if(!reduced){playing=true;$("play").textContent="Pause";}
+  if(Number.isFinite(qmonth)){
+    monthF=Math.min(MONTHS,Math.max(0,qmonth));
+    $("scrub").value=Math.round(monthF);drawChart();drawMacro();
+  }else if(!reduced){playing=true;$("play").textContent="Pause";}
   requestAnimationFrame(frame);
 });
 })();
