@@ -11,6 +11,7 @@
 nav{position:fixed;top:22px;left:0;right:0;text-align:center;z-index:3;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:0 10px}
 nav a{color:#8a9bb3;text-decoration:none;margin:0 14px;display:inline-block;padding:4px 0}nav a:hover{color:#bcd6f5}
 @media(max-width:760px){nav{font-size:10px;letter-spacing:.14em;top:14px}nav a{margin:0 7px}footer{bottom:54px;right:16px}}
+#tip{position:fixed;pointer-events:none;background:rgba(8,18,36,.88);border:1px solid rgba(140,180,240,.35);border-radius:8px;padding:7px 11px;font-size:13px;color:#dce9f7;opacity:0;transition:opacity .15s;z-index:4;white-space:nowrap}
 #fallback{position:fixed;inset:auto 20px 70px;text-align:center;color:#9fb4cf;display:none;z-index:2}
 footer{position:fixed;bottom:22px;right:24px;color:#5c6a7d;font-size:11px;letter-spacing:.18em;text-transform:uppercase;z-index:2;pointer-events:none}
 </style></head><body>
@@ -18,7 +19,7 @@ footer{position:fixed;bottom:22px;right:24px;color:#5c6a7d;font-size:11px;letter
 <canvas id="gl"></canvas>
 <nav><a href="/" aria-current="page">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
 <div id="title"><h1>Our Connected<br>World</h1><p>by Kelly Lyons</p></div>
-<div id="hint">Drag to turn the world</div>
+<div id="hint">Drag to turn the world</div><div id="tip"></div><footer style="left:24px;right:auto;text-align:left">Arcs: top real flight routes · OpenFlights</footer>
 <div id="fallback">WebGL unavailable in this browser.</div>
 <footer>Portland, Oregon</footer>
 <script>
@@ -64,17 +65,17 @@ void main(){
  gl_FragColor=vec4(col*a,a);
 }`;
 const AVS=`
-attribute vec3 aPos; attribute float aT; attribute float aSeed;
+attribute vec3 aPos; attribute float aT; attribute float aSeed; attribute float aW;
 uniform mat3 uRot; uniform float uMorph; uniform float uScale; uniform float uAspect;
-varying float vT; varying float vSeed; varying float vFront;
-void main(){vec3 p=uRot*aPos; p.y-=0.12;
+varying float vT; varying float vSeed; varying float vFront; varying float vW;
+void main(){vec3 p=uRot*aPos; vW=aW; p.y-=0.12;
  gl_Position=vec4(p.x*uScale/uAspect,p.y*uScale,p.z*0.5,1.0);
  vT=aT;vSeed=aSeed;vFront=smoothstep(-0.2,0.6,p.z)*uMorph;}`;
 const AFS=`
-precision mediump float; varying float vT; varying float vSeed; varying float vFront;
+precision mediump float; varying float vT; varying float vSeed; varying float vFront; varying float vW;
 uniform float uTime;
 void main(){float pulse=pow(0.5+0.5*sin((vT*2.0-uTime*0.07+vSeed)*6.2831),6.0);
- float a=vFront*(0.05+0.30*pulse)*sin(vT*3.14159);
+ float a=vFront*(0.02+0.16*vW+0.30*pulse*vW)*sin(vT*3.14159);
  gl_FragColor=vec4(vec3(0.55,0.78,1.0)*a,a);}`;
 const GVS=`attribute vec2 aP; varying vec2 vP; void main(){vP=aP;gl_Position=vec4(aP,0.0,1.0);}`;
 const GFS=`precision mediump float; varying vec2 vP; uniform float uAspect; uniform float uScale; uniform float uMorph;
@@ -125,20 +126,23 @@ function buf(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;}
 const prog=program(VS,FS), aprog=program(AVS,AFS), gprog=program(GVS,GFS);
 const bufs={pos:buf(pos),scat:buf(scat),kind:buf(kind),seed:buf(seed),quad:buf([-1,-1,1,-1,-1,1,1,1])};
-// arcs between major cities (indices into population-sorted list, spread pairs)
-const pairs=[[0,2],[0,13],[2,14],[2,4],[14,10],[12,0],[8,0],[8,2],[5,14],[4,14],[9,14],[11,14],[3,9],[7,4],[15,0],[6,8],[10,9],[1,2],[13,8],[14,12]];
-const apos=[],at=[],aseed=[];
-for(const [ia,ib] of pairs){ if(!cities[ia]||!cities[ib])continue;
- const A=ll(cities[ia][0],cities[ia][1],1.01),B=ll(cities[ib][0],cities[ib][1],1.01);
- const dot=Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),ang=Math.acos(dot);
- const seg=72;
- for(let i=0;i<=seg;i++){const t=i/seg;
-  const s1=Math.sin((1-t)*ang)/Math.sin(ang),s2=Math.sin(t*ang)/Math.sin(ang);
-  const lift=1+0.16*Math.sin(t*Math.PI)*Math.min(1,ang);
-  apos.push((A[0]*s1+B[0]*s2)*lift,(A[1]*s1+B[1]*s2)*lift,(A[2]*s1+B[2]*s2)*lift);
-  at.push(t);aseed.push(ia*0.37+ib*0.11);}
-}
-const abufs={pos:buf(apos),t:buf(at),seed:buf(aseed)};
+// Real flight-route arcs: top airport pairs from OpenFlights (build_flights.py
+// -> monitors/data/flights.json), pulse intensity by distinct-airline count.
+let arcRoutes=[],arcSegs=[],abufs=null;
+fetch('monitors/data/flights.json').then(r=>r.json()).then(d=>{
+ const apos=[],at=[],aseed=[],aw=[];arcRoutes=d.routes;
+ arcRoutes.forEach((rt,idx)=>{
+  const A=ll(rt.lon1,rt.lat1,1.01),B=ll(rt.lon2,rt.lat2,1.01);
+  const dot=Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),ang=Math.acos(dot);
+  const seg=48,pts=[];
+  for(let i=0;i<=seg;i++){const t=i/seg;
+   const s1=Math.sin((1-t)*ang)/Math.sin(ang),s2=Math.sin(t*ang)/Math.sin(ang);
+   const lift=1+0.13*Math.sin(t*Math.PI)*Math.min(1,ang);
+   const p=[(A[0]*s1+B[0]*s2)*lift,(A[1]*s1+B[1]*s2)*lift,(A[2]*s1+B[2]*s2)*lift];
+   pts.push(p);apos.push(...p);at.push(t);aseed.push(idx*0.37);aw.push(rt.w);}
+  arcSegs.push(pts);});
+ abufs={pos:buf(apos),t:buf(at),seed:buf(aseed),w:buf(aw),count:arcRoutes.length};
+}).catch(()=>{});
 let rotY=-0.35,rotX=0.32,velY=0.06,lastT=0,dragging=false,lastX=0,lastY=0,morph=0,start=performance.now();
 if(new URLSearchParams(location.search).has('settled')){document.getElementById('title').style.opacity=0;document.getElementById('hint').style.opacity=1;}
 setTimeout(()=>{document.getElementById('title').style.opacity=0;
@@ -158,6 +162,26 @@ function rotMat(){const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx
 function attr(p,name,b,size){const loc=gl.getAttribLocation(p,name);if(loc<0)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);}
 function uni(p,name,v){const loc=gl.getUniformLocation(p,name);if(loc)gl.uniform1f(loc,v);}
+
+// Hover/tap an arc: nearest projected route within 16px shows its tooltip.
+const tip=document.getElementById('tip');
+function pickArc(e){
+ if(!arcSegs.length){tip.style.opacity=0;return;}
+ const R=rotMat(),aspect=innerWidth/innerHeight,scale=Math.min(0.80,0.92*aspect);
+ let best=1e9,bestI=-1;
+ arcSegs.forEach((pts,i)=>{for(let k=0;k<pts.length;k+=3){const p=pts[k];
+  const x=R[0]*p[0]+R[3]*p[1]+R[6]*p[2],y=R[1]*p[0]+R[4]*p[1]+R[7]*p[2],z=R[2]*p[0]+R[5]*p[1]+R[8]*p[2];
+  if(z<0.05)continue;
+  const sx=(x*scale/aspect*0.5+0.5)*innerWidth, sy=(0.5-(y-0.12)*scale*0.5)*innerHeight;
+  const d=Math.hypot(sx-e.clientX,sy-e.clientY); if(d<best){best=d;bestI=i;}}});
+ if(bestI>=0&&best<16){const r=arcRoutes[bestI];
+  tip.textContent=r.from+' '+r.from_city+' \u2194 '+r.to+' '+r.to_city+' \u00b7 '+r.airlines+' airlines';
+  tip.style.left=Math.min(innerWidth-280,e.clientX+14)+'px';
+  tip.style.top=(e.clientY+16)+'px';tip.style.opacity=1;canvas.style.cursor='pointer';
+ }else{tip.style.opacity=0;canvas.style.cursor='grab';}
+}
+canvas.addEventListener('pointermove',e=>{if(!dragging)pickArc(e);});
+canvas.addEventListener('pointerdown',pickArc);
 function frame(now){
  const t=(now-start)/1000;
  morph=new URLSearchParams(location.search).has('settled')?1:Math.min(1,Math.max(0,(t-1.2)/5.5));
@@ -173,10 +197,10 @@ function frame(now){
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  const R=rotMat();
  // arcs
- gl.useProgram(aprog);attr(aprog,'aPos',abufs.pos,3);attr(aprog,'aT',abufs.t,1);attr(aprog,'aSeed',abufs.seed,1);
+ if(abufs){gl.useProgram(aprog);attr(aprog,'aPos',abufs.pos,3);attr(aprog,'aT',abufs.t,1);attr(aprog,'aSeed',abufs.seed,1);attr(aprog,'aW',abufs.w,1);
  gl.uniformMatrix3fv(gl.getUniformLocation(aprog,'uRot'),false,R);
  uni(aprog,'uMorph',morph);uni(aprog,'uScale',scale);uni(aprog,'uAspect',aspect);uni(aprog,'uTime',t);
- let off=0;for(let i=0;i<pairs.length;i++){gl.drawArrays(gl.LINE_STRIP,off,73);off+=73;}
+ let off=0;for(let i=0;i<abufs.count;i++){gl.drawArrays(gl.LINE_STRIP,off,49);off+=49;}}
  // particles
  gl.useProgram(prog);attr(prog,'aPos',bufs.pos,3);attr(prog,'aScatter',bufs.scat,3);
  attr(prog,'aKind',bufs.kind,1);attr(prog,'aSeed',bufs.seed,1);
