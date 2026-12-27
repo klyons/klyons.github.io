@@ -45,15 +45,16 @@ table.peaks td.k{color:#8a9bac;white-space:normal;min-width:220px}
 A price shock does not stop at the first price. It travels — oil into
 fertilizer and freight, those into corn and wheat, food and energy into
 inflation, inflation into wage demands and interest rates — and then
-the wave comes back into the good it started in. Each globe is sized by
-its importance in the world economy, floating in a cloud of pale points.
+the wave comes back into the good it started in. Each soft, irregular
+blob is sized by its importance in the world economy, suspended in a
+cloud of pale points that is always there, ever so slightly moving.
 The shock sends a ripple through that cloud — watch the points lift
 and brighten as the wavefront passes — and when the ripple reaches
-another globe, that globe changes and sends ripples of its own back
-out toward the others. Each pair of globes is
-joined by two parallel lines — one for each direction of push, thicker
-where that direction matters more. Hover or tap a globe for its
-channels.</p>
+another blob, that blob changes and sends ripples of its own back
+out toward the others. Blobs are joined by curved currents, one for
+each direction of push, thicker where that direction matters more,
+with faint pulses drifting the way the push runs. Hover or tap a blob
+for its channels.</p>
 
 <div class="controls" aria-label="Shock controls">
 <button type="button" data-preset='{"label":"Oil price +50%","imp":{"oil":50}}'>Oil +50%</button>
@@ -73,14 +74,15 @@ aria-label="Shock size, percent price change"><span id="mag-val">+50%</span></la
 </div>
 
 <div id="stage"><canvas id="waves" role="img"
-aria-label="Animated globes for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance, floating in a pale point cloud; a shock sends a ripple through the points, and each sphere the ripple reaches changes and emits ripples of its own; connecting lines are thicker where the channel is more important"></canvas>
+aria-label="Animated soft blobs for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance, suspended in a pale point cloud that drifts gently even at rest; a shock sends a ripple through the points, and each blob the ripple reaches changes and emits ripples of its own; curved currents between blobs are thicker where the channel is more important"></canvas>
 <div id="tip" hidden></div></div>
 <div class="legend" aria-label="How to read the graph">
-<span><b style="color:#b8a9e8">— purple</b> pushes out of the globe you hover</span>
-<span><b style="color:#6fd0ff">— cyan</b> pushes into it</span>
-<span>line thickness = that direction's importance</span>
-<span>ripples in the point cloud = the shock travelling; each sphere it reaches emits its own</span>
-<span>hover or tap a globe to light its neighbourhood</span>
+<span><b style="color:#b8a9e8">purple current</b> pushes out of the blob you hover</span>
+<span><b style="color:#6fd0ff">cyan current</b> pushes into it</span>
+<span>current thickness = that direction's importance; pulses drift the way the push runs</span>
+<span>ripples in the point cloud = the shock travelling; each blob it reaches emits its own</span>
+<span>the cloud drifts gently even at rest — faint idle ripples when paused</span>
+<span>hover or tap a blob to light its neighbourhood</span>
 </div>
 
 <div class="controls">
@@ -107,38 +109,45 @@ policy rates answer later — that lag is where second-round effects live.</p>
 <div class="tablewrap"><table class="peaks" id="peaks"></table></div>
 
 <div class="method"><h2>How the model works</h2>
-<p><b>The wave.</b> Each globe holds a deviation from baseline — percent
+<p><b>The wave.</b> Each blob holds a deviation from baseline — percent
 for goods prices, percentage points for inflation, wages and policy
-rates. Every month, each globe moves partway toward a target: its own
+rates. Every month, each blob moves partway toward a target: its own
 decaying fundamental shock (spare capacity, rerouting and the next
 harvest erode it) plus contributions arriving over channels from other
-globes, each with its own strength and lag in months. Oil reaches
+blobs, each with its own strength and lag in months. Oil reaches
 fertilizer in 1 month (coefficient 0.30), fertilizer reaches corn in 3
 (0.18), corn reaches inflation in 4 (0.007&nbsp;pp per %), inflation
 reaches wages in 6 (0.45), wages feed back into inflation in 3 (0.35),
 inflation reaches policy rates in 2 (0.55), and rates cool goods demand
-6 months later (oil −3.5% per pp, copper −6%). Hover any globe to see
+6 months later (oil −3.5% per pp, copper −6%). Hover any blob to see
 its outgoing channels. The picture is a ripple in a point cloud: the
-spheres float in a sparse field of pale white-blue points, and a sphere
+blobs — soft, irregular nebulae with no hard edge, slowly changing
+shape — are suspended in a sparse field of pale white-blue points
+that drifts gently even at rest, and a blob
 that changes sends a wavefront out through them — points on the crest
 are displaced outward, brightened and swollen, with a fainter wake
 trailing behind,
 blue-purple for a rising wave and salmon for cooling. When that
-wavefront reaches another globe, the globe's blue deepens as it is struck,
+wavefront reaches another blob, the blob's blue deepens as it is struck,
 changes in the model, and emits ripples of its own back out toward
 the others — oil first, then fertilizer and freight, then food, then
 inflation, wages and rates, and finally back into oil. Where ripples
-from different globes cross, the points brighten: interference. A
-globe emits in proportion to how much it changed that month, so the
+from different blobs cross, the points brighten: interference. A
+blob emits in proportion to how much it changed that month, so the
 cascade you watch is the model's own sequence of changes, not
-decoration. Every connected pair of globes
-has two parallel lines, offset either side of the centreline: one for
-the push each way, arrowhead pointing into the globe being pushed.
-Each line's thickness is that direction's importance — how much a
+decoration. (Paused, each blob sheds a far fainter idle ripple on a
+slow cycle, just so the cloud is never quite still; those stop while
+the cascade plays.) Channels are drawn as curved, tapered currents
+rather than lines: one current for each direction of push, bowing
+away from its return current so the pair forms a soft lens, narrow
+where it leaves the source and dissolving to a point as it arrives,
+with faint pulses drifting from source to target to show which way
+the push runs — no arrowheads. Each current's thickness is that
+direction's importance — how much a
 typical move in the source (10% for a goods price, 1&nbsp;pp for a macro
 rate) moves the target — so asymmetry shows at a glance: oil pushes gas
-far harder than gas pushes oil, and a faint hairline means no channel
-that way at all. The thickest lines — gas into fertilizer, inflation
+far harder than gas pushes oil, and no current that way means no
+channel that way at all. The thickest currents — gas into fertilizer, inflation
 into wages and rates, rates into copper — are where the economy is most
 tightly coupled. Brightness, by contrast, is the wave actually flowing
 right now.</p>
@@ -149,7 +158,7 @@ that is wages and expectations, the genuinely reflexive part: people
 reacting to inflation become a cause of inflation. Central banks react
 to that tail, which is why rates peak after inflation and then push
 goods prices below where the wave alone would have left them.</p>
-<p><b>Globe sizes</b> are log-scaled from rough annual flows: inflation
+<p><b>Blob sizes</b> are log-scaled from rough annual flows: inflation
 and wages are the whole economy repricing and being paid, so they dwarf
 any single commodity market; oil (~$2.8T/yr) outweighs chips
 (~$650B/yr), which outweigh corn or wheat. Sizes are declared

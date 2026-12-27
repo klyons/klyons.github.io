@@ -6,12 +6,14 @@
 // wages feed back into prices, rates feed back into demand — and the
 // wave returns to the good it started in. This is a small linear
 // propagation model with declared coefficients and lags, drawn as
-// translucent blue globes sized by economic importance, floating in
-// a point cloud. The shock sends a ripple through that cloud — the
-// points are displaced and brightened as the wavefront passes — and
-// when the wave reaches another globe, that globe changes and sends
-// its own ripple back out toward the others. The connecting lines
-// are thicker where the channel matters more.
+// soft, irregular translucent nebula-blobs sized by economic
+// importance, suspended in a point cloud and joined by curved,
+// tapered currents — thicker where the channel matters more, with
+// faint pulses drifting the way the push runs. The shock sends a
+// ripple through that cloud — the points are displaced and
+// brightened as the wavefront passes — and when the ripple reaches
+// another blob, that blob changes and sends its own ripple back out
+// toward the others.
 // Illustrative arithmetic, not a
 // forecast: coefficients are round, declared assumptions (see page).
 (function(){
@@ -236,9 +238,18 @@ function draw(now){
   if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
   const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
-  const pos={};NODES.forEach(n=>pos[n.id]={x:n.x*W,y:n.y*H,r:radius(n,W)});
   const t=monthF;
   const nowEff=reduced?0:now;
+  // Blobs drift almost imperceptibly, each on its own slow cycle, as
+  // if suspended in the cloud rather than pinned to a grid. The
+  // currents and ripples use the same drifted positions, so nothing
+  // detaches. Reduced motion pins them.
+  const pos={};NODES.forEach((n,i)=>{
+    const drift=reduced?0:1;
+    pos[n.id]={x:n.x*W+drift*Math.sin(nowEff/7400+i*2.39)*3.2,
+      y:n.y*H+drift*Math.cos(nowEff/9100+i*1.71)*2.6,
+      r:radius(n,W),seed:i*1.618+0.7};
+  });
   // Hover adjacency: the active globe (hovered, or pinned by tap)
   // lights its neighbourhood — outgoing pushes purple, incoming
   // pushes cyan — and dims the rest of the graph.
@@ -273,10 +284,31 @@ function draw(now){
     waves.push({id:e.id,x:pos[e.id].x,y:pos[e.id].y,R:age*speed,
       amp:e.amp*Math.exp(-age/3.4)*dim,sign:e.sign});
   });
+  // Ambient idle: the cloud is always there and ever so slightly
+  // moving, even paused or after the cascade finishes. Each blob
+  // sheds a very faint, slow ripple on its own long cycle, staggered
+  // so the field is never quite still and there is always a wave to
+  // watch. These are atmosphere, not model — an order of magnitude
+  // fainter than a shock ripple, and they stop while the cascade
+  // itself is playing so the model's sequence stays legible.
+  if(!playing&&!reduced){
+    NODES.forEach((n,i)=>{
+      const cycle=17;                       // seconds per idle ripple
+      const age=((nowEff/1000)+i*2.63)%cycle;
+      const fade=Math.sin(Math.PI*age/cycle);
+      const dim=(active&&n.id!==active&&!neighbours.has(n.id))?.30:1;
+      waves.push({id:n.id,x:pos[n.id].x,y:pos[n.id].y,
+        R:age*speed*.16,amp:.11*fade*dim,sign:1});
+    });
+  }
   ctx.globalCompositeOperation="lighter";
   pointCloud(W,H).forEach(p=>{
-    let dx=reduced?0:Math.sin(nowEff/5200+p.seed*39)*.55;
-    let dy=reduced?0:Math.cos(nowEff/6200+p.seed*53)*.55;
+    // Ambient drift: a slow coherent sway through the whole field,
+    // plus each point's own small wander — alive at rest, never busy.
+    let dx=reduced?0:Math.sin(nowEff/5200+p.seed*39)*.8+
+      Math.sin(nowEff/11000+p.y*.0075+p.x*.0022)*.85;
+    let dy=reduced?0:Math.cos(nowEff/6200+p.seed*53)*.8+
+      Math.cos(nowEff/13000+p.x*.0063-p.y*.0018)*.75;
     let energy=0,signed=0;
     for(let wi=0;wi<waves.length;wi++){
       const w=waves[wi];
@@ -318,82 +350,146 @@ function draw(now){
   // Channel importance, dimensionless: how much a typical move in the
   // source (10% for a goods price, 1pp for a macro rate) moves the
   // target, relative to a typical move there. This puts %->%, %->pp
-  // and pp->% coefficients on one scale, so line width can honestly
-  // mean "this connection matters more".
+  // and pp->% coefficients on one scale, so a current's thickness can
+  // honestly mean "this connection matters more".
   const scaleOf=id=>byId[id].unit==="pp"?1:10;
   const importance=([from,to,coef])=>
     Math.abs(coef)*scaleOf(from)/scaleOf(to);
   const maxImp=Math.max(...EDGES.map(importance));
-  // Channels come in directional pairs: for every connected pair of
-  // globes, two parallel lines offset either side of the centreline —
-  // one for the push A->B, one for B->A — each with width set by that
-  // direction's importance, so asymmetry is visible at a glance (oil
-  // pushes gas far harder than gas pushes oil). A direction with no
-  // channel is a faint hairline: importance zero, honestly drawn.
-  // Brightness is the wave actually flowing that way right now, and a
-  // small arrowhead at the target end says which way the push runs.
-  const pairMap={};
+  // Channels are currents, not lines. Each directed push is a curved,
+  // tapered ribbon bowing away from the centreline — the return push,
+  // where one exists, bows the other way, so the two directions form
+  // a soft lens between the blobs and their asymmetry reads in their
+  // thickness (oil pushes gas far harder than gas pushes oil; no
+  // channel that way means no current at all). The ribbon is narrow
+  // where it leaves the source, swells mid-stream, and tapers to a
+  // point as it arrives — direction without arrowheads, reinforced
+  // by faint pulses drifting from source to target. Brightness is
+  // the wave actually flowing that way right now.
+  const pairBow={};
   EDGES.forEach(edge=>{
     const key=[edge[0],edge[1]].sort().join("|");
-    (pairMap[key]=pairMap[key]||{})[edge[0]+">"+edge[1]]=edge;
+    if(!(key in pairBow)){
+      // Each pair gets its own gentle curvature so the web feels
+      // grown rather than ruled; long spans bow a little more.
+      const [a,b]=key.split("|");
+      const span=Math.hypot(pos[b].x-pos[a].x,pos[b].y-pos[a].y);
+      pairBow[key]=(.10+.14*hash(a.length*7+b.length,a.charCodeAt(0)))*
+        Math.min(1.25,span/340);
+    }
   });
-  ctx.lineCap="round";
-  Object.entries(pairMap).forEach(([key,dirs])=>{
-    const [a,b]=key.split("|");
-    [[a,b],[b,a]].forEach(([from,to])=>{
-      const edge=dirs[from+">"+to];
-      const dx=pos[to].x-pos[from].x,dy=pos[to].y-pos[from].y;
-      const len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
-      // Offset to the left of the direction of travel: the return
-      // line, travelling the other way, lands on the opposite side.
-      const off=W<560?1.9:2.7;
-      const ox=-uy*off,oy=ux*off;
-      // Trim to the globe rims so the pair reads as two tracks
-      // between nexuses, not lines through the globes.
-      const x1=pos[from].x+ux*pos[from].r*.72+ox;
-      const y1=pos[from].y+uy*pos[from].r*.72+oy;
-      const x2=pos[to].x-ux*pos[to].r*.82+ox;
-      const y2=pos[to].y-uy*pos[to].r*.82+oy;
-      if(!edge){
-        if(active&&from!==active&&to!==active)return;
-        ctx.strokeStyle="rgba(111,208,255,.045)";
-        ctx.lineWidth=.5;
-        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-        return;
-      }
-      const [, ,coef,lag]=edge;
-      const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
-      const imp=importance(edge)/maxImp;
-      let alpha=Math.min(.42,.05+.13*imp+flow*.03);
-      const width=.6+3.1*Math.sqrt(imp);
-      let rgb="111,208,255";
-      if(active){
-        if(from===active){rgb="184,169,232";alpha=Math.min(.85,alpha+.38);}
-        else if(to===active){rgb="111,208,255";alpha=Math.min(.85,alpha+.38);}
-        else alpha*=.16;
-      }
-      ctx.strokeStyle="rgba("+rgb+","+alpha.toFixed(3)+")";
-      ctx.lineWidth=width;
-      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-      // Arrowhead: small, sized with the line, pointing into target.
-      const ah=3.2+width*1.15;
-      ctx.fillStyle="rgba("+rgb+","+Math.min(.8,alpha+.14).toFixed(3)+")";
+  EDGES.forEach(edge=>{
+    const [from,to,coef,lag]=edge;
+    const A=pos[from],B=pos[to];
+    const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy)||1;
+    const ux=dx/len,uy=dy/len;
+    // Start and end just inside the blob rims so currents emerge
+    // from and dissolve into the nebulae.
+    const x1=A.x+ux*A.r*.55,y1=A.y+uy*A.r*.55;
+    const x2=B.x-ux*B.r*.62,y2=B.y-uy*B.r*.62;
+    // Control point: bowed to the left of travel by the pair's own
+    // amount, and nudged along-stream so no two curves are alike.
+    // Travelling back the other way flips the bow to the other side.
+    const key=[from,to].sort().join("|");
+    const bow=pairBow[key]*len;
+    const along=(hash(from.length*3,to.length*5)-.5)*len*.16;
+    const cx=(x1+x2)/2-uy*bow+ux*along;
+    const cy=(y1+y2)/2+ux*bow+uy*along;
+    const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
+    const imp=importance(edge)/maxImp;
+    let alpha=Math.min(.40,.045+.12*imp+flow*.028);
+    const maxW=(W<560?2.6:3.6)*(.35+Math.sqrt(imp));
+    let rgb="111,208,255";
+    if(active){
+      if(from===active){rgb="184,169,232";alpha=Math.min(.8,alpha+.36);}
+      else if(to===active){rgb="111,208,255";alpha=Math.min(.8,alpha+.36);}
+      else alpha*=.14;
+    }
+    // Sample the quadratic curve once; ribbon edges and pulses
+    // both ride these points.
+    const SEG=26,pts=[];
+    for(let i=0;i<=SEG;i++){
+      const u=i/SEG,v=1-u;
+      pts.push({x:v*v*x1+2*v*u*cx+u*u*x2,
+                y:v*v*y1+2*v*u*cy+u*u*y2,u});
+    }
+    const ribbon=(scale,a)=>{
       ctx.beginPath();
-      ctx.moveTo(x2+ux*ah*.55,y2+uy*ah*.55);
-      ctx.lineTo(x2-ux*ah*.45-uy*ah*.34,y2-uy*ah*.45+ux*ah*.34);
-      ctx.lineTo(x2-ux*ah*.45+uy*ah*.34,y2-uy*ah*.45-ux*ah*.34);
-      ctx.closePath();ctx.fill();
-    });
+      pts.forEach((q,i)=>{
+        const q2=pts[Math.min(SEG,i+1)],q0=pts[Math.max(0,i-1)];
+        let tx=q2.x-q0.x,ty=q2.y-q0.y;
+        const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+        // Taper: pinched at the source, fullest a third of the way
+        // along, dissolving to a point at the target.
+        const w=maxW*scale*Math.pow(Math.sin(Math.PI*Math.pow(q.u,.72)),1.15);
+        const px=q.x-ty*w,py=q.y+tx*w;
+        i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+      });
+      for(let i=SEG;i>=0;i--){
+        const q=pts[i];
+        const q2=pts[Math.min(SEG,i+1)],q0=pts[Math.max(0,i-1)];
+        let tx=q2.x-q0.x,ty=q2.y-q0.y;
+        const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+        const w=maxW*scale*Math.pow(Math.sin(Math.PI*Math.pow(q.u,.72)),1.15);
+        ctx.lineTo(q.x+ty*w,q.y-tx*w);
+      }
+      ctx.closePath();
+      const grad=ctx.createLinearGradient(x1,y1,x2,y2);
+      grad.addColorStop(0,"rgba("+rgb+","+(a*.25).toFixed(3)+")");
+      grad.addColorStop(.35,"rgba("+rgb+","+a.toFixed(3)+")");
+      grad.addColorStop(1,"rgba("+rgb+","+(a*.55).toFixed(3)+")");
+      ctx.fillStyle=grad;ctx.fill();
+    };
+    ribbon(2.6,alpha*.16);   // soft under-glow, like lit water
+    ribbon(1,alpha);         // the current itself
+    // Pulses: two or three motes drifting source -> target, faster
+    // and brighter when more is actually flowing. This is the only
+    // direction cue — no arrowheads.
+    if(!reduced){
+      const motes=imp>.25?3:2;
+      const speed=.028+Math.min(.05,flow*.004);
+      for(let m=0;m<motes;m++){
+        const u=(nowEff/1000*speed+m/motes+
+          hash(from.charCodeAt(0),to.charCodeAt(0)))%1;
+        const idx=Math.min(SEG,Math.floor(u*SEG));
+        const q=pts[idx];
+        const fade=Math.sin(Math.PI*u);
+        const pr=(1.1+1.5*Math.sqrt(imp))*fade;
+        if(pr<.25)continue;
+        const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,pr*2.6);
+        g.addColorStop(0,"rgba("+rgb+","+
+          Math.min(.85,(alpha+.30)*fade).toFixed(3)+")");
+        g.addColorStop(1,"rgba("+rgb+",0)");
+        ctx.beginPath();ctx.arc(q.x,q.y,pr*2.6,0,7);
+        ctx.fillStyle=g;ctx.fill();
+      }
+    }
   });
-  // Spheres in the cloud: plain translucent blue, sized by
-  // importance. One soft radial gradient and nothing else — no
-  // lines on the ball, no reflection, no rim; the points show
-  // through them. Disturbance only deepens the blue a little, so
-  // the ripples carry the motion.
+  // Blobs suspended in the cloud: soft, irregular nebulae rather
+  // than ruled circles. Each outline is a slow harmonic wobble —
+  // every blob its own shape, morphing gently — filled in feathered
+  // layers so there is no hard edge anywhere, with a denser core
+  // drifting inside and a few motes suspended in it. The points show
+  // through. Disturbance only deepens the blue a little, so the
+  // ripples carry the motion.
+  const blobPath=(p,scale,phase)=>{
+    ctx.beginPath();
+    const STEPS=44;
+    for(let i=0;i<=STEPS;i++){
+      const th=i/STEPS*Math.PI*2;
+      const wob=1+.055*Math.sin(3*th+p.seed+phase)
+                 +.038*Math.sin(5*th-p.seed*2.1-phase*.7)
+                 +.028*Math.sin(2*th+p.seed*3.7+phase*.45);
+      const rr=p.r*scale*wob;
+      const x=p.x+Math.cos(th)*rr,y=p.y+Math.sin(th)*rr*.94;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+  };
   NODES.forEach(n=>{
     const p=pos[n.id],v=levelAt(n.id,t),r=p.r;
     ctx.globalAlpha=(active&&n.id!==active&&!neighbours.has(n.id))?.32:1;
-    // Arrival: a wavefront from another globe crossing this one
+    // Arrival: a wavefront from another blob crossing this one
     // deepens its blue — the moment the ripple reaches a point and
     // that point starts sending ripples of its own.
     let impact=0;
@@ -405,17 +501,50 @@ function draw(now){
     });
     const depth=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
       Math.min(.6,impact*.55)+(active===n.id?.25:0));
+    const phase=reduced?0:nowEff/6800;
+    // Feathered halo layers, outermost first: the blob dissolves
+    // into the cloud instead of ending at an edge.
+    [[1.38,.045],[1.20,.07],[1.07,.10]].forEach(([scale,a],li)=>{
+      blobPath(p,scale,phase*(1-li*.22));
+      ctx.fillStyle="rgba(96,150,205,"+
+        (a+.05*depth).toFixed(3)+")";
+      ctx.fill();
+    });
+    // Body: one soft translucent gradient, lit from within rather
+    // than reflected off a surface.
+    blobPath(p,1,phase);
     const g=ctx.createRadialGradient(
-      p.x-r*.28,p.y-r*.32,r*.08,p.x,p.y,r);
-    g.addColorStop(0,"rgba(150,196,235,"+(.34+.22*depth).toFixed(3)+")");
-    g.addColorStop(.62,"rgba(77,127,168,"+(.33+.22*depth).toFixed(3)+")");
-    g.addColorStop(1,"rgba(38,84,128,"+(.40+.24*depth).toFixed(3)+")");
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+      p.x-r*.18,p.y-r*.22,r*.06,p.x,p.y,r*1.12);
+    g.addColorStop(0,"rgba(150,196,235,"+(.30+.20*depth).toFixed(3)+")");
+    g.addColorStop(.62,"rgba(77,127,168,"+(.29+.20*depth).toFixed(3)+")");
+    g.addColorStop(1,"rgba(38,84,128,"+(.34+.20*depth).toFixed(3)+")");
     ctx.fillStyle=g;ctx.fill();
+    // Denser core, offset and slowly wandering inside the body.
+    const core={x:p.x+(reduced?0:Math.sin(nowEff/8300+p.seed*4)*r*.10),
+                y:p.y+(reduced?0:Math.cos(nowEff/9700+p.seed*3)*r*.08),
+                r:r*.52,seed:p.seed+9};
+    blobPath(core,1,-phase*.8);
+    const cg=ctx.createRadialGradient(core.x,core.y,0,core.x,core.y,r*.62);
+    cg.addColorStop(0,"rgba(170,212,242,"+(.20+.18*depth).toFixed(3)+")");
+    cg.addColorStop(1,"rgba(120,175,220,0)");
+    ctx.fillStyle=cg;ctx.fill();
+    // Motes suspended inside the nebula.
+    for(let m=0;m<13;m++){
+      const a=hash(p.seed*10,m)*Math.PI*2+
+        (reduced?0:nowEff/26000*(m%2?1:-1));
+      const dd=r*(.18+.62*hash(m,p.seed*7));
+      const mx=p.x+Math.cos(a)*dd,my=p.y+Math.sin(a)*dd*.92;
+      const tw=reduced?1:.7+.5*Math.sin(nowEff/2100+m*1.7+p.seed);
+      ctx.beginPath();
+      ctx.arc(mx,my,.7+hash(m*3,p.seed)*1.1,0,7);
+      ctx.fillStyle="rgba(220,238,252,"+
+        Math.min(.8,(.16+.30*depth)*tw).toFixed(3)+")";
+      ctx.fill();
+    }
     ctx.fillStyle="#e6f0fa";ctx.textAlign="center";
     ctx.shadowColor="rgba(2,8,16,.9)";ctx.shadowBlur=4;
     ctx.font="600 "+(W<560?10.5:12.5)+"px system-ui";
-    ctx.fillText(n.label,p.x,p.y-r-7);
+    ctx.fillText(n.label,p.x,p.y-r*1.06-8);
     ctx.font=(W<560?10:11.5)+"px system-ui";
     ctx.fillStyle=Math.abs(v)<.05?"#8a9bac":(v<0?"#ffb3a0":"#b8a9e8");
     ctx.fillText(fmt(v,n.unit),p.x,p.y+4);
