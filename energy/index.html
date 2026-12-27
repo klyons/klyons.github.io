@@ -201,7 +201,7 @@ const SHIPC={'LNG carrier':'#6fe3ff','LPG / gas carrier':'#8fb3ff'};
 fetch('/monitors/data/energy_ships.json').then(r=>r.json()).catch(()=>({vessels:[]})).then(D=>
 {const all=[...POINTS,...REFINERIES,...TERMINALS,
   ...D.vessels.map(s=>shipPoint(s,{kind:'Vessel · '+s.kind,color:SHIPC[s.kind]||'#4aa8ff',rows:[['Type',s.kind],['Basis',s.basis]]}))];
- makeGlobe(document.getElementById('globe'),all,{rotate:[-45,-25]});});
+ makeGlobe(document.getElementById('globe'),all,{rotate:[-45,-25],webgl:true});});
 
 const pct=v=>Charts.f(v,1);
 Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monitors/data/ais.json').then(r=>r.json())]).then(([E,A])=>{
@@ -230,7 +230,7 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
   Charts.lines(slot,{title:`Tanker traffic · ${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
    tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
- document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field) · maps: Natural Earth`;
+ document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field); globe lights drift gently along reported course from the snapshot position (hover for exact position) · maps: Natural Earth`;
 }).catch(e=>console.error(e));
 // Who supplies the world + shock model (mirrors Agriculture).
 Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(()=>null),
