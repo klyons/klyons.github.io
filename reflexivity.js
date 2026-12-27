@@ -145,6 +145,7 @@ let localImpulses={oil:50};
 let localLabel="Oil price +50% (illustrative)";
 let sim=simulate(localImpulses),pk=peaks(sim);
 let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
+let hoverEdge=null,pinnedEdge=null,edgeGeom=[];
 // Ripple emissions: one per globe per month it actually changes.
 // Amplitude is that month's change, normalised and soft-capped;
 // sign is the sign of the globe's level, so a decaying positive
@@ -262,11 +263,13 @@ function draw(now){
   // lights its neighbourhood — outgoing pushes purple, incoming
   // pushes cyan — and dims the rest of the graph.
   const active=pinned||hover;
+  const activeEdge=pinnedEdge||hoverEdge;
   const neighbours=new Set();
   if(active)EDGES.forEach(([f,to])=>{
     if(f===active)neighbours.add(to);
     if(to===active)neighbours.add(f);
   });
+  if(activeEdge){neighbours.add(activeEdge[0]);neighbours.add(activeEdge[1]);}
   // Deterministic pseudo-random in [0,1) so each particle keeps its
   // identity frame to frame — the cloud drifts, it does not flicker.
   const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
@@ -288,7 +291,7 @@ function draw(now){
   emissions.forEach(e=>{
     const age=t-e.t;
     if(age<0||age>8)return;
-    const dim=(active&&e.id!==active&&!neighbours.has(e.id))?.30:1;
+    const dim=((active||activeEdge)&&e.id!==active&&!neighbours.has(e.id))?.30:1;
     waves.push({id:e.id,x:pos[e.id].x,y:pos[e.id].y,R:age*speed,
       amp:e.amp*Math.exp(-age/3.4)*dim,sign:e.sign});
   });
@@ -304,7 +307,7 @@ function draw(now){
       const cycle=17;                       // seconds per idle ripple
       const age=((nowEff/1000)+i*2.63)%cycle;
       const fade=Math.sin(Math.PI*age/cycle);
-      const dim=(active&&n.id!==active&&!neighbours.has(n.id))?.30:1;
+      const dim=((active||activeEdge)&&n.id!==active&&!neighbours.has(n.id))?.30:1;
       waves.push({id:n.id,x:pos[n.id].x,y:pos[n.id].y,
         R:age*speed*.16,amp:.11*fade*dim,sign:1});
     });
@@ -400,6 +403,7 @@ function draw(now){
         Math.min(1.25,span/340);
     }
   });
+  edgeGeom=[];
   EDGES.forEach(edge=>{
     const [from,to,coef,lag]=edge;
     const A=pos[from],B=pos[to];
@@ -417,12 +421,15 @@ function draw(now){
     const along=(hash(from.length*3,to.length*5)-.5)*len*.16;
     const cx=(x1+x2)/2-uy*bow+ux*along;
     const cy=(y1+y2)/2+ux*bow+uy*along;
+    const isSel=activeEdge&&activeEdge[0]===from&&activeEdge[1]===to;
     const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
     const imp=importance(edge)/maxImp;
     let alpha=Math.min(.22,.025+.065*imp+flow*.016);
-    const maxW=(W<560?2.0:2.7)*(.35+Math.sqrt(imp));
+    const maxW=(W<560?2.0:2.7)*(.35+Math.sqrt(imp))*(isSel?1.9:1);
     let rgb="111,208,255";
-    if(active){
+    if(isSel){rgb="184,169,232";alpha=.85;}
+    else if(activeEdge)alpha*=.10;
+    else if(active){
       if(from===active){rgb="184,169,232";alpha=Math.min(.55,alpha+.26);}
       else if(to===active){rgb="111,208,255";alpha=Math.min(.55,alpha+.26);}
       else alpha*=.14;
@@ -435,6 +442,7 @@ function draw(now){
       pts.push({x:v*v*x1+2*v*u*cx+u*u*x2,
                 y:v*v*y1+2*v*u*cy+u*u*y2,u});
     }
+    edgeGeom.push({edge,pts});
     const ribbon=(scale,a)=>{
       ctx.beginPath();
       pts.forEach((q,i)=>{
@@ -510,7 +518,7 @@ function draw(now){
   };
   NODES.forEach(n=>{
     const p=pos[n.id],v=levelAt(n.id,t),r=p.r;
-    ctx.globalAlpha=(active&&n.id!==active&&!neighbours.has(n.id))?.32:1;
+    ctx.globalAlpha=((active||activeEdge)&&n.id!==active&&!neighbours.has(n.id))?.32:1;
     // Arrival: a wavefront from another blob crossing this one
     // deepens its blue — the moment the ripple reaches a point and
     // that point starts sending ripples of its own.
@@ -696,6 +704,45 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(fu==="pp"&&tu==="%")return coef.toFixed(1)+" % per pp";
     return coef.toFixed(2)+" pp per pp";
   };
+  const edgeTip=(edge,x,y,r)=>{
+    const [from,to,coef,lag,channel]=edge;
+    const F=byId[from],T=byId[to];
+    const tLag=Math.max(0,monthF-lag);
+    const srcThen=levelAt(from,tLag);
+    const contrib=monthF<lag?0:coef*srcThen; // target units, into target's target level
+    // Peak contribution of this channel over the whole simulation.
+    let peakC=0,peakAt=0;
+    for(let tt=lag;tt<=MONTHS;tt++){
+      const c=coef*sim[tt-lag][from];
+      if(Math.abs(c)>Math.abs(peakC)){peakC=c;peakAt=tt;}
+    }
+    const typical=F.unit==="pp"?1:10;
+    const example=coef*typical;
+    const dir=contrib>0.005?"pushing "+T.label+" up":
+      contrib<-0.005?"pushing "+T.label+" down":"barely moving "+T.label+" right now";
+    tip.innerHTML="<b>"+F.label+" → "+T.label+"</b>"+
+      "<br><span class='k'>"+channel+"</span>"+
+      "<br>Model: every "+(F.unit==="pp"?"1 pp":"10%")+" in "+F.label+
+      " moves "+T.label+" by <b>"+fmt(example,T.unit)+"</b>, arriving "+
+      lag+" month"+(lag===1?"":"s")+" later <span class='k'>("+coefText(edge)+")</span>."+
+      "<br><b>In this simulation, month "+Math.round(monthF)+":</b> "+F.label+
+      " was "+fmt(srcThen,F.unit)+" in month "+Math.round(tLag)+
+      ", so this channel is "+dir+" by <b>"+fmt(contrib,T.unit)+"</b>"+
+      " — "+T.label+" overall is "+fmt(levelAt(to,monthF),T.unit)+
+      " now, peaking "+fmt(pk[to].peak,T.unit)+" in month "+pk[to].at+"."+
+      "<br>Strongest this channel gets: <b>"+fmt(peakC,T.unit)+
+      "</b> in month "+peakAt+"."+
+      "<br><span class='k'>"+(pinnedEdge===edge?
+        "Pinned — tap again to release.":"Tap to pin this channel.")+"</span>";
+    tip.hidden=false;
+    tip.style.left=Math.max(4,Math.min(x+14,r.width-340))+"px";
+    tip.style.top=Math.max(4,Math.min(y-10,r.height-190))+"px";
+  };
+  const distSeg=(x,y,a,b)=>{
+    const vx=b.x-a.x,vy=b.y-a.y,wx=x-a.x,wy=y-a.y;
+    const c=Math.max(0,Math.min(1,(wx*vx+wy*vy)/((vx*vx+vy*vy)||1)));
+    return Math.hypot(x-(a.x+c*vx),y-(a.y+c*vy));
+  };
   const pick=e=>{
     const r=cv.getBoundingClientRect();
     const x=e.clientX-r.left,y=e.clientY-r.top;
@@ -704,30 +751,50 @@ document.addEventListener("DOMContentLoaded",()=>{
       const dx=x-n.x*r.width,dy=y-n.y*r.height,d=Math.hypot(dx,dy);
       if(d<radius(n,r.width)+8&&d<bd){bd=d;best=n;}
     });
+    // Nearest current (sampled curve from last frame), generous
+    // tolerance since currents are deliberately faint/thin.
+    let bestEdge=null,ed=1e9;
+    edgeGeom.forEach(g=>{
+      for(let i=0;i<g.pts.length-1;i++){
+        const d=distSeg(x,y,g.pts[i],g.pts[i+1]);
+        if(d<ed){ed=d;bestEdge=g.edge;}
+      }
+    });
+    if(ed>16)bestEdge=null;
+    // Blob wins inside a blob; otherwise the current does.
+    if(best&&bd<radius(best,r.width)*.85)bestEdge=null;
+    else if(bestEdge)best=null;
     hover=best?best.id:null;
-    cv.style.cursor=best?"pointer":"";
+    hoverEdge=bestEdge;
+    cv.style.cursor=(best||bestEdge)?"pointer":"";
+    if(bestEdge&&!pinned){edgeTip(bestEdge,x,y,r);return {edge:bestEdge};}
     const show=best||(pinned?byId[pinned]:null);
     if(show){
-      const outs=EDGES.filter(ed=>ed[0]===show.id)
+      const outs=EDGES.filter(ed2=>ed2[0]===show.id)
         .sort((a,b)=>importanceOf(b)-importanceOf(a));
-      const ins=EDGES.filter(ed=>ed[1]===show.id)
+      const ins=EDGES.filter(ed2=>ed2[1]===show.id)
         .sort((a,b)=>importanceOf(b)-importanceOf(a));
-      const line=(ed,other,arrow)=>arrow+" "+byId[other].label+
-        " <span class='k'>"+coefText(ed)+", "+ed[3]+"mo lag · "+ed[4]+"</span>";
+      const line=(ed2,other,arrow)=>arrow+" "+byId[other].label+
+        " <span class='k'>"+coefText(ed2)+", "+ed2[3]+"mo lag · "+ed2[4]+"</span>";
       tip.innerHTML="<b>"+show.label+"</b> "+fmt(levelAt(show.id,monthF),show.unit)+
         " now · peak "+fmt(pk[show.id].peak,show.unit)+" month "+pk[show.id].at+
         "<br><span class='k'>"+show.note+"</span>"+
         (outs.length?"<br><b style='color:#b8a9e8'>Pushes</b><br>"+
-          outs.map(ed=>line(ed,ed[1],"→")).join("<br>"):"")+
+          outs.map(ed2=>line(ed2,ed2[1],"\u2192")).join("<br>"):"")+
         (ins.length?"<br><b style='color:#6fd0ff'>Pushed by</b><br>"+
-          ins.map(ed=>line(ed,ed[0],"←")).join("<br>"):"")+
+          ins.map(ed2=>line(ed2,ed2[0],"\u2190")).join("<br>"):"")+
         "<br><span class='k'>"+(pinned===show.id?
-          "Pinned — tap again to release.":"Tap to pin this neighbourhood.")+"</span>";
+          "Pinned \u2014 tap again to release.":"Tap to pin this neighbourhood.")+"</span>";
       tip.hidden=false;
       tip.style.left=Math.max(4,Math.min(x+14,r.width-340))+"px";
       tip.style.top=Math.max(4,y-10)+"px";
+    }else if(pinnedEdge){
+      // Keep pinned channel explanation up, anchored near its middle.
+      const g=edgeGeom.find(g2=>g2.edge===pinnedEdge);
+      const mid=g?g.pts[Math.floor(g.pts.length/2)]:{x:r.width/2,y:40};
+      edgeTip(pinnedEdge,mid.x,mid.y,r);
     }else tip.hidden=true;
-    return best;
+    return best?{node:best}:null;
   };
   cv.addEventListener("pointermove",e=>{
     pick(e);
@@ -743,17 +810,32 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
   });
   cv.addEventListener("pointerdown",e=>{
-    const best=pick(e);
-    pinned=best?(pinned===best.id?null:best.id):null;
+    const hit=pick(e);
+    if(hit&&hit.edge){
+      pinnedEdge=(pinnedEdge===hit.edge)?null:hit.edge;
+      pinned=null;
+    }else if(hit&&hit.node){
+      pinned=(pinned===hit.node.id)?null:hit.node.id;
+      pinnedEdge=null;
+    }else{pinned=null;pinnedEdge=null;}
     pick(e);
   });
   cv.addEventListener("pointerleave",()=>{
-    hover=null;mousePos=null;if(!pinned)tip.hidden=true;
+    hover=null;hoverEdge=null;mousePos=null;if(!pinned&&!pinnedEdge)tip.hidden=true;
   });
   addEventListener("resize",()=>{drawChart();drawMacro();});
   const params=new URLSearchParams(location.search);
   const qnode=params.get("node");
   if(qnode&&byId[qnode])pinned=qnode;
+  const qedge=(params.get("edge")||"").split("-");
+  if(qedge.length===2){
+    const found=EDGES.find(ed=>ed[0]===qedge[0]&&ed[1]===qedge[1]);
+    if(found){pinnedEdge=found;pinned=null;
+      setTimeout(()=>{const r=cv.getBoundingClientRect();
+        const g=edgeGeom.find(g2=>g2.edge===found);
+        const mid=g?g.pts[Math.floor(g.pts.length/2)]:{x:r.width/2,y:60};
+        edgeTip(found,mid.x,mid.y,r);},350);}
+  }
   const qmonth=parseFloat(params.get("month"));
   recompute();
   if(Number.isFinite(qmonth)){
