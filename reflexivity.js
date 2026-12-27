@@ -168,11 +168,12 @@ function buildEmissions(){
   });
 }
 buildEmissions();
-// The point cloud itself: a jittered grid filling the stage, cached
-// per size. Points are the medium the ripples travel through.
+// The point cloud itself: a sparse jittered grid filling the stage,
+// cached per size. Points are the medium the ripples travel through;
+// fewer, brighter points make each crest easier to follow by eye.
 let cloudCache={key:"",pts:[]};
 function pointCloud(W,H){
-  const spacing=W<560?10:11;
+  const spacing=W<560?15:17;
   const key=W+"x"+H+"x"+spacing;
   if(cloudCache.key===key)return cloudCache.pts;
   const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
@@ -186,8 +187,8 @@ function pointCloud(W,H){
       const ex=Math.min(x,W-x)/W,ey=Math.min(y,H-y)/H;
       const edge=Math.min(1,Math.min(ex,ey)*7);
       pts.push({x,y,seed:hash(i+90,j+7),
-        base:.025+.075*hash(j+13,i+71)*edge,
-        r:.55+.6*hash(i+31,j+57)});
+        base:.14+.20*hash(j+13,i+71)*edge,
+        r:.85+.75*hash(i+31,j+57)});
     }
   cloudCache={key,pts};
   return pts;
@@ -252,17 +253,18 @@ function draw(now){
   const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
     return s-Math.floor(s);};
   // The point cloud, and the ripples travelling through it. Each
-  // emission is a wavefront expanding from its globe at a fixed
+  // emission is a wavefront expanding from its sphere at a fixed
   // speed (in model months, so scrubbing replays the cascade);
-  // points near the crest are pushed outward (inward for a cooling
-  // wave), brightened and swollen, with a fainter wake trailing
-  // behind the crest. Waves from different globes superpose, so
+  // points near the crest are displaced outward (inward for a
+  // cooling wave), brightened and swollen, with a fainter wake
+  // trailing behind the crest. Waves from different spheres
+  // superpose, so
   // where they cross the field brightens — interference. The
   // shocked globe ripples first; as its wavefront reaches the next
   // globe, that globe has started changing in the model and emits
   // waves of its own, back out toward the others.
   const speed=Math.hypot(W,H)*.15;      // px per model month
-  const packetW=Math.max(11,speed*.10); // crest width, px
+  const packetW=Math.max(14,speed*.13); // broad crest, easy to watch
   const waves=[];
   emissions.forEach(e=>{
     const age=t-e.t;
@@ -273,8 +275,8 @@ function draw(now){
   });
   ctx.globalCompositeOperation="lighter";
   pointCloud(W,H).forEach(p=>{
-    let dx=reduced?0:Math.sin(nowEff/2600+p.seed*39)*.7;
-    let dy=reduced?0:Math.cos(nowEff/3100+p.seed*53)*.7;
+    let dx=reduced?0:Math.sin(nowEff/5200+p.seed*39)*.55;
+    let dy=reduced?0:Math.cos(nowEff/6200+p.seed*53)*.55;
     let energy=0,signed=0;
     for(let wi=0;wi<waves.length;wi++){
       const w=waves[wi];
@@ -287,27 +289,28 @@ function draw(now){
       if(inner>0&&d2<inner*inner)continue;
       const d=Math.sqrt(d2)||1;
       const z=(d-w.R)/packetW;
-      // Sharp crest plus a fainter wake ring trailing behind it.
-      const a=w.amp*(Math.exp(-1.4*z*z)+
-        .25*Math.exp(-Math.pow((z+1.9)/.6,2)));
+      // Crest plus a fainter wake ring trailing behind it.
+      const crest=w.amp*Math.exp(-1.4*z*z);
+      const wake=w.amp*.25*Math.exp(-Math.pow((z+1.9)/.6,2));
+      const a=crest+wake;
       if(a<.004)continue;
       energy+=a;signed+=w.sign*a;
-      const push=a*9.5*w.sign;
+      const push=a*11*w.sign;
       dx+=vx/d*push;dy+=vy/d*push;
     }
     const dm=Math.hypot(dx,dy);
-    if(dm>11){dx*=11/dm;dy*=11/dm;}
-    const twinkle=reduced?1:.86+.28*Math.sin(nowEff/950+p.seed*47);
-    const alpha=Math.min(.95,(p.base+Math.min(.9,energy*1.3))*twinkle);
-    // Base steel blue, lifted toward lavender by a rising wave,
-    // toward salmon by a cooling one.
+    if(dm>13){dx*=13/dm;dy*=13/dm;}
+    const twinkle=reduced?1:.92+.16*Math.sin(nowEff/1900+p.seed*47);
+    const alpha=Math.min(.98,(p.base+Math.min(.9,energy*1.25))*twinkle);
+    // Pale white dots with a touch of blue; a rising wave tints
+    // them pale blue-violet, a cooling wave pale peach.
     const lift=Math.min(1,energy*1.45);
-    const target=signed<0?[255,179,160]:[184,169,232];
-    const cr=Math.round(120+(target[0]-120)*lift);
-    const cg=Math.round(170+(target[1]-170)*lift);
-    const cb=Math.round(220+(target[2]-220)*lift);
+    const target=signed<0?[255,205,190]:[184,205,255];
+    const cr=Math.round(228+(target[0]-228)*lift);
+    const cg=Math.round(240+(target[1]-240)*lift);
+    const cb=Math.round(252+(target[2]-252)*lift);
     ctx.beginPath();
-    ctx.arc(p.x+dx,p.y+dy,p.r*(1+Math.min(1.3,energy)*1.2),0,7);
+    ctx.arc(p.x+dx,p.y+dy,p.r*(1+Math.min(1.3,energy)*1.0),0,7);
     ctx.fillStyle="rgba("+cr+","+cg+","+cb+","+alpha.toFixed(3)+")";
     ctx.fill();
   });
@@ -382,18 +385,16 @@ function draw(now){
       ctx.closePath();ctx.fill();
     });
   });
-  // The stroked ripple rings are gone: the point cloud itself is
-  // the water now, and the wavefronts above are the ripples.
-  // Globes: translucent blue, sized by importance, vibrating with the
-  // size of this month's change, glowing with the level.
+  // Spheres in the cloud: plain translucent blue, sized by
+  // importance. One soft radial gradient and nothing else — no
+  // lines on the ball, no reflection, no rim; the points show
+  // through them. Disturbance only deepens the blue a little, so
+  // the ripples carry the motion.
   NODES.forEach(n=>{
-    const p=pos[n.id],v=levelAt(n.id,t);
+    const p=pos[n.id],v=levelAt(n.id,t),r=p.r;
     ctx.globalAlpha=(active&&n.id!==active&&!neighbours.has(n.id))?.32:1;
-    const ch=levelAt(n.id,t)-levelAt(n.id,Math.max(0,t-1));
-    const vib=reduced?0:Math.min(.07,Math.abs(ch)/(n.unit==="pp"?2:25)*.07);
-    const r=p.r*(1+vib*Math.sin(now/90+n.x*20));
-    // Arrival flash: a wavefront from another globe crossing this
-    // one lights it — the moment the ripple reaches a point and
+    // Arrival: a wavefront from another globe crossing this one
+    // deepens its blue — the moment the ripple reaches a point and
     // that point starts sending ripples of its own.
     let impact=0;
     waves.forEach(w=>{
@@ -402,71 +403,15 @@ function draw(now){
       const z=(d-w.R)/packetW;
       if(z>-3&&z<3)impact+=w.amp*Math.exp(-z*z);
     });
-    const glow=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
-      Math.min(.6,impact*.55));
-    // Soft halo behind a disturbed globe.
-    if(glow>.04){
-      const halo=ctx.createRadialGradient(p.x,p.y,r*.6,p.x,p.y,r*2.3);
-      halo.addColorStop(0,"rgba(111,208,255,"+(.16*glow).toFixed(3)+")");
-      halo.addColorStop(1,"rgba(111,208,255,0)");
-      ctx.beginPath();ctx.arc(p.x,p.y,r*2.3,0,7);
-      ctx.fillStyle=halo;ctx.fill();
-    }
-    // A glowing translucent sphere, lit from the upper left: bright
-    // near the light, deepening through steel blue to a dark
-    // terminator at the lower right, with a luminous rim.
-    const signRgb=v<-.01?"255,179,160":"159,195,232";
+    const depth=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
+      Math.min(.6,impact*.55)+(active===n.id?.25:0));
     const g=ctx.createRadialGradient(
-      p.x-r*.38,p.y-r*.42,r*.05,p.x-r*.10,p.y-r*.12,r*1.45);
-    g.addColorStop(0,"rgba(238,248,255,"+(.78+.20*glow).toFixed(3)+")");
-    g.addColorStop(.20,"rgba(159,195,232,"+(.58+.28*glow).toFixed(3)+")");
-    g.addColorStop(.48,"rgba(77,127,168,"+(.46+.30*glow).toFixed(3)+")");
-    g.addColorStop(.76,"rgba(31,74,110,.42)");
-    g.addColorStop(1,"rgba(10,30,50,.55)");
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=g;
-    ctx.shadowColor="rgba("+signRgb+","+(.35+.45*glow).toFixed(3)+")";
-    ctx.shadowBlur=10+20*glow+(active===n.id?10:0);
-    ctx.fill();ctx.shadowBlur=0;
-    // Inner glow: light gathered inside the glass.
-    const inner=ctx.createRadialGradient(
-      p.x-r*.15,p.y-r*.18,0,p.x,p.y,r);
-    inner.addColorStop(0,"rgba(184,222,255,"+(.20+.30*glow).toFixed(3)+")");
-    inner.addColorStop(.65,"rgba(111,208,255,.05)");
-    inner.addColorStop(1,"rgba(111,208,255,0)");
+      p.x-r*.28,p.y-r*.32,r*.08,p.x,p.y,r);
+    g.addColorStop(0,"rgba(150,196,235,"+(.34+.22*depth).toFixed(3)+")");
+    g.addColorStop(.62,"rgba(77,127,168,"+(.33+.22*depth).toFixed(3)+")");
+    g.addColorStop(1,"rgba(38,84,128,"+(.40+.24*depth).toFixed(3)+")");
     ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
-    ctx.fillStyle=inner;ctx.fill();
-    // Meridians and latitudes, clipped to the sphere.
-    ctx.save();
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.clip();
-    ctx.strokeStyle="rgba(214,236,255,.16)";ctx.lineWidth=1;
-    [.38,.72].forEach(f=>{
-      ctx.beginPath();ctx.ellipse(p.x,p.y,r*f,r*.98,0,0,7);ctx.stroke();
-      ctx.beginPath();ctx.ellipse(p.x,p.y,r*.98,r*f,0,0,7);ctx.stroke();
-    });
-    // Specular highlight — a soft wet-glass glint, upper left.
-    const spec=ctx.createRadialGradient(
-      p.x-r*.38,p.y-r*.44,0,p.x-r*.38,p.y-r*.44,r*.42);
-    spec.addColorStop(0,"rgba(255,255,255,.85)");
-    spec.addColorStop(.35,"rgba(240,249,255,.34)");
-    spec.addColorStop(1,"rgba(240,249,255,0)");
-    ctx.beginPath();ctx.arc(p.x-r*.38,p.y-r*.44,r*.42,0,7);
-    ctx.fillStyle=spec;ctx.fill();
-    ctx.restore();
-    // Rim: full luminous edge, brightest toward the light.
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
-    ctx.strokeStyle="rgba("+signRgb+",.55)";
-    ctx.lineWidth=active===n.id?2.6:1.2;ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,r-.6,Math.PI*.72,Math.PI*1.62);
-    ctx.strokeStyle="rgba(240,249,255,.75)";
-    ctx.lineWidth=1.7;
-    ctx.shadowColor="rgba(214,236,255,.8)";ctx.shadowBlur=7;
-    ctx.stroke();ctx.shadowBlur=0;
-    // Bounce light along the lower-right rim.
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,r-.6,Math.PI*.08,Math.PI*.52);
-    ctx.strokeStyle="rgba(111,208,255,.34)";
-    ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle=g;ctx.fill();
     ctx.fillStyle="#e6f0fa";ctx.textAlign="center";
     ctx.shadowColor="rgba(2,8,16,.9)";ctx.shadowBlur=4;
     ctx.font="600 "+(W<560?10.5:12.5)+"px system-ui";
@@ -536,9 +481,12 @@ function drawTable(){
 }
 function frame(ts){
   if(playing&&!reduced){
-    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*1.8);
+    // Deliberately slow — 0.45 model months per second, a quarter of
+    // the old pace — so a ripple can be watched crossing the cloud,
+    // striking the next globe, and setting off its own ripple.
+    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*.45);
     if(monthF>=MONTHS)playing=false,$("play").textContent="Replay";
-    $("scrub").value=Math.round(monthF);
+    $("scrub").value=monthF.toFixed(1);
     drawChart();drawMacro();
   }
   lastTs=ts;draw(ts);
