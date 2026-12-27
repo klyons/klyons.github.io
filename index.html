@@ -5,7 +5,7 @@
 .wrap{position:relative;z-index:1;max-width:none;margin:0 auto;padding:24px 24px 100px}
 nav{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-align:center}
 nav a{color:#8a8f96;text-decoration:none;margin:0 14px;transition:color .4s;display:inline-block;padding:4px 0}nav a:hover{color:#9fc3e8}
-.hero{position:relative;text-align:center;width:100vw;margin-left:calc(50% - 50vw);height:calc(100svh - 72px);min-height:560px;animation:fade 2.2s ease both;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hero{position:relative;text-align:center;width:100vw;margin-left:calc(50% - 50vw);height:calc(100svh - 72px);min-height:560px;animation:fade 2.2s ease both;-webkit-tap-highlight-color:transparent}
 h1{font-weight:300;font-size:clamp(44px,9vw,80px);margin:0;letter-spacing:.06em}
 .rule{width:56px;height:1px;background:#9fc3e8;margin:36px auto;opacity:.7}
 .hero p{color:#9a978f;font-style:italic;font-size:19px;margin:0}
@@ -23,15 +23,15 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 <nav><a href="/" aria-current="page">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
 <div class="hero" id="cloud">
 <canvas id="dots" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-<h1 id="title" style="position:absolute;left:0;right:0;top:24%;margin:0;pointer-events:none;transition:opacity 1.4s ease">Our Connected<br>World</h1>
+<h1 id="title" style="position:absolute;left:0;right:0;top:24%;margin:0;pointer-events:none;transition:opacity .6s ease">Our Connected<br>World</h1>
 <div style="position:absolute;left:0;right:0;bottom:12%;pointer-events:none">
 <p style="margin:0">by Kelly Lyons</p></div>
 </div>
 <script>
 (function(){const cloud=document.getElementById('cloud'),c=document.getElementById('dots'),x=c.getContext('2d');
-let W=0,H=0,pts=[],hover=false,pinned=false,disperse=0,settle=0,mx=.5,my=.42,smx=.5,smy=.42;
+let W=0,H=0,pts=[],hover=false,disperse=0,settle=0,mx=.5,my=.42,smx=.5,smy=.42;
 const titleEl=document.getElementById('title');
-const active=()=>hover||pinned;
+const active=()=>hover;
 const syncTitle=()=>{titleEl.style.opacity=active()?0:1;};
 // Detailed continent outlines (Natural Earth 1:50m land, simplified) and real city
 // coordinates (largest cities from maps/detail.json, spread apart), packed base36
@@ -303,25 +303,23 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.hei
   const [a,b,len]=segs[si],f=len?Math.min(1,(want-used)/len):0;
   p.cx=a[0]+(b[0]-a[0])*f;p.cy=a[1]+(b[1]-a[1])*f;});}
 build();addEventListener('resize',build);
-// Whole hero is the trigger. Mouse/pen: hover (pointermove too, so a cursor
-// already over the hero on reload still counts). Touch: tap toggles pinned —
-// previously pointerenter set hover=true and the following click toggled it
-// straight back off, so a tap did nothing.
-cloud.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){hover=true;syncTitle();}});
-cloud.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){hover=false;syncTitle();}});
-cloud.addEventListener('pointermove',e=>{const r=cloud.getBoundingClientRect();
+// Hover only, deliberately simple: moving the mouse anywhere over the hero
+// starts the morph immediately; leaving reverses it. Listening on window and
+// checking the hero rect means no overlay/canvas child can swallow the event,
+// and a cursor already over the hero on reload counts on first move.
+function onMove(e){const r=cloud.getBoundingClientRect();
  mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;
- if(e.pointerType!=='touch'&&!hover){hover=true;syncTitle();}});
-cloud.addEventListener('pointerdown',e=>{const r=cloud.getBoundingClientRect();
- mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;
- if(e.pointerType==='touch'){pinned=!pinned;syncTitle();}
- else{hover=true;syncTitle();}});
+ const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+ if(inside!==hover){hover=inside;syncTitle();}}
+cloud.addEventListener('mouseenter',onMove);
+addEventListener('mousemove',onMove);
+cloud.addEventListener('mouseleave',()=>{hover=false;syncTitle();});
 let last=0;
 (function draw(t){const dt=Math.min(100,Math.max(1,t-last||16.7));last=t;
  const ease=r=>1-Math.exp(-r*dt); // frame-rate independent, so motion stays smooth
- x.clearRect(0,0,W,H);disperse+=((active()?1:0)-disperse)*ease(.0009); // visible within a second, still gentle
+ x.clearRect(0,0,W,H);disperse+=((active()?1:0)-disperse)*ease(.0024); // starts visibly at once, still gentle
  // Once dispersed, the cloud slowly gathers into continents and cities, and rests there.
- settle+=(((active()&&disperse>.55)?1:0)-settle)*ease(active()?.00035:.0006);
+ settle+=(((active()&&disperse>.25)?1:0)-settle)*ease(active()?.00055:.0009);
  const d=disperse*disperse*(3-2*disperse); // smoothstep: gentle start and settle
  const s=settle*settle*(3-2*settle);
  smx+=(mx-smx)*ease(.0007);smy+=(my-smy)*ease(.0007); // cloud follows the mouse, slowly
