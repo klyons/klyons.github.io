@@ -190,12 +190,20 @@ function pointCloud(W,H){
       const edge=Math.min(1,Math.min(ex,ey)*7);
       pts.push({x,y,seed:hash(i+90,j+7),
         base:.14+.20*hash(j+13,i+71)*edge,
-        r:.85+.75*hash(i+31,j+57)});
+        r:.45+.4*hash(i+31,j+57)});
     }
   cloudCache={key,pts};
   return pts;
 }
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Mouse wake: moving across the cloud stirs it like water — the
+// cursor sheds slow ripples that travel through the same point
+// field the shock does, and points near the cursor drift aside.
+// (Kelly pointed at the peptide-shopify-theme homepage effect;
+// that repo contains no canvas code, so this is the same idea
+// built into this cloud.)
+let mouseRipples=[],mousePos=null,lastRipple={x:-999,y:-999,t:0};
+let mx=.5,my=.42,smx=.5,smy=.42; // hero cloud, verbatim follow
 
 function tinkerImpulses(){
   if(!window.Tinker||!Tinker.active())return null;
@@ -301,11 +309,20 @@ function draw(now){
         R:age*speed*.16,amp:.11*fade*dim,sign:1});
     });
   }
+  if(!reduced&&mouseRipples.length){
+    mouseRipples=mouseRipples.filter(r=>nowEff-r.t<6500);
+    mouseRipples.forEach(r=>{
+      const age=(nowEff-r.t)/1000;
+      waves.push({id:"__mouse",x:r.x,y:r.y,R:age*42,
+        amp:r.amp*Math.exp(-age/3.2),sign:1});
+    });
+  }
+  smx+=(mx-smx)*.012;smy+=(my-smy)*.012; // cloud follows the mouse, slowly
   ctx.globalCompositeOperation="lighter";
   pointCloud(W,H).forEach(p=>{
     // Ambient drift: a slow coherent sway through the whole field,
     // plus each point's own small wander — alive at rest, never busy.
-    let dx=reduced?0:Math.sin(nowEff/5200+p.seed*39)*.8+
+    let dx=(reduced?0:(smx-.5)*W*.045)+Math.sin(nowEff/1600+p.seed*39)*1.4+
       Math.sin(nowEff/11000+p.y*.0075+p.x*.0022)*.85;
     let dy=reduced?0:Math.cos(nowEff/6200+p.seed*53)*.8+
       Math.cos(nowEff/13000+p.x*.0063-p.y*.0018)*.75;
@@ -329,6 +346,11 @@ function draw(now){
       energy+=a;signed+=w.sign*a;
       const push=a*11*w.sign;
       dx+=vx/d*push;dy+=vy/d*push;
+    }
+    if(mousePos&&!reduced){
+      const vx=p.x-mousePos.x,vy=p.y-mousePos.y,d=Math.hypot(vx,vy);
+      if(d<150&&d>1){const f=Math.exp(-d/62)*3.5;dx+=vx/d*f;dy+=vy/d*f;
+        energy+=Math.exp(-d/70)*.18;}
     }
     const dm=Math.hypot(dx,dy);
     if(dm>13){dx*=13/dm;dy*=13/dm;}
@@ -397,12 +419,12 @@ function draw(now){
     const cy=(y1+y2)/2+ux*bow+uy*along;
     const flow=Math.abs(coef*levelAt(from,Math.max(0,t-lag)));
     const imp=importance(edge)/maxImp;
-    let alpha=Math.min(.40,.045+.12*imp+flow*.028);
-    const maxW=(W<560?2.6:3.6)*(.35+Math.sqrt(imp));
+    let alpha=Math.min(.22,.025+.065*imp+flow*.016);
+    const maxW=(W<560?2.0:2.7)*(.35+Math.sqrt(imp));
     let rgb="111,208,255";
     if(active){
-      if(from===active){rgb="184,169,232";alpha=Math.min(.8,alpha+.36);}
-      else if(to===active){rgb="111,208,255";alpha=Math.min(.8,alpha+.36);}
+      if(from===active){rgb="184,169,232";alpha=Math.min(.55,alpha+.26);}
+      else if(to===active){rgb="111,208,255";alpha=Math.min(.55,alpha+.26);}
       else alpha*=.14;
     }
     // Sample the quadratic curve once; ribbon edges and pulses
@@ -458,7 +480,7 @@ function draw(now){
         if(pr<.25)continue;
         const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,pr*2.6);
         g.addColorStop(0,"rgba("+rgb+","+
-          Math.min(.85,(alpha+.30)*fade).toFixed(3)+")");
+          Math.min(.6,(alpha+.20)*fade).toFixed(3)+")");
         g.addColorStop(1,"rgba("+rgb+",0)");
         ctx.beginPath();ctx.arc(q.x,q.y,pr*2.6,0,7);
         ctx.fillStyle=g;ctx.fill();
@@ -504,7 +526,7 @@ function draw(now){
     const phase=reduced?0:nowEff/6800;
     // Feathered halo layers, outermost first: the blob dissolves
     // into the cloud instead of ending at an edge.
-    [[1.38,.045],[1.20,.07],[1.07,.10]].forEach(([scale,a],li)=>{
+    [[1.38,.028],[1.20,.045],[1.07,.065]].forEach(([scale,a],li)=>{
       blobPath(p,scale,phase*(1-li*.22));
       ctx.fillStyle="rgba(96,150,205,"+
         (a+.05*depth).toFixed(3)+")";
@@ -515,9 +537,9 @@ function draw(now){
     blobPath(p,1,phase);
     const g=ctx.createRadialGradient(
       p.x-r*.18,p.y-r*.22,r*.06,p.x,p.y,r*1.12);
-    g.addColorStop(0,"rgba(150,196,235,"+(.30+.20*depth).toFixed(3)+")");
-    g.addColorStop(.62,"rgba(77,127,168,"+(.29+.20*depth).toFixed(3)+")");
-    g.addColorStop(1,"rgba(38,84,128,"+(.34+.20*depth).toFixed(3)+")");
+    g.addColorStop(0,"rgba(150,196,235,"+(.19+.14*depth).toFixed(3)+")");
+    g.addColorStop(.62,"rgba(77,127,168,"+(.18+.14*depth).toFixed(3)+")");
+    g.addColorStop(1,"rgba(38,84,128,"+(.22+.14*depth).toFixed(3)+")");
     ctx.fillStyle=g;ctx.fill();
     // Denser core, offset and slowly wandering inside the body.
     const core={x:p.x+(reduced?0:Math.sin(nowEff/8300+p.seed*4)*r*.10),
@@ -525,7 +547,7 @@ function draw(now){
                 r:r*.52,seed:p.seed+9};
     blobPath(core,1,-phase*.8);
     const cg=ctx.createRadialGradient(core.x,core.y,0,core.x,core.y,r*.62);
-    cg.addColorStop(0,"rgba(170,212,242,"+(.20+.18*depth).toFixed(3)+")");
+    cg.addColorStop(0,"rgba(170,212,242,"+(.13+.12*depth).toFixed(3)+")");
     cg.addColorStop(1,"rgba(120,175,220,0)");
     ctx.fillStyle=cg;ctx.fill();
     // Motes suspended inside the nebula.
@@ -541,13 +563,18 @@ function draw(now){
         Math.min(.8,(.16+.30*depth)*tw).toFixed(3)+")";
       ctx.fill();
     }
-    ctx.fillStyle="#e6f0fa";ctx.textAlign="center";
-    ctx.shadowColor="rgba(2,8,16,.9)";ctx.shadowBlur=4;
-    ctx.font="600 "+(W<560?10.5:12.5)+"px system-ui";
-    ctx.fillText(n.label,p.x,p.y-r*1.06-8);
-    ctx.font=(W<560?10:11.5)+"px system-ui";
-    ctx.fillStyle=Math.abs(v)<.05?"#8a9bac":(v<0?"#ffb3a0":"#b8a9e8");
-    ctx.fillText(fmt(v,n.unit),p.x,p.y+4);
+    // Text inside the bubble: name, price effect big, peak small.
+    ctx.textAlign="center";
+    ctx.shadowColor="rgba(2,8,16,.95)";ctx.shadowBlur=5;
+    ctx.fillStyle="#ffffff";
+    ctx.font="600 "+(W<560?10:12)+"px system-ui";
+    ctx.fillText(n.label,p.x,p.y-r*.34);
+    ctx.font="700 "+(W<560?13:16)+"px system-ui";
+    ctx.fillStyle=Math.abs(v)<.05?"#cfe0f2":(v<0?"#ffb3a0":"#d8ccff");
+    ctx.fillText(fmt(v,n.unit),p.x,p.y+5);
+    ctx.font=(W<560?8.5:9.5)+"px system-ui";
+    ctx.fillStyle="rgba(230,240,250,.85)";
+    ctx.fillText("peak "+fmt(pk[n.id].peak,n.unit)+" · mo "+pk[n.id].at,p.x,p.y+r*.42);
     ctx.shadowBlur=0;
   });
   ctx.globalAlpha=1;
@@ -702,14 +729,26 @@ document.addEventListener("DOMContentLoaded",()=>{
     }else tip.hidden=true;
     return best;
   };
-  cv.addEventListener("pointermove",pick);
+  cv.addEventListener("pointermove",e=>{
+    pick(e);
+    const r=cv.getBoundingClientRect();
+    const x=e.clientX-r.left,y=e.clientY-r.top;
+    mousePos={x,y};
+    const now=performance.now();
+    mx=x/r.width;my=y/r.height;
+    if(!reduced&&now-lastRipple.t>700){
+      mouseRipples.push({x,y,t:now,amp:.16});
+      if(mouseRipples.length>8)mouseRipples.shift();
+      lastRipple={x,y,t:now};
+    }
+  });
   cv.addEventListener("pointerdown",e=>{
     const best=pick(e);
     pinned=best?(pinned===best.id?null:best.id):null;
     pick(e);
   });
   cv.addEventListener("pointerleave",()=>{
-    hover=null;if(!pinned)tip.hidden=true;
+    hover=null;mousePos=null;if(!pinned)tip.hidden=true;
   });
   addEventListener("resize",()=>{drawChart();drawMacro();});
   const params=new URLSearchParams(location.search);
