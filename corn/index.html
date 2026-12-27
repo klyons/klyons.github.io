@@ -29,6 +29,7 @@
 .shock .ctl{gap:8px 12px}.shock input[type=range]{width:150px}}</style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/corn/" aria-current="page">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/metals/">Metals</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/reflexivity/">Reflexivity</a><a href="/about/">About</a></nav>
 <h1>Agriculture</h1><div id="globe" class="globe"></div>
+<div class="legend" id="ndvi-note" style="text-align:center"></div>
 <h2>Who feeds the world</h2><div class="supply" id="supply"></div>
 <div class="legend" id="supply-legend"></div>
 <div id="tinker"></div>
@@ -285,8 +286,31 @@ Promise.all([fetch('/monitors/data/climate.json').then(r=>r.json()),
   for(const [key,v] of Object.entries(S.regions)){if(!FACTS[key])continue;
    FACTS[key].rows.push(['World share',Object.entries(v).map(([c,r])=>`${c} ${r.prod_share}% grown · ${r.export_share}% exported (${r.country})`).join(' · ')]);}}
  const hist=`${C.hist[0]}–${String(C.hist[1]).slice(2)}`;
- const pts=C.regions.map(r=>{const F=FACTS[r.key];return {...F,lon:r.lon,lat:r.lat,rows:[...F.rows,...liveRows(r)]};});
- makeGlobe(document.getElementById('globe'),[...pts,...EXTRA],{rotate:[-20,-30]});
+ // NDVI crop health per region: latest reported month vs the same
+ // month's 2021–25 mean. Painted on the globe (globe.js opts.ndvi)
+ // and quoted in each region hover; the seasonal charts below carry
+ // the full monthly series, unchanged.
+ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const ndviOf=r=>{if(!r.ndvi)return null;
+  for(let i=r.ndvi.cur.length-1;i>=0;i--)
+   if(r.ndvi.cur[i]!=null)return{month:r.ndvi.months[i],cur:r.ndvi.cur[i],
+    mean:r.ndvi.mean[i],anomaly:r.ndvi.cur[i]-r.ndvi.mean[i]};
+  return null;};
+ const ndviRegions=C.regions.map(r=>{const n=ndviOf(r);
+  return n?{lon:r.lon,lat:r.lat,radiusKm:r.radius_km,ndvi:n.cur,anomaly:n.anomaly}:null;})
+  .filter(Boolean);
+ const pts=C.regions.map(r=>{const F=FACTS[r.key],n=ndviOf(r);
+  const ndviRow=n?[['Crop greenness',
+   `NDVI ${n.cur.toFixed(3)} (${MON[n.month-1]}) vs ${n.mean.toFixed(3)} ${hist} avg `+
+   `(${n.anomaly>=0?'+':''}${n.anomaly.toFixed(3)})`]]:[];
+  return {...F,lon:r.lon,lat:r.lat,rows:[...F.rows,...liveRows(r),...ndviRow]};});
+ makeGlobe(document.getElementById('globe'),[...pts,...EXTRA],
+  {rotate:[-20,-30],webgl:true,ndvi:ndviRegions});
+ document.getElementById('ndvi-note').textContent=
+  `Glow = crop greenness (NDVI, MODIS) over the ${ndviRegions.length} growing regions, `+
+  `latest reported month each: brighter cyan is greener and healthier than the ${hist} average, `+
+  `deep indigo is stressed. The gentle pulse runs in opposite phase in the two hemispheres, `+
+  `like the seasons. Hover a region for its NDVI, rain and temperature.`;
  const root=document.getElementById('regions');
  C.regions.forEach((r,i)=>{const sec=document.createElement('section');sec.className='region';
   sec.innerHTML=`<h2>${r.name}</h2><div class="row"></div>`;root.appendChild(sec);

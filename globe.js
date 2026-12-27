@@ -41,8 +41,9 @@ function pointHtml(p){let h='<b style="font-size:15px">'+(p.label||'')+'</b>';
 
 /* Hover-only globe: nothing labelled until the pointer finds it.
    points: {lon,lat,color,r,label,rows:[[k,v],...]|info:html,kind}
-   opts.webgl (Ships/Energy only): raw-WebGL 3D globe with tanker
-   lights (makeGlobeGL below); phones, ?gl=0, no WebGL and context
+   opts.webgl (Ships/Energy/Agriculture): raw-WebGL 3D globe with
+   tanker lights / NDVI crop-health glow (makeGlobeGL below);
+   phones, ?gl=0, no WebGL and context
    loss all fall back to the original Canvas globe, untouched. */
 function makeGlobe(el,points,opts={}){
  const glWanted=opts.webgl&&new URLSearchParams(location.search).get('gl')!=='0';
@@ -51,12 +52,15 @@ function makeGlobe(el,points,opts={}){
   let fellBack=false;
   const fallback=reason=>{if(fellBack)return;fellBack=true;
    el.dataset.globeMode='canvas';window.__shipGlobe={active:false,fallback:reason};
+   if(opts.ndvi)window.__ndviGlobe={active:false,regions:opts.ndvi.length,fallback:reason};
    makeGlobeCanvas(el,points,opts);};
   try{if(makeGlobeGL(el,points,opts,fallback))return;}
   catch(e){console.error(e);}
   fallback('no-webgl');return;}
  el.dataset.globeMode='canvas';
- if(glWanted)window.__shipGlobe={active:false,fallback:mobile?'mobile':'gl=0'};
+ if(glWanted){window.__shipGlobe={active:false,fallback:mobile?'mobile':'gl=0'};
+  if(opts.ndvi)window.__ndviGlobe={active:false,regions:opts.ndvi.length,
+   fallback:mobile?'mobile':'gl=0'};}
  makeGlobeCanvas(el,points,opts);}
 function makeGlobeCanvas(el,points,opts={}){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');let size=0,proj,path,visible=true;
@@ -92,6 +96,19 @@ function makeGlobeCanvas(el,points,opts={}){
   if(spin&&!hover&&!drag)rot[0]+=.06;proj.rotate(rot);
   WeatherGlobe.paint(ctx,path,size,land);
   const centre=[-rot[0],-rot[1]];
+  if(opts.ndvi)for(const r of opts.ndvi){ // crop-health glow, Canvas version
+   const dist=d3.geoDistance([r.lon,r.lat],centre);if(dist>Math.PI/2-.05)continue;
+   const xy=proj([r.lon,r.lat]);if(!xy)continue;
+   const inten=Math.max(0,Math.min(1,((r.ndvi??0)-0.08)/0.72));if(inten<=0)continue;
+   const health=Math.max(0,Math.min(1,0.5+(r.anomaly||0)*3.5));
+   const rad=Math.max(8,(size/2-6)*Math.sin((r.radiusKm||400)*1.2/111.2*Math.PI/180));
+   const cr=Math.round(40+50*health),cg=Math.round(70+155*health);
+   const g=ctx.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],rad);
+   const a=0.42*inten*Math.cos(dist);
+   g.addColorStop(0,`rgba(${cr},${cg},255,${a})`);
+   g.addColorStop(0.5,`rgba(${cr},${cg},255,${a*0.35})`);
+   g.addColorStop(1,`rgba(${cr},${cg},255,0)`);
+   ctx.beginPath();ctx.arc(xy[0],xy[1],rad,0,7);ctx.fillStyle=g;ctx.fill();}
   // City layer: largest visible cities, collision-aware labels, hover for detail.
   cityPts=[];const placed=[];
   ctx.font='10px "Avenir Next",Avenir,system-ui,sans-serif';ctx.textBaseline='middle';
@@ -111,8 +128,9 @@ function makeGlobeCanvas(el,points,opts={}){
   for(const p of points){p._x=null;p._y=null;
    if(d3.geoDistance([p.lon,p.lat],centre)>Math.PI/2-.02)continue;
    const xy=proj([p.lon,p.lat]);if(!xy)continue;
-   ctx.beginPath();ctx.arc(xy[0],xy[1],p.r||4,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=p===hover?1:.85;ctx.fill();ctx.globalAlpha=1;
-   if(p===hover){ctx.beginPath();ctx.arc(xy[0],xy[1],(p.r||4)+5,0,7);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.stroke();}
+   const pr=(p.r||4)*Math.min(1,size/560); // big region dots shrink on phones
+   ctx.beginPath();ctx.arc(xy[0],xy[1],pr,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=p===hover?1:.85;ctx.fill();ctx.globalAlpha=1;
+   if(p===hover){ctx.beginPath();ctx.arc(xy[0],xy[1],pr+5,0,7);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.stroke();}
    p._x=xy[0];p._y=xy[1];}})();}
 
 /* AIS vessel -> globe point with full hover detail. */
@@ -128,7 +146,8 @@ function shipPoint(s,o={}){const dirs=['N','NE','E','SE','S','SW','W','NW'];
    ['Seen',s.ts?s.ts.slice(0,16).replace('T',' ')+' UTC'+(age!=null?' ('+age+'h ago)':''):'—'],
    ...(o.rows?[]:[['Cargo','<i>inferred from hub, not manifest</i>']])]};}
 
-/* ---- WebGL globe (upgrade #2: Ships / Energy tanker lights) ----
+/* ---- WebGL globe (upgrade #2 Ships/Energy tanker lights;
+   #4 Agriculture NDVI crop-health glow via opts.ndvi) ----
    Raw WebGL, no libraries (the globe-prototype/ approach, fitted to
    this page's data). A textured sphere — the same Natural Earth land
    the Canvas globe paints, rendered once into an equirectangular
@@ -180,15 +199,29 @@ function makeGlobeGL(el,points,opts,fallback){
   void main(){vUv=aUv;vN=uRot*aPos;
    gl_Position=vec4(vN.xy*uScale,0.0,1.0);}`,`
   precision mediump float;
-  uniform sampler2D uTex;uniform vec3 uSun;
+  uniform sampler2D uTex;uniform sampler2D uNdviTex;uniform vec3 uSun;
+  uniform float uTime;uniform float uMotion;
   varying vec2 vUv;varying vec3 vN;
   void main(){
    vec3 n=normalize(vN);
+   if(n.z<0.0)discard; // no depth buffer: drop the far hemisphere
    vec3 col=texture2D(uTex,vUv).rgb;
    float day=smoothstep(-0.28,0.38,dot(n,uSun));
    col*=mix(0.34,1.0,day);
    col=mix(col,col*vec3(0.72,0.84,1.18),1.0-day);
    col*=0.94+0.10*max(n.z,0.0);
+   // NDVI crop-health layer (Agriculture only; black texture elsewhere):
+   // R=greenness intensity, G=southern-hemisphere share of it,
+   // B=intensity*health (health 0..1 vs the 2021-25 mean, 0.5=average).
+   // Brighter cyan = greener/healthier, deep indigo = stressed; the
+   // gentle pulse runs in opposite phase north vs south, like seasons.
+   vec3 nd=texture2D(uNdviTex,vUv).rgb;
+   if(nd.r>0.004){
+    float health=clamp(nd.b/max(nd.r,0.001),0.0,1.0);
+    float phase=clamp(nd.g/max(nd.r,0.001),0.0,1.0);
+    float pulse=1.0+uMotion*0.13*sin(uTime*0.55+phase*3.14159);
+    vec3 glow=mix(vec3(0.16,0.28,0.62),vec3(0.35,0.88,1.0),health);
+    col+=glow*pow(nd.r,0.8)*pulse*(0.55+0.45*day)*1.05;}
    float rim=pow(1.0-max(n.z,0.0),3.0);
    col+=vec3(0.25,0.50,0.85)*rim*0.34*(0.35+0.65*day);
    gl_FragColor=vec4(col,1.0);}`);
@@ -305,6 +338,41 @@ function makeGlobeGL(el,points,opts,fallback){
  paintTexture(null);
  Geo.world().then(w=>paintTexture(w.land)).catch(()=>{});
 
+ // NDVI texture (opts.ndvi, Agriculture): one soft equirectangular
+ // blob per growing region, channels as read by the sphere shader.
+ // Black (no glow) when the page passes no NDVI regions.
+ const ndviTex=gl.createTexture();
+ (function paintNdvi(){
+  const c=document.createElement('canvas');c.width=1024;c.height=512;
+  const x=c.getContext('2d'),W=c.width,H=c.height;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+  for(const r of opts.ndvi||[]){
+   const inten=Math.max(0,Math.min(1,((r.ndvi??0)-0.08)/0.72));
+   if(inten<=0)continue;
+   const health=Math.max(0,Math.min(1,0.5+(r.anomaly||0)*3.5));
+   const south=r.lat<0?255:0;
+   const deg=(r.radiusKm||400)/111.2*1.5; // painted footprint > climate circle
+   const ry=Math.max(6,deg/180*H);
+   const rx=Math.max(6,deg/Math.max(0.3,Math.cos(r.lat*D2R))/360*W);
+   const cx=(r.lon+180)/360*W,cy=(90-r.lat)/180*H;
+   for(const ox of [-W,0,W]){ // wrap the seam
+    x.save();x.translate(cx+ox,cy);x.scale(rx/ry,1);
+    const g=x.createRadialGradient(0,0,0,0,0,ry);
+    const a=0.9*inten;
+    g.addColorStop(0,`rgba(255,${south},${Math.round(health*255)},${a})`);
+    g.addColorStop(0.55,`rgba(255,${south},${Math.round(health*255)},${a*0.45})`);
+    g.addColorStop(1,`rgba(255,${south},${Math.round(health*255)},0)`);
+    x.fillStyle=g;x.beginPath();x.arc(0,0,ry,0,7);x.fill();x.restore();}}
+  gl.bindTexture(gl.TEXTURE_2D,ndviTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);})();
+
  // Overlay (city labels + hover ring) and interaction, mirroring
  // makeGlobeCanvas: same initial rotation, drag, spin and tooltip.
  const ctx=ovc.getContext('2d');
@@ -389,6 +457,10 @@ function makeGlobeGL(el,points,opts,fallback){
   gl.uniform3fv(SPHERE.uSun,sunR);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.uniform1i(SPHERE.uTex,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ndviTex);
+  gl.uniform1i(SPHERE.uNdviTex,1);
+  gl.uniform1f(SPHERE.uTime,tSec);
+  gl.uniform1f(SPHERE.uMotion,reduced?0:1);
   gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
   gl.blendFunc(gl.ONE,gl.ONE);
   gl.useProgram(PTS.p);
@@ -441,7 +513,10 @@ function makeGlobeGL(el,points,opts,fallback){
   removeEventListener('resize',resize);io.disconnect();
   wrap.remove();tip.remove();fallback('context-lost');});
  el.dataset.globeMode='webgl';el.dataset.shipLights=shipCount;
- window.__shipGlobe={active:true,ships:shipCount,points:points.length,fallback:null};
+ el.dataset.ndviRegions=(opts.ndvi||[]).length;
+ window.__shipGlobe={active:true,ships:shipCount,points:points.length,
+  ndvi:(opts.ndvi||[]).length,fallback:null};
+ if(opts.ndvi)window.__ndviGlobe={active:true,regions:opts.ndvi.length,fallback:null};
  raf=requestAnimationFrame(draw);
  return true;}
 
