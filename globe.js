@@ -444,3 +444,126 @@ function makeGlobeGL(el,points,opts,fallback){
  window.__shipGlobe={active:true,ships:shipCount,points:points.length,fallback:null};
  raf=requestAnimationFrame(draw);
  return true;}
+
+/* ---- WebGL weather globe (upgrade #3: /weather/) ----
+   Raw WebGL, no libraries, same sphere/rotation maths as the Ships
+   globe above. The page bakes its live data into one equirectangular
+   texture (ocean, Natural Earth land, interpolated temperature field,
+   RainViewer radar) and this shader lights it: terminator from the
+   real subsolar point (WeatherGlobe.sunPos), gentle blue night tint,
+   soft atmosphere rim. Render-on-demand only — no spin, no animation
+   loop; the page re-renders on drag, resize, fresh data and its
+   existing once-a-minute tick, so the terminator stays honest.
+   Returns null (leaving the caller on its Canvas globe) if WebGL or
+   shader setup fails; context loss calls onLost() for the same
+   fallback. The page's own canvas stays on top as the transparent
+   drag/hover surface, so interaction and tooltips are unchanged. */
+function makeWeatherGlobeGL(glc,onLost){
+ const gl=glc.getContext('webgl',{alpha:true,antialias:true,depth:false,
+   stencil:false,powerPreference:'low-power'})||
+  glc.getContext('experimental-webgl',{alpha:true,antialias:true,depth:false,stencil:false});
+ if(!gl)return null;
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);return null;}
+  return s;}
+ function program(vs,fs){const v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs);
+  if(!v||!f)return null;
+  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  const out={p};
+  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);i++){
+   const a=gl.getActiveAttrib(p,i);out[a.name]=gl.getAttribLocation(p,a.name);}
+  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+   const u=gl.getActiveUniform(p,i);out[u.name]=gl.getUniformLocation(p,u.name);}
+  return out;}
+ const SPHERE=program(`
+  attribute vec3 aPos;attribute vec2 aUv;
+  uniform mat3 uRot;uniform float uScale;
+  varying vec2 vUv;varying vec3 vN;
+  void main(){vUv=aUv;vN=uRot*aPos;
+   gl_Position=vec4(vN.xy*uScale,0.0,1.0);}`,`
+  precision mediump float;
+  uniform sampler2D uTex;uniform vec3 uSun;
+  varying vec2 vUv;varying vec3 vN;
+  void main(){
+   vec3 n=normalize(vN);
+   if(n.z<0.0)discard; // no depth buffer: drop the far hemisphere
+   vec3 col=texture2D(uTex,vUv).rgb;
+   float day=smoothstep(-0.30,0.42,dot(n,uSun));
+   col*=mix(0.36,1.0,day);
+   col=mix(col,col*vec3(0.70,0.84,1.20),1.0-day);
+   col*=0.94+0.10*max(n.z,0.0);
+   float rim=pow(1.0-max(n.z,0.0),3.0);
+   col+=vec3(0.25,0.50,0.85)*rim*0.32*(0.35+0.65*day);
+   gl_FragColor=vec4(col,1.0);}`);
+ const HALO=program(`
+  attribute vec2 aP;varying vec2 vP;
+  void main(){vP=aP;gl_Position=vec4(aP,0.0,1.0);}`,`
+  precision mediump float;varying vec2 vP;uniform float uScale;
+  void main(){float r=length(vP)/uScale;
+   float a=pow(max(0.0,1.0-r/1.22),3.0)*0.28;
+   gl_FragColor=vec4(vec3(0.16,0.38,0.75)*a,a);}`);
+ if(!SPHERE||!HALO)return null;
+ const D2R=Math.PI/180;
+ const llVec=(lon,lat)=>{const lo=lon*D2R,la=lat*D2R;
+  return [Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];};
+ function buf(data,target=gl.ARRAY_BUFFER){const b=gl.createBuffer();
+  gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
+ const NLON=96,NLAT=64,sph=[],idx=[];
+ for(let j=0;j<=NLAT;j++){const lat=90-180*j/NLAT;
+  for(let i=0;i<=NLON;i++){const lon=-180+360*i/NLON;
+   sph.push(...llVec(lon,lat),i/NLON,j/NLAT);}}
+ for(let j=0;j<NLAT;j++)for(let i=0;i<NLON;i++){
+  const a=j*(NLON+1)+i,b=a+1,c=a+NLON+1,d=c+1;idx.push(a,c,b,b,c,d);}
+ const sphBuf=buf(new Float32Array(sph));
+ const idxBuf=buf(new Uint16Array(idx),gl.ELEMENT_ARRAY_BUFFER);
+ const quadBuf=buf(new Float32Array([-1,-1,1,-1,-1,1,1,1]));
+ const tex=gl.createTexture();let size=0,dead=false,lastRot=[100,-25];
+ function setTexture(texC){
+  if(dead)return;
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texC);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  render(lastRot);}
+ function resize(n,dpr){size=n;
+  glc.width=n*dpr;glc.height=n*dpr;
+  glc.style.width=glc.style.height=n+'px';
+  gl.viewport(0,0,n*dpr,n*dpr);render(lastRot);}
+ function attr(prog,name,b,n,stride=0,off=0){const loc=prog[name];if(loc==null||loc<0)return;
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,n,gl.FLOAT,false,stride,off);}
+ function render(rot){
+  if(dead||!size)return;lastRot=rot;
+  // Same rotation as makeGlobeGL / d3 orthographic rotate(rot).
+  const th=rot[0]*D2R,al=-rot[1]*D2R;
+  const c=Math.cos(th),s=Math.sin(th),ca=Math.cos(al),sa=Math.sin(al);
+  const m=new Float32Array([c,sa*s,-ca*s, 0,ca,sa, s,-sa*c,ca*c]);
+  const scale=(size-12)/size;
+  const sun=WeatherGlobe.sunPos(),sv=llVec(sun[0],sun[1]);
+  const sunR=[m[0]*sv[0]+m[3]*sv[1]+m[6]*sv[2],
+              m[1]*sv[0]+m[4]*sv[1]+m[7]*sv[2],
+              m[2]*sv[0]+m[5]*sv[1]+m[8]*sv[2]];
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.useProgram(HALO.p);attr(HALO,'aP',quadBuf,2);
+  gl.uniform1f(HALO.uScale,scale);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.blendFunc(gl.ONE,gl.ZERO);
+  gl.useProgram(SPHERE.p);
+  attr(SPHERE,'aPos',sphBuf,3,20,0);attr(SPHERE,'aUv',sphBuf,2,20,12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+  gl.uniformMatrix3fv(SPHERE.uRot,false,m);
+  gl.uniform1f(SPHERE.uScale,scale);
+  gl.uniform3fv(SPHERE.uSun,sunR);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.uniform1i(SPHERE.uTex,0);
+  gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);}
+ glc.addEventListener('webglcontextlost',e=>{e.preventDefault();
+  if(dead)return;dead=true;if(onLost)onLost();});
+ return {setTexture,resize,render};}

@@ -7,7 +7,9 @@ nav{font-size:12px;letter-spacing:.22em;text-transform:uppercase}
 nav a{color:inherit;opacity:.7;text-decoration:none;margin:0 14px;display:inline-block;padding:4px 0}nav a:hover,nav a[aria-current]{opacity:1}
 h1{font-weight:300;font-size:40px;letter-spacing:.14em;text-transform:uppercase;margin:28px 0 6px}
 #clock{opacity:.82}
-#globe{display:block;margin:10px auto;cursor:crosshair;touch-action:none}
+#globeWrap{position:relative;margin:10px auto}
+#globeGL{position:absolute;inset:0}
+#globe{display:block;position:relative;z-index:1;margin:0 auto;cursor:crosshair;touch-action:none}
 .hint{opacity:.82}
 #tip{position:fixed;pointer-events:none;background:rgba(5,8,14,.9);color:#e8e6e1;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 16px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.55;display:none;z-index:9;max-width:260px}
 #tip b{font-size:16px}
@@ -18,7 +20,7 @@ h1{font-weight:300;font-size:40px;letter-spacing:.14em;text-transform:uppercase;
 <div id="sky"></div><div class="wrap">
 <nav><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/">Chips</a><a href="/metals/">Metals</a><a href="/weather/" aria-current="page">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/about/">About</a></nav>
 <h1>Weather</h1><div id="clock"></div>
-<canvas id="globe" width="640" height="640"></canvas>
+<div id="globeWrap"><canvas id="globe" width="640" height="640"></canvas></div>
 <p class="hint">Drag to spin. Hover — or tap — anywhere for live conditions. Colour is live temperature; shading is the real day/night terminator.</p>
 <div class="maps" id="maps"></div>
 </div><div id="tip"></div>
@@ -29,7 +31,11 @@ h1{font-weight:300;font-size:40px;letter-spacing:.14em;text-transform:uppercase;
 const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d'),tip=document.getElementById('tip');
 let size,proj,path;
 function resize(){size=Math.min(640,innerWidth-40,innerHeight-220);size=Math.max(280,size);
- ({proj,path}=WeatherGlobe.fit(canvas,ctx,size));draw();}
+ ({proj,path}=WeatherGlobe.fit(canvas,ctx,size));
+ const wrap=document.getElementById('globeWrap');
+ wrap.style.width=wrap.style.height=size+'px';
+ if(glActive)glGlobe.resize(size,Math.min(2,devicePixelRatio||1));
+ draw();}
 let land=null,rot=[100,-25],dragging=false,last=null,downAt=null,moved=0;
 // d3 rotate([lambda,phi]) centres on lon=-lambda, lat=-phi: start over the Americas.
 function hex(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
@@ -47,7 +53,7 @@ function loadGrid(){const lats=[],lons=[];
  for(let lat=-60;lat<=75;lat+=10)for(let lon=-180;lon<180;lon+=10){lats.push(lat);lons.push(lon);}
  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(',')}&longitude=${lons.join(',')}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`)
  .then(r=>r.json()).then(d=>{const arr=Array.isArray(d)?d:[d];
-  grid=arr.map((p,i)=>({lon:lons[i],lat:lats[i],t:p.current.temperature_2m,c:p.current.weather_code}));draw();}).catch(()=>{});}
+  grid=arr.map((p,i)=>({lon:lons[i],lat:lats[i],t:p.current.temperature_2m,c:p.current.weather_code}));refreshTexture();draw();}).catch(()=>{});}
 function tempColor(t){const stops=[[-20,'#7fb2e5'],[32,'#a8d8ea'],[50,'#8fd0a8'],[68,'#f2e29a'],[86,'#f0a868'],[105,'#e05a4e']];
  for(let i=0;i<stops.length-1;i++){if(t<=stops[i+1][0])return stops[i][1];}return stops.at(-1)[1];}
 
@@ -58,7 +64,7 @@ function loadRadar(){fetch('https://api.rainviewer.com/public/weather-maps.json'
  const off=document.createElement('canvas');off.width=1024;off.height=1024;
  const ox=off.getContext('2d');let loaded=0;
  for(let ty=0;ty<4;ty++)for(let tx=0;tx<4;tx++){const im=new Image();im.crossOrigin='anonymous';
-  const done=()=>{if(++loaded>=16){try{radarImg=ox.getImageData(0,0,1024,1024).data;}catch(e){radarImg=null;}draw();}};
+  const done=()=>{if(++loaded>=16){try{radarImg=ox.getImageData(0,0,1024,1024).data;}catch(e){radarImg=null;}refreshTexture();draw();}};
   im.onload=()=>{ox.drawImage(im,tx*256,ty*256);done();};im.onerror=done;
   im.src=`https://tilecache.rainviewer.com${path}/256/2/${tx}/${ty}/2/1_1.png`;}
 }).catch(()=>{});}
@@ -81,10 +87,86 @@ function drawTemp(){const centre=[-rot[0],-rot[1]];
   ctx.beginPath();ctx.arc(xy[0],xy[1],size*.028,0,7);
   ctx.fillStyle=tempColor(p.t);ctx.globalAlpha=.34;ctx.fill();ctx.globalAlpha=1;}}
 function draw(){if(!proj)return;proj.rotate(rot);
+ if(glActive){ctx.clearRect(0,0,size,size);glGlobe.render(rot);return;}
  WeatherGlobe.paint(ctx,path,size,land,()=>{drawTemp();drawRadar();});} // same painter as every other page, plus temperature and radar
-Geo.world().then(w=>{land=w.land;draw();}).catch(()=>draw());
+Geo.world().then(w=>{land=w.land;refreshTexture();draw();}).catch(()=>draw());
 fetch('/maps/views.json').then(r=>r.json()).then(V=>{for(const v of V.weather)
  DetailMap(document.getElementById('maps'),{...v,onPlace:(e,at,name)=>at?weatherAt(at[0],at[1],e.clientX,e.clientY,name):hideTip()});}).catch(e=>console.error(e));
+
+/* WebGL upgrade #3: shader globe (globe.js makeWeatherGlobeGL) with the
+   live temperature field and radar baked into its texture; terminator
+   lighting from the real subsolar point. Phones, ?gl=0, no WebGL and
+   context loss keep the original Canvas globe above, untouched. The
+   #globe canvas stays on top as the drag/hover surface either way. */
+let glGlobe=null,glActive=false;
+function tempRgb(t){const stops=[[-20,'#7fb2e5'],[32,'#a8d8ea'],[50,'#8fd0a8'],[68,'#f2e29a'],[86,'#f0a868'],[105,'#e05a4e']];
+ if(t<=stops[0][0])return hex(stops[0][1]);
+ for(let i=0;i<stops.length-1;i++)if(t<=stops[i+1][0]){
+  const f=(t-stops[i][0])/(stops[i+1][0]-stops[i][0]),A=hex(stops[i][1]),B=hex(stops[i+1][1]);
+  return A.map((v,k)=>v+(B[k]-v)*f);}
+ return hex(stops.at(-1)[1]);}
+function refreshTexture(){if(!glActive)return;
+ const W=1024,H=512,texC=document.createElement('canvas');texC.width=W;texC.height=H;
+ const x=texC.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#0f2a44');g.addColorStop(.5,'#1c4769');g.addColorStop(1,'#0f2a44');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ let projE=null,pathE=null;
+ if(land){projE=d3.geoEquirectangular().scale(W/(2*Math.PI)).translate([W/2,H/2]);
+  pathE=d3.geoPath(projE,x);
+  x.beginPath();pathE(land);x.fillStyle='#5583ad';x.fill();}
+ const img=x.getImageData(0,0,W,H),d=img.data;
+ // Temperature field: bilinear over the live 10° grid (lon wraps,
+ // lat clamps to the sampled rows, fading out toward the poles).
+ const lookup={};for(const p of grid)if(p.t!=null)lookup[p.lat+','+p.lon]=p.t;
+ const haveTemp=grid.length>0;
+ for(let j=0;j<H;j++){const lat=90-180*(j+.5)/H;
+  const clat=Math.max(-60,Math.min(70,lat));
+  const lat0=Math.floor(clat/10)*10,flat=(clat-lat0)/10;
+  const poleFade=lat>70?Math.max(0,1-(lat-70)/20):lat<-60?Math.max(0,1-(-60-lat)/20):1;
+  const rv=radarImg&&Math.abs(lat)<=85?
+   (1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*1024:-1;
+  for(let i=0;i<W;i++){const lon=-180+360*(i+.5)/W,o=(j*W+i)*4;
+   if(haveTemp&&poleFade>0){
+    const lon0=Math.floor(lon/10)*10,flon=(lon-lon0)/10;
+    const wrap=v=>v>=180?v-360:v;
+    const t00=lookup[lat0+','+wrap(lon0)],t01=lookup[lat0+','+wrap(lon0+10)];
+    const t10=lookup[(lat0+10)+','+wrap(lon0)],t11=lookup[(lat0+10)+','+wrap(lon0+10)];
+    if(t00!=null&&t01!=null){
+     const lo=t00*(1-flon)+t01*flon;
+     const t=(t10!=null&&t11!=null)?lo*(1-flat)+(t10*(1-flon)+t11*flon)*flat:lo;
+     const c=tempRgb(t),a=.40*poleFade;
+     d[o]+=(c[0]-d[o])*a;d[o+1]+=(c[1]-d[o+1])*a;d[o+2]+=(c[2]-d[o+2])*a;}}
+   if(rv>=0){const ru=(lon+180)/360*1024,si=((rv|0)*1024+(ru|0))*4;
+    if(radarImg[si+3]>=20){const a=Math.min(220,radarImg[si+3])/255*.8;
+     d[o]+=(radarImg[si]-d[o])*a;d[o+1]+=(radarImg[si+1]-d[o+1])*a;
+     d[o+2]+=(radarImg[si+2]-d[o+2])*a;}}}}
+ x.putImageData(img,0,0);
+ if(pathE){x.beginPath();pathE(land);
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=.8;x.stroke();}
+ x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;x.beginPath();
+ for(let lon=-180;lon<180;lon+=10){const px=(lon+180)/360*W;x.moveTo(px,0);x.lineTo(px,H);}
+ for(let lat=-80;lat<=80;lat+=10){const py=(90-lat)/180*H;x.moveTo(0,py);x.lineTo(W,py);}
+ x.stroke();
+ glGlobe.setTexture(texC);
+ window.__weatherGlobe={active:true,temp:grid.length,radar:!!radarImg,land:!!land};}
+(function initGL(){
+ const mobile=matchMedia('(max-width:639px)').matches;
+ const off=new URLSearchParams(location.search).get('gl')==='0';
+ if(mobile||off){canvas.dataset.globeMode='canvas';
+  window.__weatherGlobe={active:false,fallback:mobile?'mobile':'gl=0'};return;}
+ const glc=document.createElement('canvas');glc.id='globeGL';
+ document.getElementById('globeWrap').prepend(glc);
+ try{glGlobe=makeWeatherGlobeGL(glc,()=>{glActive=false;glc.remove();
+   canvas.dataset.globeMode='canvas';
+   window.__weatherGlobe={active:false,fallback:'context-lost'};draw();});}
+ catch(e){console.error(e);glGlobe=null;}
+ if(!glGlobe){glc.remove();canvas.dataset.globeMode='canvas';
+  window.__weatherGlobe={active:false,fallback:'no-webgl'};return;}
+ glActive=true;canvas.dataset.globeMode='webgl';
+ window.__weatherGlobe={active:true,temp:0,radar:false,land:false};
+ refreshTexture();})();
+
 resize();sky();loadGrid();loadRadar();
 setInterval(sky,1000);setInterval(draw,60000);setInterval(loadRadar,600000);setInterval(loadGrid,900000);
 addEventListener('resize',resize);
