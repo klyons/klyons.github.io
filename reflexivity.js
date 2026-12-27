@@ -207,6 +207,284 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mouseRipples=[],mousePos=null,lastRipple={x:-999,y:-999,t:0};
 let mx=.5,my=.42,smx=.5,smy=.42; // hero cloud, verbatim follow
 
+// ---- WebGL pond (upgrade #1) ----
+// Raw WebGL, no libraries. A GPU canvas sits behind the 2D stage
+// canvas and draws only the medium: thousands of point sprites
+// displaced and brightened by the very same wave list the CPU cloud
+// used (model emissions, idle ripples, mouse wake), plus a soft
+// radial glow under each nebula blob. Blobs, currents, labels and
+// all picking stay on the 2D layer above, untouched, so the model,
+// tinker, Play/Save, charts, table and hover explanations behave
+// exactly as before. If WebGL is unavailable, fails to compile, or
+// the context is lost, glOK stays/goes false, the GL canvas hides,
+// and draw() runs the original CPU point cloud — the fallback is
+// the previous page, not a degraded sketch. ?gl=0 forces it.
+let glOK=false,glCtx=null,glPts=null,glGlow=null,glFrame=null,glBlobs=[];
+let glPtBuf=null,glQuadBuf=null,glPointCount=0,glPointKey="";
+let glSpacingMul=1,glSlowRun=0,glLastRender=0,glRenderCount=0;
+const GL_MAX_WAVES=28;
+const GL_PTS_VS=`
+attribute vec2 a_pos;
+attribute vec3 a_misc;
+uniform vec2 u_res;
+uniform float u_time,u_dpr,u_packetW,u_reduced,u_sway,u_mouseOn;
+uniform vec2 u_mouse;
+uniform vec4 u_waves[${GL_MAX_WAVES}];
+varying vec3 v_c;
+varying float v_a;
+void main(){
+  vec2 p=a_pos*u_res;
+  float seed=a_misc.x;
+  float t=u_time;
+  vec2 d=vec2(0.0);
+  if(u_reduced<0.5){
+    d.x=u_sway+sin(t/1.6+seed*39.0)*1.4
+      +sin(t/11.0+p.y*0.0075+p.x*0.0022)*0.85;
+    d.y=cos(t/6.2+seed*53.0)*0.8
+      +cos(t/13.0+p.x*0.0063-p.y*0.0018)*0.75;
+  }
+  float energy=0.0;
+  float signedE=0.0;
+  for(int i=0;i<${GL_MAX_WAVES};i++){
+    vec4 w=u_waves[i];
+    float amp=abs(w.w);
+    if(amp<0.003)continue;
+    vec2 v=p-w.xy;
+    float dist=length(v)+0.001;
+    float z=(dist-w.z)/u_packetW;
+    if(z<-3.4||z>3.0)continue;
+    float wz=(z+1.9)/0.6;
+    float a=amp*(exp(-1.4*z*z)+0.25*exp(-wz*wz));
+    if(a<0.004)continue;
+    energy+=a;
+    signedE+=sign(w.w)*a;
+    d+=v/dist*(a*11.0*sign(w.w));
+  }
+  if(u_mouseOn>0.5&&u_reduced<0.5){
+    vec2 v=p-u_mouse;
+    float dist=length(v)+0.001;
+    if(dist<150.0){
+      d+=v/dist*(exp(-dist/62.0)*3.5);
+      energy+=exp(-dist/70.0)*0.18;
+    }
+  }
+  float dm=length(d);
+  if(dm>13.0)d*=13.0/dm;
+  vec2 q=p+d;
+  gl_Position=vec4(q.x/u_res.x*2.0-1.0,1.0-q.y/u_res.y*2.0,0.0,1.0);
+  float tw=u_reduced>0.5?1.0:0.92+0.16*sin(t/1.9+seed*47.0);
+  v_a=min(0.9,(a_misc.y+min(0.65,energy*0.95))*tw);
+  float lift=min(1.0,energy*1.45);
+  vec3 target=signedE<0.0?vec3(1.0,0.72,0.62):vec3(0.55,0.68,1.0);
+  v_c=mix(vec3(0.62,0.74,0.92),target,lift);
+  float size=a_misc.z*(1.0+min(1.3,energy))*2.0;
+  gl_PointSize=max(1.5,size*2.6*u_dpr);
+}`;
+const GL_PTS_FS=`
+precision mediump float;
+varying vec3 v_c;
+varying float v_a;
+void main(){
+  vec2 c=gl_PointCoord-0.5;
+  float d2=dot(c,c)*4.0;
+  float a=v_a*(exp(-d2*9.0)+0.28*exp(-d2*2.6));
+  if(a<0.003)discard;
+  gl_FragColor=vec4(v_c*a,a);
+}`;
+const GL_GLOW_VS=`
+attribute vec2 a_corner;
+uniform vec2 u_res;
+varying vec2 v_px;
+void main(){
+  v_px=vec2((a_corner.x*0.5+0.5)*u_res.x,
+            (0.5-a_corner.y*0.5)*u_res.y);
+  gl_Position=vec4(a_corner,0.0,1.0);
+}`;
+const GL_GLOW_FS=`
+precision mediump float;
+uniform vec2 u_res;
+uniform vec4 u_blobs[11];
+varying vec2 v_px;
+void main(){
+  vec3 col=vec3(0.0);
+  float a=0.0;
+  vec2 ctr=u_res*vec2(0.5,0.48);
+  vec2 cv=v_px-ctr;
+  float pond=exp(-dot(cv,cv)/pow(0.58*max(u_res.x,u_res.y),2.0));
+  col+=vec3(0.10,0.20,0.36)*pond*0.05;
+  a+=pond*0.05;
+  for(int i=0;i<11;i++){
+    vec4 b=u_blobs[i];
+    if(b.z<1.0)continue;
+    vec2 v=v_px-b.xy;
+    float fall=exp(-dot(v,v)/pow(1.55*b.z,2.0));
+    float depth=clamp(b.w,0.0,1.0);
+    float ga=fall*(0.045+0.11*depth);
+    col+=mix(vec3(0.10,0.22,0.38),vec3(0.32,0.50,0.74),depth)*ga;
+    a+=ga;
+  }
+  a=min(a,0.4);
+  gl_FragColor=vec4(col,a);
+}`;
+function glCompile(gl,type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
+    gl.deleteShader(s);return null;
+  }
+  return s;
+}
+function glProgram(gl,vs,fs){
+  const v=glCompile(gl,gl.VERTEX_SHADER,vs);
+  const f=glCompile(gl,gl.FRAGMENT_SHADER,fs);
+  if(!v||!f)return null;
+  const p=gl.createProgram();
+  gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  const out={p};
+  const nA=gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);
+  for(let i=0;i<nA;i++){
+    const info=gl.getActiveAttrib(p,i);
+    out[info.name]=gl.getAttribLocation(p,info.name);
+  }
+  const nU=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<nU;i++){
+    const info=gl.getActiveUniform(p,i);
+    out[info.name.replace(/\[0\]$/,"")]=
+      gl.getUniformLocation(p,info.name);
+  }
+  return out;
+}
+function initGL(){
+  try{
+    if(new URLSearchParams(location.search).get("gl")==="0")return;
+    const cv=$("waves-gl");
+    if(!cv)return;
+    const opts={alpha:true,antialias:false,depth:false,stencil:false,
+      powerPreference:"low-power"};
+    const gl=cv.getContext("webgl",opts)||
+      cv.getContext("experimental-webgl",opts);
+    if(!gl)return;
+    glPts=glProgram(gl,GL_PTS_VS,GL_PTS_FS);
+    glGlow=glProgram(gl,GL_GLOW_VS,GL_GLOW_FS);
+    if(!glPts||!glGlow){cv.style.display="none";return;}
+    glCtx=gl;
+    glPtBuf=gl.createBuffer();
+    glQuadBuf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,glQuadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER,
+      new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    cv.addEventListener("webglcontextlost",e=>{
+      e.preventDefault();
+      glOK=false;cv.style.display="none";
+      window.__reflexivityGL={active:false,points:0,
+        fallback:"context-lost"};
+    });
+    glOK=true;
+    window.__reflexivityGL={active:true,points:0};
+  }catch(e){glOK=false;}
+}
+function ensureGLPoints(gl,W,H){
+  const mobile=W<560;
+  let spacing=(mobile?7.5:7)*glSpacingMul;
+  // Cap the field so a huge stage cannot ask for unbounded points.
+  const cap=mobile?7000:17000;
+  while((W/spacing)*(H/spacing)>cap)spacing*=1.12;
+  const key=Math.round(W/40)+"x"+Math.round(H/40)+"x"+
+    spacing.toFixed(2);
+  if(key===glPointKey&&glPointCount)return;
+  const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;
+    return s-Math.floor(s);};
+  const data=[];
+  for(let gy=spacing*.5,i=0;gy<H;gy+=spacing,i++)
+    for(let gx=spacing*.5,j=0;gx<W;gx+=spacing,j++){
+      const x=gx+(hash(i,j)-.5)*spacing*.9;
+      const y=gy+(hash(j,i+40)-.5)*spacing*.9;
+      const ex=Math.min(x,W-x)/W,ey=Math.min(y,H-y)/H;
+      const edge=Math.min(1,Math.min(ex,ey)*7);
+      data.push(x/W,y/H,hash(i+90,j+7),
+        .028+.05*hash(j+13,i+71)*edge,
+        .42+.36*hash(i+31,j+57));
+    }
+  gl.bindBuffer(gl.ARRAY_BUFFER,glPtBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),
+    gl.STATIC_DRAW);
+  glPointCount=data.length/5;
+  glPointKey=key;
+  if(window.__reflexivityGL)
+    window.__reflexivityGL.points=glPointCount;
+}
+function renderGL(){
+  const cv=$("waves-gl");
+  if(!cv||!glCtx||!glFrame)return;
+  const gl=glCtx,W=glFrame.W,H=glFrame.H;
+  // Adaptive density: if frames run slow for a sustained stretch
+  // (weak phone GPU), thin the field a step at a time rather than
+  // janking the page. Two steps max; the pond stays a pond.
+  const nowMs=performance.now();
+  if(glLastRender&&++glRenderCount>40&&glSpacingMul<2){
+    if(nowMs-glLastRender>26){
+      if(++glSlowRun>70){glSpacingMul*=1.45;glSlowRun=0;
+        glPointKey="";}
+    }else glSlowRun=0;
+  }
+  glLastRender=nowMs;
+  const dpr=Math.min(W<560?1.5:2,window.devicePixelRatio||1);
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  gl.viewport(0,0,pw,ph);
+  gl.clearColor(0,0,0,0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE,gl.ONE); // premultiplied additive glow
+  ensureGLPoints(gl,W,H);
+  // Soft nebula glow under the blobs.
+  gl.useProgram(glGlow.p);
+  gl.uniform2f(glGlow.u_res,W,H);
+  const blobData=new Float32Array(44);
+  glBlobs.slice(0,11).forEach((b,i)=>{
+    blobData[i*4]=b.x;blobData[i*4+1]=b.y;
+    blobData[i*4+2]=b.r;blobData[i*4+3]=b.depth*b.dim;
+  });
+  gl.uniform4fv(glGlow.u_blobs,blobData);
+  gl.bindBuffer(gl.ARRAY_BUFFER,glQuadBuf);
+  gl.enableVertexAttribArray(glGlow.a_corner);
+  gl.vertexAttribPointer(glGlow.a_corner,2,gl.FLOAT,false,0,0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.disableVertexAttribArray(glGlow.a_corner);
+  // The point cloud and its ripples. The CPU wave list can hold
+  // more fronts than the shader takes; the strongest carry the
+  // picture, so keep those (idle ripples yield to shock ripples).
+  const waves=glFrame.waves.slice()
+    .sort((a,b)=>Math.abs(b.amp)-Math.abs(a.amp))
+    .slice(0,GL_MAX_WAVES);
+  const waveData=new Float32Array(GL_MAX_WAVES*4);
+  waves.forEach((w,i)=>{
+    waveData[i*4]=w.x;waveData[i*4+1]=w.y;
+    waveData[i*4+2]=w.R;waveData[i*4+3]=w.amp*w.sign;
+  });
+  gl.useProgram(glPts.p);
+  gl.uniform2f(glPts.u_res,W,H);
+  gl.uniform1f(glPts.u_time,glFrame.nowEff/1000);
+  gl.uniform1f(glPts.u_dpr,dpr);
+  gl.uniform1f(glPts.u_packetW,glFrame.packetW);
+  gl.uniform1f(glPts.u_reduced,reduced?1:0);
+  gl.uniform1f(glPts.u_sway,reduced?0:(smx-.5)*W*.045);
+  gl.uniform1f(glPts.u_mouseOn,mousePos?1:0);
+  gl.uniform2f(glPts.u_mouse,
+    mousePos?mousePos.x:0,mousePos?mousePos.y:0);
+  gl.uniform4fv(glPts.u_waves,waveData);
+  gl.bindBuffer(gl.ARRAY_BUFFER,glPtBuf);
+  gl.enableVertexAttribArray(glPts.a_pos);
+  gl.vertexAttribPointer(glPts.a_pos,2,gl.FLOAT,false,20,0);
+  gl.enableVertexAttribArray(glPts.a_misc);
+  gl.vertexAttribPointer(glPts.a_misc,3,gl.FLOAT,false,20,8);
+  gl.drawArrays(gl.POINTS,0,glPointCount);
+  gl.disableVertexAttribArray(glPts.a_pos);
+  gl.disableVertexAttribArray(glPts.a_misc);
+}
+
 function tinkerImpulses(){
   if(!window.Tinker||!Tinker.active())return null;
   const imp={};
@@ -321,6 +599,11 @@ function draw(now){
     });
   }
   smx+=(mx-smx)*.012;smy+=(my-smy)*.012; // cloud follows the mouse, slowly
+  // Hand the same wave list to the GPU pond; when it is live the
+  // CPU cloud below is skipped entirely (that is the fallback).
+  glFrame={waves,packetW,W,H,nowEff};
+  glBlobs=[];
+  if(!glOK){
   ctx.globalCompositeOperation="lighter";
   pointCloud(W,H).forEach(p=>{
     // Ambient drift: a slow coherent sway through the whole field,
@@ -372,6 +655,7 @@ function draw(now){
     ctx.fill();
   });
   ctx.globalCompositeOperation="source-over";
+  } // end CPU-cloud fallback
   // Channel importance, dimensionless: how much a typical move in the
   // source (10% for a goods price, 1pp for a macro rate) moves the
   // target, relative to a typical move there. This puts %->%, %->pp
@@ -531,6 +815,7 @@ function draw(now){
     });
     const depth=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
       Math.min(.6,impact*.55)+(active===n.id?.25:0));
+    glBlobs.push({x:p.x,y:p.y,r,depth,dim:ctx.globalAlpha});
     const phase=reduced?0:nowEff/6800;
     // Feathered halo layers, outermost first: the blob dissolves
     // into the cloud instead of ending at an edge.
@@ -652,12 +937,14 @@ function frame(ts){
     drawChart();drawMacro();
   }
   lastTs=ts;draw(ts);
+  if(glOK)renderGL();
   requestAnimationFrame(frame);
 }
 function setPlayLabel(text){
   document.querySelectorAll(".play-btn").forEach(b=>b.textContent=text);
 }
 document.addEventListener("DOMContentLoaded",()=>{
+  initGL();
   if(window.Tinker){
     Tinker.mount($("tinker"),{title:"Supply and demand",
       inputs:["oil","corn","wheat","chips","copper","wages","shelter"]});

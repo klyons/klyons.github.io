@@ -24,7 +24,8 @@ box-shadow:0 0 22px rgba(139,127,212,.35)}
 #shock-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#c6d3df}
 #shock-note b{color:#b8a9e8}
 #stage{position:relative;max-width:1180px;margin:14px auto 0}
-#waves{width:100%;height:min(62vw,640px);min-height:430px;display:block;touch-action:pan-y}
+#waves-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#waves{position:relative;z-index:1;width:100%;height:min(62vw,640px);min-height:430px;display:block;touch-action:pan-y}
 #tip{position:absolute;z-index:5;max-width:min(330px,86vw);background:rgba(5,12,22,.96);
 border:1px solid #33506b;border-radius:9px;padding:9px 12px;color:#c9dcf0;font-size:12.5px;
 line-height:1.55;text-align:left;pointer-events:none}
@@ -70,7 +71,7 @@ table.peaks th,table.peaks td{border-bottom:1px solid #14202c;padding:6px 12px;w
 <p id="shock-note"></p>
 </section>
 
-<div id="stage"><canvas id="waves" role="img"
+<div id="stage"><canvas id="waves-gl" aria-hidden="true"></canvas><canvas id="waves" role="img"
 aria-label="Animated soft blobs for oil, gas, freight, fertilizer, wheat, corn, chips, copper, wages, inflation and policy rates, sized by economic importance and suspended in a pale point cloud; a shock sends a ripple through the points, and each blob it reaches changes and emits ripples of its own; curved currents between blobs are thicker where the channel is more important"></canvas>
 <div id="tip" hidden></div></div>
 <p class="legend">Hover or tap a blob or a current to see its channels · current thickness = that direction's importance · ripples = the shock travelling</p>
