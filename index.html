@@ -29,9 +29,9 @@ footer{text-align:center;color:#5c5a55;font-family:system-ui,sans-serif;font-siz
 </div>
 <script>
 (function(){const cloud=document.getElementById('cloud'),c=document.getElementById('dots'),x=c.getContext('2d');
-let W=0,H=0,pts=[],hover=false,disperse=0,settle=0,mx=.5,my=.42,smx=.5,smy=.42;
+let W=0,H=0,pts=[],hover=false,started=false,disperse=0,settle=0,mx=.5,my=.42,smx=.5,smy=.42;
 const titleEl=document.getElementById('title');
-const active=()=>hover;
+const active=()=>started||hover; // once started it stays formed (touch has no hover; recording-safe)
 const syncTitle=()=>{titleEl.style.opacity=active()?0:1;};
 // Detailed continent outlines (Natural Earth 1:50m land, simplified) and real city
 // coordinates (largest cities from maps/detail.json, spread apart), packed base36
@@ -269,7 +269,7 @@ function winkel(lon,lat){const lam=lon*Math.PI/180,phi=lat*Math.PI/180;
  const sinc=alpha?Math.sin(alpha)/alpha:1;
  return [.5*(lam*2/Math.PI+2*Math.cos(phi)*Math.sin(lam/2)/sinc),
          .5*(phi+Math.sin(phi)/sinc)];}
-function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.height=r.height;
+function build(){const r=cloud.getBoundingClientRect();W=c.width=Math.max(1,Math.round(r.width));H=c.height=Math.max(1,Math.round(r.height));
  const word=document.createElement('canvas');word.width=W;word.height=H;
  const wx=word.getContext('2d');const fs=Math.min(W/10,140);
  wx.font='300 '+fs+'px Avenir,system-ui,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
@@ -279,6 +279,8 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.hei
  for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)
   if(img[(Math.floor(y)*W+Math.floor(xx))*4+3]>128)pts.push({hx:xx,hy:y,x:xx,y:y,glow:0,city:false,
    dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});
+ if(pts.length<50){pts=[];for(let y=H*.2;y<H*.7;y+=6)for(let xx=W*.15;xx<W*.85;xx+=6)
+  pts.push({hx:xx,hy:y,x:xx,y:y,glow:0,city:false,dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});}
  // Land+cities span x -2.43..2.54, y -1.43..1.46 in projection units. Scale by
  // width so the continents run edge to edge across the whole screen, allowing
  // at most a whisper of polar crop on short, wide viewports.
@@ -286,34 +288,40 @@ function build(){const r=cloud.getBoundingClientRect();W=c.width=r.width;H=c.hei
  const proj=(lon,lat)=>{const q=winkel(lon,lat);
   return [W/2+(q[0]-.057)*scale,H/2-(q[1]-.018)*scale];};
  // About one dot in seven becomes a city, spread through the title so the morph stays even.
- const nCity=Math.max(120,Math.min(360,Math.round(pts.length*.15),CITIES.length));
+ const nCity=Math.min(360,CITIES.length,pts.length,Math.max(1,Math.round(pts.length*.15)));
  for(let k=0;k<nCity;k++){const p=pts[Math.floor((k+.5)*pts.length/nCity)];
   p.city=true;const q=proj(CITIES[k][0],CITIES[k][1]);p.cx=q[0];p.cy=q[1];}
  // The rest take homes evenly along the detailed coasts.
  const segs=[];let total=0;
- for(const poly of LAND){const antar=Math.max(...poly.map(q=>q[1]))<-60;
+ for(const poly of LAND){let maxLat=-90;for(const q of poly)if(q[1]>maxLat)maxLat=q[1];const antar=maxLat<-60;
   for(let i=0;i<poly.length;i++){const u=poly[i],v=poly[(i+1)%poly.length];
    if(Math.abs(v[0]-u[0])>180)continue; // antimeridian seam: no line across the world
    const a=proj(u[0],u[1]),b=proj(v[0],v[1]);
    const w=(antar?.3:1)*(.35+.65*Math.cos((u[1]+v[1])/2*Math.PI/180)); // Antarctica a whisper, arctic coasts don't hog the dots
    const len=Math.hypot(b[0]-a[0],b[1]-a[1])*w;segs.push([a,b,len]);total+=len;}}
  const coast=pts.filter(p=>!p.city);let si=0,used=0;
+ if(!segs.length||!total){coast.forEach(p=>{p.cx=p.hx;p.cy=p.hy;});return;}
  coast.forEach((p,k)=>{const want=(k+.5)/coast.length*total;
   while(si<segs.length-1&&used+segs[si][2]<want){used+=segs[si][2];si++;}
   const [a,b,len]=segs[si],f=len?Math.min(1,(want-used)/len):0;
   p.cx=a[0]+(b[0]-a[0])*f;p.cy=a[1]+(b[1]-a[1])*f;});}
-build();addEventListener('resize',build);
-// Hover only, deliberately simple: moving the mouse anywhere over the hero
-// starts the morph immediately; leaving reverses it. Listening on window and
-// checking the hero rect means no overlay/canvas child can swallow the event,
-// and a cursor already over the hero on reload counts on first move.
+// Listeners + auto-start register BEFORE build(), so even if build() ever
+// throws on some browser, hover/auto-start and the draw loop still run.
+function start(){if(!started){started=true;syncTitle();}}
+setTimeout(start,1200);
 function onMove(e){const r=cloud.getBoundingClientRect();
- mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;
+ mx=(e.clientX-r.left)/Math.max(1,r.width);my=(e.clientY-r.top)/Math.max(1,r.height);
  const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
- if(inside!==hover){hover=inside;syncTitle();}}
+ if(inside){hover=true;start();}else if(hover){hover=false;syncTitle();}}
 cloud.addEventListener('mouseenter',onMove);
 addEventListener('mousemove',onMove);
 cloud.addEventListener('mouseleave',()=>{hover=false;syncTitle();});
+function safeBuild(){try{build();}catch(err){console.warn('hero build fallback',err);
+ const r=cloud.getBoundingClientRect();W=c.width=Math.max(1,Math.round(r.width));H=c.height=Math.max(1,Math.round(r.height));
+ if(!pts.length)for(let y=H*.2;y<H*.7;y+=6)for(let xx=W*.15;xx<W*.85;xx+=6)
+  pts.push({hx:xx,hy:y,x:xx,y:y,cx:xx,cy:y,glow:0,city:false,dx:Math.random(),dy:Math.random(),p:Math.random()*6.28});
+ for(const p of pts){if(p.cx==null)p.cx=p.hx;if(p.cy==null)p.cy=p.hy;}}}
+safeBuild();addEventListener('resize',safeBuild);
 let last=0;
 (function draw(t){const dt=Math.min(100,Math.max(1,t-last||16.7));last=t;
  const ease=r=>1-Math.exp(-r*dt); // frame-rate independent, so motion stays smooth
@@ -327,8 +335,8 @@ let last=0;
   const breathe=1-.75*s; // near-still once formed, just a faint breath
   const ox=W*(.06+.88*p.dx)+Math.sin(t/2200+p.p)*22*breathe+(smx-.5)*W*.22*(1-s);
   const oy=H*(.05+.9*p.dy)+Math.cos(t/2500+p.p)*17*breathe+(smy-.42)*H*.22*(1-s);
-  const gx=ox+(p.cx-ox)*s+Math.sin(t/3000+p.p)*1.5*s; // continent or city home
-  const gy=oy+(p.cy-oy)*s+Math.cos(t/3400+p.p)*1.5*s;
+  const gx=ox+((p.cx==null?p.hx:p.cx)-ox)*s+Math.sin(t/3000+p.p)*1.5*s; // continent or city home
+  const gy=oy+((p.cy==null?p.hy:p.cy)-oy)*s+Math.cos(t/3400+p.p)*1.5*s;
   const tx=p.hx+Math.sin(t/2400+p.p)*2+(gx-p.hx)*d; // targets blend, never jump
   const ty=p.hy+Math.cos(t/2600+p.p)*2+(gy-p.hy)*d;
   p.x+=(tx-p.x)*ease(.0012);p.y+=(ty-p.y)*ease(.0012);p.want=0;}
