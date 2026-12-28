@@ -26,7 +26,7 @@ td:first-child{text-align:left;color:#d6ecff}
 /* Courtesy password gate (same pattern as NBA/NFL sports.js).
    SHA-256 hex of the password; change by replacing the hash.
    NOTE: courtesy lock only — edges.json is in a public repo. */
-const EDGES_PASSWORD_SHA256="88280f0eeff38e10e7f42aa4f609e2af858294b626f075b73cdfc1d69e8fec2e";
+const EDGES_PASSWORD_SHA256="6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d";
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function loadEdges(){
