@@ -120,11 +120,25 @@ fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
    tipFmt:v=>d3.format(',.0f')(v),
    series:keys.map(k=>({name:S[k].label.replace(/^(Singapore|Taiwan|Korea) /,''),color:COL[k],w:1.8,area:keys.length===1,points:pts(k,'value')})),
    foot:keys.map(k=>`${S[k].label}: latest ${S[k].latest.date} ${Charts.sgn(S[k].latest.yoy_pct)}% YoY`).join('<br>')});}
+ const strip=(title,rows,note)=>{const box=document.createElement('div');box.className='chart';box.style.cssText='padding:14px 8px;font-size:13px';
+  box.innerHTML=`<div class="t">${title}</div><table style="margin:8px 4px;border-collapse:collapse;line-height:1.9">${rows}</table>`+(note?`<div style="margin:2px 4px;color:#9db8d2;font-size:11.5px">${note}</div>`:'');
+  document.getElementById('lvl').appendChild(box);};
  const ms=S.kr_semi.memory_system_split;
- if(ms){const t=Object.entries(ms).map(([d,v])=>`<tr><td class="k">${d}</td><td>memory <b>$${(v.memory/1e3).toFixed(1)}B</b> · system $${(v.system/1e3).toFixed(1)}B · ${Math.round(v.memory/(v.memory+v.system)*100)}% memory</td></tr>`).join('');
-  const box=document.createElement('div');box.className='chart';box.style.cssText='padding:14px 8px;font-size:13px';
-  box.innerHTML=`<div class="t">Korea semis · memory vs system (US$)</div><table style="margin:8px 4px;border-collapse:collapse;line-height:1.9">${t}</table>`;
-  document.getElementById('lvl').appendChild(box);}
+ if(ms)strip('Korea semis · memory vs system (US$)',
+  Object.entries(ms).map(([d,v])=>`<tr><td class="k">${d}</td><td>memory <b>$${(v.memory/1e3).toFixed(1)}B</b> · system $${(v.system/1e3).toFixed(1)}B · ${Math.round(v.memory/(v.memory+v.system)*100)}% memory</td></tr>`).join(''),
+  'Semis were 51.8% of all Korean exports in Nov 2026; growth is mostly memory price, not volume (MOTIE/Bank of Korea).');
+ const tws=S.tw_parts.parts_ict_split;
+ if(tws)strip('Taiwan · electronic parts vs ICT systems (US$)',
+  Object.entries(tws).map(([d,v])=>`<tr><td class="k">${d}</td><td>parts <b>$${(v.parts/1e3).toFixed(1)}B</b> · ICT $${(v.ict/1e3).toFixed(1)}B · ${Math.round(v.parts/(v.parts+v.ict)*100)}% parts</td></tr>`).join(''),
+  'No memory/system split published — parts are mostly ICs, ICT is servers/network gear; together 81% of all Taiwan exports in Nov 2026 (Taiwan MOF Table 3).');
+ const jps=S.jp_semi&&S.jp_semi.ic_other_split;
+ if(jps)strip('Japan semis · ICs vs other components (¥)',
+  Object.entries(jps).map(([d,v])=>`<tr><td class="k">${d}</td><td>ICs <b>¥${Math.round(v.ic)}B</b> · other ¥${Math.round(v.other)}B · ${Math.round(v.ic/(v.ic+v.other)*100)}% ICs · tools ¥${Math.round(v.equipment)}B</td></tr>`).join(''),
+  'No memory/system split published — tools = chipmaking-equipment exports, Japan’s other chip-chain role (Japan MOF customs, provisional; Oct 2025 derived from published YoY).');
+ const sgs=S.sg_ics.ic_pc_split;
+ if(sgs)strip('Singapore · ICs vs PCs (S$)',
+  Object.entries(sgs).map(([d,v])=>`<tr><td class="k">${d}</td><td>ICs <b>S$${(v.ics/1e3).toFixed(1)}B</b> · PCs S$${(v.pcs/1e3).toFixed(1)}B · ${Math.round(v.ics/(v.ics+v.pcs)*100)}% ICs</td></tr>`).join(''),
+  'Major-exporter context: Singapore is packaging/distribution + mature fabs; electronics NODX S$10.1B in Nov 2026 (Enterprise Singapore).');
  document.getElementById('src').innerHTML=Object.values(C.sources).join(' · ')+' · monthly sales: WSTS Historical Billings (sales by delivery region, not production) · fab capacities are approximate public estimates · maps: Natural Earth';
 }).catch(e=>console.error(e));
 ShipCards(document.getElementById('shipcards'),['singapore_lane','malacca_approach']);
