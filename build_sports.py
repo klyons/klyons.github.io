@@ -64,17 +64,26 @@ META = {  # totals-study train-fit (~/workspace/totals-study/totals_model_meta.j
                  "rain": -1.6296, "snow": 0.9475, "dome": -0.8141,
                  "denver": 0.3131, "grass": -1.0425, "wind_x_mu": -0.0574,
                  "precip_x_run": 0.0618},
-    "nfl_sigma": 13.56, "nba_sigma": 18.86,
+    "nfl_sigma": 13.56, "nba_sigma": 18.38,
     "nba_rest_coef": [-0.8725, 0.3665, -0.3090],
-    # Tightening study Dec 25 2026 (PREREG_TOTALS_TIGHTEN): linear
-    # recalibration mu' = a + b*mu_raw train-fit + probability
-    # temperature T=4 (season-fold CV). Brier NFL 0.259->0.251,
-    # NBA 0.264->0.251; market blend weight train-CV optimum w=0.
-    "recal": {"NBA": (-134.55, 1.616), "NFL": (-18.19, 1.409)},
+    # NBA V1 Dec 27 2026 (totals-study/nba_mc_v2_validation.py,
+    # walk-forward 2018-23 n=6,494): total mu from hl5 decay-weighted
+    # scored/allowed (CRPS 10.688 vs linear-30 10.806, Brier 0.2624 vs
+    # 0.2650; pace-efficiency hl5 10.678 but live ESPN feed has no
+    # point-in-time pace). Margin mu keeps linear-30 weighting: hl5
+    # hurt winners (Brier 0.2245 vs 0.2216) -- recency helps the pace
+    # regime (total), not team-strength difference (margin). Total and
+    # margin recalibrated separately, fit <=2023. Temperature T=4 kept
+    # for edge flagging only: prior-OOF optimum is far stronger shrink
+    # (T>=10, asymptote p=0.5; model-vs-line gap is mostly noise), so
+    # flags are monitoring spots, not proven edge. Shadow logs raw and
+    # T=10 probabilities alongside for forward judging.
+    "recal": {"NBA": (-124.544, 1.5692), "NFL": (-18.19, 1.409)},
+    "nba_margin_recal": (-3.216, 2.1875),
     "temp_T": 4.0}
 CFG = {
  "NBA": dict(espn="basketball/nba", series="KXNBATOTAL", game_series="KXNBAGAME", league_pts=110.0,
-             sigma=META["nba_sigma"], margin_sigma=11.5, hca=2.6,
+             sigma=META["nba_sigma"], margin_sigma=12.82, hca=2.6,
              hist_n=30, min_games=5, shrink_w=20, edge_pts=5.0,
              inj_cap=11.0, inj_weight=1.0, days_back=75),
  "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", game_series="KXNFLGAME", league_pts=23.0,
@@ -181,12 +190,15 @@ def shr(cfg, x):
     L, w = cfg["league_pts"], cfg["shrink_w"]
     return L if x is None else (x * w + L * (w // 2)) / (w + w // 2)
 
-def rate(cfg, hist, team, idx):
+def rate(cfg, hist, team, idx, mode="cur"):
     h = list(hist.get(team, []))
     if len(h) < cfg["min_games"]:
         return None
     vals = [x[idx] for x in h]
-    w = [0.5 + 0.5 * i / max(1, len(vals) - 1) for i in range(len(vals))]
+    if mode == "hl5":  # exponential decay, half-life 5 games (NBA total)
+        w = [0.5 ** ((len(vals) - 1 - i) / 5.0) for i in range(len(vals))]
+    else:  # linear 0.5->1 over trailing window (margin, NFL)
+        w = [0.5 + 0.5 * i / max(1, len(vals) - 1) for i in range(len(vals))]
     return sum(v * wi for v, wi in zip(vals, w)) / sum(w)
 
 def weather(home, start):
@@ -374,12 +386,41 @@ def kalshi_markets(cfg):
         print(f"kalshi game fail {e}", file=sys.stderr)
     return out
 
-def model_p_over(mu, sigma, strike):
-    """Temperature-shrunk model P(total > strike); same as shadow logger."""
-    p_raw = min(0.999, max(0.001, 1 - NORM.cdf((strike - mu) / sigma)))
+# NBA overtime mixture (V2): regulation Normal + explicit OT mass.
+# Constants from matched historical sample (CODEX_NBA_MC.md): OT rate
+# 5.6%, OT extra total mean 23.2 sd 11.1 vs regulation. Per-game OT
+# prob from margin tie density x1.8 (endgame fouling keeps games
+# closer than a Normal margin implies), capped [0.008, 0.12].
+# Mean-preserving: regulation mu/sigma reduced so total mu/sigma match
+# the recalibrated predictive distribution. Walk-forward: CRPS
+# 10.668 vs Normal 10.688, same mu; shape/skew for alt strikes.
+OT_EXTRA_MEAN, OT_EXTRA_SD, OT_TIE_SCALE = 23.2, 11.1, 1.8
+def nba_p_ot(margin_mu, margin_sigma=12.82):
+    return min(0.12, max(0.008, OT_TIE_SCALE
+                         * NORM.pdf(margin_mu / margin_sigma) / margin_sigma))
+def nba_p_over_raw(mu, sigma, strike, margin_mu=0.0):
+    """P(total > strike) under OT mixture, no temperature."""
+    p_ot = nba_p_ot(margin_mu)
+    var_reg = max(sigma ** 2 - p_ot * (OT_EXTRA_SD ** 2
+                                       + (1 - p_ot) * OT_EXTRA_MEAN ** 2),
+                  100.0)
+    sig_reg = math.sqrt(var_reg)
+    mu_reg = mu - p_ot * OT_EXTRA_MEAN
+    return ((1 - p_ot) * (1 - NORM.cdf((strike - mu_reg) / sig_reg))
+            + p_ot * (1 - NORM.cdf((strike - mu_reg - OT_EXTRA_MEAN)
+                                   / math.sqrt(sig_reg ** 2
+                                               + OT_EXTRA_SD ** 2))))
+def model_p_over(mu, sigma, strike, margin_mu=0.0, league="NBA"):
+    """Temperature-shrunk model P(total > strike); same as shadow logger.
+    NBA raw prob is the OT mixture; NFL plain Normal."""
+    if league == "NBA":
+        p_raw = nba_p_over_raw(mu, sigma, strike, margin_mu)
+    else:
+        p_raw = 1 - NORM.cdf((strike - mu) / sigma)
+    p_raw = min(0.999, max(0.001, p_raw))
     return 1 / (1 + math.exp(-math.log(p_raw / (1 - p_raw)) / META["temp_T"]))
 
-def best_kalshi_edge(cfg, mu, kal):
+def best_kalshi_edge(cfg, mu, kal, margin_mu=0.0, league="NBA"):
     """Best near-line executable strike vs model, net of taker fee.
     Returns dict or None. Selective: within 0.5 sigma of Kalshi implied
     total, spread <= 10c (wide/stale quotes manufacture fake edge)."""
@@ -391,7 +432,7 @@ def best_kalshi_edge(cfg, mu, kal):
             continue
         if r["ask"] - r["bid"] > 0.10 or not (0 < r["bid"] < r["ask"] < 1):
             continue
-        mp = model_p_over(mu, cfg["sigma"], r["strike"])
+        mp = model_p_over(mu, cfg["sigma"], r["strike"], margin_mu, league)
         fee = lambda p: 0.07 * p * (1 - p)
         cands = [("over", r["ask"], mp - r["ask"] - fee(r["ask"])),
                  ("under", round(1 - r["bid"], 4),
@@ -407,16 +448,12 @@ def best_kalshi_edge(cfg, mu, kal):
         best.pop("net")
     return best
 
-# --- Nested Monte Carlo (Kelly spec Dec 25 2026) ---
-# Outer loop B=50 parameter draws (pace/drives, efficiency matchup,
-# injury impact uncertainty); inner 20 games each = 1000 simulated
-# games, possession-by-possession (NBA ~100 poss/team, outcomes
-# 0/1/2/3 pts) or drive-by-drive (NFL ~11 drives/team, outcomes
-# 0/2/3/6/7/8). Category probs exponentially tilted to team PPP /
-# points-per-drive. Intensive: capped at next 8 games chronologically.
-# Backtest: nested MC beat Normal in NFL (Brier 0.256 vs 0.257),
-# lost in NBA (0.267 vs 0.263); recalibrated analytic probabilities
-# remain the headline. MC shown as distribution view.
+# --- Monte Carlo ---
+# NBA V2 Dec 27 2026: see nested_mc docstring (correlated latent
+# shocks, score-state feedback, OT mixture, 5,000 sims). NFL keeps
+# the Dec 25 nested drive simulation. Capped at next 8 games.
+# Analytic recalibrated probabilities remain the headline; MC is the
+# calibrated distribution view (walk-forward CRPS in totals-study).
 import random as _random
 def _tilt(base, vals, target):
     lo, hi = -3.0, 3.0
@@ -429,42 +466,97 @@ def _tilt(base, vals, target):
     w = [b*math.exp((lo+hi)/2*v) for b, v in zip(base, vals)]; tot = sum(w)
     return [wi/tot for wi in w]
 def nested_mc(league, exp_home, exp_away, market_total, seed=42):
+    """NBA V2 (Dec 27 2026): 5,000 independent simulated games (one
+    parameter draw per game; the old 50x20 nesting wasted effective
+    sample size). Possession outcomes 0/1/2/3 in 20 blocks of 5 per
+    team, outcome probs tilted to each team's PPP. Latent shocks:
+    pace sd 2.5 poss, shared efficiency shock sd 0.022 PPP correlated
+    -0.45 with pace (fast games shoot worse), team PPP shocks sd
+    0.015. Score-state feedback: leading team's PPP falls / trailing
+    rises with margin deviation (k=0.27), compressing margin variance
+    and inducing positive score correlation -- the mechanism the old
+    MC lacked (total sd 17.3 too narrow, margin sd 16.7 too wide).
+    Explicit OT mixture on top (p_ot from margin, extra total
+    Normal(23.2, 11.1), OT margin noise sd 5.3); totals centred on
+    model mu. Moment check (80k sims, even game): total sd 18.3,
+    margin sd 13.0, score corr 0.33, skew +0.19 vs targets
+    18.2 / 12.8-13.0 / 0.33 / +0.15. exp_home/exp_away are the
+    calibrated split (total hl5, margin linear-30), so winners are
+    not exchangeable. NFL: previous nested drive simulation."""
+    if league == "NBA":
+        import numpy as np
+        n = 5000
+        rng = np.random.default_rng(seed)
+        z1 = rng.standard_normal(n); z2 = rng.standard_normal(n)
+        pace = 100 + 2.5 * z1
+        shared = 0.022 * (-0.45 * z1 + math.sqrt(1 - 0.45 ** 2) * z2)
+        ppp_h = (exp_home / 100 + shared
+                 + rng.normal(0, 0.015, n)) * (pace / 100)
+        ppp_a = (exp_away / 100 + shared
+                 + rng.normal(0, 0.015, n)) * (pace / 100)
+        sh = np.zeros(n); sa = np.zeros(n)
+        base = np.array([.48, .04, .35, .13])
+        vals = np.array([0., 1, 2, 3])
+        for b in range(20):
+            dev = (sh - sa) - (exp_home - exp_away) * (b / 20)
+            adj = 0.27 * dev / 100
+            for ppp, is_home in ((ppp_h - adj, True), (ppp_a + adj, False)):
+                lam = (np.clip(ppp, .7, 1.5) - 1.13) / 1.33
+                w = base * np.exp(np.outer(lam, vals))
+                cum = np.cumsum(w / w.sum(1, keepdims=True), axis=1)[:, :3]
+                pts = (rng.random((n, 5))[:, :, None]
+                       > cum[:, None, :]).sum(2).sum(1)
+                if is_home:
+                    sh += pts
+                else:
+                    sa += pts
+        p_ot = nba_p_ot(exp_home - exp_away)
+        ot = rng.random(n) < p_ot
+        totals = sh + sa + np.where(ot, rng.normal(OT_EXTRA_MEAN,
+                                                   OT_EXTRA_SD, n), 0)
+        margins = sh - sa + np.where(ot, rng.normal(0, 5.3, n), 0)
+        totals = totals + (exp_home + exp_away - totals.mean())
+        totals_l = sorted(totals.tolist()); margins_l = sorted(margins.tolist())
+        mean = sum(totals_l) / n
+        sd = (sum((t - mean) ** 2 for t in totals_l) / n) ** 0.5
+        lo_b, hi_b = totals_l[int(.01 * n)], totals_l[int(.99 * n)]
+        width = max(1.0, (hi_b - lo_b) / 15)
+        bins = [0] * 15
+        for t in totals_l:
+            bins[min(14, max(0, int((t - lo_b) / width)))] += 1
+        return {"sims": n, "mean": round(mean, 1), "sd": round(sd, 1),
+                "margin_sd": round(float(np.std(margins)), 1),
+                "p_ot": round(p_ot, 3),
+                "p10": round(totals_l[int(.10 * n)], 1),
+                "p50": round(totals_l[n // 2], 1),
+                "p90": round(totals_l[int(.90 * n)], 1),
+                "p_home_win_mc": round(float(np.mean(margins > 0)
+                                             + 0.5 * np.mean(margins == 0)), 3),
+                "p_over_market_mc": (round(float(np.mean(totals
+                                                         > market_total)), 3)
+                                     if market_total else None),
+                "hist": {"lo": round(lo_b, 1), "width": round(width, 2),
+                         "bins": bins}}
     rng = _random.Random(seed)
     totals, margins = [], []
-    for _b in range(50):  # outer: parameter uncertainty
-        if league == "NBA":
-            pace = rng.gauss(100, 2.0)
-            ppp_h = rng.gauss(exp_home/100, 0.025)
-            ppp_a = rng.gauss(exp_away/100, 0.025)
-            inj = rng.gauss(0, 1.5)
-            ph = _tilt([.48,.04,.35,.13], [0,1,2,3], min(1.5, max(.8, ppp_h)))
-            pa = _tilt([.48,.04,.35,.13], [0,1,2,3], min(1.5, max(.8, ppp_a)))
-            nposs = max(80, round(pace))
-            for _g in range(20):  # inner: possession by possession
-                ch = sum(rng.choices([0,1,2,3], ph)[0] for _ in range(nposs))
-                ca = sum(rng.choices([0,1,2,3], pa)[0] for _ in range(nposs))
-                totals.append(ch+ca+inj); margins.append(ch-ca)
-        else:
-            drives = max(7, rng.gauss(11, 1.2))
-            ppd_h = rng.gauss(exp_home/11, 0.18)
-            ppd_a = rng.gauss(exp_away/11, 0.18)
-            inj = rng.gauss(0, 1.0)
-            ph = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_h)))
-            pa = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_a)))
-            nd = max(7, round(drives))
-            for _g in range(20):  # inner: drive by drive
-                ch = sum(rng.choices([0,2,3,6,7,8], ph)[0] for _ in range(nd))
-                ca = sum(rng.choices([0,2,3,6,7,8], pa)[0] for _ in range(nd))
-                totals.append(ch+ca+inj); margins.append(ch-ca)
-    # centre simulated totals on model mu (outer-draw sampling noise
-    # in the mean is not information; shape/spread is the MC output)
+    for _b in range(50):  # outer: parameter uncertainty (NFL)
+        drives = max(7, rng.gauss(11, 1.2))
+        ppd_h = rng.gauss(exp_home/11, 0.18)
+        ppd_a = rng.gauss(exp_away/11, 0.18)
+        inj = rng.gauss(0, 1.0)
+        ph = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_h)))
+        pa = _tilt([.60,.02,.14,.02,.20,.02], [0,2,3,6,7,8], min(3.2, max(.8, ppd_a)))
+        nd = max(7, round(drives))
+        for _g in range(20):  # inner: drive by drive
+            ch = sum(rng.choices([0,2,3,6,7,8], ph)[0] for _ in range(nd))
+            ca = sum(rng.choices([0,2,3,6,7,8], pa)[0] for _ in range(nd))
+            totals.append(ch+ca+inj); margins.append(ch-ca)
     _shift = (exp_home + exp_away) - sum(totals)/len(totals)
     totals = [t + _shift for t in totals]
     totals.sort(); margins.sort()
     n = len(totals)
     mean = sum(totals)/n
     sd = (sum((t-mean)**2 for t in totals)/n) ** 0.5
-    # histogram: 15 bins
     lo_b, hi_b = totals[int(.01*n)], totals[int(.99*n)]
     width = max(1.0, (hi_b-lo_b)/15)
     bins = [0]*15
@@ -519,6 +611,17 @@ def build(league):
         exp_away = (shr(cfg, rate(cfg, hist, away, 0))
                     + shr(cfg, rate(cfg, hist, home, 1))) / 2 - cfg["hca"] / 2
         mu_raw = exp_home + exp_away
+        margin_raw = exp_home - exp_away
+        adj_total = 0.0
+        adj_margin = 0.0
+        if league == "NBA":
+            # V1: total from hl5 decay rates, margin from linear-30
+            # rates above (walk-forward: hl5 helps total, hurts margin)
+            eh5 = (shr(cfg, rate(cfg, hist, home, 0, "hl5"))
+                   + shr(cfg, rate(cfg, hist, away, 1, "hl5"))) / 2
+            ea5 = (shr(cfg, rate(cfg, hist, away, 0, "hl5"))
+                   + shr(cfg, rate(cfg, hist, home, 1, "hl5"))) / 2
+            mu_raw = eh5 + ea5
         notes = []
         if league == "NBA":
             def b2b(t):
@@ -527,7 +630,7 @@ def build(league):
                 return min(4, (start - last[t]).days) if t in last else 3
             c = META["nba_rest_coef"]
             adj = c[0] * b2b(home) + c[1] * b2b(away) + c[2] * (rest(home) - rest(away))
-            exp_home += adj / 2; exp_away += adj / 2
+            adj_total += adj  # rest coef is a total effect, face value
             if b2b(home): notes.append(f"{home} on back-to-back")
             if b2b(away): notes.append(f"{away} on back-to-back")
             notes.append(f"rest {away} {rest(away)}d / {home} {rest(home)}d")
@@ -564,17 +667,25 @@ def build(league):
             # opponent scoring rises 30% (defense/pace). Margin moves
             # the full value; total moves only 40% of it. Declared
             # assumption, forward shadow log will validate.
-            exp_home += -0.7 * inj_adj[home] + 0.3 * inj_adj[away]
-            exp_away += -0.7 * inj_adj[away] + 0.3 * inj_adj[home]
+            adj_total += -0.4 * (inj_adj[home] + inj_adj[away])
+            adj_margin += -(inj_adj[home] - inj_adj[away])
         else:
             exp_home -= inj_adj[home]; exp_away -= inj_adj[away]
-        # recalibrate raw base, keep adjustments at face value, split
-        # the recalibration shift evenly (margin unchanged)
+        # recalibrate raw base, keep adjustments at face value.
+        # NBA: total and margin recalibrated separately, team
+        # expectations derived from the calibrated (mu, margin) split.
         a_r, b_r = META["recal"][league]
-        shift = (a_r + b_r * mu_raw) - mu_raw
-        exp_home += shift / 2; exp_away += shift / 2
-        mu = exp_home + exp_away
-        margin = exp_home - exp_away
+        if league == "NBA":
+            mu = a_r + b_r * mu_raw + adj_total
+            am, bm = META["nba_margin_recal"]
+            margin = am + bm * margin_raw + adj_margin
+            exp_home = (mu + margin) / 2
+            exp_away = (mu - margin) / 2
+        else:
+            shift = (a_r + b_r * mu_raw) - mu_raw
+            exp_home += shift / 2; exp_away += shift / 2
+            mu = exp_home + exp_away
+            margin = exp_home - exp_away
         p_home = NORM.cdf(margin / cfg["margin_sigma"])
         k = kal.get(away + home) or kal.get(home + away)
         kal_total = k["total"] if k else None
@@ -587,7 +698,8 @@ def build(league):
             kal_total = prev[str(e["id"])]["kalshi_total"]
             kal_p_home = prev[str(e["id"])].get("kalshi_p_home_win")
             kal_stale = True
-        best = best_kalshi_edge(cfg, mu, k) if (k and start > now) else None
+        best = (best_kalshi_edge(cfg, mu, k, margin, league)
+                if (k and start > now) else None)
         edge = None
         if (best and not kal_stale and kal_total is not None
                 and abs(mu - kal_total) >= cfg["edge_pts"]
@@ -605,6 +717,9 @@ def build(league):
                      "inj_adj": inj_adj[away],
                      "injuries": inj.get(away, [])[:8]},
             "model_total": round(mu, 1), "sigma": round(cfg["sigma"], 1),
+            "model_margin": round(margin, 1),
+            "p_ot": round(nba_p_ot(margin), 3) if league == "NBA" else None,
+            "model_version": "nba-mc-v2" if league == "NBA" else "nfl-v1",
             "p_home_win": round(p_home, 3),
             "market_total": kal_total, "kalshi_total": kal_total,
             "market_source": "Kalshi", "kalshi_stale": kal_stale,
@@ -615,7 +730,13 @@ def build(league):
         g["mc"] = nested_mc(league, g["home"]["exp_pts"], g["away"]["exp_pts"], ref)
     data = {"league": league, "generated": now.isoformat(), "games": games,
             "model": {"sigma": cfg["sigma"], "margin_sigma": cfg["margin_sigma"],
-                      "hca": cfg["hca"], "edge_pts": cfg["edge_pts"]}}
+                      "hca": cfg["hca"], "edge_pts": cfg["edge_pts"],
+                      "version": "nba-mc-v2" if league == "NBA" else "nfl-v1",
+                      "note": ("hl5 total, linear-30 margin, separate "
+                               "recalibration, OT mixture, correlated-shock "
+                               "MC 5000 sims; walk-forward 2018-23 in "
+                               "totals-study REPORT_NBA_MC_V2.md")
+                      if league == "NBA" else ""}}
     path = os.path.join(ROOT, "monitors", "data", f"{league.lower()}.json")
     json.dump(data, open(path, "w"), indent=1)
     print(f"{league}: {len(games)} games -> {path}")
