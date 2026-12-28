@@ -23,6 +23,13 @@ td:first-child{text-align:left;color:#d6ecff}
 <p class="k" id="gen"></p><div id="games"></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
 <script>
+/* Courtesy password gate (same pattern as NBA/NFL sports.js).
+   SHA-256 hex of the password; change by replacing the hash.
+   NOTE: courtesy lock only — edges.json is in a public repo. */
+const EDGES_PASSWORD_SHA256="88280f0eeff38e10e7f42aa4f609e2af858294b626f075b73cdfc1d69e8fec2e";
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function loadEdges(){
 fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString();
  document.getElementById('games').innerHTML=d.games.map(g=>`
@@ -36,4 +43,27 @@ fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  <td class="${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
  <td class="hide">${o.volume||'—'}</td></tr>`).join('')}</table></div>`).join('');
 });
+}
+(function(){
+ const wrap=document.querySelector('.wrap');
+ if(sessionStorage.getItem('edges-ok')===EDGES_PASSWORD_SHA256){loadEdges();return;}
+ wrap.style.display='none';
+ const gate=document.createElement('div');
+ gate.innerHTML=`<div style="max-width:340px;margin:80px auto;text-align:center">
+  <p style="color:#8a9bac;font-size:14px;letter-spacing:.14em;text-transform:uppercase">Password</p>
+  <input id="pw" type="password" autocomplete="current-password"
+   style="width:100%;padding:12px;background:#060c13;border:1px solid #1d3a52;border-radius:8px;color:#e8e6e1;font-size:16px;text-align:center">
+  <button id="pwgo" style="margin-top:12px;padding:10px 28px;background:#123a5c;border:1px solid #2a5a86;border-radius:8px;color:#d6ecff;cursor:pointer">Enter</button>
+  <p id="pwerr" style="color:#c97b7b;font-size:13px"></p></div>`;
+ document.body.appendChild(gate);
+ const tryPw=async()=>{
+  if(await sha256(document.getElementById('pw').value)===EDGES_PASSWORD_SHA256){
+   sessionStorage.setItem('edges-ok',EDGES_PASSWORD_SHA256);
+   gate.remove();wrap.style.display='';loadEdges();
+  }else{document.getElementById('pwerr').textContent='Wrong password';}
+ };
+ document.getElementById('pwgo').onclick=tryPw;
+ document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryPw();});
+ document.getElementById('pw').focus();
+})();
 </script></body></html>
