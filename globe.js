@@ -247,15 +247,16 @@ function makeGlobeGL(el,points,opts,fallback){
    vec3 rp=uRot*p;
    gl_Position=vec4(rp.xy*uScale,0.0,1.0);
    float front=smoothstep(-0.04,0.22,rp.z);
-   float fade=ship>0.5?pow(sin(3.14159*phase),0.6):1.0;
+   float fade=ship>0.5&&ship<1.5?pow(sin(3.14159*phase),0.6):1.0;
    if(raw<0.0)fade=0.0;
    fade=mix(1.0,fade,uMotion);
    float pulse=ship>0.5?0.86+0.22*sin(uTime*1.6+seed*43.0):1.0;
+   if(ship>1.5)pulse=0.82+0.30*sin(uTime*1.1+seed*43.0);
    pulse=mix(1.0,pulse,uMotion);
-   vA=front*fade*pulse*(ship>0.5?0.62:0.88)*
+   vA=front*fade*pulse*(ship>1.5?0.95:ship>0.5?0.62:0.88)*
       (wake>0.0?aDrift.z*(1.0-wake*0.78):1.0);
    vCol=aCol;vShip=ship;
-   float base=ship>0.5?aMisc.x*4.6:aMisc.x*2.5;
+   float base=ship>1.5?aMisc.x*5.2:ship>0.5?aMisc.x*4.6:aMisc.x*2.5;
    gl_PointSize=base*(1.0-wake*0.42)*uDpr*(0.72+0.38*max(rp.z,0.0));
    if(vA<0.004)gl_PointSize=0.0;}`,`
   precision mediump float;
@@ -267,7 +268,34 @@ function makeGlobeGL(el,points,opts,fallback){
    vec3 col=mix(vCol,vec3(0.92,0.97,1.0),
                 pow(core,4.0)*(vShip>0.5?0.75:0.35));
    gl_FragColor=vec4(col*a,a);}`);
- if(!SPHERE||!HALO||!PTS)return false;
+ const ARC=program(`
+  attribute vec3 aPos;attribute float aT;attribute vec3 aCol;
+  uniform mat3 uRot;uniform float uScale,uTime,uMotion;
+  varying vec3 vCol;varying float vA;
+  void main(){vec3 rp=uRot*aPos;
+   gl_Position=vec4(rp.xy*uScale,0.0,1.0);
+   float front=smoothstep(-0.05,0.25,rp.z);
+   float ends=sin(3.14159*aT);
+   float flow=0.55+0.45*sin((aT*3.0-uTime*0.25)*6.28318);
+   vA=front*pow(ends,0.7)*mix(0.8,flow,uMotion)*0.5;
+   vCol=aCol;}`,`
+  precision mediump float;varying vec3 vCol;varying float vA;
+  void main(){gl_FragColor=vec4(vCol*vA,vA);}`);
+ const LANDP=program(`
+  attribute vec3 aPos;attribute float aSeed;
+  uniform mat3 uRot;uniform float uScale,uDpr,uTime,uMotion;
+  varying float vA;
+  void main(){vec3 rp=uRot*aPos;
+   gl_Position=vec4(rp.xy*uScale,0.0,1.0);
+   float front=smoothstep(-0.02,0.3,rp.z);
+   vA=front*(0.35+0.4*aSeed)*(1.0+uMotion*0.12*sin(uTime*0.7+aSeed*40.0));
+   gl_PointSize=(1.1+1.3*aSeed)*uDpr*(0.7+0.4*max(rp.z,0.0));
+   if(vA<0.004)gl_PointSize=0.0;}`,`
+  precision mediump float;varying float vA;
+  void main(){vec2 q=gl_PointCoord-0.5;float d=length(q)*2.0;
+   float a=vA*pow(smoothstep(1.0,0.0,d),1.6);
+   gl_FragColor=vec4(vec3(0.45,0.72,1.0)*a,a);}`);
+ if(!SPHERE||!HALO||!PTS||!ARC||!LANDP)return false;
 
  const D2R=Math.PI/180;
  const llVec=(lon,lat,r=1)=>{const lo=lon*D2R,la=lat*D2R;
@@ -305,9 +333,42 @@ function makeGlobeGL(el,points,opts,fallback){
   const period=moving?26-sog*0.7:30;
   const wakeAmp=moving?0.25+0.75*sog/16:0;
   for(const wake of p.ship?[0,0.18,0.36,0.54,0.72]:[0])
-   pdata.push(...pos,...tan,...col,p.r||4,p.ship?1:0,seed,wake,arc,period,wakeAmp);
+   pdata.push(...pos,...tan,...col,p.r||4,p.glow?2:p.ship?1:0,seed,wake,arc,period,wakeAmp);
   p._seed=seed;p._arc=arc;p._period=period;});
  const ptBuf=buf(new Float32Array(pdata)),ptCount=pdata.length/16;
+ // Supply-chain arcs (opts.arcs, Chips): great circles lifted off the
+ // surface, additive, gentle flow pulse toward the destination.
+ const arcSegs=[];
+ for(const a of opts.arcs||[]){
+  const va=llVec(a.a[0],a.a[1]),vb=llVec(a.b[0],a.b[1]);
+  const col=hexRgb(a.color||'#7fd4ff'),N=64,verts=[];
+  const dot=Math.max(-1,Math.min(1,va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2]));
+  const ang=Math.acos(dot),lift=0.03+0.10*ang/Math.PI;
+  for(let i=0;i<=N;i++){const t=i/N;
+   const s1=Math.sin((1-t)*ang),s2=Math.sin(t*ang),sd=Math.sin(ang)||1;
+   const r=1.012+lift*Math.sin(Math.PI*t);
+   verts.push(r*(s1*va[0]+s2*vb[0])/sd,r*(s1*va[1]+s2*vb[1])/sd,
+    r*(s1*va[2]+s2*vb[2])/sd,t,...col);}
+  arcSegs.push({buf:buf(new Float32Array(verts)),n:N+1,arc:a,verts});}
+ // Land particles (opts.landParticles, Chips): rejection-sample the
+ // sphere against Natural Earth land once it loads (~9k dots).
+ let landPtBuf=null,landPtCount=0;
+ if(opts.landParticles)Geo.world().then(w=>{
+  // Fast land test: paint land equirectangular once, sample pixels.
+  const W=720,H=360,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const proj=d3.geoEquirectangular().scale(W/(2*Math.PI)).translate([W/2,H/2]);
+  x.beginPath();d3.geoPath(proj,x)(w.land);x.fillStyle='#fff';x.fill();
+  const px=x.getImageData(0,0,W,H).data,pts=[];let guard=0;
+  while(pts.length/4<9000&&guard++<120000){
+   const u=Math.random()*2-1,lon=Math.random()*360-180;
+   const lat=Math.asin(u)/D2R;
+   const ix=Math.min(W-1,Math.floor((lon+180)/360*W));
+   const iy=Math.min(H-1,Math.floor((90-lat)/180*H));
+   if(px[(iy*W+ix)*4+3]<128)continue;
+   pts.push(...llVec(lon,lat,1.004),Math.random());}
+  landPtBuf=buf(new Float32Array(pts));landPtCount=pts.length/4;
+  el.dataset.landParticles=landPtCount;}).catch(()=>{});
 
  // Land texture: ocean, graticule and (once loaded) Natural Earth
  // land in the Canvas globe's colours, painted equirectangular.
@@ -406,11 +467,17 @@ function makeGlobeGL(el,points,opts,fallback){
   const rad=size/2-6;
   return {x:size/2+rad*x1,y:size/2-rad*y2,z:z2};}
  let cityPts=[];
+ let arcPts=[];
  function pick(e){const r=ovc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,bd=e.pointerType==='touch'?900:300;
   for(const p of [...points,...cityPts]){if(p._x==null)continue;
    const d=(p._x-mx)**2+(p._y-my)**2;if(d<bd){bd=d;best=p;}}
-  return best;}
+  if(best)return best;
+  let ba=null,ad=196; // within 14px of an arc line
+  for(const ap of arcPts){const d=(ap.x-mx)**2+(ap.y-my)**2;
+   if(d<ad){ad=d;ba=ap.arc;}}
+  return ba?{label:ba.arc.label,kind:ba.arc.kind||'Supply-chain link',
+   color:ba.arc.color||'#7fd4ff',rows:ba.arc.rows||[]}:null;}
  function place(e){tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.max(6,Math.min(e.clientX+16,innerWidth-w-8))+'px';
   tip.style.top=Math.max(6,Math.min(e.clientY+16,innerHeight-h-8))+'px';}
@@ -472,6 +539,20 @@ function makeGlobeGL(el,points,opts,fallback){
   gl.uniform1f(PTS.uScale,scale);gl.uniform1f(PTS.uTime,tSec);
   gl.uniform1f(PTS.uDpr,dpr);gl.uniform1f(PTS.uMotion,reduced?0:1);
   gl.drawArrays(gl.POINTS,0,ptCount);
+  if(landPtBuf){gl.useProgram(LANDP.p);
+   attr(LANDP,'aPos',landPtBuf,3,16,0);attr(LANDP,'aSeed',landPtBuf,1,16,12);
+   gl.uniformMatrix3fv(LANDP.uRot,false,R.m);
+   gl.uniform1f(LANDP.uScale,scale);gl.uniform1f(LANDP.uDpr,dpr);
+   gl.uniform1f(LANDP.uTime,tSec);gl.uniform1f(LANDP.uMotion,reduced?0:1);
+   gl.drawArrays(gl.POINTS,0,landPtCount);}
+  if(arcSegs.length){gl.useProgram(ARC.p);
+   gl.uniformMatrix3fv(ARC.uRot,false,R.m);
+   gl.uniform1f(ARC.uScale,scale);gl.uniform1f(ARC.uTime,tSec);
+   gl.uniform1f(ARC.uMotion,reduced?0:1);
+   for(const sg of arcSegs){
+    attr(ARC,'aPos',sg.buf,3,28,0);attr(ARC,'aT',sg.buf,1,28,12);
+    attr(ARC,'aCol',sg.buf,3,28,16);
+    gl.drawArrays(gl.LINE_STRIP,0,sg.n);}}
 
   // Overlay: city labels (collision-aware, as Canvas) + hover ring.
   ctx.clearRect(0,0,size,size);
@@ -502,7 +583,14 @@ function makeGlobeGL(el,points,opts,fallback){
    const xy=project(lon,lat,R);if(xy.z<=0.02)continue;
    p._x=xy.x;p._y=xy.y;
    if(p===hover){ctx.beginPath();ctx.arc(xy.x,xy.y,(p.r||4)+5,0,7);
-    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.stroke();}}}
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.stroke();}}
+  arcPts=[];
+  for(const sg of arcSegs)for(let i=0;i<sg.n;i+=2){
+   const v=sg.verts.slice(i*7,i*7+3);
+   const x1=R.c*v[0]+R.s*v[2],z1=-R.s*v[0]+R.c*v[2];
+   const y2=R.ca*v[1]-R.sa*z1,z2=R.sa*v[1]+R.ca*z1;
+   if(z2<=0.05)continue;const rad=size/2-6;
+   arcPts.push({x:size/2+rad*x1,y:size/2-rad*y2,arc:sg});}}
 
  wrap.append(glc,ovc);el.appendChild(wrap);document.body.appendChild(tip);
  resize();addEventListener('resize',resize);

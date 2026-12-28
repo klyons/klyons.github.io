@@ -46,7 +46,7 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wh
    (cu!==0?` Currency ${cu>0?'+':''}${cu}% changes local-currency chip costs for importers.`:'');};
  draw();Tinker.onChange(draw);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});})();
 const LOGIC='#7fd4ff',MEM='#9fb0ff',TOOL='#d6ecff',PKG='#4aa8ff';
-const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows});
+const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows,glow:true});
 const POINTS=[
  P(121,24.8,LOGIC,9,'TSMC — Hsinchu / Taichung / Tainan, Taiwan','Foundry · leading-edge logic',[['Operator','TSMC'],['Node','N2 (2nm GAA) ramp · N3 / N5 in volume · CoWoS packaging'],['Capacity','~1.4–1.6M 12″-equiv wafers/mo company-wide, ~90% in Taiwan'],['Products','AI accelerators, phone SoCs, CPUs/GPUs'],['Share','~65–70% of global foundry revenue; ~90% of leading edge'],['Inputs','ASML EUV, ~8% of Taiwan power, water, neon/helium, Taiwan Strait & quake risk']]),
  P(-112.1,33.7,LOGIC,7,'TSMC Arizona — Phoenix','Foundry · leading-edge logic',[['Operator','TSMC'],['Node','Fab 21: N4 in volume · N3 / N2 phases following'],['Capacity','~20–30k wafers/mo phase 1; six fabs planned'],['Inputs','CHIPS Act grant, construction labour, water recycling, US packaging gap']]),
@@ -70,9 +70,27 @@ const POINTS=[
  P(100.3,5.3,PKG,5,'Penang, Malaysia','Assembly & test',[['Operators','Intel, AMD, Micron, ASE, Infineon (Kulim)'],['Share','~13% of global assembly/test/packaging'],['Inputs','Labour, power, China+1 shift']]),
  P(121,14.5,PKG,5,'Philippines — Laguna / Cavite','Assembly & test',[['Operators','TI, ADI, onsemi, Amkor'],['Products','Analog, power, auto chips'],['Inputs','Power, typhoons, labour']]),
 ];
+
+// Declared supply-chain links between the hubs above (not trade volumes):
+// lithography out of Veldhoven, HBM into Taiwan packaging, finished
+// accelerators to US hyperscalers, packaging through SE Asia.
+const ARCS=[
+ {a:[5.4,51.4],b:[121,24.8],color:'#d6ecff',label:'ASML → TSMC Taiwan',rows:[['Carries','EUV lithography systems'],['Note','Sole EUV supplier; export-licensed']]},
+ {a:[5.4,51.4],b:[127.1,37],color:'#d6ecff',label:'ASML → Samsung / SK hynix Korea',rows:[['Carries','EUV + DUV systems for DRAM/HBM']]},
+ {a:[5.4,51.4],b:[-122.9,45.5],color:'#d6ecff',label:'ASML → Intel Oregon',rows:[['Carries','High-NA EUV for 14A development']]},
+ {a:[127.45,37.25],b:[120.95,24.4],color:'#9fb0ff',label:'SK hynix HBM → TSMC CoWoS',rows:[['Carries','HBM stacks integrated with AI GPUs in Taiwan']]},
+ {a:[127.1,37],b:[120.95,24.4],color:'#9fb0ff',label:'Samsung HBM → TSMC CoWoS',rows:[['Carries','HBM3E/HBM4 for AI accelerators']]},
+ {a:[121,24.8],b:[-112.1,33.7],color:'#7fd4ff',label:'TSMC Taiwan → Arizona',rows:[['Carries','Process transfer, wafers, engineering']]},
+ {a:[121,24.8],b:[103.8,1.35],color:'#4aa8ff',label:'Taiwan → Singapore',rows:[['Carries','Wafers / packaged chips via Malacca lane']]},
+ {a:[120.3,22.6],b:[100.3,5.3],color:'#4aa8ff',label:'ASE Kaohsiung → Penang',rows:[['Carries','Assembly & test overflow, China+1 shift']]},
+ {a:[121,24.8],b:[-111.9,33.3],color:'#7fd4ff',label:'Taiwan AI chips → US Southwest',rows:[['Carries','AI accelerators to hyperscaler data centres']]},
+ {a:[103.8,1.35],b:[121,14.5],color:'#4aa8ff',label:'Singapore → Philippines',rows:[['Carries','Analog / power assembly & test']]},
+ {a:[130.8,32.9],b:[121,24.8],color:'#7fd4ff',label:'JASM Kumamoto → TSMC Taiwan',rows:[['Carries','Specialty logic, image-sensor wafers']]},
+ {a:[132.5,34.4],b:[127.45,37.25],color:'#9fb0ff',label:'Micron Hiroshima ↔ Korea memory cluster',rows:[['Carries','DRAM / HBM supply chain']]},
+];
 fetch('/monitors/ships.json').then(r=>r.json()).catch(()=>[]).then(S=>
 {const all=[...POINTS,...S.filter(s=>/Chips|memory|Containers/.test(s.cargo)).map(s=>shipPoint(s))];
- makeGlobe(document.getElementById('globe'),all,{rotate:[-125,-25]});
+ makeGlobe(document.getElementById('globe'),all,{rotate:[-125,-25],webgl:true,landParticles:true,arcs:ARCS});
  mapGrid(document.getElementById('maps'),'chips',all);});
 
 fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
