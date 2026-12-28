@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T14:49:52+00:00",
+ "generated": "2026-12-28T01:31:10+00:00",
  "countries": [
   {
    "country": "United States",
@@ -51,17 +51,48 @@
    ],
    "curve_date": "24-DEC-26",
    "curve_source": "US Treasury daily par yield curve",
-   "cpi_yoy": 2.95,
-   "cpi_date": "2024 (annual)",
-   "cpi_source": "World Bank annual CPI inflation (monthly series not freely available)",
+   "cpi_yoy": 3.73,
+   "cpi_date": "2026-11",
+   "cpi_source": "BLS CPI-U via FRED (monthly, SA)",
    "cpi_hist": [
-    1.23,
-    4.7,
-    8.0,
-    4.12,
-    2.95
+    3.251,
+    3.133,
+    3.316,
+    3.088,
+    3.157,
+    3.487,
+    3.361,
+    3.244,
+    2.97,
+    2.941,
+    2.607,
+    2.426,
+    2.579,
+    2.719,
+    2.871,
+    2.991,
+    2.802,
+    2.382,
+    2.325,
+    2.377,
+    2.68,
+    2.743,
+    2.939,
+    3.023,
+    2.696,
+    2.653,
+    2.391,
+    2.434,
+    3.286,
+    3.779,
+    4.167,
+    3.464,
+    3.304,
+    3.353,
+    3.717,
+    3.733
    ],
-   "core_yoy": null,
+   "core_yoy": 2.93,
    "policy": null,
    "policy_date": null,
    "policy_source": null,
@@ -69,9 +100,8 @@
    "breakeven10": null,
    "ten_y": 5.04,
    "gaps": [
-    "CPI annual only",
     "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "stale (source failed, last good kept): core_yoy"
    ],
    "ten_y_hist": [
     5.06,
@@ -96,40 +126,43 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
    ],
    "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
+    "core_yoy"
    ]
   },
   {
@@ -170,8 +203,7 @@
    "ten_y": 5.0,
    "gaps": [
     "curve only 3 tenor(s)",
-    "CPI annual only",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "CPI annual only"
    ],
    "ten_y_hist": [
     5.1677,
@@ -212,40 +244,40 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -300,7 +332,7 @@
    ],
    "core_yoy": 1.7,
    "policy": 2.75,
-   "policy_date": "2026-12-27",
+   "policy_date": "2026-12-28",
    "policy_source": "ECB deposit facility rate",
    "real10": 1.71,
    "breakeven10": null,
@@ -326,33 +358,39 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
    ]
   },
@@ -408,7 +446,7 @@
    ],
    "core_yoy": 2.3,
    "policy": 2.75,
-   "policy_date": "2026-12-27",
+   "policy_date": "2026-12-28",
    "policy_source": "ECB deposit facility rate",
    "real10": 0.59,
    "breakeven10": null,
@@ -434,33 +472,39 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
    ]
   },
@@ -516,7 +560,7 @@
    ],
    "core_yoy": 2.0,
    "policy": 2.75,
-   "policy_date": "2026-12-27",
+   "policy_date": "2026-12-28",
    "policy_source": "ECB deposit facility rate",
    "real10": -1.1,
    "breakeven10": null,
@@ -542,33 +586,39 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
    ]
   },
@@ -656,7 +706,7 @@
    ],
    "core_yoy": 2.4,
    "policy": 2.75,
-   "policy_date": "2026-12-27",
+   "policy_date": "2026-12-28",
    "policy_source": "ECB deposit facility rate",
    "real10": -0.3,
    "breakeven10": null,
@@ -665,33 +715,39 @@
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
    ]
   },
@@ -700,7 +756,7 @@
    "curve": [
     [
      1.0,
-     1.774
+     1.779
     ],
     [
      2.0,
@@ -708,58 +764,58 @@
     ],
     [
      3.0,
-     1.946
+     1.947
     ],
     [
      4.0,
-     2.076
+     2.072
     ],
     [
      5.0,
-     2.169
+     2.164
     ],
     [
      6.0,
-     2.244
+     2.24
     ],
     [
      7.0,
-     2.352
+     2.349
     ],
     [
      8.0,
-     2.488
+     2.483
     ],
     [
      9.0,
-     2.629
+     2.622
     ],
     [
      10.0,
-     2.774
+     2.765
     ],
     [
      15.0,
-     3.354
+     3.347
     ],
     [
      20.0,
-     3.69
+     3.695
     ],
     [
      25.0,
-     4.001
+     4.002
     ],
     [
      30.0,
-     4.023
+     4.032
     ],
     [
      40.0,
-     4.07
+     4.079
     ]
    ],
-   "curve_date": "2026/12/24",
+   "curve_date": "2026/12/25",
    "curve_source": "Japan Ministry of Finance JGB yields",
    "cpi_yoy": 3.17,
    "cpi_date": "2025 (annual)",
@@ -778,11 +834,55 @@
    "policy_source": null,
    "real10": -0.4,
    "breakeven10": null,
-   "ten_y": 2.774,
+   "ten_y": 2.765,
    "gaps": [
     "CPI annual only",
     "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "stale (source failed, last good kept): curve,curve_date,curve_source,ten_y_hist"
+   ],
+   "drivers": [
+    {
+     "input": "Oil +10%",
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "near-total energy import dependence"
+    },
+    {
+     "input": "Food prices +10%",
+     "lo": 0.8,
+     "hi": 1.6,
+     "mechanism": "food ~26% of basket, imported inputs"
+    },
+    {
+     "input": "Yen \u221210%",
+     "lo": 0.3,
+     "hi": 0.6,
+     "mechanism": "import prices, energy in yen; high invoicing pass-through"
+    },
+    {
+     "input": "Wage growth +1pp",
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "services pass-through after decades of flat wages"
+    },
+    {
+     "input": "Shelter/rents +1pp",
+     "lo": 0.1,
+     "hi": 0.2,
+     "mechanism": "imputed rent weight moderate"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct weight small; electricity/imported electronics"
+    }
+   ],
+   "stale": [
+    "curve",
+    "curve_date",
+    "curve_source",
+    "ten_y_hist"
    ],
    "ten_y_hist": [
     2.724,
@@ -802,45 +902,8 @@
     2.744,
     2.754,
     2.774,
-    2.774
-   ],
-   "drivers": [
-    {
-     "input": "Oil +10%",
-     "lo": 0.2,
-     "hi": 0.4,
-     "mechanism": "near-total energy import dependence"
-    },
-    {
-     "input": "Food prices +10%",
-     "lo": 0.4,
-     "hi": 0.8,
-     "mechanism": "food ~26% of basket, imported inputs"
-    },
-    {
-     "input": "Yen \u221210%",
-     "lo": 0.3,
-     "hi": 0.6,
-     "mechanism": "import prices, energy in yen"
-    },
-    {
-     "input": "Wage growth +1pp",
-     "lo": 0.2,
-     "hi": 0.4,
-     "mechanism": "services pass-through after decades of flat wages"
-    },
-    {
-     "input": "Shelter/rents +1pp",
-     "lo": 0.1,
-     "hi": 0.2,
-     "mechanism": "imputed rent weight moderate"
-    }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
+    2.774,
+    2.765
    ]
   },
   {
@@ -889,46 +952,45 @@
    "ten_y": 3.7,
    "gaps": [
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -973,46 +1035,45 @@
    "ten_y": 4.668,
    "gaps": [
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
      "input": "Oil +10%",
-     "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "direct fuel weight + transport pass-through"
+     "lo": 0.2,
+     "hi": 0.4,
+     "mechanism": "IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "food basket weight; larger where food share is high"
+     "lo": 0.7,
+     "hi": 1.4,
+     "mechanism": "retail food weight ~14-20% x partial pass-through"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.3,
-     "hi": 0.8,
-     "mechanism": "import prices; pass-through ~3\u20138% of depreciation"
+     "hi": 0.7,
+     "mechanism": "Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"
     },
     {
      "input": "Wage growth +1pp",
      "lo": 0.2,
      "hi": 0.5,
-     "mechanism": "services/labour-intensive components, lagged"
+     "mechanism": "labour share of services costs, lagged, productivity offsets"
     },
     {
      "input": "Shelter/rents +1pp",
      "lo": 0.15,
-     "hi": 0.35,
-     "mechanism": "shelter weight 15\u201335% of basket, slow-moving"
+     "hi": 0.36,
+     "mechanism": "shelter weight up to 35.6% (US Dec 2025), slow-moving"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.05,
+     "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1041,8 +1102,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1053,15 +1113,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1074,13 +1134,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1109,8 +1169,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1121,15 +1180,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1142,13 +1201,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1177,8 +1236,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1189,15 +1247,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1210,13 +1268,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1245,8 +1303,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1257,15 +1314,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1278,13 +1335,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1313,8 +1370,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1325,15 +1381,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1346,13 +1402,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1381,8 +1437,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1393,15 +1448,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1414,13 +1469,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1449,8 +1504,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1461,15 +1515,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1482,13 +1536,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1517,8 +1571,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1529,15 +1582,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1550,13 +1603,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1585,8 +1638,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1597,15 +1649,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1618,13 +1670,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1652,8 +1704,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1664,15 +1715,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1685,13 +1736,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1720,8 +1771,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1732,15 +1782,15 @@
     },
     {
      "input": "Food prices +10%",
-     "lo": 0.8,
-     "hi": 1.8,
-     "mechanism": "food is 25\u201345% of CPI basket"
+     "lo": 1.2,
+     "hi": 2.5,
+     "mechanism": "food is 25-45% of CPI basket"
     },
     {
      "input": "Currency \u221210%",
      "lo": 0.8,
      "hi": 2.0,
-     "mechanism": "high import pass-through, dollarised inputs"
+     "mechanism": "high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"
     },
     {
      "input": "Wage growth +1pp",
@@ -1753,13 +1803,13 @@
      "lo": 0.05,
      "hi": 0.2,
      "mechanism": "smaller measured shelter weight"
+    },
+    {
+     "input": "Chip prices +10%",
+     "lo": 0.01,
+     "hi": 0.06,
+     "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   }
  ],
@@ -1775,9 +1825,657 @@
   "ECB IRS IT: ok 2026-11",
   "ECB DFR: ok 2.75",
   "Bundesbank curve: FAIL 0 tenors",
-  "Japan MoF: ok 2026/12/24",
+  "Japan MoF: FAIL HTTPSConnectionPool(host='www.mof.go.jp', port=443): Max retries exceeded with url: /english/policy/",
   "Canada BoC: ok 5 tenors 2026-12-24",
   "Australia RBA: ok 4 tenors 16-Dec-2026",
-  "World Bank CPI: FAIL HTTPSConnectionPool(host='api.worldbank.org', port=443): Read timed out. (read timeout=40)"
- ]
+  "World Bank CPI: ok 20 countries",
+  "US decomposition: ok 2026-11 headline 3.733 residual -0.033"
+ ],
+ "us_decomposition": {
+  "month": "2026-11",
+  "headline_yoy": 3.733,
+  "core_yoy": 2.93,
+  "rows": [
+   {
+    "component": "Food",
+    "weight": 13.59,
+    "yoy": 3.25,
+    "contribution": 0.441
+   },
+   {
+    "component": "Energy",
+    "weight": 7.02,
+    "yoy": 14.07,
+    "contribution": 0.987
+   },
+   {
+    "component": "Core goods",
+    "weight": 18.66,
+    "yoy": 0.7,
+    "contribution": 0.13
+   },
+   {
+    "component": "Shelter",
+    "weight": 35.59,
+    "yoy": 3.71,
+    "contribution": 1.32
+   },
+   {
+    "component": "Core services ex shelter",
+    "weight": 25.12,
+    "yoy": 3.53,
+    "contribution": 0.888
+   }
+  ],
+  "residual": -0.033,
+  "history": [
+   {
+    "month": "2022-10",
+    "headline": 7.759,
+    "parts": {
+     "Food": 1.447,
+     "Energy": 1.132,
+     "Core goods": 0.984,
+     "Shelter": 2.46,
+     "Core services ex shelter": 1.636
+    },
+    "residual": 0.1
+   },
+   {
+    "month": "2022-11",
+    "headline": 7.123,
+    "parts": {
+     "Food": 1.415,
+     "Energy": 0.83,
+     "Core goods": 0.714,
+     "Shelter": 2.526,
+     "Core services ex shelter": 1.616
+    },
+    "residual": 0.022
+   },
+   {
+    "month": "2022-12",
+    "headline": 6.405,
+    "parts": {
+     "Food": 1.388,
+     "Energy": 0.439,
+     "Core goods": 0.408,
+     "Shelter": 2.66,
+     "Core services ex shelter": 1.607
+    },
+    "residual": -0.097
+   },
+   {
+    "month": "2023-01",
+    "headline": 6.327,
+    "parts": {
+     "Food": 1.344,
+     "Energy": 0.53,
+     "Core goods": 0.247,
+     "Shelter": 2.811,
+     "Core services ex shelter": 1.538
+    },
+    "residual": -0.143
+   },
+   {
+    "month": "2023-02",
+    "headline": 5.958,
+    "parts": {
+     "Food": 1.255,
+     "Energy": 0.31,
+     "Core goods": 0.17,
+     "Shelter": 2.887,
+     "Core services ex shelter": 1.524
+    },
+    "residual": -0.188
+   },
+   {
+    "month": "2023-03",
+    "headline": 4.918,
+    "parts": {
+     "Food": 1.126,
+     "Energy": -0.426,
+     "Core goods": 0.284,
+     "Shelter": 2.909,
+     "Core services ex shelter": 1.413
+    },
+    "residual": -0.388
+   },
+   {
+    "month": "2023-04",
+    "headline": 4.95,
+    "parts": {
+     "Food": 1.025,
+     "Energy": -0.315,
+     "Core goods": 0.39,
+     "Shelter": 2.882,
+     "Core services ex shelter": 1.264
+    },
+    "residual": -0.296
+   },
+   {
+    "month": "2023-05",
+    "headline": 4.132,
+    "parts": {
+     "Food": 0.903,
+     "Energy": -0.718,
+     "Core goods": 0.393,
+     "Shelter": 2.859,
+     "Core services ex shelter": 1.133
+    },
+    "residual": -0.438
+   },
+   {
+    "month": "2023-06",
+    "headline": 3.071,
+    "parts": {
+     "Food": 0.777,
+     "Energy": -1.057,
+     "Core goods": 0.266,
+     "Shelter": 2.782,
+     "Core services ex shelter": 0.957
+    },
+    "residual": -0.654
+   },
+   {
+    "month": "2023-07",
+    "headline": 3.288,
+    "parts": {
+     "Food": 0.661,
+     "Energy": -0.788,
+     "Core goods": 0.179,
+     "Shelter": 2.734,
+     "Core services ex shelter": 0.98
+    },
+    "residual": -0.478
+   },
+   {
+    "month": "2023-08",
+    "headline": 3.723,
+    "parts": {
+     "Food": 0.579,
+     "Energy": -0.236,
+     "Core goods": 0.081,
+     "Shelter": 2.584,
+     "Core services ex shelter": 0.994
+    },
+    "residual": -0.279
+   },
+   {
+    "month": "2023-09",
+    "headline": 3.687,
+    "parts": {
+     "Food": 0.507,
+     "Energy": -0.032,
+     "Core goods": -0.005,
+     "Shelter": 2.544,
+     "Core services ex shelter": 0.907
+    },
+    "residual": -0.234
+   },
+   {
+    "month": "2023-10",
+    "headline": 3.251,
+    "parts": {
+     "Food": 0.456,
+     "Energy": -0.28,
+     "Core goods": 0.01,
+     "Shelter": 2.401,
+     "Core services ex shelter": 0.947
+    },
+    "residual": -0.283
+   },
+   {
+    "month": "2023-11",
+    "headline": 3.133,
+    "parts": {
+     "Food": 0.402,
+     "Energy": -0.342,
+     "Core goods": 0.005,
+     "Shelter": 2.328,
+     "Core services ex shelter": 1.012
+    },
+    "residual": -0.272
+   },
+   {
+    "month": "2023-12",
+    "headline": 3.316,
+    "parts": {
+     "Food": 0.37,
+     "Energy": -0.124,
+     "Core goods": 0.021,
+     "Shelter": 2.198,
+     "Core services ex shelter": 1.03
+    },
+    "residual": -0.179
+   },
+   {
+    "month": "2024-01",
+    "headline": 3.088,
+    "parts": {
+     "Food": 0.346,
+     "Energy": -0.276,
+     "Core goods": -0.063,
+     "Shelter": 2.158,
+     "Core services ex shelter": 1.117
+    },
+    "residual": -0.194
+   },
+   {
+    "month": "2024-02",
+    "headline": 3.157,
+    "parts": {
+     "Food": 0.308,
+     "Energy": -0.119,
+     "Core goods": -0.058,
+     "Shelter": 2.05,
+     "Core services ex shelter": 1.13
+    },
+    "residual": -0.154
+   },
+   {
+    "month": "2024-03",
+    "headline": 3.487,
+    "parts": {
+     "Food": 0.31,
+     "Energy": 0.131,
+     "Core goods": -0.113,
+     "Shelter": 2.011,
+     "Core services ex shelter": 1.265
+    },
+    "residual": -0.117
+   },
+   {
+    "month": "2024-04",
+    "headline": 3.361,
+    "parts": {
+     "Food": 0.307,
+     "Energy": 0.153,
+     "Core goods": -0.217,
+     "Shelter": 1.968,
+     "Core services ex shelter": 1.265
+    },
+    "residual": -0.115
+   },
+   {
+    "month": "2024-05",
+    "headline": 3.244,
+    "parts": {
+     "Food": 0.291,
+     "Energy": 0.23,
+     "Core goods": -0.329,
+     "Shelter": 1.92,
+     "Core services ex shelter": 1.243
+    },
+    "residual": -0.111
+   },
+   {
+    "month": "2024-06",
+    "headline": 2.97,
+    "parts": {
+     "Food": 0.304,
+     "Energy": 0.06,
+     "Core goods": -0.34,
+     "Shelter": 1.832,
+     "Core services ex shelter": 1.224
+    },
+    "residual": -0.11
+   },
+   {
+    "month": "2024-07",
+    "headline": 2.941,
+    "parts": {
+     "Food": 0.3,
+     "Energy": 0.063,
+     "Core goods": -0.32,
+     "Shelter": 1.795,
+     "Core services ex shelter": 1.19
+    },
+    "residual": -0.087
+   },
+   {
+    "month": "2024-08",
+    "headline": 2.607,
+    "parts": {
+     "Food": 0.282,
+     "Energy": -0.258,
+     "Core goods": -0.303,
+     "Shelter": 1.856,
+     "Core services ex shelter": 1.141
+    },
+    "residual": -0.111
+   },
+   {
+    "month": "2024-09",
+    "headline": 2.426,
+    "parts": {
+     "Food": 0.305,
+     "Energy": -0.435,
+     "Core goods": -0.222,
+     "Shelter": 1.726,
+     "Core services ex shelter": 1.162
+    },
+    "residual": -0.11
+   },
+   {
+    "month": "2024-10",
+    "headline": 2.579,
+    "parts": {
+     "Food": 0.291,
+     "Energy": -0.306,
+     "Core goods": -0.23,
+     "Shelter": 1.745,
+     "Core services ex shelter": 1.158
+    },
+    "residual": -0.079
+   },
+   {
+    "month": "2024-11",
+    "headline": 2.719,
+    "parts": {
+     "Food": 0.319,
+     "Energy": -0.201,
+     "Core goods": -0.143,
+     "Shelter": 1.704,
+     "Core services ex shelter": 1.085
+    },
+    "residual": -0.045
+   },
+   {
+    "month": "2024-12",
+    "headline": 2.871,
+    "parts": {
+     "Food": 0.328,
+     "Energy": -0.021,
+     "Core goods": -0.128,
+     "Shelter": 1.646,
+     "Core services ex shelter": 1.056
+    },
+    "residual": -0.01
+   },
+   {
+    "month": "2025-01",
+    "headline": 2.991,
+    "parts": {
+     "Food": 0.327,
+     "Energy": 0.053,
+     "Core goods": -0.015,
+     "Shelter": 1.567,
+     "Core services ex shelter": 1.053
+    },
+    "residual": 0.006
+   },
+   {
+    "month": "2025-02",
+    "headline": 2.802,
+    "parts": {
+     "Food": 0.343,
+     "Energy": -0.028,
+     "Core goods": -0.008,
+     "Shelter": 1.511,
+     "Core services ex shelter": 0.987
+    },
+    "residual": -0.003
+   },
+   {
+    "month": "2025-03",
+    "headline": 2.382,
+    "parts": {
+     "Food": 0.391,
+     "Energy": -0.216,
+     "Core goods": -0.006,
+     "Shelter": 1.423,
+     "Core services ex shelter": 0.811
+    },
+    "residual": -0.021
+   },
+   {
+    "month": "2025-04",
+    "headline": 2.325,
+    "parts": {
+     "Food": 0.369,
+     "Energy": -0.228,
+     "Core goods": 0.031,
+     "Shelter": 1.421,
+     "Core services ex shelter": 0.752
+    },
+    "residual": -0.02
+   },
+   {
+    "month": "2025-05",
+    "headline": 2.377,
+    "parts": {
+     "Food": 0.386,
+     "Energy": -0.197,
+     "Core goods": 0.05,
+     "Shelter": 1.378,
+     "Core services ex shelter": 0.768
+    },
+    "residual": -0.008
+   },
+   {
+    "month": "2025-06",
+    "headline": 2.68,
+    "parts": {
+     "Food": 0.397,
+     "Energy": -0.04,
+     "Core goods": 0.12,
+     "Shelter": 1.362,
+     "Core services ex shelter": 0.831
+    },
+    "residual": 0.01
+   },
+   {
+    "month": "2025-07",
+    "headline": 2.743,
+    "parts": {
+     "Food": 0.385,
+     "Energy": -0.079,
+     "Core goods": 0.209,
+     "Shelter": 1.314,
+     "Core services ex shelter": 0.907
+    },
+    "residual": 0.007
+   },
+   {
+    "month": "2025-08",
+    "headline": 2.939,
+    "parts": {
+     "Food": 0.427,
+     "Energy": 0.024,
+     "Core goods": 0.284,
+     "Shelter": 1.296,
+     "Core services ex shelter": 0.898
+    },
+    "residual": 0.01
+   },
+   {
+    "month": "2025-09",
+    "headline": 3.023,
+    "parts": {
+     "Food": 0.418,
+     "Energy": 0.188,
+     "Core goods": 0.295,
+     "Shelter": 1.276,
+     "Core services ex shelter": 0.837
+    },
+    "residual": 0.009
+   },
+   {
+    "month": "2025-11",
+    "headline": 2.696,
+    "parts": {
+     "Food": 0.354,
+     "Energy": 0.265,
+     "Core goods": 0.262,
+     "Shelter": 1.078,
+     "Core services ex shelter": 0.734
+    },
+    "residual": 0.003
+   },
+   {
+    "month": "2025-12",
+    "headline": 2.653,
+    "parts": {
+     "Food": 0.409,
+     "Energy": 0.132,
+     "Core goods": 0.27,
+     "Shelter": 1.124,
+     "Core services ex shelter": 0.718
+    },
+    "residual": 0.0
+   },
+   {
+    "month": "2026-01",
+    "headline": 2.391,
+    "parts": {
+     "Food": 0.394,
+     "Energy": -0.019,
+     "Core goods": 0.218,
+     "Shelter": 1.078,
+     "Core services ex shelter": 0.719
+    },
+    "residual": 0.001
+   },
+   {
+    "month": "2026-02",
+    "headline": 2.434,
+    "parts": {
+     "Food": 0.419,
+     "Energy": 0.025,
+     "Core goods": 0.196,
+     "Shelter": 1.054,
+     "Core services ex shelter": 0.732
+    },
+    "residual": 0.008
+   },
+   {
+    "month": "2026-03",
+    "headline": 3.286,
+    "parts": {
+     "Food": 0.365,
+     "Energy": 0.872,
+     "Core goods": 0.228,
+     "Shelter": 1.07,
+     "Core services ex shelter": 0.774
+    },
+    "residual": -0.023
+   },
+   {
+    "month": "2026-04",
+    "headline": 3.779,
+    "parts": {
+     "Food": 0.427,
+     "Energy": 1.253,
+     "Core goods": 0.216,
+     "Shelter": 1.166,
+     "Core services ex shelter": 0.799
+    },
+    "residual": -0.082
+   },
+   {
+    "month": "2026-05",
+    "headline": 4.167,
+    "parts": {
+     "Food": 0.409,
+     "Energy": 1.697,
+     "Core goods": 0.2,
+     "Shelter": 1.186,
+     "Core services ex shelter": 0.854
+    },
+    "residual": -0.179
+   },
+   {
+    "month": "2026-06",
+    "headline": 3.464,
+    "parts": {
+     "Food": 0.399,
+     "Energy": 1.081,
+     "Core goods": 0.149,
+     "Shelter": 1.158,
+     "Core services ex shelter": 0.738
+    },
+    "residual": -0.061
+   },
+   {
+    "month": "2026-07",
+    "headline": 3.304,
+    "parts": {
+     "Food": 0.394,
+     "Energy": 0.995,
+     "Core goods": 0.146,
+     "Shelter": 1.126,
+     "Core services ex shelter": 0.697
+    },
+    "residual": -0.054
+   },
+   {
+    "month": "2026-08",
+    "headline": 3.353,
+    "parts": {
+     "Food": 0.35,
+     "Energy": 1.124,
+     "Core goods": 0.124,
+     "Shelter": 1.078,
+     "Core services ex shelter": 0.751
+    },
+    "residual": -0.074
+   },
+   {
+    "month": "2026-09",
+    "headline": 3.717,
+    "parts": {
+     "Food": 0.323,
+     "Energy": 1.49,
+     "Core goods": 0.133,
+     "Shelter": 1.142,
+     "Core services ex shelter": 0.766
+    },
+    "residual": -0.137
+   },
+   {
+    "month": "2026-11",
+    "headline": 3.733,
+    "parts": {
+     "Food": 0.441,
+     "Energy": 0.987,
+     "Core goods": 0.13,
+     "Shelter": 1.32,
+     "Core services ex shelter": 0.888
+    },
+    "residual": -0.033
+   }
+  ],
+  "ai_channels": [
+   {
+    "channel": "Computers & peripherals (direct chips in devices)",
+    "weight": 0.293,
+    "yoy": 10.51,
+    "contribution": 0.031,
+    "note": "BLS weight Dec 2025; hedonic quality adjustment"
+   },
+   {
+    "channel": "IT hardware & services (incl. internet/software)",
+    "weight": 1.714,
+    "yoy": -1.67,
+    "contribution": -0.029,
+    "note": "broader direct digital basket"
+   },
+   {
+    "channel": "Electricity (data-centre demand channel)",
+    "weight": 2.489,
+    "yoy": 3.74,
+    "contribution": 0.093,
+    "note": "all electricity inflation, not AI-attributed"
+   }
+  ],
+  "calibration": {
+   "months": 60,
+   "mean_abs_residual_pp": 0.135,
+   "max_abs_residual_pp": 0.654,
+   "note": "contributions (BLS updated weights x component YoY) vs realized headline, last 60m; pre-2026 months use Dec-2025 weights as approximation; residual = weight approximation + SA/NSA mismatch, not a forecast error"
+  },
+  "weights_source": "BLS relative importance Dec 2025 (2024 weights)",
+  "index_source": "BLS CPI-U component indexes via FRED (SA)"
+ }
 }

@@ -242,22 +242,34 @@ except Exception as e: note("World Bank CPI", False, str(e)[:100])
 # Illustrative CPI sensitivity: pp change in YoY CPI for a sustained +10% shock
 # (energy/food/FX) or +1pp wage growth, from CPI basket weights & pass-through
 # ranges in central-bank literature. Ranges, not forecasts.
+# Re-estimated Dec 2026 from basket weights x pass-through literature:
+# oil: IMF WP/17/196 panel +10% oil -> ~+0.4pp headline on impact, fading ~2y;
+# direct US arithmetic gasoline 2.9% weight. Currency: Gopinath (2015) US
+# 10% depreciation -> +0.4-0.7pp CPI over 2y (input-output import content);
+# Boston Fed ~0.27pp per 10%. Food/shelter: weight x price change (US food
+# 13.7%, shelter 35.6% Dec 2025 BLS relative importance), retail pass-through
+# partial for commodity shocks. Chips: direct IT hardware/services weight
+# only 1.71% (computers 0.29%), so direct effect tiny; indirect via
+# electricity (2.49% weight), cloud/software, construction, metals.
 DRIVERS = {
- "default": [("Oil +10%",0.15,0.35,"direct fuel weight + transport pass-through"),
-             ("Food prices +10%",0.3,0.8,"food basket weight; larger where food share is high"),
-             ("Currency −10%",0.3,0.8,"import prices; pass-through ~3–8% of depreciation"),
-             ("Wage growth +1pp",0.2,0.5,"services/labour-intensive components, lagged"),
-             ("Shelter/rents +1pp",0.15,0.35,"shelter weight 15–35% of basket, slow-moving")],
+ "default": [("Oil +10%",0.2,0.4,"IMF panel ~0.4pp on impact; direct fuel weight + transport/food pass-through"),
+             ("Food prices +10%",0.7,1.4,"retail food weight ~14-20% x partial pass-through"),
+             ("Currency −10%",0.3,0.7,"Gopinath input-output 0.4-0.7pp US over 2y; dollar invoicing dampens"),
+             ("Wage growth +1pp",0.2,0.5,"labour share of services costs, lagged, productivity offsets"),
+             ("Shelter/rents +1pp",0.15,0.36,"shelter weight up to 35.6% (US Dec 2025), slow-moving"),
+             ("Chip prices +10%",0.01,0.05,"direct IT weight 1.7% is tiny; indirect electricity/cloud/metals")],
  "emerging": [("Oil +10%",0.25,0.6,"fuel subsidies cushion or amplify by country"),
-             ("Food prices +10%",0.8,1.8,"food is 25–45% of CPI basket"),
-             ("Currency −10%",0.8,2.0,"high import pass-through, dollarised inputs"),
+             ("Food prices +10%",1.2,2.5,"food is 25-45% of CPI basket"),
+             ("Currency −10%",0.8,2.0,"high import pass-through, dollarised inputs (Gopinath: Turkey 1.7-2.0pp)"),
              ("Wage growth +1pp",0.2,0.5,"formal-sector share smaller; indexation matters"),
-             ("Shelter/rents +1pp",0.05,0.2,"smaller measured shelter weight")],
+             ("Shelter/rents +1pp",0.05,0.2,"smaller measured shelter weight"),
+             ("Chip prices +10%",0.01,0.06,"small direct weight; imported electronics + electricity")],
  "Japan": [("Oil +10%",0.2,0.4,"near-total energy import dependence"),
-           ("Food prices +10%",0.4,0.8,"food ~26% of basket, imported inputs"),
-           ("Yen −10%",0.3,0.6,"import prices, energy in yen"),
+           ("Food prices +10%",0.8,1.6,"food ~26% of basket, imported inputs"),
+           ("Yen −10%",0.3,0.6,"import prices, energy in yen; high invoicing pass-through"),
            ("Wage growth +1pp",0.2,0.4,"services pass-through after decades of flat wages"),
-           ("Shelter/rents +1pp",0.1,0.2,"imputed rent weight moderate")],
+           ("Shelter/rents +1pp",0.1,0.2,"imputed rent weight moderate"),
+           ("Chip prices +10%",0.01,0.05,"direct weight small; electricity/imported electronics")],
 }
 EM = {"China","India","Brazil","Mexico","Indonesia","Turkey","Saudi Arabia",
       "South Africa","Argentina","Russia","South Korea"}
@@ -300,8 +312,99 @@ for name, c in C.items():
     if c["ten_y"] is not None and c["cpi_yoy"] is not None:
         c["real10"] = round(c["ten_y"] - c["cpi_yoy"], 2)
 
+# ---------- US CPI decomposition (BLS weights, FRED component indexes) ----------
+# Partition of CPI-U (Dec 2025 relative importance, 2024 weights): food 13.698,
+# energy 6.383, core goods 19.176, core services 60.744 of which shelter
+# 35.625 (so core services ex shelter 25.119). Contribution = weight x YoY.
+# Approximation: weights drift with relative prices and indexes are SA while
+# relative importance is NSA-based, so contributions need not sum exactly to
+# headline; the residual is shown, and its history is the calibration check.
+DECOMP = None
+try:
+    comp = [("Food",13.698,"CPIFABSL"),("Energy",6.383,"CPIENGSL"),
+            ("Core goods",19.176,"CUSR0000SACL1E"),("Shelter",35.625,"CUSR0000SAH1"),
+            ("Core services ex shelter",25.119,"CUSR0000SASLE")]
+    # core services ex shelter YoY derived from SASLE and shelter (weight-avg)
+    # curl sequential: parallel/requests to FRED time out through the proxy
+    import subprocess
+    series={}
+    for sid in ["CPIAUCSL","CPILFESL"]+[c[2] for c in comp]+["CUSR0000SEHF01","CUSR0000SEEE","CUSR0000SEEE01"]:
+        txt=""
+        for attempt in range(3):
+            r=subprocess.run(["curl","-s","--max-time","30",
+              f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=2019-01-01"],
+              capture_output=True,text=True)
+            if sid in r.stdout: txt=r.stdout; break
+            import time; time.sleep(3)
+        if not txt: raise RuntimeError(f"FRED {sid} empty")
+        rows=list(csv.DictReader(io.StringIO(txt)))
+        series[sid]={r["observation_date"][:7]:float(r[sid]) for r in rows if r.get(sid) not in ("",".")}
+    months = sorted(set.intersection(*[set(series[c[2]]) for c in comp], set(series["CPIAUCSL"])))
+    def yoy(sid,m):
+        y,mo = int(m[:4]),int(m[5:7]); prev=f"{y-1}-{mo:02d}"
+        return (series[sid][m]/series[sid][prev]-1)*100 if prev in series[sid] else None
+    hist=[]
+    for m in months:
+        if yoy("CPIAUCSL",m) is None: continue
+        # BLS updated relative importance: Dec-2025 weight scaled by relative
+        # price change since Dec 2025 (for earlier months, Dec-2025 weights
+        # are an approximation; residual history shows the cost)
+        def uw(w,sid):
+            if m<="2025-12" or "2025-12" not in series[sid]: return w
+            return w*(series[sid][m]/series[sid]["2025-12"])/(series["CPIAUCSL"][m]/series["CPIAUCSL"]["2025-12"])
+        parts={}
+        for name,w,sid in comp:
+            if name=="Core services ex shelter":
+                cs,sh = yoy(sid,m),yoy("CUSR0000SAH1",m)
+                yy = (60.744*cs-35.625*sh)/25.119
+                wu = uw(60.744,sid)-uw(35.625,"CUSR0000SAH1")
+            else: yy = yoy(sid,m); wu=uw(w,sid)
+            parts[name]=round(wu*yy/100,3)
+        head=round(yoy("CPIAUCSL",m),3)
+        hist.append({"month":m,"headline":head,"parts":parts,
+                     "residual":round(head-sum(parts.values()),3)})
+    last=hist[-1]; m=last["month"]
+    rows=[]
+    for name,w,sid in comp:
+        if name=="Core services ex shelter":
+            yy=(60.744*yoy(sid,m)-35.625*yoy("CUSR0000SAH1",m))/25.119
+        else: yy=yoy(sid,m)
+        wu = (uw(60.744,sid)-uw(35.625,"CUSR0000SAH1")) if name=="Core services ex shelter" else uw(w,sid)
+        rows.append({"component":name,"weight":round(wu,2),"yoy":round(yy,2),
+                     "contribution":round(wu*yy/100,3)})
+    res=[abs(h["residual"]) for h in hist[-60:]]
+    # AI/chip channels: measured sub-index contributions + declared indirect
+    ai=[]
+    for name,w,sid,note_ in [
+        ("Computers & peripherals (direct chips in devices)",0.293,"CUSR0000SEEE01","BLS weight Dec 2025; hedonic quality adjustment"),
+        ("IT hardware & services (incl. internet/software)",1.714,"CUSR0000SEEE","broader direct digital basket"),
+        ("Electricity (data-centre demand channel)",2.489,"CUSR0000SEHF01","all electricity inflation, not AI-attributed")]:
+        yy=yoy(sid,m)
+        ai.append({"channel":name,"weight":w,"yoy":round(yy,2) if yy is not None else None,
+                   "contribution":round(w*yy/100,3) if yy is not None else None,"note":note_})
+    DECOMP={"month":m,"headline_yoy":last["headline"],"core_yoy":round(yoy("CPILFESL",m),2),
+      "rows":rows,"residual":last["residual"],"history":hist[-48:],"ai_channels":ai,
+      "calibration":{"months":len(res),"mean_abs_residual_pp":round(sum(res)/len(res),3),
+        "max_abs_residual_pp":round(max(res),3),
+        "note":"contributions (BLS updated weights x component YoY) vs realized headline, last 60m; pre-2026 months use Dec-2025 weights as approximation; residual = weight approximation + SA/NSA mismatch, not a forecast error"},
+      "weights_source":"BLS relative importance Dec 2025 (2024 weights)",
+      "index_source":"BLS CPI-U component indexes via FRED (SA)"}
+    # also fix US card CPI from FRED if BLS API failed
+    us=C["United States"]
+    if us["cpi_yoy"] is None or "annual" in (us["cpi_date"] or ""):
+        us["cpi_yoy"]=round(last["headline"],2); us["cpi_date"]=m
+        us["core_yoy"]=DECOMP["core_yoy"]
+        us["cpi_hist"]=[h["headline"] for h in hist[-36:]]
+        us["cpi_source"]="BLS CPI-U via FRED (monthly, SA)"
+        us["gaps"]=[g for g in us["gaps"] if "CPI annual" not in g]
+    note("US decomposition",True,f"{m} headline {last['headline']} residual {last['residual']}")
+except Exception as e: note("US decomposition",False,str(e)[:120])
+if DECOMP is None and os.path.exists(OUT):
+    try: DECOMP=json.load(open(OUT)).get("us_decomposition")
+    except Exception: pass
+
 data = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "countries": [C[n] for n in G20], "source_log": log}
+        "countries": [C[n] for n in G20], "source_log": log, "us_decomposition": DECOMP}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(data, open(OUT, "w"), indent=1)
 print("wrote", OUT)
