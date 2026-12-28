@@ -10,7 +10,7 @@
 #hint{position:fixed;bottom:26px;left:0;right:0;text-align:center;color:#7d90aa;font-size:12px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity 2s;z-index:2}
 nav{position:fixed;top:22px;left:0;right:0;text-align:center;z-index:3;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:0 10px}
 nav a{color:#8a9bb3;text-decoration:none;margin:0 14px;display:inline-block;padding:4px 0}nav a:hover{color:#bcd6f5}
-@media(max-width:760px){nav{font-size:10px;letter-spacing:.14em;top:14px}nav a{margin:0 7px}footer{bottom:54px;right:16px}footer[style]{display:none}}
+@media(max-width:760px){nav{font-size:10px;letter-spacing:.14em;top:14px}nav a{margin:0 7px}footer{bottom:54px;right:16px}}
 #tip{position:fixed;pointer-events:none;background:rgba(8,18,36,.88);border:1px solid rgba(140,180,240,.35);border-radius:8px;padding:7px 11px;font-size:13px;color:#dce9f7;opacity:0;transition:opacity .15s;z-index:4;white-space:nowrap}
 #fallback{position:fixed;inset:auto 20px 70px;text-align:center;color:#9fb4cf;display:none;z-index:2}
 footer{position:fixed;bottom:22px;right:24px;color:#5c6a7d;font-size:11px;letter-spacing:.18em;text-transform:uppercase;z-index:2;pointer-events:none}
@@ -46,7 +46,7 @@ void main(){
  p.xy*=breathe;
  gl_Position=vec4(p.x*uScale/uAspect,p.y*uScale,p.z*0.5,1.0);
  float front=smoothstep(-0.85,0.55,sphere.z);
- vFade=mix(0.16,front,m);
+ vFade=mix(0.55,front,m);
  vKind=aKind; vSeed=aSeed;
  float tw=aKind>0.5?0.82+0.35*sin(uTime*1.7+aSeed*40.0):1.0;
  float size=aKind>0.5?5.2*tw:(aKind>0.2?2.35:1.85);
@@ -85,63 +85,6 @@ void main(){vec2 q=vec2(vP.x*uAspect,vP.y+0.12*uMorph)/uScale; float r=length(q)
  float inner=smoothstep(1.0,0.2,r)*0.10;
  vec3 col=vec3(0.16,0.36,0.72)*(halo+rim+inner)*uMorph;
  gl_FragColor=vec4(col,1.0);}`;
-
-// Regal Labs-style water point cloud (Kelly's peptide-shopify-theme
-// splash; that repo has no canvas code, so recreated here): a calm
-// full-screen field of points at stasis, gentle sway like a water
-// surface, and the cursor sheds water-drop ripples — expanding rings
-// that displace and brighten the points as the wavefront passes.
-// Strongest under the title, then settles to a faint living surface
-// behind the globe so the drop effect stays playable after morph.
-const WVS=`
-attribute vec2 aP; attribute float aSeed;
-uniform vec2 uRes; uniform float uTime; uniform float uDpr;
-uniform float uWater; uniform vec2 uMouse; uniform float uMouseOn;
-uniform vec4 uDrops[12];
-varying float vA; varying float vLift;
-void main(){
- vec2 p=aP*uRes;
- float seed=aSeed; float t=uTime;
- vec2 d=vec2(0.0); float energy=0.0;
- // stasis: slow crossing swells, barely-there drift
- d.x=sin(t*0.35+p.y*0.006+seed*6.28)*1.6+sin(t*0.13+p.x*0.0021)*1.1;
- d.y=cos(t*0.28+p.x*0.005+seed*4.71)*1.3+cos(t*0.11+p.y*0.0018)*0.9;
- for(int i=0;i<12;i++){
-  vec4 dr=uDrops[i];
-  float age=t-dr.z;
-  if(dr.w<0.003||age<0.0||age>3.2)continue;
-  vec2 v=p-dr.xy; float dist=length(v)+0.001;
-  float R=age*150.0;                    // wavefront speed px/s
-  float z=(dist-R)/46.0;                // ring packet width
-  if(z<-3.0||z>2.2)continue;
-  float decay=exp(-age*0.85)*dr.w;
-  // concentric rings trailing the front, like a real drop
-  float ring=sin(dist*0.105-age*7.5)*exp(-1.15*z*z);
-  float a=decay*(0.55+0.45*ring);
-  energy+=max(a,0.0);
-  d+=v/dist*(ring*decay*9.0);
- }
- if(uMouseOn>0.5){
-  vec2 v=p-uMouse; float dist=length(v)+0.001;
-  if(dist<170.0){d+=v/dist*(exp(-dist/64.0)*3.2);energy+=exp(-dist/76.0)*0.16;}
- }
- float dm=length(d); if(dm>12.0)d*=12.0/dm;
- vec2 q=p+d;
- gl_Position=vec4(q.x/uRes.x*2.0-1.0,1.0-q.y/uRes.y*2.0,0.0,1.0);
- float tw=0.85+0.3*sin(t*0.7+seed*39.0);
- vLift=min(1.0,energy*1.5);
- vA=uWater*(0.20+0.9*min(energy,0.9))*tw;
- gl_PointSize=(2.1+3.2*vLift)*uDpr;
-}`;
-const WFS=`
-precision mediump float; varying float vA; varying float vLift;
-void main(){
- vec2 q=gl_PointCoord-0.5; float d2=dot(q,q)*4.0;
- float a=vA*(exp(-d2*7.0)+0.30*exp(-d2*2.2));
- if(a<0.003)discard;
- vec3 col=mix(vec3(0.34,0.54,0.86),vec3(0.72,0.86,1.0),vLift);
- gl_FragColor=vec4(col*a,a);
-}`;
 function ll(lon,lat,r){const lo=lon*Math.PI/180,la=lat*Math.PI/180;
  return [r*Math.cos(la)*Math.sin(lo),r*Math.sin(la),r*Math.cos(la)*Math.cos(lo)];}
 const mobile=Math.min(innerWidth,innerHeight)<600;
@@ -181,40 +124,8 @@ for(let i=0;i<CITY_S.length;i+=6){
 const n=pos.length/3;
 function buf(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;}
-const prog=program(VS,FS), aprog=program(AVS,AFS), gprog=program(GVS,GFS), wprog=program(WVS,WFS);
+const prog=program(VS,FS), aprog=program(AVS,AFS), gprog=program(GVS,GFS);
 const bufs={pos:buf(pos),scat:buf(scat),kind:buf(kind),seed:buf(seed),quad:buf([-1,-1,1,-1,-1,1,1,1])};
-const start=performance.now();
-// Water field: jittered grid over the whole splash. Denser on
-// desktop, sparser on phones; regenerated only on big resizes.
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let waterBuf=null,waterSeedBuf=null,waterCount=0,waterKey='';
-function buildWater(){
- const spacing=mobile?20:12;
- const key=innerWidth+'x'+innerHeight;
- if(key===waterKey&&waterBuf)return; waterKey=key;
- const pts=[],sd=[];
- for(let y=spacing/2;y<innerHeight;y+=spacing)
-  for(let x=spacing/2;x<innerWidth;x+=spacing){
-   pts.push((x+(rand()-0.5)*spacing*0.9)/innerWidth,
-            (y+(rand()-0.5)*spacing*0.9)/innerHeight);
-   sd.push(rand());
-  }
- waterBuf=buf(pts);waterSeedBuf=buf(sd);waterCount=sd.length;
-}
-buildWater();
-// Drops: ring buffer of [x,y,startTime,strength] in CSS pixels.
-const drops=new Float32Array(12*4); let dropIdx=0;
-const params=new URLSearchParams(location.search);
-function addDrop(x,y,strength,age){
- const t=(performance.now()-start)/1000-(age||0);
- drops.set([x,y,t,strength],dropIdx*4); dropIdx=(dropIdx+1)%12;
-}
-// ?drop=x,y,age (fractions of screen) stages drops — demo/screenshot aid.
-params.getAll('drop').forEach(v=>{const a=v.split(',').map(Number);
- if(a.length>=2)addDrop(a[0]*innerWidth,a[1]*innerHeight,a[2]!==undefined?0.9:0.9,a[2]||0);});
-window.__splashDrop=(x,y,s)=>addDrop(x,y,s||0.9,0);
-let mousePx=null,lastDrop={x:-999,y:-999,t:0},lastIdle=0;
-
 // Real flight-route arcs: top airport pairs from OpenFlights (build_flights.py
 // -> monitors/data/flights.json), pulse intensity by distinct-airline count.
 let arcRoutes=[],arcSegs=[],abufs=null;
@@ -232,20 +143,19 @@ fetch('monitors/data/flights.json').then(r=>r.json()).then(d=>{
   arcSegs.push(pts);});
  abufs={pos:buf(apos),t:buf(at),seed:buf(aseed),w:buf(aw),count:arcRoutes.length};
 }).catch(()=>{});
-let rotY=-0.35,rotX=0.32,velY=0.06,lastT=0,dragging=false,lastX=0,lastY=0,morph=0;
+let rotY=-0.35,rotX=0.32,velY=0.06,lastT=0,dragging=false,lastX=0,lastY=0,morph=0,start=performance.now();
 if(new URLSearchParams(location.search).has('settled')){document.getElementById('title').style.opacity=0;document.getElementById('hint').style.opacity=1;}
-if(!params.has('stasis'))setTimeout(()=>{document.getElementById('title').style.opacity=0;
+setTimeout(()=>{document.getElementById('title').style.opacity=0;
  document.getElementById('hint').style.opacity=1;},1400);
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
  rotY+=dx*0.005;rotX=Math.max(-1.1,Math.min(1.1,rotX+dy*0.004));velY=dx*0.006;});
-const end=()=>{dragging=false;};
-canvas.addEventListener('pointerleave',()=>mousePx=null);
+const end=()=>dragging=false;
 canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
 function resize(){const dpr=Math.min(devicePixelRatio||1,mobile?1.6:2);
  canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;gl.viewport(0,0,canvas.width,canvas.height);return dpr;}
-let dpr=resize();addEventListener('resize',()=>{dpr=resize();buildWater();});
+let dpr=resize();addEventListener('resize',()=>dpr=resize());
 function rotMat(){const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
  // column-major Rx * Ry
  return new Float32Array([cy,sx*sy,-cx*sy, 0,cx,sx, sy,-sx*cy,cx*cy]);}
@@ -270,32 +180,17 @@ function pickArc(e){
   tip.style.top=(e.clientY+16)+'px';tip.style.opacity=1;canvas.style.cursor='pointer';
  }else{tip.style.opacity=0;canvas.style.cursor='grab';}
 }
-canvas.addEventListener('pointermove',e=>{mousePx=[e.clientX,e.clientY];
- if(!dragging){pickArc(e);
-  const now=performance.now();
-  if(!reduced&&now-lastDrop.t>90&&Math.hypot(e.clientX-lastDrop.x,e.clientY-lastDrop.y)>30){
-   addDrop(e.clientX,e.clientY,0.55,0);lastDrop={x:e.clientX,y:e.clientY,t:now};}}});
-canvas.addEventListener('pointerdown',e=>{pickArc(e);if(!reduced)addDrop(e.clientX,e.clientY,1.0,0);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)pickArc(e);});
+canvas.addEventListener('pointerdown',pickArc);
 function frame(now){
  const t=(now-start)/1000;
- morph=params.has('settled')?1:(params.has('stasis')?0:Math.min(1,Math.max(0,(t-1.2)/5.5)));
+ morph=new URLSearchParams(location.search).has('settled')?1:Math.min(1,Math.max(0,(t-1.2)/5.5));
  const dt=Math.min(0.05,lastT?(now-lastT)/1000:0.016);lastT=now;
  if(!dragging){rotY+=velY*dt;velY+=(0.06-velY)*Math.min(1,dt*0.6);}
  const aspect=innerWidth/innerHeight;
  const scale=Math.min(0.80,0.92*aspect);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- if(!reduced&&!mousePx&&t-lastIdle>4.5){lastIdle=t;
-  addDrop(innerWidth*(0.2+0.6*Math.random()),innerHeight*(0.25+0.5*Math.random()),0.5,0);}
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
- // water point cloud (stasis surface; settles faint behind globe)
- gl.useProgram(wprog);attr(wprog,'aP',waterBuf,2);attr(wprog,'aSeed',waterSeedBuf,1);
- gl.uniform2f(gl.getUniformLocation(wprog,'uRes'),innerWidth,innerHeight);
- gl.uniform4fv(gl.getUniformLocation(wprog,'uDrops'),drops);
- if(mousePx&&!reduced)gl.uniform2f(gl.getUniformLocation(wprog,'uMouse'),mousePx[0],mousePx[1]);
- uni(wprog,'uMouseOn',mousePx&&!reduced?1:0);
- uni(wprog,'uTime',reduced?0:t);uni(wprog,'uDpr',dpr);
- uni(wprog,'uWater',1-0.55*morph);
- gl.drawArrays(gl.POINTS,0,waterCount);
  // atmosphere glow
  gl.useProgram(gprog);attr(gprog,'aP',bufs.quad,2);
  uni(gprog,'uAspect',aspect);uni(gprog,'uScale',scale);uni(gprog,'uMorph',morph);
@@ -316,7 +211,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__globe={points:n,cities:cities.length,water:waterCount};
+window.__globe={points:n,cities:cities.length};
 
 }catch(e){document.getElementById('fallback').style.display='block';document.getElementById('title').style.opacity=1;document.getElementById('hint').style.opacity=0;}})();
 </script>

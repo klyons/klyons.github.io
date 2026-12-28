@@ -9,11 +9,13 @@
 // soft, irregular translucent nebula-blobs sized by economic
 // importance, suspended in a point cloud and joined by curved,
 // tapered currents — thicker where the channel matters more, with
-// faint pulses drifting the way the push runs. The shock sends a
-// ripple through that cloud — the points are displaced and
-// brightened as the wavefront passes — and when the ripple reaches
-// another blob, that blob changes and sends its own ripple back out
-// toward the others.
+// faint pulses drifting the way the push runs. The point cloud is
+// NOT there at stasis: it appears only when the user plays the
+// shock, as a Regal Labs-style water drop landing on the shocked
+// blob — expanding concentric rings displace and brighten the
+// points as the wavefront passes, and when the ripple reaches
+// another blob, that blob brightens, changes and sends its own
+// secondary ripple back out toward the others.
 // Illustrative arithmetic, not a
 // forecast: coefficients are round, declared assumptions (see page).
 (function(){
@@ -240,6 +242,20 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // that repo contains no canvas code, so this is the same idea
 // built into this cloud.)
 let mouseRipples=[],mousePos=null,lastRipple={x:-999,y:-999,t:0};
+// Pond visibility (Kelly): no point cloud before/at stasis. It fades
+// in only when Play triggers the shock; moving a lever or changing
+// duration resets to stasis and the cloud goes away until Play again.
+let pondOn=false,pondFade=0,dropWaves=[];
+function triggerDrops(now){
+  dropWaves=[];
+  Object.entries(currentImpulses).forEach(([id,v])=>{
+    if(!byId[id]||!v)return;
+    const scale=byId[id].unit==="pp"?.5:25;
+    dropWaves.push({id,t0:now,amp:.9+.6*Math.tanh(Math.abs(v)/scale),
+      sign:v<0?-1:1});
+  });
+  if(!dropWaves.length)dropWaves.push({id:"oil",t0:now,amp:1.4,sign:1});
+}
 let mx=.5,my=.42,smx=.5,smy=.42; // hero cloud, verbatim follow
 
 // ---- WebGL pond (upgrade #1) ----
@@ -262,7 +278,7 @@ const GL_PTS_VS=`
 attribute vec2 a_pos;
 attribute vec3 a_misc;
 uniform vec2 u_res;
-uniform float u_time,u_dpr,u_packetW,u_reduced,u_sway,u_mouseOn;
+uniform float u_time,u_dpr,u_packetW,u_reduced,u_sway,u_mouseOn,u_pond;
 uniform vec2 u_mouse;
 uniform vec4 u_waves[${GL_MAX_WAVES}];
 varying vec3 v_c;
@@ -288,12 +304,16 @@ void main(){
     float dist=length(v)+0.001;
     float z=(dist-w.z)/u_packetW;
     if(z<-3.4||z>3.0)continue;
-    float wz=(z+1.9)/0.6;
-    float a=amp*(exp(-1.4*z*z)+0.25*exp(-wz*wz));
-    if(a<0.004)continue;
-    energy+=a;
-    signedE+=sign(w.w)*a;
-    d+=v/dist*(a*11.0*sign(w.w));
+    // Regal water-drop: concentric rings trailing the front, like a
+    // real drop on a pond (homepage splash shader, same constants:
+    // ring spacing ~60px, displacement ring*decay*9).
+    float ring=sin((dist-w.z)*0.105);
+    float decay=amp*exp(-1.15*z*z);
+    float a=decay*(0.38+0.62*ring);
+    if(a<0.004&&abs(ring*decay)<0.01)continue;
+    energy+=max(a,0.0);
+    signedE+=sign(w.w)*max(a,0.0);
+    d+=v/dist*(ring*decay*9.0*sign(w.w));
   }
   if(u_mouseOn>0.5&&u_reduced<0.5){
     vec2 v=p-u_mouse;
@@ -308,12 +328,12 @@ void main(){
   vec2 q=p+d;
   gl_Position=vec4(q.x/u_res.x*2.0-1.0,1.0-q.y/u_res.y*2.0,0.0,1.0);
   float tw=u_reduced>0.5?1.0:0.92+0.16*sin(t/1.9+seed*47.0);
-  v_a=min(0.9,(a_misc.y+min(0.65,energy*0.95))*tw);
+  v_a=u_pond*min(0.95,(a_misc.y+min(0.8,energy*1.25))*tw);
   float lift=min(1.0,energy*1.45);
-  vec3 target=signedE<0.0?vec3(1.0,0.72,0.62):vec3(0.55,0.68,1.0);
-  v_c=mix(vec3(0.62,0.74,0.92),target,lift);
+  // White dots only (Kelly) — no purple/blue hue shift.
+  v_c=vec3(1.0);
   float size=a_misc.z*(1.0+min(1.3,energy))*2.0;
-  gl_PointSize=max(1.5,size*2.6*u_dpr);
+  gl_PointSize=max(1.0,size*1.55*u_dpr);
 }`;
 const GL_PTS_FS=`
 precision mediump float;
@@ -338,6 +358,7 @@ void main(){
 const GL_GLOW_FS=`
 precision mediump float;
 uniform vec2 u_res;
+uniform float u_pond;
 uniform vec4 u_blobs[11];
 varying vec2 v_px;
 void main(){
@@ -346,8 +367,8 @@ void main(){
   vec2 ctr=u_res*vec2(0.5,0.48);
   vec2 cv=v_px-ctr;
   float pond=exp(-dot(cv,cv)/pow(0.58*max(u_res.x,u_res.y),2.0));
-  col+=vec3(0.10,0.20,0.36)*pond*0.05;
-  a+=pond*0.05;
+  col+=vec3(0.10,0.20,0.36)*pond*0.05*u_pond;
+  a+=pond*0.05*u_pond;
   for(int i=0;i<11;i++){
     vec4 b=u_blobs[i];
     if(b.z<1.0)continue;
@@ -423,7 +444,7 @@ function ensureGLPoints(gl,W,H){
   const mobile=W<560;
   let spacing=(mobile?7.5:7)*glSpacingMul;
   // Cap the field so a huge stage cannot ask for unbounded points.
-  const cap=mobile?7000:17000;
+  const cap=mobile?9000:24000;
   while((W/spacing)*(H/spacing)>cap)spacing*=1.12;
   const key=Math.round(W/40)+"x"+Math.round(H/40)+"x"+
     spacing.toFixed(2);
@@ -438,7 +459,7 @@ function ensureGLPoints(gl,W,H){
       const ex=Math.min(x,W-x)/W,ey=Math.min(y,H-y)/H;
       const edge=Math.min(1,Math.min(ex,ey)*7);
       data.push(x/W,y/H,hash(i+90,j+7),
-        .028+.05*hash(j+13,i+71)*edge,
+        .055+.085*hash(j+13,i+71)*edge,
         .42+.36*hash(i+31,j+57));
     }
   gl.bindBuffer(gl.ARRAY_BUFFER,glPtBuf);
@@ -477,6 +498,7 @@ function renderGL(){
   // Soft nebula glow under the blobs.
   gl.useProgram(glGlow.p);
   gl.uniform2f(glGlow.u_res,W,H);
+  gl.uniform1f(glGlow.u_pond,glFrame.pondFade);
   const blobData=new Float32Array(44);
   glBlobs.slice(0,11).forEach((b,i)=>{
     blobData[i*4]=b.x;blobData[i*4+1]=b.y;
@@ -506,9 +528,10 @@ function renderGL(){
   gl.uniform1f(glPts.u_packetW,glFrame.packetW);
   gl.uniform1f(glPts.u_reduced,reduced?1:0);
   gl.uniform1f(glPts.u_sway,reduced?0:(smx-.5)*W*.045);
-  gl.uniform1f(glPts.u_mouseOn,mousePos?1:0);
+  gl.uniform1f(glPts.u_mouseOn,glFrame.mouse?1:0);
+  gl.uniform1f(glPts.u_pond,glFrame.pondFade);
   gl.uniform2f(glPts.u_mouse,
-    mousePos?mousePos.x:0,mousePos?mousePos.y:0);
+    glFrame.mouse?glFrame.mouse.x:0,glFrame.mouse?glFrame.mouse.y:0);
   gl.uniform4fv(glPts.u_waves,waveData);
   gl.bindBuffer(gl.ARRAY_BUFFER,glPtBuf);
   gl.enableVertexAttribArray(glPts.a_pos);
@@ -604,7 +627,7 @@ function draw(now){
   // globe, that globe has started changing in the model and emits
   // waves of its own, back out toward the others.
   const speed=Math.hypot(W,H)*.15;      // px per model month
-  const packetW=Math.max(14,speed*.13); // broad crest, easy to watch
+  const packetW=Math.max(38,speed*.16); // broad packet: several concentric rings
   const waves=[];
   emissions.forEach(e=>{
     const age=t-e.t;
@@ -620,7 +643,17 @@ function draw(now){
   // watch. These are atmosphere, not model — an order of magnitude
   // fainter than a shock ripple, and they stop while the cascade
   // itself is playing so the model's sequence stays legible.
-  if(!playing&&!reduced){
+  // The drop itself: real-time Regal ripple from the shocked blob,
+  // 150px/s front, exp decay, gone in ~3.2s (splash constants).
+  if(pondOn&&!reduced){
+    dropWaves=dropWaves.filter(dr=>nowEff-dr.t0<3200);
+    dropWaves.forEach(dr=>{
+      const age=(nowEff-dr.t0)/1000;
+      waves.push({id:dr.id,x:pos[dr.id].x,y:pos[dr.id].y,R:age*150,
+        amp:dr.amp*Math.exp(-age*.6),sign:dr.sign});
+    });
+  }
+  if(pondOn&&!playing&&!reduced){
     NODES.forEach((n,i)=>{
       const cycle=17;                       // seconds per idle ripple
       const age=((nowEff/1000)+i*2.63)%cycle;
@@ -630,7 +663,7 @@ function draw(now){
         R:age*speed*.16,amp:.11*fade*dim,sign:1});
     });
   }
-  if(!reduced&&mouseRipples.length){
+  if(pondOn&&!reduced&&mouseRipples.length){
     mouseRipples=mouseRipples.filter(r=>nowEff-r.t<6500);
     mouseRipples.forEach(r=>{
       const age=(nowEff-r.t)/1000;
@@ -641,9 +674,17 @@ function draw(now){
   smx+=(mx-smx)*.012;smy+=(my-smy)*.012; // cloud follows the mouse, slowly
   // Hand the same wave list to the GPU pond; when it is live the
   // CPU cloud below is skipped entirely (that is the fallback).
-  glFrame={waves,packetW,W,H,nowEff};
+  // Pond spans the whole page (Kelly): GL canvas is fixed full-
+  // viewport behind the content; wave/blob centres are stage
+  // positions translated into viewport coordinates, so rings
+  // spread across the entire page from the shocked blob.
+  const rect=cv.getBoundingClientRect();
+  glFrame={waves:waves.map(w=>({...w,x:w.x+rect.left,y:w.y+rect.top})),
+    packetW,W:innerWidth,H:innerHeight,nowEff,pondFade,
+    mouse:mousePos?{x:mousePos.x+rect.left,y:mousePos.y+rect.top}:null,
+    ox:rect.left,oy:rect.top};
   glBlobs=[];
-  if(!glOK){
+  if(!glOK&&pondFade>0.01){
   ctx.globalCompositeOperation="lighter";
   pointCloud(W,H).forEach(p=>{
     // Ambient drift: a slow coherent sway through the whole field,
@@ -664,13 +705,13 @@ function draw(now){
       if(inner>0&&d2<inner*inner)continue;
       const d=Math.sqrt(d2)||1;
       const z=(d-w.R)/packetW;
-      // Crest plus a fainter wake ring trailing behind it.
-      const crest=w.amp*Math.exp(-1.4*z*z);
-      const wake=w.amp*.25*Math.exp(-Math.pow((z+1.9)/.6,2));
-      const a=crest+wake;
-      if(a<.004)continue;
-      energy+=a;signed+=w.sign*a;
-      const push=a*11*w.sign;
+      // Concentric water-drop rings trailing the front (Regal).
+      const ring=Math.sin((d-w.R)*.105);
+      const decay=w.amp*Math.exp(-1.15*z*z);
+      const a=decay*(.38+.62*ring);
+      if(a<.004&&Math.abs(ring*decay)<.01)continue;
+      energy+=Math.max(a,0);signed+=w.sign*Math.max(a,0);
+      const push=ring*decay*9*w.sign;
       dx+=vx/d*push;dy+=vy/d*push;
     }
     if(mousePos&&!reduced){
@@ -681,16 +722,13 @@ function draw(now){
     const dm=Math.hypot(dx,dy);
     if(dm>13){dx*=13/dm;dy*=13/dm;}
     const twinkle=reduced?1:.92+.16*Math.sin(nowEff/1900+p.seed*47);
-    const alpha=Math.min(.98,(p.base+Math.min(.9,energy*1.25))*twinkle);
+    const alpha=pondFade*Math.min(.98,(p.base+Math.min(.9,energy*1.25))*twinkle);
     // Pale white dots with a touch of blue; a rising wave tints
     // them pale blue-violet, a cooling wave pale peach.
     const lift=Math.min(1,energy*1.45);
-    const target=signed<0?[255,205,190]:[184,205,255];
-    const cr=Math.round(228+(target[0]-228)*lift);
-    const cg=Math.round(240+(target[1]-240)*lift);
-    const cb=Math.round(252+(target[2]-252)*lift);
+    const cr=255,cg=255,cb=255; // white dots only
     ctx.beginPath();
-    ctx.arc(p.x+dx,p.y+dy,p.r*(1+Math.min(1.3,energy)*1.0),0,7);
+    ctx.arc(p.x+dx,p.y+dy,p.r*.62*(1+Math.min(1.3,energy)*.8),0,7);
     ctx.fillStyle="rgba("+cr+","+cg+","+cb+","+alpha.toFixed(3)+")";
     ctx.fill();
   });
@@ -854,8 +892,8 @@ function draw(now){
       if(z>-3&&z<3)impact+=w.amp*Math.exp(-z*z);
     });
     const depth=Math.min(1,Math.abs(v)/(n.unit==="pp"?2.5:60)+
-      Math.min(.6,impact*.55)+(active===n.id?.25:0));
-    glBlobs.push({x:p.x,y:p.y,r,depth,dim:ctx.globalAlpha});
+      Math.min(.75,impact*.8)+(active===n.id?.25:0));
+    glBlobs.push({x:p.x+glFrame.ox,y:p.y+glFrame.oy,r,depth,dim:ctx.globalAlpha});
     const phase=reduced?0:nowEff/6800;
     // Feathered halo layers, outermost first: the blob dissolves
     // into the cloud instead of ending at an edge.
@@ -981,6 +1019,9 @@ function drawTable(){
     " (month "+pk.rates.at+") within the 12 months.";
 }
 function frame(ts){
+  const dtF=lastTs?Math.min(.1,(ts-lastTs)/1000):0;
+  pondFade+=(((pondOn)?1:0)-pondFade)*Math.min(1,dtF*2.6);
+  if(Math.abs(pondFade-(pondOn?1:0))<.01)pondFade=pondOn?1:0;
   if(playing&&!reduced){
     // Deliberately slow — 0.45 model months per second, a quarter of
     // the old pace — so a ripple can be watched crossing the cloud,
@@ -1003,7 +1044,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     Tinker.mount($("tinker"),{title:"Supply and demand",
       inputs:["oil","corn","wheat","chips","copper","wages","shelter"]});
     Tinker.onChange(()=>{
-      monthF=0;playing=false;setPlayLabel("▶ Play 12 months");
+      monthF=0;playing=false;pondOn=false;dropWaves=[];
+      setPlayLabel("▶ Play 12 months");
       $("save-status").textContent="";recompute();
     });
   }
@@ -1011,16 +1053,22 @@ document.addEventListener("DOMContentLoaded",()=>{
     b.addEventListener("click",()=>{
       duration=parseInt(b.dataset.duration);
       try{localStorage.setItem("ocw-reflexivity-duration",duration);}catch(e){}
-      monthF=0;playing=false;setPlayLabel("▶ Play 12 months");recompute();
+      monthF=0;playing=false;pondOn=false;dropWaves=[];
+      setPlayLabel("▶ Play 12 months");recompute();
     });
   });
   document.querySelectorAll(".play-btn").forEach(b=>{
     b.addEventListener("click",()=>{
       if(reduced){
-        monthF=MONTHS;playing=false;
+        monthF=MONTHS;playing=false;pondOn=true;pondFade=1;
         setPlayLabel("↻ Replay 12 months");drawChart();drawMacro();return;
       }
       if(monthF>=MONTHS)monthF=0;
+      if(!playing){
+        // Trigger: pond appears, drop lands on the shocked blob(s).
+        pondOn=true;
+        if(monthF===0)triggerDrops(performance.now());
+      }
       playing=!playing;
       setPlayLabel(playing?"❚❚ Pause":"▶ Play 12 months");
     });
@@ -1157,7 +1205,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     mousePos={x,y};
     const now=performance.now();
     mx=x/r.width;my=y/r.height;
-    if(!reduced&&now-lastRipple.t>700){
+    if(pondOn&&!reduced&&now-lastRipple.t>700){
       mouseRipples.push({x,y,t:now,amp:.16});
       if(mouseRipples.length>8)mouseRipples.shift();
       lastRipple={x,y,t:now};
@@ -1193,10 +1241,15 @@ document.addEventListener("DOMContentLoaded",()=>{
   const qmonth=parseFloat(params.get("month"));
   recompute();
   if(Number.isFinite(qmonth)){
+    if(qmonth>0){pondOn=true;pondFade=1;}
     monthF=Math.min(MONTHS,Math.max(0,qmonth));
     $("scrub").value=Math.round(monthF);drawChart();drawMacro();
   }
   setPlayLabel(monthF>=MONTHS?"↻ Replay 12 months":"▶ Play 12 months");
+  window.__reflexivityDrop=()=>{pondOn=true;triggerDrops(performance.now());};
+  // ?drop=ageSeconds stages the drop mid-ripple (demo/screenshot aid).
+  if(params.has("drop")){pondOn=true;pondFade=1;
+    triggerDrops(performance.now()-(parseFloat(params.get("drop"))||0)*1000);}
   requestAnimationFrame(frame);
 });
 })();
