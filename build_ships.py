@@ -5,7 +5,8 @@
 
 Reads the AIS snapshot log and computes, per hub: usual presence, dark days, who is there
 now, and a cargo guess. Limits that shape the wording:
-  * a snapshot returns at most 20 vessels, so a hub at the cap has an average that is a FLOOR
+  * historical snapshots capped at 20, then 50 (pagination bug fixed 2026-12-27:
+    nextToken is top-level); a hub at either cap has an average that is a FLOOR
   * a snapshot is presence at one moment, never transits per day
   * zero vessels means no signal received, not no ships
   * AIS here has no ship type, so cargo is inferred from the vessel name or operator
@@ -19,8 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE / "monitors" / "data" / "ship_analysis.json"
 SNAPS = Path.home() / "workspace/energy-monitor/output/interim/ais_snapshots.jsonl"
-CAP = 20
-NEAR_CAP = 19  # one duplicate row in a full response leaves 19 unique vessels
+CAP = 50
+CAP_HITS = {19, 20, 49, 50}  # exact page-cap counts (19/49 = one duplicate row)
 
 CLASSES = {"tanker": "Tanker (oil, fuel, chemicals)", "gas": "Gas carrier", "container": "Container ship",
            "bulk": "Dry bulk", "other": "Ro-ro, cars, breakbulk", "service": "Tug, pilot, ferry, service",
@@ -76,7 +77,7 @@ def read_rotterdam(s):
 
 
 def read_panama(s):
-    if len(s["counts"]) >= 4 and min(s["counts"][-3:]) >= NEAR_CAP:
+    if len(s["counts"]) >= 4 and all(c in CAP_HITS for c in s["counts"][-3:]):
         return ("Jumped from single digits in October to the feed's limit in recent checks. Canal slots cannot rise that fast, "
                 "so better coverage is the likelier cause.")
     return "Counts swing with receiver coverage. Read them as a check that ships are moving, not as canal volume."
@@ -141,12 +142,12 @@ def build():
         last = seen[-1] if seen else snaps[-1]
         mix = Counter(classify(v["name"]) for r in snaps for v in r["vessels"])
         sightings = sum(mix.values()) or 1
-        near = sum(c >= NEAR_CAP for c in counts)
+        near = sum(c in CAP_HITS for c in counts)
         streak = next((i for i, c in enumerate(reversed(counts)) if c), len(counts))
         s = {"title": title, "n": len(snaps), "counts": counts, "dates": [r["ts"][:10] for r in snaps],
              "avg": round(sum(counts) / len(counts), 1),
              "avg_seen": round(sum(counts) / len(seen), 1) if seen else None,
-             "floor": max(counts) >= CAP, "near_cap": near, "zero": counts.count(0), "streak": streak, "max": max(counts),
+             "floor": any(c in CAP_HITS for c in counts), "near_cap": near, "zero": counts.count(0), "streak": streak, "max": max(counts),
              "now": counts[-1], "now_date": day(snaps[-1]["ts"]), "last_seen": day(last["ts"]),
              "uw_pct": round(100 * sum(r["underway"] for r in snaps) / (sum(counts) or 1)),
              "hist_mix": {k: round(100 * mix[k] / sightings) for k in CLASSES},

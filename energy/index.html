@@ -229,7 +229,7 @@ Promise.all([fetch('/monitors/data/energy.json').then(r=>r.json()),fetch('/monit
   const zeros=(()=>{let n=0;for(let i=d.length-1;i>=0&&d[i].vessels===0;i--)n++;return n;})();
   Charts.lines(slot,{title:`Tanker traffic · ${NAMES[k]||k} · latest ${d.at(-1).vessels}${zeros>1?` · ${zeros} days at zero`:''}`,W:560,H:260,zero:true,snapMs:2*864e5,
    series:[{name:'Unique vessels',color:'#6db3f2',w:1.8,points:d.map(p=>[p.date,p.vessels])},{name:'7-day avg',color:'#5a7590',dash:'4 3',w:1.3,points:ma}],
-   tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; API caps at 20 vessels/response'});}
+   tipFmt:v=>Charts.f(v,v%1?1:0),foot:'Box snapshot; 50 vessels/page, paginated (pre-Dec 28 counts capped)'});}
  document.getElementById('src').textContent=`${E.source} · AIS: ${A.note} · field, refinery & terminal figures are approximate public estimates · ships: energy carriers identified by name or energy-hub presence (AIS has no type field); globe lights drift gently along reported course from the snapshot position (hover for exact position) · maps: Natural Earth`;
 }).catch(e=>console.error(e));
 // Who supplies the world + shock model (mirrors Agriculture).

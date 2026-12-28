@@ -251,7 +251,7 @@ def main():
     w("energy.json", build_energy())
     w("chips.json", json.load(open(EM / "chip_trade.json")))
     w("ais.json", {"daily": json.load(open(EM / "ais_daily.json")),
-                   "note": "VesselAPI free tier, terrestrial AIS; a box snapshot caps at 20 vessels per response"})
+                   "note": "VesselAPI free tier, terrestrial AIS; full pagination at 50 vessels/page (fixed 2026-12-27; earlier counts capped at 20, then 50)"})
     w("energy_ships.json", build_energy_ships())
     build_ships.main()
 
