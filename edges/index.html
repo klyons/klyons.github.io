@@ -2,20 +2,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Edges — model vs Kalshi</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/site.css"><style>
-.lede{max-width:820px;margin:0 auto;color:#c6d3df;font-size:15px;line-height:1.6;text-align:left}
-#games{max-width:900px;margin:18px auto;text-align:left}
-.game{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:16px 18px;margin-bottom:14px}
+.lede{max-width:980px;margin:0 auto;color:#c6d3df;font-size:15px;line-height:1.6;text-align:left}
+#games{max-width:1180px;margin:18px auto;text-align:left}
+.game{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:16px 18px;margin-bottom:14px;overflow:hidden}
 .ghead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#d6ecff;font-size:16px}
 .k{color:#8a9bac;font-size:12.5px}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
-th{color:#8a9bac;font-weight:400;text-align:right;padding:4px 6px}
-th:first-child{text-align:left}td{padding:7px 6px;text-align:right;color:#c6d3df;border-top:1px solid #10202f}
-td:first-child{text-align:left;color:#d6ecff}
-.bar{position:relative;height:8px;background:#0d2236;border-radius:4px;width:170px}
-.bar i{position:absolute;top:0;height:8px;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;table-layout:fixed}
+col.c-opp{width:38%}col.c-bar{width:24%}col.c-num{width:9%}col.c-edge{width:11%}col.c-vol{width:9%}
+th{color:#8a9bac;font-weight:400;text-align:right;padding:4px 8px;white-space:nowrap}
+th:first-child{text-align:left}td{padding:7px 8px;text-align:right;color:#c6d3df;border-top:1px solid #10202f;min-width:0}
+td:first-child{text-align:left;color:#d6ecff;overflow-wrap:anywhere}
+td.num,th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:8px;background:#0d2236;border-radius:4px;width:100%;min-width:0;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;height:8px;border-radius:4px;max-width:100%}
 .model{background:#9fc3e8}.kal{background:#3d6f9e;opacity:.85}
 .pos{color:#ffd98a}.neg{color:#7d8fa3}.warn{color:#ffb3a0;font-size:12px}
-@media(max-width:640px){.hide{display:none}table{font-size:13px}}
+@media(max-width:760px){.hide-vol{display:none}col.c-opp{width:42%}col.c-bar{width:22%}col.c-num{width:11%}col.c-edge{width:14%}table{font-size:13px}.game{padding:14px 12px}}
+@media(max-width:520px){.hide{display:none}col.c-opp{width:52%}col.c-num{width:14%}col.c-edge{width:20%}table{font-size:13px}th,td{padding-left:5px;padding-right:5px}}
 </style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/about/">About</a></nav>
 <h1>Edges</h1>
@@ -36,12 +39,13 @@ fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  <div class="game"><div class="ghead"><span>${g.league} · ${g.name}</span>
  <span class="k">${new Date(g.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
  · model total ${g.model_total} vs Kalshi ${g.kalshi_total??'—'}</span></div>
- <table><tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th>Model</th><th>Kalshi</th><th>Net edge</th><th class="hide">Vol</th></tr>
+ <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-vol hide-vol"></colgroup>
+ <tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="hide-vol num">Vol</th></tr>
  ${g.opps.map(o=>`<tr><td>${o.side} · ${o.label} <span class="k">${o.kind}</span>${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
  <td class="hide"><div class="bar"><i class="kal" style="width:${o.kalshi_c}%"></i><i class="model" style="width:${o.model_c}%;opacity:.55"></i></div></td>
- <td>${o.model_c}¢</td><td>${o.kalshi_c}¢</td>
- <td class="${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
- <td class="hide">${o.volume||'—'}</td></tr>`).join('')}</table></div>`).join('');
+ <td class="num">${o.model_c}¢</td><td class="num">${o.kalshi_c}¢</td>
+ <td class="num ${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
+ <td class="hide-vol num">${o.volume||'—'}</td></tr>`).join('')}</table></div>`).join('');
 });
 }
 (function(){
