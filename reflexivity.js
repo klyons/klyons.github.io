@@ -95,7 +95,7 @@ const EDGES=[
  ["inflation","oil",1.5,3,"expectations, hoarding, nominal drift"],
  ["inflation","copper",2,3,"real-asset demand"],
 ];
-const MONTHS=12;
+const MONTHS=24; // two years — a year truncates the wage/rate tail
 // Simulate monthly deviations from baseline. impulses: {nodeId: % price
 // jump at month 0} for physical nodes (pp for wages/inflation/rates).
 // Duration: the fundamental shock is held at full strength through
@@ -178,11 +178,11 @@ let localLabel="Starting example: oil +50%";
 let currentImpulses={...localImpulses};
 let duration=3;
 try{const qd=parseInt(new URLSearchParams(location.search).get("duration"));
-  if([1,3,6,12].includes(qd))duration=qd;
+  if([1,3,6,12,24].includes(qd))duration=qd;
   else{const sd=parseInt(localStorage.getItem("ocw-reflexivity-duration"));
-    if([1,3,6,12].includes(sd))duration=sd;}}catch(e){}
+    if([1,3,6,12,24].includes(sd))duration=sd;}}catch(e){}
 let sim=simulate(localImpulses,duration),pk=peaks(sim),mcBand=monteCarlo(localImpulses,duration);
-let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
+let monthF=0,playing=false,lastTs=0,hover=null,pinned=null,endHoldUntil=0;
 let hoverEdge=null,pinnedEdge=null,edgeGeom=[];
 // Ripple emissions: one per globe per month it actually changes.
 // Amplitude is that month's change, normalised and soft-capped;
@@ -975,7 +975,7 @@ function lineChart(cv,ids,unit){
     ctx.strokeStyle=v===0?"rgba(214,236,255,.35)":"rgba(120,170,220,.15)";
     ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();
     ctx.fillText(fmt(v,unit),2,Y(v)+3);});
-  [0,3,6,9,12].forEach(t=>ctx.fillText(t+"mo",Math.max(L,Math.min(X(t)-10,W-34)),H-8));
+  [0,6,12,18,24].forEach(t=>ctx.fillText(t+"mo",Math.max(L,Math.min(X(t)-10,W-34)),H-8));
   bandIds.forEach(id=>{ // Monte Carlo middle-80% band
     ctx.fillStyle=colors[id]+"2e";ctx.beginPath();
     mcBand[id].forEach((b,t)=>t?ctx.lineTo(X(t),Y(b.hi)):ctx.moveTo(X(t),Y(b.hi)));
@@ -1008,29 +1008,44 @@ function drawTable(){
       "</td><td>"+fmt(p.final,n.unit)+"</td></tr>";
   }).join("");
   $("peaks").innerHTML="<tr><th>Globe</th><th>Month 0</th><th>Peak</th>"+
-    "<th>When</th><th>Month 12</th></tr>"+rows;
+    "<th>When</th><th>Month "+MONTHS+"</th></tr>"+rows;
   const inf=pk.inflation;
   $("verdict").innerHTML="With the shock held <b>"+duration+" month"+
-    (duration===1?"":"s")+"</b> then fading, inflation peaks at <b>"+fmt(inf.peak,"pp")+
-    "</b> in month "+inf.at+" (Monte Carlo middle 80%: "+
+    (duration===1?"":"s")+"</b>"+(duration>=MONTHS?" (the whole window)":" then fading")+
+    ", inflation peaks at <b>"+fmt(inf.peak,"pp")+
+    "</b> in month "+inf.at+(inf.at>=MONTHS?" — still rising at the window's edge":"")+
+    " (Monte Carlo middle 80%: "+
     fmt(mcBand.inflationPeak.lo,"pp")+" to "+fmt(mcBand.inflationPeak.hi,"pp")+
     "); wages peak "+fmt(pk.wages.peak,"pp")+
     " (month "+pk.wages.at+"), policy rates "+fmt(pk.rates.peak,"pp")+
-    " (month "+pk.rates.at+") within the 12 months.";
+    " (month "+pk.rates.at+") within the "+MONTHS+" months.";
+}
+// Back to the natural state: month 0, cloud gone, blobs at baseline.
+// Charts/table/verdict keep the full 24-month results — they always
+// draw the whole simulation, only the scrub marker returns to 0.
+function resetToStasis(){
+  monthF=0;playing=false;pondOn=false;dropWaves=[];endHoldUntil=0;
+  $("scrub").value=0;setPlayLabel("▶ Play 24 months");
+  drawChart();drawMacro();
 }
 function frame(ts){
   const dtF=lastTs?Math.min(.1,(ts-lastTs)/1000):0;
   pondFade+=(((pondOn)?1:0)-pondFade)*Math.min(1,dtF*2.6);
   if(Math.abs(pondFade-(pondOn?1:0))<.01)pondFade=pondOn?1:0;
   if(playing&&!reduced){
-    // Deliberately slow — 0.45 model months per second, a quarter of
-    // the old pace — so a ripple can be watched crossing the cloud,
-    // striking the next globe, and setting off its own ripple.
-    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*.5);
-    if(monthF>=MONTHS){playing=false;setPlayLabel("↻ Replay 12 months");}
+    // Deliberately slow — 0.8 model months per second, so the full
+    // two years plays in about 30 seconds and a ripple can still be
+    // watched crossing the cloud, striking the next globe, and
+    // setting off its own ripple.
+    if(lastTs)monthF=Math.min(MONTHS,monthF+(ts-lastTs)/1000*.8);
+    if(monthF>=MONTHS){playing=false;endHoldUntil=ts+1500;
+      setPlayLabel("↻ Replay 24 months");}
     $("scrub").value=monthF.toFixed(1);
     drawChart();drawMacro();
   }
+  // Play finished: hold the final state briefly, then settle back
+  // to stasis (cloud fades out) with chart results left in place.
+  if(endHoldUntil&&!playing&&ts>=endHoldUntil)resetToStasis();
   lastTs=ts;draw(ts);
   if(glOK)renderGL();
   requestAnimationFrame(frame);
@@ -1044,8 +1059,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     Tinker.mount($("tinker"),{title:"Supply and demand",
       inputs:["oil","corn","wheat","chips","copper","wages","shelter"]});
     Tinker.onChange(()=>{
-      monthF=0;playing=false;pondOn=false;dropWaves=[];
-      setPlayLabel("▶ Play 12 months");
+      monthF=0;playing=false;pondOn=false;dropWaves=[];endHoldUntil=0;
+      setPlayLabel("▶ Play 24 months");
       $("save-status").textContent="";recompute();
     });
   }
@@ -1053,15 +1068,16 @@ document.addEventListener("DOMContentLoaded",()=>{
     b.addEventListener("click",()=>{
       duration=parseInt(b.dataset.duration);
       try{localStorage.setItem("ocw-reflexivity-duration",duration);}catch(e){}
-      monthF=0;playing=false;pondOn=false;dropWaves=[];
-      setPlayLabel("▶ Play 12 months");recompute();
+      monthF=0;playing=false;pondOn=false;dropWaves=[];endHoldUntil=0;
+      setPlayLabel("▶ Play 24 months");recompute();
     });
   });
   document.querySelectorAll(".play-btn").forEach(b=>{
     b.addEventListener("click",()=>{
+      endHoldUntil=0;
       if(reduced){
-        monthF=MONTHS;playing=false;pondOn=true;pondFade=1;
-        setPlayLabel("↻ Replay 12 months");drawChart();drawMacro();return;
+        monthF=MONTHS;playing=false;pondOn=false;pondFade=0;dropWaves=[];
+        setPlayLabel("↻ Replay 24 months");drawChart();drawMacro();return;
       }
       if(monthF>=MONTHS)monthF=0;
       if(!playing){
@@ -1070,7 +1086,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         if(monthF===0)triggerDrops(performance.now());
       }
       playing=!playing;
-      setPlayLabel(playing?"❚❚ Pause":"▶ Play 12 months");
+      setPlayLabel(playing?"❚❚ Pause":"▶ Play 24 months");
     });
   });
   $("save").addEventListener("click",async()=>{
@@ -1089,8 +1105,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
   });
   $("scrub").addEventListener("input",e=>{
-    monthF=parseFloat(e.target.value);playing=false;
-    setPlayLabel(monthF>=MONTHS?"↻ Replay 12 months":"▶ Play 12 months");
+    monthF=parseFloat(e.target.value);playing=false;endHoldUntil=0;
+    setPlayLabel(monthF>=MONTHS?"↻ Replay 24 months":"▶ Play 24 months");
     drawChart();drawMacro();
   });
   const cv=$("waves"),tip=$("tip");
@@ -1245,7 +1261,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     monthF=Math.min(MONTHS,Math.max(0,qmonth));
     $("scrub").value=Math.round(monthF);drawChart();drawMacro();
   }
-  setPlayLabel(monthF>=MONTHS?"↻ Replay 12 months":"▶ Play 12 months");
+  setPlayLabel(monthF>=MONTHS?"↻ Replay 24 months":"▶ Play 24 months");
   window.__reflexivityDrop=()=>{pondOn=true;triggerDrops(performance.now());};
   // ?drop=ageSeconds stages the drop mid-ripple (demo/screenshot aid).
   if(params.has("drop")){pondOn=true;pondFade=1;
