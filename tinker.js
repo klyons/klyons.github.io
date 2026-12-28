@@ -27,7 +27,7 @@ const PHYSICAL={
          elast:[0.1,0.3], min:-20,max:20,step:1, dec:0},
   oil:  {label:"Oil",   base:85,   unit:"Mbbl/d", eats:"world burns ≈85 Mbbl/d",
          elast:[0.05,0.15], min:-20,max:20,step:0.5, dec:1},
-  chips:{label:"Chips", base:650,  unit:"$B/yr",  eats:"world buys ≈$650B of chips/yr",
+  chips:{label:"Chips", base:2094, unit:"$B/yr",  eats:"world buys ≈$2.1T/yr (WSTS Oct 2026 sales ×12 run-rate)",
          elast:[0.15,0.4], min:-25,max:25,step:1, dec:0},
   copper:{label:"Copper", base:28.6, unit:"Mt/yr", eats:"world uses ≈28.6 Mt/yr refined copper (ICSG 2025)",
          elast:[0.1,0.25], min:-20,max:20,step:0.5, dec:1},
@@ -134,9 +134,9 @@ const ANALOGS={
   wheat:{tight:[[8,"a regional drought"],[18,"Russia export ban, 2010"],
         [35,"Ukraine war, 2022"],[60,"Ukraine + drought"],[100,"two breadbaskets"]],
        loose:[[20,"a bumper harvest"],[50,"record harvests"],[100,"demand collapse"]]},
-  chips:{tight:[[10,"a fab outage"],[30,"Taiwan quake, 2024"],
-        [65,"Covid shortage, 2021"],[110,"export controls"],[160,"Taiwan disruption"]],
-       loose:[[30,"2023 chip bust"],[80,"a deep tech bust"],[140,"demand collapse"]]},
+  chips:{tight:[[30,"a fab outage"],[100,"Taiwan quake, 2024"],
+        [210,"Covid shortage, 2021"],[350,"export controls"],[520,"Taiwan disruption"]],
+       loose:[[100,"2023 chip bust"],[260,"a deep tech bust"],[450,"demand collapse"]]},
   copper:{tight:[[0.3,"a single big mine outage"],[1,"Grasberg disruption"],
         [2.5,"Chile-wide disruption"],[5,"two top producers down"]],
        loose:[[0.5,"new mine ramp"],[1.5,"demand slowdown"],[4,"deep recession"]]},
@@ -565,7 +565,7 @@ const RAMP=[0.85,1,1,0.95,0.9,0.85];
 function outputChart(canvas,opts){
   if(!canvas)return;
   const {regions,unit,supplyPct=0,weights=null,history=null,
-    projectedBase=null,labels=null,deltaMode=null,formatValue=null}=opts;
+    projectedBase=null,labels=null,deltaMode=null,formatValue=null,projectedBand=null}=opts;
   const fmtVal=formatValue||(v=>v>=100?Math.round(v).toLocaleString():v>=10?(+v.toFixed(1)).toLocaleString():v>=1?(+v.toFixed(2)).toString():v>=0.1?(+v.toFixed(3)).toString():(+v.toFixed(4)).toString());
   const total=regions.reduce((t,r)=>t+r.value,0);
   const delta=total*supplyPct/100;
@@ -580,8 +580,15 @@ function outputChart(canvas,opts){
       : delta;
     return Math.max(0,base+d*f*w[i]/wSum);}));
   const hist=history||Array.from({length:6},()=>regions.map(r=>r.value));
+  const bandAdj=m=>{ // whiskers shift with tinker delta vs median baseline
+    if(!projectedBand||!projectedBand[m])return null;
+    const baseTot=projectedBase?projectedBase[m].reduce((a,b)=>a+b,0):total;
+    const projTot=proj[m].reduce((a,b)=>a+b,0);
+    return {lo:Math.max(0,projectedBand[m].lo+(projTot-baseTot)),
+            hi:Math.max(0,projectedBand[m].hi+(projTot-baseTot))};};
   const maxTotal=Math.max(...hist.map(h=>h.reduce((a,b)=>a+b,0)),
-    ...proj.map(h=>h.reduce((a,b)=>a+b,0)),total);
+    ...proj.map(h=>h.reduce((a,b)=>a+b,0)),total,
+    ...(projectedBand?projectedBand.map((b,m)=>bandAdj(m)?bandAdj(m).hi:0):[]));
   const W=opts.width||860,H=opts.height||320,dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=W*dpr;canvas.height=H*dpr;
   const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -618,6 +625,13 @@ function outputChart(canvas,opts){
     ctx.font="600 "+(W<480?"9.5px":"10.5px")+" system-ui";
     ctx.fillText(fmtVal(acc),left+m*bw+bw/2,Math.max(30,Y(acc)-5));
     ctx.font=(W<480?"10px":"11px")+" system-ui";ctx.textAlign="left";
+    if(m>=6){const b=bandAdj(m-6);
+      if(b){const cx=left+m*bw+bw/2;
+        ctx.strokeStyle="rgba(230,240,250,.85)";ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(cx,Y(b.lo));ctx.lineTo(cx,Y(b.hi));
+        ctx.moveTo(cx-5,Y(b.hi));ctx.lineTo(cx+5,Y(b.hi));
+        ctx.moveTo(cx-5,Y(b.lo));ctx.lineTo(cx+5,Y(b.lo));ctx.stroke();
+        ctx.lineWidth=1;}}
     ctx.globalAlpha=1;ctx.fillStyle="#9db8d2";ctx.textAlign="center";
     if(months[m])ctx.fillText(months[m],left+m*bw+bw/2,H-18);
     if(m===5){ctx.fillText("today",left+6*bw,H-4);}
@@ -652,7 +666,9 @@ function outputChart(canvas,opts){
       if(m<0||m>11||y<top-18||y>bottom){tip.hidden=true;return;}
       const vals=allVals[m],tot=vals.reduce((a,b)=>a+b,0);
       const when=(months[m]||("month "+(m+1)))+(m<6?" · prior":" · projected");
+      const bnd=m>=6?bandAdj(m-6):null;
       tip.innerHTML="<b>"+when+": "+fmtVal(tot)+" "+unit+"</b>"+
+        (bnd?"<span>Monte Carlo middle 80%: <b>"+fmtVal(bnd.lo)+"\u2013"+fmtVal(bnd.hi)+" "+unit+"</b></span>":"")+
         vals.map((v,i)=>v>0?"<span><i style=\"background:"+regions[i].color+"\"></i>"+
           regions[i].name+" <b>"+fmtVal(v)+" "+unit+"</b> ("+(tot?v/tot*100:0).toFixed(1)+"%)</span>":"").join("");
       tip.hidden=false;
@@ -664,6 +680,59 @@ function outputChart(canvas,opts){
     canvas.onpointerleave=()=>{tip.hidden=true;};}
   return {total,delta,proj,hist};
 }
+
+// Monte Carlo projection of monthly regional series: 400 seeded paths.
+// Per region, log-linear trend over the available history (damped:
+// only `damp` of the fitted drift is carried forward, declared, so a
+// boom is not extrapolated at full speed), calendar-month seasonality
+// estimated from detrended residuals and shrunk by half when >=18
+// months exist, and correlated residual bootstrap (whole residual
+// vectors resampled, so regions move together as they did). Returns
+// median stacked bars plus middle-80% whiskers on the total.
+function mcProjection(months,series,opts){
+  opts=opts||{};const paths=opts.paths||400,damp=opts.damp!=null?opts.damp:0.6;
+  const n=months.length,R=series.length;
+  let seed=(opts.seed||20261227)|0;
+  const rand=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const fits=series.map(vals=>{
+    const y=vals.map(v=>Math.log(Math.max(v,1e-9)));
+    const mx=(n-1)/2,my=y.reduce((a,b)=>a+b,0)/n;
+    let num=0,den=0;for(let i=0;i<n;i++){num+=(i-mx)*(y[i]-my);den+=(i-mx)*(i-mx);}
+    const slope=den?num/den:0,intercept=my-slope*mx;
+    const resid=y.map((v,i)=>v-(intercept+slope*i));
+    const seas=Array(12).fill(0);
+    if(n>=18){const cnt=Array(12).fill(0);
+      resid.forEach((r,i)=>{const mo=+months[i].slice(5)-1;seas[mo]+=r;cnt[mo]++;});
+      for(let m=0;m<12;m++)seas[m]=cnt[m]?0.5*seas[m]/cnt[m]:0;}
+    const resid2=resid.map((r,i)=>r-seas[+months[i].slice(5)-1]);
+    return {last:y[n-1],slope,slopeDamped:slope*damp,seas,resid:resid2};});
+  const [ly,lm]=months[n-1].split("-").map(Number);
+  const futMonths=Array.from({length:6},(_,k)=>{
+    const t=(ly*12+(lm-1))+k+1;
+    return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0");});
+  // paths[month][path] = [region values]
+  const sims=Array.from({length:6},()=>[]);
+  for(let p=0;p<paths;p++){
+    const cur=fits.map(f=>f.last);
+    for(let k=0;k<6;k++){
+      const ri=Math.floor(rand()*n); // same residual month for all regions
+      const mo=+futMonths[k].slice(5)-1;
+      const prevMo=k===0?+months[n-1].slice(5)-1:+futMonths[k-1].slice(5)-1;
+      const vals=fits.map((f,r)=>{
+        cur[r]+=f.slopeDamped+f.resid[ri]+(f.seas[mo]-f.seas[prevMo]);
+        return Math.exp(cur[r]);});
+      sims[k].push(vals);}}
+  const quant=(a,f)=>{const s=[...a].sort((x,y)=>x-y);
+    return s[Math.floor(f*(s.length-1))];};
+  const median=[],band=[];
+  for(let k=0;k<6;k++){
+    median.push(Array.from({length:R},(_,r)=>quant(sims[k].map(v=>v[r]),0.5)));
+    const tots=sims[k].map(v=>v.reduce((a,b)=>a+b,0));
+    band.push({lo:quant(tots,0.1),hi:quant(tots,0.9),
+               median:quant(tots,0.5)});}
+  return {median,band,months:futMonths,paths,
+    slopes:fits.map(f=>f.slopeDamped)};}
 
 // Global price line next to the output bars: prior 6 months baseline
 // (flat at today's price, or supplied history), projected next 6 months
@@ -849,7 +918,7 @@ function drawTermCurve(canvas,sim,t,fmt){
     spot:T.curveMed[t][0],baseSpot:B.curveMed[t][0]};
 }
 loadEventScenarios();
-window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,EVENT_SCENARIOS,CROSS,mount,outputChart,priceChart,
+window.Tinker={state,PHYSICAL,SIMPLE,SCENARIOS,EVENT_SCENARIOS,CROSS,mount,outputChart,priceChart,mcProjection,
   termStructure,drawTermCurve,
   onChange:cb=>listeners.push(cb),set,reset,applyScenario,applyCustom,shareURL,
   get scenario(){return scenario;},

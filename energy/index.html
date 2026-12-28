@@ -337,11 +337,13 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
   oc.style.aspectRatio=ow+'/'+Math.round(Math.max(250,ow*0.44));
   const chartRegions=pm?pm.regions.map((r,i)=>({...r,value:pm.history[5][i]})):regions;
   const chartUnit=pm?'Mbbl/d crude':d.unit+' delivered';
+  const mc=pm?Tinker.mcProjection(pm.months,pm.regions.map((r,i)=>pm.history.map(h=>h[i])),{paths:400,damp:0.6}):null;
   Tinker.outputChart(oc,
-    {regions:pm?pm.regions.map((r,i)=>({...r,value:pm.projected_base[0][i]})):regions,
+    {regions:pm?pm.regions.map((r,i)=>({...r,value:mc.median[0][i]})):regions,
      unit:chartUnit,supplyPct,weights,width:ow,height:Math.round(Math.max(250,ow*0.44)),
-     history:pm?pm.history:null,projectedBase:pm?pm.projected_base:null,
-     labels:pm?[...monLbl(pm.months),'+1','+2','+3','+4','+5','+6']:null});
+     history:pm?pm.history:null,projectedBase:mc?mc.median:null,
+     projectedBand:mc?mc.band:null,
+     labels:pm?[...monLbl(pm.months),...monLbl(mc.months)]:null});
   const chartTotal=chartRegions.reduce((t,r)=>t+r.value,0);
   document.getElementById('output-legend').innerHTML=
     `<span><b>World ${chartTotal.toFixed(1)} ${chartUnit}</b>${pm?' · latest reported month':''}</span>`+
@@ -353,7 +355,7 @@ Promise.all([fetch('/monitors/data/energy_supply.json').then(r=>r.json()).catch(
      history:P.fuels[shock.fuel].monthly.slice(-6).map(h=>h[1])});
   const delta=d.world_prod*supplyPct/100;
   document.getElementById('output-note').textContent=
-   (pm?`Stacked bars: reported monthly crude production by region, ${pm.months[0]} to ${pm.months[5]} (JODI, muted; Russia/Iran/Iraq/UAE estimated at 2024 rates, late reporters carried forward), projected next 6 months from the latest 3-month average under your tinker (solid). `:
+   (pm?`Stacked bars: reported monthly crude production by region, ${pm.months[0]} to ${pm.months[5]} (JODI, muted; Russia/Iran/Iraq/UAE estimated at 2024 rates, late reporters carried forward), projected next 6 months as a Monte Carlo median (400 paths, damped trend + resampled shocks on the 6 reported months; whiskers = middle 80%) under your tinker (solid). `:
    `Stacked bars: actual ${shock.fuel} output by region at the current annual rate (prior 6 months, muted), `)+
    `projected next 6 months under your tinker (solid). Line: global price, baseline dashed, tinkered projection purple. `+
    (isOil?(supplyPct?`Delivered change ${delta>=0?'+':''}${delta.toFixed(1)} Mbbl/d`+

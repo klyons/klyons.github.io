@@ -17,11 +17,13 @@
 <script>
 Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wheat','currency'],
  title:'Tinker with supply or demand \u2014 added on top of the baseline below',
- note:'Physical levers: chip supply delivered or demand, against \u2248$650B/yr world chip purchases; elasticity 0.15\u20130.4 (declared) gives the implied price. Fab shares and export data stay as they are. Your tinker follows you to Agriculture, Energy, Inflation and Events.'});
+ note:'Physical levers: chip supply delivered or demand, against \u2248$2.1T/yr world chip purchases (WSTS Oct 2026 sales \u00d712 run-rate); elasticity 0.15\u20130.4 (declared) gives the implied price. Fab shares and export data stay as they are. Your tinker follows you to Agriculture, Energy, Inflation and Events.'});
 (function(){const el=document.getElementById('tk-note');
  // Monthly WSTS sales by region of delivery (not production), built by
- // build_chips_monthly.py. Prior 6 bars are actual months; projection is
- // the latest month held as baseline plus your tinker.
+ // build_chips_monthly.py. Prior 6 bars are actual months; projected bars
+ // are the Monte Carlo median (400 paths: damped trend + seasonality +
+ // correlated residual bootstrap on 24 months of WSTS history) with
+ // middle-80% whiskers; your tinker shifts the median.
  let M=null;
  const draw=()=>{const cp=Tinker.effectivePrice('chips'),cu=Tinker.state.currency;
   const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
@@ -31,18 +33,21 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wh
     value:M.values[r.name][n-1]}));
    const history=idx.map(i=>M.regions.map(r=>M.values[r.name][i]));
    const mon=m=>new Date(m+'-15T00:00:00').toLocaleDateString('en-US',{month:'short'});
+   const mc=Tinker.mcProjection(M.months,M.regions.map(r=>M.values[r.name]),{paths:400,damp:0.6});
    Tinker.outputChart(oc,
     {regions,unit:'$B/mo sales',supplyPct:Tinker.state.chips_supply,
      width:ow,height:Math.round(Math.max(250,ow*0.44)),
-     history,projectedBase:Array.from({length:6},()=>regions.map(r=>r.value)),
+     history,projectedBase:mc.median,projectedBand:mc.band,
      deltaMode:'proportional',
-     labels:[...idx.map(i=>mon(M.months[i])),'+1','+2','+3','+4','+5','+6']});
+     labels:[...idx.map(i=>mon(M.months[i])),...mc.months.map(mon)]});
    document.getElementById('output-legend').innerHTML=
     `<span><b>World $${M.world_latest_b}B in ${mon(M.latest_month)} ${M.latest_month.slice(0,4)}</b></span>`+
     regions.map(r=>`<span><i style="background:${r.color}"></i>${r.name} <b>$${r.value.toFixed(1)}B/mo</b> (${(r.value/M.world_latest_b*100).toFixed(1)}%)</span>`).join('');
    document.getElementById('output-note').textContent=
     'Stacked bars: actual monthly semiconductor sales by region of delivery (WSTS, muted, last 6 reported months), '+
-    'then the latest month held as baseline with your tinker added (solid). Sales are where chips are delivered, '+
+    'then a Monte Carlo projection (solid = median of 400 paths: trend damped to 60%, calendar seasonality, '+
+    'resampled historical shocks; whiskers = middle 80% of paths) with your tinker shifting the median. '+
+    'The boom trend is not extrapolated at full speed and the whiskers are honestly wide. Sales are where chips are delivered, '+
     'not where they are made — Asia Pacific includes Taiwan/Korea/China fab output delivered to assemblers there. '+
     'Line: global chip price index (today = 100), baseline dashed, tinkered projection purple.';}
   Tinker.priceChart(document.getElementById('price-chart'),

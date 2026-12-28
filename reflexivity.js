@@ -35,7 +35,7 @@ const NODES=[
  {id:"corn",label:"Corn",x:.52,y:.72,weight:.25,unit:"%",tau:12,rho:.55,
   note:"≈1,282 MMT/yr; feed, fuel and food"},
  {id:"chips",label:"Chips",x:.695,y:.20,weight:.65,unit:"%",tau:10,rho:.55,
-  note:"≈$650B/yr delivered; inside everything"},
+  note:"≈$2.1T/yr run-rate (WSTS Oct 2026 ×12); inside everything"},
  {id:"copper",label:"Copper",x:.695,y:.84,weight:.35,unit:"%",tau:12,rho:.55,
   note:"≈28.6 Mt/yr refined; grid and building"},
  {id:"wages",label:"Wages",x:.865,y:.15,weight:55,unit:"pp",tau:18,rho:.85,

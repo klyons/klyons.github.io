@@ -158,12 +158,13 @@ function draw(){
  const cp=isCu?Tinker.effectivePrice('copper'):null;
  const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
  const monNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const mc=sm?Tinker.mcProjection(sm.months,sm.regions.map((r,i)=>sm.history.map(h=>h[i])),{paths:400,damp:0.6}):null;
  Tinker.outputChart(oc,
   {regions,unit:sm?sm.unit:m.unit.replace('/yr','/mo'),width:ow,height:Math.round(ow*0.44),
    supplyPct:isCu?Tinker.state.copper_supply:0,
    history:sm?sm.history:null,
-   projectedBase:sm?Array.from({length:6},()=>regions.map(r=>r.value)):null,
-   labels:sm?[...sm.months.map(x=>monNames[+x.slice(5)-1]),'+1','+2','+3','+4','+5','+6']
+   projectedBase:mc?mc.median:null,projectedBand:mc?mc.band:null,
+   labels:sm?[...sm.months.map(x=>monNames[+x.slice(5)-1]),...mc.months.map(x=>monNames[+x.slice(5)-1])]
            :(ow<480?['','','annual rate','','','','+1','+2','+3','+4','+5','+6']:['','','annual rate','','','no monthly series','+1','+2','+3','+4','+5','+6']),
    weights:(Tinker.scenario==='chilecopper'&&isCu)?[0,0,1,0,0]:null});
  const latest=sm?sm.history[sm.history.length-1]:null;
@@ -177,7 +178,7 @@ function draw(){
   {priceNow:m.price_now||100,width:pw,height:Math.round(pw*0.68),pricePct:cp?cp.mid:0,priceLo:cp?cp.lo:null,priceHi:cp?cp.hi:null,
    unit:m.price_now?'':'',history:hist});
  document.getElementById('output-note').textContent=sm?
-  ('Stacked bars: real monthly output '+sm.months[0]+' to '+sm.months[5]+' (muted), projected next 6 from the latest 3-month average '+
+  ('Stacked bars: real monthly output '+sm.months[0]+' to '+sm.months[5]+' (muted), projected next 6 as a Monte Carlo median (400 paths, damped trend + resampled shocks; whiskers = middle 80%) '+
    (isCu?'under your copper tinker':'baseline')+'. '+sm.source+' '+sm.note+
    ' Line: '+(m.price_now?('price '+m.punit+', prior 6 months real, projection purple'):'no liquid futures price — index 100 baseline')+'. '+m.note)
   :('Stacked bars: annual output by producer at the annual rate (USGS 2025 estimates) — no free monthly series exists for '+m.label.toLowerCase()+
@@ -186,7 +187,7 @@ function draw(){
  const days=lmeDays(m);
  document.getElementById('supply-title').textContent='Supply by producer — '+m.label;
  document.getElementById('supply-sub').textContent=sm?
-  ('Real monthly output in '+sm.unit+', colour = producing region; bar totals and legend show absolute tonnage. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 from latest 3-month average '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
+  ('Real monthly output in '+sm.unit+', colour = producing region; bar totals and legend show absolute tonnage. '+sm.months[0]+'–'+sm.months[5]+' muted; projected next 6 Monte Carlo median with middle-80% whiskers '+(isCu?'under your copper tinker':'baseline')+(days!=null?'. Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':'.'))
   :('Annual rate only — no free monthly series for this metal; left bars are labelled annual rate, not history. Legend and hover show absolute tonnage by producing country.'+(days!=null?' Warehouse tightness: '+days.toFixed(1)+' days of world output in LME stocks.':''));
  document.getElementById('price-sub').textContent=m.price_now?('Prior 6 months real ('+m.punit+'), projection purple, baseline dashed.'):'No liquid futures price — index 100 baseline.';
  renderDemand(m);renderMines(m);
