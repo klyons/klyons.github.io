@@ -5,7 +5,7 @@
 // energy lift inflation; inflation lifts wage demands and policy rates;
 // wages feed back into prices, rates feed back into demand — and the
 // wave returns to the good it started in. This is a small linear
-// propagation model with declared coefficients and lags, drawn as
+// propagation model with estimated + declared coefficients and lags, drawn as
 // soft, irregular translucent nebula-blobs sized by economic
 // importance, suspended in a point cloud and joined by curved,
 // tapered currents — thicker where the channel matters more, with
@@ -17,7 +17,9 @@
 // another blob, that blob brightens, changes and sends its own
 // secondary ripple back out toward the others.
 // Illustrative arithmetic, not a
-// forecast: coefficients are round, declared assumptions (see page).
+// forecast: 16 of 40 coefficients are estimated from data by local
+// projections, the rest are declared assumptions where the data cannot
+// identify the channel (see page methodology + coefficient table).
 (function(){
 "use strict";
 // weight: rough annual flow / channel size, $ trillions — globe size is
@@ -42,58 +44,62 @@ const NODES=[
   note:"≈28.6 Mt/yr refined; grid and building"},
  {id:"wages",label:"Wages",x:.865,y:.15,weight:55,unit:"pp",tau:18,rho:.85,
   note:"labour income — the slow, sticky channel"},
- {id:"inflation",label:"Inflation",x:.865,y:.50,weight:70,unit:"pp",tau:18,rho:.72,
+ {id:"inflation",label:"Inflation",x:.865,y:.50,weight:70,unit:"pp",tau:18,rho:.60,
   note:"the whole consumption basket repricing"},
  {id:"rates",label:"Policy rates",x:.865,y:.85,weight:30,unit:"pp",tau:18,rho:.80,
   note:"central banks lean against the wave"},
 ];
 const byId={};NODES.forEach(n=>byId[n.id]=n);
-// Edges: [from,to,coefficient,lagMonths,channel]. Commodity->commodity
-// coefficients are % per %; commodity->inflation are pp per % (basket
-// weight × pass-through); macro->commodity are % per pp.
+// Edges: [from,to,coefficient,lagMonths,channel,sigma,source].
+// Commodity->commodity coefficients are % per %; commodity->inflation
+// are pp per % (basket weight x pass-through); macro->commodity are
+// % per pp. sigma = Monte Carlo lognormal sigma for that coefficient,
+// from estimation uncertainty where estimated, wider where declared.
+// source: "estimated" = local-projection calibrated (see
+// build_reflexivity_coefs.py / monitors/data/reflexivity_coefs.json),
+// "declared" = LP could not identify it (null, wrong sign, or common-
+// factor/demand contamination), so the round assumption stays, labelled.
 const EDGES=[
- ["oil","gas",.45,1,"substitution, power burn"],
- ["gas","oil",.12,2,"fuel switching"],
- ["oil","fertilizer",.30,1,"diesel, ammonia energy"],
- ["gas","fertilizer",.45,1,"ammonia feedstock"],
- ["oil","freight",.18,1,"bunker fuel, diesel"],
- ["fertilizer","corn",.18,3,"next planting"],
- ["fertilizer","wheat",.20,3,"next planting"],
- ["freight","corn",.05,2,"delivered cost"],
- ["freight","wheat",.05,2,"delivered cost"],
- ["freight","chips",.04,2,"delivered cost"],
- ["freight","copper",.05,2,"delivered cost"],
- ["oil","corn",.09,2,"diesel & freight (site cross-feed)"],
- ["oil","wheat",.075,2,"diesel & freight (site cross-feed)"],
- ["oil","chips",.035,2,"fab power & freight"],
- ["oil","copper",.055,2,"mine diesel & power"],
- ["copper","chips",.04,3,"boards, wiring, cooling"],
- ["chips","copper",.06,4,"data centres, grid gear"],
- ["corn","wheat",.10,3,"feed & acreage substitution"],
- ["wheat","corn",.08,3,"acreage substitution"],
- // Into inflation: pp of CPI per % price move.
- ["oil","inflation",.022,1,"energy basket, fast"],
- ["gas","inflation",.008,2,"heating & power bills"],
- ["corn","inflation",.007,4,"feed → meat, dairy, processed food"],
- ["wheat","inflation",.006,3,"bread & flour"],
- ["chips","inflation",.003,4,"electronics & goods"],
- ["copper","inflation",.002,5,"building & durables"],
- ["freight","inflation",.004,3,"delivered everything"],
- ["fertilizer","inflation",.002,6,"via food, slow"],
- // The reflexive loop: inflation -> wages/rates -> back into prices.
- ["inflation","wages",.45,6,"catch-up demands, contracts"],
- ["wages","inflation",.35,3,"unit labour costs, services"],
- ["inflation","rates",.55,2,"central-bank reaction"],
- ["rates","inflation",-.18,6,"demand cooling"],
- ["rates","oil",-3.5,6,"demand destruction"],
- ["rates","corn",-2,6,"demand & dollar"],
- ["rates","wheat",-2,6,"demand & dollar"],
- ["rates","chips",-5,6,"capex & consumer credit"],
- ["rates","copper",-6,6,"construction & grid finance"],
- ["wages","oil",2,6,"household demand"],
- ["wages","corn",1.5,6,"food demand"],
- ["inflation","oil",1.5,3,"expectations, hoarding, nominal drift"],
- ["inflation","copper",2,3,"real-asset demand"],
+ ["oil","gas",0.6833,2,"substitution, power burn",0.35,"estimated"],
+ ["gas","oil",0.1916,2,"fuel switching",0.45,"estimated"],
+ ["oil","fertilizer",0.2454,1,"diesel, ammonia energy",0.45,"estimated"],
+ ["gas","fertilizer",0.2405,2,"ammonia feedstock",0.25,"estimated"],
+ ["oil","freight",0.2293,1,"bunker fuel, diesel",0.22,"estimated"],
+ ["fertilizer","corn",0.3599,4,"next planting",0.5,"estimated"],
+ ["fertilizer","wheat",0.3599,4,"next planting",0.5,"estimated"],
+ ["freight","corn",0.05,2,"delivered cost",0.5,"declared"],
+ ["freight","wheat",0.05,2,"delivered cost",0.5,"declared"],
+ ["freight","chips",0.04,2,"delivered cost",0.5,"declared"],
+ ["freight","copper",0.05,2,"delivered cost",0.6,"declared"],
+ ["oil","corn",0.09,2,"diesel & freight (site cross-feed)",0.45,"declared"],
+ ["oil","wheat",0.0946,2,"diesel & freight (site cross-feed)",0.45,"estimated"],
+ ["oil","chips",0.014,2,"fab power & freight",0.5,"estimated"],
+ ["oil","copper",0.055,2,"mine diesel & power",0.5,"declared"],
+ ["copper","chips",0.0528,3,"boards, wiring, cooling",0.5,"estimated"],
+ ["chips","copper",0.06,4,"data centres, grid gear",0.6,"declared"],
+ ["corn","wheat",0.1,3,"feed & acreage substitution",0.5,"declared"],
+ ["wheat","corn",0.08,3,"acreage substitution",0.5,"declared"],
+ ["oil","inflation",0.0354,1,"energy basket, fast",0.28,"estimated"],
+ ["gas","inflation",0.0147,2,"heating & power bills",0.34,"estimated"],
+ ["corn","inflation",0.0084,8,"feed → meat, dairy, processed food",0.23,"estimated"],
+ ["wheat","inflation",0.0078,8,"bread & flour",0.23,"estimated"],
+ ["chips","inflation",0.003,4,"electronics & goods",0.6,"declared"],
+ ["copper","inflation",0.002,5,"building & durables",0.6,"declared"],
+ ["freight","inflation",0.004,3,"delivered everything",0.6,"declared"],
+ ["fertilizer","inflation",0.002,6,"via food, slow",0.5,"declared"],
+ ["inflation","wages",0.4509,8,"catch-up demands, contracts",0.5,"estimated"],
+ ["wages","inflation",0.35,3,"unit labour costs, services",0.5,"declared"],
+ ["inflation","rates",0.3699,4,"central-bank reaction",0.5,"estimated"],
+ ["rates","inflation",-0.18,6,"demand cooling",0.6,"declared"],
+ ["rates","oil",-3.5,6,"demand destruction",0.6,"declared"],
+ ["rates","corn",-2,6,"demand & dollar",0.6,"declared"],
+ ["rates","wheat",-2,6,"demand & dollar",0.6,"declared"],
+ ["rates","chips",-5,6,"capex & consumer credit",0.6,"declared"],
+ ["rates","copper",-6,6,"construction & grid finance",0.6,"declared"],
+ ["wages","oil",2,6,"household demand",0.6,"declared"],
+ ["wages","corn",1.5,6,"food demand",0.6,"declared"],
+ ["inflation","oil",1.5,3,"expectations, hoarding, nominal drift",0.6,"declared"],
+ ["inflation","copper",2,3,"real-asset demand",0.6,"declared"],
 ];
 const MONTHS=24; // two years — a year truncates the wage/rate tail
 // Simulate monthly deviations from baseline. impulses: {nodeId: % price
@@ -113,14 +119,14 @@ function simulate(impulses,duration=3,perturb=null){
       if(t===0){
         // Inflation prints immediately: fast energy pass-through only.
         row[n.id]=n.id==="inflation"
-          ? .010*(impulses.oil||0)+.004*(impulses.gas||0)+(impulses.inflation||0)
+          ? .013*(impulses.oil||0)+.003*(impulses.gas||0)+(impulses.inflation||0)
           : (impulses[n.id]||0);
         return;
       }
       let target=fund;
       EDGES.forEach(([from,to,coef,lag],ei)=>{
         if(to!==n.id)return;
-        const src=d[Math.max(0,t-lag)][from]||0;
+        const src=t>=lag?(d[t-lag][from]||0):0; // pre-shock deviation is 0
         target+=coef*(perturb?perturb.coef[ei]:1)*src;
       });
       const rho=perturb&&perturb.rho[n.id]!=null?perturb.rho[n.id]:n.rho;
@@ -131,7 +137,9 @@ function simulate(impulses,duration=3,perturb=null){
   return d;
 }
 // Monte Carlo bands: seeded paths perturbing channel coefficients
-// (lognormal, sigma 0.25, sign preserved), revert taus (sigma 0.20)
+// (lognormal, per-edge sigma from estimation uncertainty -- tight for
+// estimated oil/gas/food channels, wide for declared ones -- sign
+// preserved), revert taus (sigma 0.20)
 // and stickiness rho (+-0.05). Same duration shape every path, so a
 // longer-held shock widens and lifts the band. Middle 80% shown.
 function monteCarlo(impulses,duration=3,paths=240){
@@ -141,7 +149,7 @@ function monteCarlo(impulses,duration=3,paths=240){
     return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
   const runs=[];
   for(let i=0;i<paths;i++){
-    const perturb={coef:EDGES.map(()=>Math.exp(gauss()*.25)),tau:{},rho:{}};
+    const perturb={coef:EDGES.map(e=>Math.exp(gauss()*(e[5]||.35))),tau:{},rho:{}};
     NODES.forEach(n=>{perturb.tau[n.id]=n.tau*Math.exp(gauss()*.20);
       perturb.rho[n.id]=Math.min(.95,Math.max(.2,n.rho+gauss()*.05));});
     runs.push(simulate(impulses,duration,perturb));
@@ -1000,6 +1008,22 @@ function lineChart(cv,ids,unit){
 function drawChart(){lineChart($("paths"),
   ["oil","gas","fertilizer","freight","corn","wheat","chips","copper"],"%");}
 function drawMacro(){lineChart($("macro"),["inflation","wages","rates"],"pp");}
+function drawCoefTable(){
+  const el=$("coef-table");if(!el)return;
+  const rows=EDGES.map(e=>{
+    const [from,to,coef,lag,channel,sigma,source]=e;
+    const fu=byId[from].unit,tu=byId[to].unit;
+    const ct=(fu==="%"&&tu==="%")?coef.toFixed(3)+" %/%":
+      (fu==="%"&&tu==="pp")?coef.toFixed(4)+" pp/%":
+      (fu==="pp"&&tu==="%")?coef.toFixed(1)+" %/pp":coef.toFixed(2)+" pp/pp";
+    return "<tr><td>"+byId[from].label+" → "+byId[to].label+"</td><td>"+ct+
+      "</td><td>"+lag+" mo</td><td>±"+Math.round(sigma*100)+"%</td><td>"+
+      (source==="estimated"?"<b>estimated</b>":"declared")+"</td><td class='k'>"+
+      channel+"</td></tr>";
+  }).join("");
+  el.innerHTML="<tr><th>Channel</th><th>Coefficient</th><th>Lag</th>"+
+    "<th>Uncertainty</th><th>Source</th><th>Mechanism</th></tr>"+rows;
+}
 function drawTable(){
   const rows=NODES.map(n=>{
     const p=pk[n.id];
@@ -1009,6 +1033,7 @@ function drawTable(){
   }).join("");
   $("peaks").innerHTML="<tr><th>Globe</th><th>Month 0</th><th>Peak</th>"+
     "<th>When</th><th>Month "+MONTHS+"</th></tr>"+rows;
+  drawCoefTable();
   const inf=pk.inflation;
   $("verdict").innerHTML="With the shock held <b>"+duration+" month"+
     (duration===1?"":"s")+"</b>"+(duration>=MONTHS?" (the whole window)":" then fading")+
@@ -1123,7 +1148,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     return coef.toFixed(2)+" pp per pp";
   };
   const edgeTip=(edge,x,y,r)=>{
-    const [from,to,coef,lag,channel]=edge;
+    const [from,to,coef,lag,channel,sigma,source]=edge;
     const F=byId[from],T=byId[to];
     const tLag=Math.max(0,monthF-lag);
     const srcThen=levelAt(from,tLag);
@@ -1142,7 +1167,9 @@ document.addEventListener("DOMContentLoaded",()=>{
       "<br><span class='k'>"+channel+"</span>"+
       "<br>Model: every "+(F.unit==="pp"?"1 pp":"10%")+" in "+F.label+
       " moves "+T.label+" by <b>"+fmt(example,T.unit)+"</b>, arriving "+
-      lag+" month"+(lag===1?"":"s")+" later <span class='k'>("+coefText(edge)+")</span>."+
+      lag+" month"+(lag===1?"":"s")+" later <span class='k'>("+coefText(edge)+
+      ", "+(source==="estimated"?"estimated from data":"declared assumption")+
+      ", ±"+Math.round(sigma*100)+"% uncertainty)</span>."+
       "<br><b>In this simulation, month "+Math.round(monthF)+":</b> "+F.label+
       " was "+fmt(srcThen,F.unit)+" in month "+Math.round(tLag)+
       ", so this channel is "+dir+" by <b>"+fmt(contrib,T.unit)+"</b>"+
