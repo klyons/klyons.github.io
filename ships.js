@@ -39,8 +39,16 @@ function ShipCards(el,keys,noteEl){return ShipData().then(D=>{
    const html=`<b>${D.classes[c]}</b><br>${v.map(s=>esc(s.name)).join(', ')}<br><span class="k">Judged from the name only</span>`;
    hover(seg,html);hover(lab,html);mix.append(seg);key.append(lab,' ');}
   card.append(mix,key);
+  const mv=h.movement||{},sp=mv.split||{},iv=mv.interval;
+  const splitTxt=sp.underway+sp.stationary?`${sp.underway} under way${sp.median_sog_kn?` (median ${sp.median_sog_kn} kn)`:''}, ${sp.stationary} anchored/moored${h.floor?' — of the capped sample':''}.`:'';
+  let moveTxt;
+  if(iv&&iv.capped)moveTxt=`Arrivals/departures need two uncapped checks; the latest was capped, so movement starts with the first full-pagination pair. ${splitTxt}`;
+  else if(iv){const mvdir=Object.entries(iv.moved).filter(([,n])=>n).map(([k,n])=>`${n} ${k}`).join(', ');
+   const cog=Object.entries(iv.cog_underway).map(([k,n])=>`${k} ${n}`).join(' · ');
+   moveTxt=`${date(iv.from)} → ${date(iv.to)} (${iv.hours}h): ${iv.arrivals} arrived, ${iv.departures} left, ${iv.stayed} stayed (net ${iv.net>0?'+':''}${iv.net}). ${splitTxt}${mvdir?` Stayed ships: ${mvdir}.`:''}${cog?` Under-way courses: ${cog}.`:''} Lower bound only — a transit takes hours, so ships that came and went between checks are never seen.`;}
+  else moveTxt=splitTxt;
   const dl=document.createElement('dl');
-  dl.innerHTML=`<dt>Likely cargo</dt><dd>${h.cargo}</dd><dt>What it says</dt><dd>${h.read}</dd><dt>Why it matters</dt><dd>${h.note}</dd>`;
+  dl.innerHTML=`<dt>Movement</dt><dd>${moveTxt}</dd><dt>Likely cargo</dt><dd>${h.cargo}</dd><dt>What it says</dt><dd>${h.read}</dd><dt>Why it matters</dt><dd>${h.note}</dd>`;
   card.appendChild(dl);el.appendChild(card);}
- if(noteEl)noteEl.textContent=`One look a day (every sixth day outside Hormuz, Singapore and Rotterdam), ${date(D.first)} to ${date(D.last)}. Counts are ships present at that moment, not ships passing per day, so they cannot be compared with the 2025 figures. The free feed returns ${D.cap} ships at most and has no Suez or Red Sea coverage. Likely cargo is what the route usually carries. 2025 figures are approximate, from public knowledge.`;
+ if(noteEl)noteEl.textContent=`Full check every other day (Hormuz daily; other hubs rotate), ${date(D.first)} to ${date(D.last)}. Counts are ships present at that moment, not ships passing per day, so they cannot be compared with the 2025 figures. Movement diffs ship IDs between checks: arrivals/departures are a lower bound, because a strait transit takes hours and ships that arrive and leave between checks are missed; ships that stay are mostly anchored or queued. Checks before Dec 28, 2026 were capped at ${D.cap} ships (pagination bug, since fixed), so their counts are floors. No Suez or Red Sea coverage. Likely cargo is what the route usually carries. 2025 figures are approximate, from public knowledge.`;
 }).catch(e=>{console.error(e);el.textContent='Ship analysis unavailable.';});}

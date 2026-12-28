@@ -8,6 +8,14 @@ now, and a cargo guess. Limits that shape the wording:
   * historical snapshots capped at 20, then 50 (pagination bug fixed 2026-12-27:
     nextToken is top-level); a hub at either cap has an average that is a FLOOR
   * a snapshot is presence at one moment, never transits per day
+  * movement (Kelly 2026-12-27): vessel IDs (MMSI) diffed between
+    consecutive snapshots -> arrivals/departures/stayed/net. Only valid
+    when NEITHER snapshot was capped/truncated (a capped sample invents
+    arrivals/departures). Aliasing: checks are ~48h apart (Hormuz 24h),
+    a strait transit takes hours, so most transiting ships arrive AND
+    leave between checks and are never seen; arrivals/departures are a
+    lower bound dominated by anchored/queued/slow ships, and "stayed"
+    means dwell >= the interval, not that traffic stopped.
   * zero vessels means no signal received, not no ships
   * AIS here has no ship type, so cargo is inferred from the vessel name or operator
 NORMAL holds approximate 2025 figures from general public knowledge, not from this feed.
@@ -126,6 +134,86 @@ HUBS = {
 }
 
 
+# Direction axis per hub: (field, positive label, negative label).
+# Displacement of stayed vessels along the axis; COG buckets as backup.
+AXIS = {
+    "hormuz_narrows": ("lon", "eastbound (out of the Gulf)", "westbound (into the Gulf)"),
+    "singapore_lane": ("lon", "eastbound", "westbound"),
+    "malacca_approach": ("lon", "southeast-bound (toward Singapore)", "northwest-bound"),
+    "bosporus": ("lat", "northbound (to the Black Sea)", "southbound"),
+    "panama_canal": ("lon", "toward the Atlantic side", "toward the Pacific side"),
+    "rotterdam_approach": ("lon", "toward port (east)", "toward sea (west)"),
+    "houston_channel": ("lat", "toward port (north)", "toward sea (south)"),
+    "fujairah": ("lon", "eastbound", "westbound"),
+    "cape_of_good_hope": ("lon", "eastbound", "westbound"),
+}
+UNDERWAY_NAV = {0, 8}      # underway / sailing
+STATIONARY_NAV = {1, 5}    # anchored / moored
+
+
+def _split(vessels):
+    """Underway vs anchored/moored vs other, by nav status + speed."""
+    uw = st = other = 0
+    speeds = []
+    for v in vessels:
+        sog = v.get("sog")
+        if v.get("nav_status") in STATIONARY_NAV or (sog is not None and sog < 0.5):
+            st += 1
+        elif v.get("nav_status") in UNDERWAY_NAV or (sog is not None and sog >= 0.5):
+            uw += 1
+            if sog is not None:
+                speeds.append(sog)
+        else:
+            other += 1
+    speeds.sort()
+    return {"underway": uw, "stationary": st, "other": other,
+            "median_sog_kn": round(speeds[len(speeds) // 2], 1) if speeds else None}
+
+
+def movement(hub, snaps):
+    """Arrivals/departures between the latest valid consecutive pair,
+    plus the latest snapshot's underway/stationary split."""
+    out = {"split": _split(snaps[-1]["vessels"]) if snaps else None,
+           "interval": None}
+    # Latest pair only: an older uncapped pair would read as current.
+    for prev, cur in list(zip(snaps[:-1], snaps[1:]))[-1:]:
+        capped = (prev["count"] in CAP_HITS or cur["count"] in CAP_HITS
+                  or prev.get("truncated") or cur.get("truncated"))
+        if capped:
+            out["interval"] = {"capped": True, "to": cur["ts"][:10]}
+            break
+        p = {v["mmsi"]: v for v in prev["vessels"]}
+        c = {v["mmsi"]: v for v in cur["vessels"]}
+        stayed = set(p) & set(c)
+        field, pos, neg = AXIS.get(hub, ("lon", "eastbound", "westbound"))
+        moved_pos = moved_neg = still = 0
+        for m in stayed:
+            a, b = p[m].get(field), c[m].get(field)
+            if a is None or b is None or abs(b - a) < 0.02:  # ~2 km
+                still += 1
+            elif b > a:
+                moved_pos += 1
+            else:
+                moved_neg += 1
+        cog = Counter()
+        for v in cur["vessels"]:
+            if v.get("cog") is not None and (v.get("sog") or 0) >= 0.5:
+                cog[["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+                    [round(v["cog"] / 45) % 8]] += 1
+        dt_h = (datetime.fromisoformat(cur["ts"])
+                - datetime.fromisoformat(prev["ts"])).total_seconds() / 3600
+        out["interval"] = {
+            "from": prev["ts"][:10], "to": cur["ts"][:10],
+            "hours": round(dt_h), "arrivals": len(set(c) - set(p)),
+            "departures": len(set(p) - set(c)), "stayed": len(stayed),
+            "net": len(c) - len(p),
+            "moved": {pos: moved_pos, neg: moved_neg, "barely moved": still},
+            "cog_underway": dict(cog.most_common()),
+        }
+        break
+    return out
+
+
 def build():
     by = defaultdict(list)
     for line in open(SNAPS):
@@ -152,7 +240,8 @@ def build():
              "uw_pct": round(100 * sum(r["underway"] for r in snaps) / (sum(counts) or 1)),
              "hist_mix": {k: round(100 * mix[k] / sightings) for k in CLASSES},
              "vessels": [{"name": v["name"] or "Unnamed", "mmsi": v["mmsi"], "class": classify(v["name"])} for v in last["vessels"]],
-             "cargo": cargo, "normal": nval, "normal_unit": nunit, "note": note}
+             "cargo": cargo, "normal": nval, "normal_unit": nunit, "note": note,
+             "movement": movement(hub, snaps)}
         s["read"] = read(s)
         hubs[hub] = s
     return {"cap": CAP, "classes": CLASSES, "first": min(r[0]["ts"] for r in by.values())[:10],
