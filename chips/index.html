@@ -3,7 +3,7 @@
 <nav class="site"><a href="/">Home</a><a href="/corn/">Agriculture</a><a href="/energy/">Energy</a><a href="/chips/" aria-current="page">Chips</a><a href="/metals/">Metals</a><a href="/weather/">Weather</a><a href="/ships/">Ships</a><a href="/events/">Events</a><a href="/inflation/">Inflation</a><a href="/reflexivity/">Reflexivity</a><a href="/about/">About</a></nav>
 <h1>Chips</h1><div id="globe" class="globe"></div>
 <div id="tinker"></div><div class="tk-note" id="tk-note"></div>
-<h2>Output by region &amp; price</h2>
+<h2>Monthly chip sales by region &amp; price</h2>
 <div class="out-row"><canvas id="output-chart" style="aspect-ratio:860/320"></canvas><canvas id="price-chart" style="aspect-ratio:560/320"></canvas></div>
 <div class="out-legend" id="output-legend"></div>
 <div class="legend" id="output-note" style="color:#9db8d2;font-size:12.5px"></div>
@@ -19,32 +19,40 @@ Tinker.mount(document.getElementById('tinker'),{inputs:['chips','oil','corn','wh
  title:'Tinker with supply or demand \u2014 added on top of the baseline below',
  note:'Physical levers: chip supply delivered or demand, against \u2248$650B/yr world chip purchases; elasticity 0.15\u20130.4 (declared) gives the implied price. Fab shares and export data stay as they are. Your tinker follows you to Agriculture, Energy, Inflation and Events.'});
 (function(){const el=document.getElementById('tk-note');
- // Regional delivered value, declared approximate shares of ~$650B/yr.
- const REGIONS=[['Taiwan',230,'#4aa8ff'],['South Korea',130,'#6fd0ff'],
-  ['China',110,'#8b7fd4'],['United States',70,'#7fe0d4'],
-  ['Japan',45,'#9fb0ff'],['Europe',35,'#a9b8ff'],['Rest of world',30,'#33506b']]
-  .map(([name,value,color])=>({name,value:value/12,color}));
- const SCEN_W={taiwan:[1,0,0,0,0,0,0],panama:[0.5,0.2,0.3,0,0,0,0]};
- const draw=()=>{const cp=Tinker.effectivePrice('chips'),op=Tinker.price('oil'),cu=Tinker.state.currency;
+ // Monthly WSTS sales by region of delivery (not production), built by
+ // build_chips_monthly.py. Prior 6 bars are actual months; projection is
+ // the latest month held as baseline plus your tinker.
+ let M=null;
+ const draw=()=>{const cp=Tinker.effectivePrice('chips'),cu=Tinker.state.currency;
   const oc=document.getElementById('output-chart'),ow=Math.max(320,Math.min(860,oc.clientWidth||860));
   oc.style.aspectRatio=ow+'/'+Math.round(Math.max(250,ow*0.44));
-  Tinker.outputChart(oc,
-   {regions:REGIONS,unit:'$B/mo delivered',supplyPct:Tinker.state.chips_supply,
-    width:ow,height:Math.round(Math.max(250,ow*0.44)),
-    weights:(Tinker.scenario&&SCEN_W[Tinker.scenario])||null});
-  document.getElementById('output-legend').innerHTML=
-   `<span><b>World $650B/yr · $54.2B/mo</b></span>`+REGIONS.map(r=>
-   `<span><i style="background:${r.color}"></i>${r.name} <b>$${(r.value*12).toFixed(0)}B/yr</b> ($${r.value.toFixed(1)}B/mo · ${(r.value*12/650*100).toFixed(1)}%)</span>`).join('');
+  if(M){const n=M.months.length,idx=[n-6,n-5,n-4,n-3,n-2,n-1];
+   const regions=M.regions.map(r=>({name:r.name,color:r.color,
+    value:M.values[r.name][n-1]}));
+   const history=idx.map(i=>M.regions.map(r=>M.values[r.name][i]));
+   const mon=m=>new Date(m+'-15T00:00:00').toLocaleDateString('en-US',{month:'short'});
+   Tinker.outputChart(oc,
+    {regions,unit:'$B/mo sales',supplyPct:Tinker.state.chips_supply,
+     width:ow,height:Math.round(Math.max(250,ow*0.44)),
+     history,projectedBase:Array.from({length:6},()=>regions.map(r=>r.value)),
+     deltaMode:'proportional',
+     labels:[...idx.map(i=>mon(M.months[i])),'+1','+2','+3','+4','+5','+6']});
+   document.getElementById('output-legend').innerHTML=
+    `<span><b>World $${M.world_latest_b}B in ${mon(M.latest_month)} ${M.latest_month.slice(0,4)}</b></span>`+
+    regions.map(r=>`<span><i style="background:${r.color}"></i>${r.name} <b>$${r.value.toFixed(1)}B/mo</b> (${(r.value/M.world_latest_b*100).toFixed(1)}%)</span>`).join('');
+   document.getElementById('output-note').textContent=
+    'Stacked bars: actual monthly semiconductor sales by region of delivery (WSTS, muted, last 6 reported months), '+
+    'then the latest month held as baseline with your tinker added (solid). Sales are where chips are delivered, '+
+    'not where they are made — Asia Pacific includes Taiwan/Korea/China fab output delivered to assemblers there. '+
+    'Line: global chip price index (today = 100), baseline dashed, tinkered projection purple.';}
   Tinker.priceChart(document.getElementById('price-chart'),
    {priceNow:100,pricePct:cp?cp.mid:0,priceLo:cp?cp.lo:null,priceHi:cp?cp.hi:null,unit:''});
-  document.getElementById('output-note').textContent=
-   'Stacked bars: chip output delivered by region at the current annual rate (prior 6 months, muted), projected next 6 months under your tinker (solid). '+
-   'Line: global chip price index (today = 100), baseline dashed, tinkered projection purple. Regional shares are declared approximations.';
   el.innerHTML=(!cp&&cu===0)?'':
    `<b>Your tinker, added on top:</b>`+
    (cp?` ${Tinker.describeEffective('chips')} — through the import-goods channel (15% weight, as on Inflation) that is roughly ${cp.mid>0?'+':''}${(0.15*cp.mid/10).toFixed(1)}× each country's currency-bar sensitivity at the midpoint; per-country numbers are on the <a href="/inflation/" style="color:#9fc3e8">Inflation</a> page, and Taiwan-event expected chip impact on <a href="/events/" style="color:#9fc3e8">Events</a>.`:'')+
    (cu!==0?` Currency ${cu>0?'+':''}${cu}% changes local-currency chip costs for importers.`:'');};
- draw();Tinker.onChange(draw);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});})();
+ fetch('/monitors/data/chips_monthly.json').then(r=>r.json()).then(d=>{M=d;draw();}).catch(()=>draw());
+ Tinker.onChange(draw);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});})();
 const LOGIC='#7fd4ff',MEM='#9fb0ff',TOOL='#d6ecff',PKG='#4aa8ff';
 const P=(lon,lat,color,r,label,kind,rows)=>({lon,lat,color,r,label,kind,rows,glow:true});
 const POINTS=[
@@ -112,7 +120,7 @@ fetch('/monitors/data/chips.json').then(r=>r.json()).then(C=>{const S=C.series;
   const box=document.createElement('div');box.className='chart';box.style.cssText='padding:14px 8px;font-size:13px';
   box.innerHTML=`<div class="t">Korea semis · memory vs system (US$)</div><table style="margin:8px 4px;border-collapse:collapse;line-height:1.9">${t}</table>`;
   document.getElementById('lvl').appendChild(box);}
- document.getElementById('src').innerHTML=Object.values(C.sources).join(' · ')+' · fab capacities are approximate public estimates · maps: Natural Earth';
+ document.getElementById('src').innerHTML=Object.values(C.sources).join(' · ')+' · monthly sales: WSTS Historical Billings (sales by delivery region, not production) · fab capacities are approximate public estimates · maps: Natural Earth';
 }).catch(e=>console.error(e));
 ShipCards(document.getElementById('shipcards'),['singapore_lane','malacca_approach']);
 </script></body></html>
