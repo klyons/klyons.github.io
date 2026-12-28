@@ -23,6 +23,11 @@ box-shadow:0 0 22px rgba(139,127,212,.35)}
 .scenario-pane .tinker-summary{display:none}
 #shock-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#c6d3df}
 #shock-note b{color:#b8a9e8}
+.duration{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-size:13px;color:#9db8d2}
+.duration b{color:#c6d3df;font-weight:600}
+.duration button{background:#0d2136;color:#c6d3df;border:1px solid rgba(139,127,212,.55);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.duration button.on{background:#4b3f9e;border-color:#8b7fd4;color:#fff;font-weight:600}
+.duration span{flex-basis:100%}
 #stage{position:relative;max-width:1180px;margin:14px auto 0}
 #waves-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #waves{position:relative;z-index:1;width:100%;height:min(62vw,640px);min-height:430px;display:block;touch-action:pan-y}
@@ -68,6 +73,12 @@ table.peaks th,table.peaks td{border-bottom:1px solid #14202c;padding:6px 12px;w
 <span id="save-status" aria-live="polite"></span>
 </div></div>
 <div id="tinker"></div>
+<div class="duration" role="group" aria-label="Shock duration"><b>Shock lasts</b>
+<button type="button" data-duration="1">1 month</button>
+<button type="button" data-duration="3">3 months</button>
+<button type="button" data-duration="6">6 months</button>
+<button type="button" data-duration="12">12 months</button>
+<span>Held at full strength for that long, then fading as spare capacity, rerouting and the next harvest erode it. Shaded chart bands are the Monte Carlo middle 80%.</span></div>
 <p id="shock-note"></p>
 </section>
 
@@ -92,7 +103,7 @@ aria-label="Scrub through 12 months">
 <div class="tablewrap"><table class="peaks" id="peaks"></table></div>
 
 <div class="method"><h2>Methodology</h2>
-<p>We measure reflexivity as a wave moving through a network of deviations from baseline: each blob — oil, gas, freight, fertilizer, wheat, corn, chips and copper in percent, wages, inflation and policy rates in percentage points — is sized log-scale by its rough annual flow in the world economy, and the 40 directed currents between them each carry a declared coefficient and lag in months (oil reaches fertilizer in 1 month at 0.30, fertilizer reaches corn in 3 at 0.18, corn reaches inflation in 4 at 0.007&nbsp;pp per %, inflation reaches wages in 6 at 0.45 and policy rates in 2 at 0.55, wages feed back into inflation in 3 at 0.35, and rates then cool goods demand 6 months later), with each current drawn thicker where a typical move in its source moves its target more, so the asymmetry of push is visible at a glance; your tinker settings — physical supply delivered or demand against world consumption, turned into implied prices by each input's elasticity range — become the starting impulses, the fundamental shock then decays as spare capacity, rerouting and the next harvest erode it, and every month each blob moves partway toward that decaying impulse plus the lagged contributions arriving over its currents, which is why inflation prints immediately from fast energy pass-through, humps again months later as food and freight arrive, and tails into wages and rates that feed back into the goods that started it; the picture follows the arithmetic rather than decorating it, with each blob emitting a ripple through the point cloud in proportion to how much it changed that month, so the cascade you watch is the model's own sequence of arrivals. The coefficients are round, declared assumptions — linear, symmetric, with no inventories, contracts, subsidies, exchange rates or central-bank credibility — so this is illustrative measurement of order, lags and feedback over a 12-month window (which truncates the slower wage tail), not estimated econometrics and not a forecast, and the baseline itself never moves: everything shown is deviation added on top of the world as it stands.</p></div>
+<p>We measure reflexivity as a wave moving through a network of deviations from baseline: each blob — oil, gas, freight, fertilizer, wheat, corn, chips and copper in percent, wages, inflation and policy rates in percentage points — is sized log-scale by its rough annual flow in the world economy, and the 40 directed currents between them each carry a declared coefficient and lag in months (oil reaches fertilizer in 1 month at 0.30, fertilizer reaches corn in 3 at 0.18, corn reaches inflation in 4 at 0.007&nbsp;pp per %, inflation reaches wages in 6 at 0.45 and policy rates in 2 at 0.55, wages feed back into inflation in 3 at 0.35, and rates then cool goods demand 6 months later), with each current drawn thicker where a typical move in its source moves its target more, so the asymmetry of push is visible at a glance; your tinker settings — physical supply delivered or demand against world consumption, turned into implied prices by each input's elasticity range — become the starting impulses, the fundamental shock is held at full strength for the duration you set (1, 3, 6 or 12 months) and then reverts exponentially as spare capacity, rerouting and the next harvest erode it — so an oil supply loss held six months pushes inflation higher and later than the same loss held three, because fast energy pass-through keeps printing while the slower food, freight and wage channels arrive on top of a still-elevated price instead of a fading one — and the shaded bands are a seeded Monte Carlo over the declared coefficients, revert speeds and stickiness (middle 80%), with the same duration shape in every path, and every month each blob moves partway toward that decaying impulse plus the lagged contributions arriving over its currents, which is why inflation prints immediately from fast energy pass-through, humps again months later as food and freight arrive, and tails into wages and rates that feed back into the goods that started it; the picture follows the arithmetic rather than decorating it, with each blob emitting a ripple through the point cloud in proportion to how much it changed that month, so the cascade you watch is the model's own sequence of arrivals. The coefficients are round, declared assumptions — linear, symmetric, with no inventories, contracts, subsidies, exchange rates or central-bank credibility — so this is illustrative measurement of order, lags and feedback over a 12-month window (which truncates the slower wage tail), not estimated econometrics and not a forecast, and the baseline itself never moves: everything shown is deviation added on top of the world as it stands.</p></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
 <script src="/tinker.js"></script><script src="/reflexivity.js"></script>
 </body></html>

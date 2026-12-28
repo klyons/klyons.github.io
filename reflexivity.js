@@ -96,15 +96,18 @@ const EDGES=[
 const MONTHS=12;
 // Simulate monthly deviations from baseline. impulses: {nodeId: % price
 // jump at month 0} for physical nodes (pp for wages/inflation/rates).
-// The fundamental impulse decays with the node's tau (spare capacity,
-// rerouting, next harvest); each month every node moves partway
-// (1-rho) toward fundamental + sum of lagged channel contributions.
-function simulate(impulses){
+// Duration: the fundamental shock is held at full strength through
+// month `duration`, then reverts exponentially with the node's tau
+// (spare capacity, rerouting, next harvest eroding it). Each month
+// every node moves partway (1-rho) toward fundamental + sum of
+// lagged channel contributions.
+function simulate(impulses,duration=3,perturb=null){
   const d=[];
   for(let t=0;t<=MONTHS;t++){
     const row={};
     NODES.forEach(n=>{
-      const fund=(impulses[n.id]||0)*Math.exp(-t/n.tau);
+      const tau=perturb&&perturb.tau[n.id]?perturb.tau[n.id]:n.tau;
+      const fund=(impulses[n.id]||0)*(t<=duration?1:Math.exp(-(t-duration)/tau));
       if(t===0){
         // Inflation prints immediately: fast energy pass-through only.
         row[n.id]=n.id==="inflation"
@@ -113,16 +116,43 @@ function simulate(impulses){
         return;
       }
       let target=fund;
-      EDGES.forEach(([from,to,coef,lag])=>{
+      EDGES.forEach(([from,to,coef,lag],ei)=>{
         if(to!==n.id)return;
         const src=d[Math.max(0,t-lag)][from]||0;
-        target+=coef*src;
+        target+=coef*(perturb?perturb.coef[ei]:1)*src;
       });
-      row[n.id]=n.rho*d[t-1][n.id]+(1-n.rho)*target;
+      const rho=perturb&&perturb.rho[n.id]!=null?perturb.rho[n.id]:n.rho;
+      row[n.id]=rho*d[t-1][n.id]+(1-rho)*target;
     });
     d.push(row);
   }
   return d;
+}
+// Monte Carlo bands: seeded paths perturbing channel coefficients
+// (lognormal, sigma 0.25, sign preserved), revert taus (sigma 0.20)
+// and stickiness rho (+-0.05). Same duration shape every path, so a
+// longer-held shock widens and lifts the band. Middle 80% shown.
+function monteCarlo(impulses,duration=3,paths=240){
+  let seed=1234567;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const runs=[];
+  for(let i=0;i<paths;i++){
+    const perturb={coef:EDGES.map(()=>Math.exp(gauss()*.25)),tau:{},rho:{}};
+    NODES.forEach(n=>{perturb.tau[n.id]=n.tau*Math.exp(gauss()*.20);
+      perturb.rho[n.id]=Math.min(.95,Math.max(.2,n.rho+gauss()*.05));});
+    runs.push(simulate(impulses,duration,perturb));
+  }
+  const band={};
+  NODES.forEach(n=>{band[n.id]=[];
+    for(let t=0;t<=MONTHS;t++){
+      const vals=runs.map(r=>r[t][n.id]).sort((a,b)=>a-b);
+      band[n.id].push({lo:vals[Math.floor(.1*paths)],hi:vals[Math.floor(.9*paths)-1]});
+    }});
+  const infPeaks=runs.map(r=>Math.max(...r.map(row=>row.inflation))).sort((a,b)=>a-b);
+  band.inflationPeak={lo:infPeaks[Math.floor(.1*paths)],hi:infPeaks[Math.floor(.9*paths)-1]};
+  return band;
 }
 function peaks(d){
   const out={};
@@ -134,7 +164,7 @@ function peaks(d){
   return out;
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={NODES,EDGES,simulate,peaks,MONTHS};return;
+  module.exports={NODES,EDGES,simulate,monteCarlo,peaks,MONTHS};return;
 }
 
 // ---- Page ----
@@ -144,7 +174,12 @@ const fmt=(v,unit)=>((v>=0?"+":"")+v.toFixed(Math.abs(v)>=10?0:1)+
 let localImpulses={oil:50};
 let localLabel="Starting example: oil +50%";
 let currentImpulses={...localImpulses};
-let sim=simulate(localImpulses),pk=peaks(sim);
+let duration=3;
+try{const qd=parseInt(new URLSearchParams(location.search).get("duration"));
+  if([1,3,6,12].includes(qd))duration=qd;
+  else{const sd=parseInt(localStorage.getItem("ocw-reflexivity-duration"));
+    if([1,3,6,12].includes(sd))duration=sd;}}catch(e){}
+let sim=simulate(localImpulses,duration),pk=peaks(sim),mcBand=monteCarlo(localImpulses,duration);
 let monthF=0,playing=false,lastTs=0,hover=null,pinned=null;
 let hoverEdge=null,pinnedEdge=null,edgeGeom=[];
 // Ripple emissions: one per globe per month it actually changes.
@@ -501,11 +536,16 @@ function recompute(){
   const ti=tinkerImpulses();
   const imp=ti||localImpulses;
   currentImpulses={...imp};
-  sim=simulate(imp);pk=peaks(sim);buildEmissions();
+  sim=simulate(imp,duration);pk=peaks(sim);mcBand=monteCarlo(imp,duration);buildEmissions();
+  document.querySelectorAll("[data-duration]").forEach(b=>{
+    const on=parseInt(b.dataset.duration)===duration;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
   $("shock-note").innerHTML=ti
     ?"<b>Your shock:</b> "+
-      Object.entries(imp).map(([k,v])=>byId[k].label+" "+fmt(v,byId[k].unit)).join(" · ")
-    :"<b>"+localLabel+"</b> — move a lever or pick a shock to make it yours.";
+      Object.entries(imp).map(([k,v])=>byId[k].label+" "+fmt(v,byId[k].unit)).join(" · ")+
+      " · held "+duration+" month"+(duration===1?"":"s")+", then fading"
+    :"<b>"+localLabel+"</b>, held "+duration+" month"+(duration===1?"":"s")+
+      " then fading — move a lever or pick a shock to make it yours.";
   drawChart();drawMacro();drawTable();
   $("scrub").value=Math.round(monthF);
 }
@@ -886,6 +926,8 @@ function lineChart(cv,ids,unit){
     inflation:"#ff9d8a",wages:"#b8a9e8",rates:"#6fd0ff"};
   let mn=0,mx=0;
   ids.forEach(id=>sim.forEach(r=>{mn=Math.min(mn,r[id]);mx=Math.max(mx,r[id]);}));
+  const bandIds=ids.filter(id=>id==="inflation"||currentImpulses[id]);
+  bandIds.forEach(id=>mcBand[id].forEach(b=>{mn=Math.min(mn,b.lo);mx=Math.max(mx,b.hi);}));
   if(mx-mn<1){mx+=.5;mn-=.5;}
   const pad=(mx-mn)*.12;mn-=pad;mx+=pad;
   const L=46,R=W-12,T=14,B=H-28;
@@ -896,6 +938,15 @@ function lineChart(cv,ids,unit){
     ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();
     ctx.fillText(fmt(v,unit),2,Y(v)+3);});
   [0,3,6,9,12].forEach(t=>ctx.fillText(t+"mo",Math.max(L,Math.min(X(t)-10,W-34)),H-8));
+  bandIds.forEach(id=>{ // Monte Carlo middle-80% band
+    ctx.fillStyle=colors[id]+"2e";ctx.beginPath();
+    mcBand[id].forEach((b,t)=>t?ctx.lineTo(X(t),Y(b.hi)):ctx.moveTo(X(t),Y(b.hi)));
+    for(let t=MONTHS;t>=0;t--)ctx.lineTo(X(t),Y(mcBand[id][t].lo));
+    ctx.closePath();ctx.fill();});
+  // Shock-duration marker: held full until here, then fading.
+  if(duration<MONTHS){ctx.strokeStyle="rgba(184,169,232,.45)";ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(X(duration),T);ctx.lineTo(X(duration),B);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#b8a9e8";ctx.fillText("shock ends "+duration+"mo",Math.min(X(duration)+4,W-92),T+10);}
   ids.forEach(id=>{
     ctx.strokeStyle=colors[id];ctx.lineWidth=1.9;ctx.beginPath();
     sim.forEach((r,t)=>t?ctx.lineTo(X(t),Y(r[id])):ctx.moveTo(X(t),Y(r[id])));
@@ -921,8 +972,11 @@ function drawTable(){
   $("peaks").innerHTML="<tr><th>Globe</th><th>Month 0</th><th>Peak</th>"+
     "<th>When</th><th>Month 12</th></tr>"+rows;
   const inf=pk.inflation;
-  $("verdict").innerHTML="Inflation peaks at <b>"+fmt(inf.peak,"pp")+
-    "</b> in month "+inf.at+"; wages peak "+fmt(pk.wages.peak,"pp")+
+  $("verdict").innerHTML="With the shock held <b>"+duration+" month"+
+    (duration===1?"":"s")+"</b> then fading, inflation peaks at <b>"+fmt(inf.peak,"pp")+
+    "</b> in month "+inf.at+" (Monte Carlo middle 80%: "+
+    fmt(mcBand.inflationPeak.lo,"pp")+" to "+fmt(mcBand.inflationPeak.hi,"pp")+
+    "); wages peak "+fmt(pk.wages.peak,"pp")+
     " (month "+pk.wages.at+"), policy rates "+fmt(pk.rates.peak,"pp")+
     " (month "+pk.rates.at+") within the 12 months.";
 }
@@ -953,6 +1007,13 @@ document.addEventListener("DOMContentLoaded",()=>{
       $("save-status").textContent="";recompute();
     });
   }
+  document.querySelectorAll("[data-duration]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      duration=parseInt(b.dataset.duration);
+      try{localStorage.setItem("ocw-reflexivity-duration",duration);}catch(e){}
+      monthF=0;playing=false;setPlayLabel("▶ Play 12 months");recompute();
+    });
+  });
   document.querySelectorAll(".play-btn").forEach(b=>{
     b.addEventListener("click",()=>{
       if(reduced){
@@ -965,9 +1026,10 @@ document.addEventListener("DOMContentLoaded",()=>{
     });
   });
   $("save").addEventListener("click",async()=>{
-    const url=(window.Tinker&&Tinker.active())
+    let url=(window.Tinker&&Tinker.active())
       ?Tinker.shareURL()
       :location.origin+location.pathname+"?shock=oil50";
+    url+=(url.includes("?")?"&":"?")+"duration="+duration;
     try{localStorage.setItem("ocw-reflexivity-scenario",
       JSON.stringify({savedAt:new Date().toISOString(),url,
         impulses:currentImpulses}));}catch(e){}
