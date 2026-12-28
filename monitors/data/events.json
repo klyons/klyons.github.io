@@ -1,106 +1,6 @@
 {
- "generated": "2026-12-27T14:46:36.279969+00:00",
+ "generated": "2026-12-28T14:46:38.030628+00:00",
  "events": [
-  {
-   "id": "us-strike-cuba",
-   "title": "U.S. military action against Cuba",
-   "region": "Caribbean",
-   "base": "Broader than invasion: strikes, blockade enforcement, or special operations all count in the market rules.",
-   "market": {
-    "question": "US strike on Cuba by December 31?",
-    "prob": 0.116,
-    "end": "2027-01-01",
-    "volume": 7934667,
-    "liquidity": 288997,
-    "token": "91347242536105459969213788769929618447748782724898414007495579710952664644740",
-    "url": "https://polymarket.com/event/us-strike-on-cuba-by"
-   },
-   "headline_count_7d": 100,
-   "headlines": [
-    {
-     "title": "U.S. Ramps Up Planning for Possible Strikes on Cuba - The New York Times",
-     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOaXVJazVuTGx1SFhuVGdOVUt2Q0V4cEs5b1J5V0JXSFRWc1dpTWhmQVNSeU5odS1LRjRUNUZtUnJUVHVBd05jeDZxOFBDMWVWblhzdk5LUDRQMks2cDlRSjcxV2kyc0xId0dOaDZsNUl4dDRESWdmSDNXTTQtcmd0TQ?oc=5"
-    },
-    {
-     "title": "US warship spotted off Cuba as fears of military strike mount - Reuters",
-     "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQQlVwTUh2Q0dnOWkzeGJsZUxUV3lKam93UVFMUGpMT1RaMjJSb2xFbjF2NUotS0hiWU5lQ0JieUlGR1dJNXp2bTJ6LWV5SVBXRnBTblhDUXI5cWRjczlLVWpUemFwZ3M4c1dkVDZLNngzQlFaRWtMSDZQaUFYbE1IN1lCYUNBS1ZUTmZlN0d2Yk1qNnJIZjRHamtSMlc1SzdaNkY4d0ljeUcyQQ?oc=5"
-    },
-    {
-     "title": "Trump Is Weighing Military Strikes in Cuba as Top Advisers Urge Caution - WSJ",
-     "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPUmltaURia1YwMGZxZVF3Zy1ITDRwM2FybWRGRk1iNjlZUUwtenZrazVMcllMUHpfZV9NeHR4eFlQMW9NYktqZmk2OTk5UjJ2eklqMTZ1OV9SSE5Dc09QZl9hQlB2dEI3d0JnWnk4TkRib1FEdWxiYjFWVFAyTy1VbHpwZlRfVjRKNElxWjZ4VFJKYlJXQ0JCWlppbGtmZERIUXQyMnl5d0pEYTY0cmhvdE9YeE9nMFdnOXgycndGeHpvZ0ROOEE?oc=5"
-    }
-   ],
-   "history": [
-    {
-     "date": "2026-12-25",
-     "prob": 0.187
-    },
-    {
-     "date": "2026-12-26",
-     "prob": 0.1965
-    },
-    {
-     "date": "2026-12-27",
-     "prob": 0.116
-    }
-   ],
-   "change_7d": null,
-   "change_30d": null,
-   "impacts": [
-    {
-     "asset": "Oil (Brent)",
-     "low": 0.5,
-     "high": 2,
-     "mid": 1.2,
-     "expected": 0.15,
-     "mechanism": "Risk premium, no supply loss"
-    },
-    {
-     "asset": "Sugar",
-     "low": 2,
-     "high": 6,
-     "mid": 4.0,
-     "expected": 0.46,
-     "mechanism": "Export disruption risk"
-    },
-    {
-     "asset": "Caribbean tourism",
-     "low": -8,
-     "high": -2,
-     "mid": -5.0,
-     "expected": -0.58,
-     "mechanism": "Headline shock, shorter-lived"
-    },
-    {
-     "asset": "U.S. equities",
-     "low": -2,
-     "high": -0.5,
-     "mid": -1.2,
-     "expected": -0.15,
-     "mechanism": "Risk-off"
-    },
-    {
-     "asset": "Defense stocks",
-     "low": 1,
-     "high": 3,
-     "mid": 2.0,
-     "expected": 0.23,
-     "mechanism": "Spending expectations"
-    }
-   ],
-   "also": [
-    "Migration pressure",
-    "Remittances disrupted",
-    "Airspace closures",
-    "Diplomatic rupture"
-   ],
-   "shock": {
-    "set": {
-     "oil_supply": -0.1
-    },
-    "detail": "Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."
-   }
-  },
   {
    "id": "ethiopia-eritrea",
    "title": "Ethiopia targets Eritrea",
@@ -108,15 +8,28 @@
    "base": "Ethiopia is landlocked and wants sea access; Eritrea holds the coast. Thin market \u2014 treat price cautiously.",
    "market": {
     "question": "Will Ethiopia target Eritrea by December 31, 2026?",
-    "prob": 0.115,
+    "prob": 0.08,
     "end": "2027-01-01",
     "volume": 711,
-    "liquidity": 550,
+    "liquidity": 596,
     "token": "47700962256776769291029252889114299913482554506750011921536484392357205977319",
     "url": "https://polymarket.com/event/ethiopia-targets-eritrea-by"
    },
-   "headline_count_7d": 0,
-   "headlines": [],
+   "headline_count_7d": 9,
+   "headlines": [
+    {
+     "title": "#Video_News :-PM Abiy tells #RSF to \u2018stay clear\u2019 of #Ethiopia as #Sudan border tensions escalate \n\nwatch - Facebook",
+     "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPUEQtVUpEV3lCbzFMZHN2QmN1aVBtY0l2TUVlWXBEdnVPUmFYSVlGOXVwWnNqUWx0NWloLVNpaThLX0JTRTNlRGJSbG82YnhhMTRnNzVHY0g4QUtIRkNSVjU4cHVZeF9kZTN2N01xOFhWelN1bHBkeHZLMEtPc0JjNW1GNXZzVzdHSjhtckQza2NyTUNFTERzX1IzRkdBTmxUN3F0UGo2VjR2SmdnT1FuNzR5dVFuYkI0cjFLRWhSUzFubUNPSTFzMGJtUGNRMlBPTEk4TU9MaExNT1RFMDZv?oc=5"
+    },
+    {
+     "title": "The Outer War: How Sudan\u2019s Conflict Became a Regional System - Geopolitical Monitor",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQUR5RGJCZGs1NDByWlJGSEoyZVIzWGt6RlFZdndPMGV0QWRBVTJ3OTlCYndWd3piSHpZcHZ0RWNDZnd2ZFlGUDloTjFUS3U4anRZa1dIUjJ2aGV5aF9adEdES0pyeHA5U05pRHI0NVJxRWNBU3h2ak9qQlMycGc0Q2E2cnFmdmV5ZndnTlJ1aVFVM0h1anNRLXAzRQ?oc=5"
+    },
+    {
+     "title": "Ethiopia and Eritrea head into 2027 with the risk of war rising - IntelliNews",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUkJtVUZLc3dwUE9NeUw4QmVGQXc0Z1EzS2Q2VzByZjJGdkI2bWdEQWdFdDduRmI4VnFBTnNoQTNPYWhWQm5wSWhrWnJpZXkzcVN2dVZOdDlPLThydHRRci1yMWtkOV80a25BMjdRNWhzUTY5ajgxV21maTA3OWhrTnBnRFlpM244Ym8yX1hLZ2wtaTRKMmx3?oc=5"
+    }
+   ],
    "history": [
     {
      "date": "2026-12-25",
@@ -129,6 +42,10 @@
     {
      "date": "2026-12-27",
      "prob": 0.115
+    },
+    {
+     "date": "2026-12-28",
+     "prob": 0.08
     }
    ],
    "change_7d": null,
@@ -139,7 +56,7 @@
      "low": 5,
      "high": 15,
      "mid": 10.0,
-     "expected": 1.15,
+     "expected": 0.8,
      "mechanism": "Export disruption"
     },
     {
@@ -147,7 +64,7 @@
      "low": 10,
      "high": 40,
      "mid": 25.0,
-     "expected": 2.88,
+     "expected": 2.0,
      "mechanism": "Assab/Massawa and Bab el-Mandeb risk"
     },
     {
@@ -155,7 +72,7 @@
      "low": 3,
      "high": 10,
      "mid": 6.5,
-     "expected": 0.75,
+     "expected": 0.52,
      "mechanism": "Tanker risk premium"
     },
     {
@@ -163,7 +80,7 @@
      "low": 5,
      "high": 15,
      "mid": 10.0,
-     "expected": 1.15,
+     "expected": 0.8,
      "mechanism": "Import corridor threatened"
     },
     {
@@ -171,7 +88,7 @@
      "low": 1,
      "high": 4,
      "mid": 2.5,
-     "expected": 0.29,
+     "expected": 0.2,
      "mechanism": "Regional risk"
     }
    ],
@@ -197,10 +114,10 @@
    "base": "No U.S. invasion of Cuba since 1898; 1961 Bay of Pigs was a proxy landing. Rhetoric is not a base rate.",
    "market": {
     "question": "Will the U.S. invade Cuba in 2026?",
-    "prob": 0.0495,
+    "prob": 0.0585,
     "end": "2027-01-01",
-    "volume": 6285585,
-    "liquidity": 245241,
+    "volume": 8114080,
+    "liquidity": 199473,
     "token": "1291454874125024564913411658636854434792972068510027777552181749936579562639",
     "url": "https://polymarket.com/event/will-the-us-invade-cuba-in-2026"
    },
@@ -211,12 +128,12 @@
      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOaXVJazVuTGx1SFhuVGdOVUt2Q0V4cEs5b1J5V0JXSFRWc1dpTWhmQVNSeU5odS1LRjRUNUZtUnJUVHVBd05jeDZxOFBDMWVWblhzdk5LUDRQMks2cDlRSjcxV2kyc0xId0dOaDZsNUl4dDRESWdmSDNXTTQtcmd0TQ?oc=5"
     },
     {
-     "title": "Cuba Warns Against U.S. Invasion as Trump Weighs Military Action - Time Magazine",
+     "title": "Trump Announces U.S. Strike on Cuba - Time Magazine",
      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPVDFNTzZYY2VNUkI4YkVjbmZnM3FTOVJ2XzA4VUZIbjJEczJsVS1FZTQ1TzUxOWRaOG1TandzNDJpaGJzTnJqQXVRV1VGakpsT1BWdjVPRVU2UjZCVTM4Y3FWeFI3N0xEb3hEWU5SM2lfNGkzZ1FOY1BTbTEyeTlmX3ZRV1ZSSVhNMlFsVWt6ZW5oYm9idm9MWGNTWXdZSldzVXc?oc=5"
     },
     {
-     "title": "US warship spotted off Cuba as fears of military strike mount - Reuters",
-     "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQQlVwTUh2Q0dnOWkzeGJsZUxUV3lKam93UVFMUGpMT1RaMjJSb2xFbjF2NUotS0hiWU5lQ0JieUlGR1dJNXp2bTJ6LWV5SVBXRnBTblhDUXI5cWRjczlLVWpUemFwZ3M4c1dkVDZLNngzQlFaRWtMSDZQaUFYbE1IN1lCYUNBS1ZUTmZlN0d2Yk1qNnJIZjRHamtSMlc1SzdaNkY4d0ljeUcyQQ?oc=5"
+     "title": "Will The U.S. Invade Cuba? Here\u2019s What We Know About Attack Speculation - Forbes",
+     "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNSGl0OU1md1h2TVg0bXU2TTQwZ01ITXp5cllCR19pdmpkNEVaM2RfeWp5ZmE1Um40bGhPLUg2Vzk4di1oYTNVTkp3YnNGNHFwUE9yaXRtbWZyOWxPOEItb3dLTTJtc1ZTSWt6VUhrbUZMUXNPbEpQdkxUY1VBYXFqV1lBVGNLMEZocTliRFNEVGo0NEdERVdyU1JRb1dRaUdvYnFQUjVJX0RDbVh1dlV6MDZ6dGJ1X09abHNjQXdheV9ZdnczTHN4Qm8xMkFqX2hVWlE?oc=5"
     }
    ],
    "history": [
@@ -231,6 +148,10 @@
     {
      "date": "2026-12-27",
      "prob": 0.0495
+    },
+    {
+     "date": "2026-12-28",
+     "prob": 0.0585
     }
    ],
    "change_7d": null,
@@ -241,7 +162,7 @@
      "low": 5,
      "high": 15,
      "mid": 10.0,
-     "expected": 0.49,
+     "expected": 0.59,
      "mechanism": "Cuba once a top exporter; now small share, regional tightness"
     },
     {
@@ -249,7 +170,7 @@
      "low": 3,
      "high": 10,
      "mid": 6.5,
-     "expected": 0.32,
+     "expected": 0.38,
      "mechanism": "Cuba holds large nickel reserves, modest output"
     },
     {
@@ -257,7 +178,7 @@
      "low": -15,
      "high": -5,
      "mid": -10.0,
-     "expected": -0.49,
+     "expected": -0.59,
      "mechanism": "Regional travel shock, cruise rerouting"
     },
     {
@@ -265,7 +186,7 @@
      "low": 1,
      "high": 3,
      "mid": 2.0,
-     "expected": 0.1,
+     "expected": 0.12,
      "mechanism": "Risk premium only; Cuba produces ~0.05 Mbbl/d"
     },
     {
@@ -273,7 +194,7 @@
      "low": -3,
      "high": -1,
      "mid": -2.0,
-     "expected": -0.1,
+     "expected": -0.12,
      "mechanism": "Risk-off, sanctions escalation"
     },
     {
@@ -281,7 +202,7 @@
      "low": 2,
      "high": 5,
      "mid": 3.5,
-     "expected": 0.17,
+     "expected": 0.2,
      "mechanism": "Spending expectations"
     },
     {
@@ -289,7 +210,7 @@
      "low": 2,
      "high": 6,
      "mid": 4.0,
-     "expected": 0.2,
+     "expected": 0.23,
      "mechanism": "Freight/insurance near conflict zone"
     }
    ],
@@ -315,26 +236,26 @@
    "base": "U.S. ground interventions in the hemisphere: Panama 1989, Grenada 1983. Rare, not impossible.",
    "market": {
     "question": "Will the U.S. invade a Latin American country in 2026?",
-    "prob": 0.0475,
+    "prob": 0.054,
     "end": "2027-01-01",
-    "volume": 391334,
-    "liquidity": 79088,
+    "volume": 415271,
+    "liquidity": 64201,
     "token": "27590482027597936032656851942296857212081813390908159168147454396674204768125",
     "url": "https://polymarket.com/event/will-the-us-invade-a-latin-american-country-in-2026"
    },
-   "headline_count_7d": 37,
+   "headline_count_7d": 48,
    "headlines": [
-    {
-     "title": "Cuba warns against US invasion: Will Trump topple its communist government? - Al Jazeera",
-     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNLXUtQWphTjAzR1ZWNm5kZlJTMU5VdHc2WFZLR0l4bC1OMXVKS0VQVXRLdXNDdHIwcVVIN0JQbktWOHg1OUVqckNPVDhQdncya2pOOEFtTVZPcnRMN3VfX3RiZGwxN09KV1dPYlZvOEVTYmU1S3ZIUlRKQ3QtVkVzUWwySE80U1ZXU1ZIVmhrZjRxLTFseUE0MHkyejcwbDBMX2JvS3ZFaXhoNXQ5SXB6TldxNTktUdIBuwFBVV95cUxQbzBFNDY4NFItNm5heFNnNmxjSkNWczB0b1VJR3JRTUh3NWtzejVJTTBHeVcwVkRrdGtaNEpyU1dFNEhlWnozS1o1QXpWbXJZXzdFeEJocE5UeU1rT2x5aThreTNjVnBLWkpBaFNQMjliWnQwSVViSFN1U0I4cklWbmx3dTRXNUU1TVZGOGFRZG9NeS1xYjZIOE5KZ05oeHdMT0JnLTQ4TnJ4aGtLb3I3V2xkcVZYUllSaGlz?oc=5"
-    },
-    {
-     "title": "As Trump considers military intervention, the rocky US-Cuba relationship comes into focus - CNN",
-     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOc21SQWNPT0xIaEJSYS1kMEJmZDZsQnpmcDNkaG4xa0NkT0JkeXZzSGxCNV9IbDd1WjVUTDYxRFpJdUs1UGEzWlpQYkRJZ2c2SkxuNE95OE1lWnB5Y0E4Z3llaTZSanNkc19SZ3lKV2hsdllaR3JSNDk1QlF0OWo0NGg0T2NCRzc1amVLanpBekNsTjgzeF82Nw?oc=5"
-    },
     {
      "title": "Why are tensions high between the US and Cuba right now? - BBC",
      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5yYW1MTW5TaV9sSUhOeDJyZ2pBblFzS0JGb0NnamI4QVRNZXMtZXVDUXo2ZG1HNlVLbUpwbV9kSHZFOFU0RlRDWlZrV21xMl8wb2JWUHRrNkdNSjA?oc=5"
+    },
+    {
+     "title": "Trump Announces U.S. Strike on Cuba - Time Magazine",
+     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPVDFNTzZYY2VNUkI4YkVjbmZnM3FTOVJ2XzA4VUZIbjJEczJsVS1FZTQ1TzUxOWRaOG1TandzNDJpaGJzTnJqQXVRV1VGakpsT1BWdjVPRVU2UjZCVTM4Y3FWeFI3N0xEb3hEWU5SM2lfNGkzZ1FOY1BTbTEyeTlmX3ZRV1ZSSVhNMlFsVWt6ZW5oYm9idm9MWGNTWXdZSldzVXc?oc=5"
+    },
+    {
+     "title": "As the US threatens Cuba, what are the possible scenarios? - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQVE9ZZkV5R056ODZ6TEhmS2tzbVFYQk9jdWM4bTJTaXJ2NG9WeTNtTzBkOGxkRFlMTlR0dlFoMXhlLUpuc3hwM1J3NS03andNbm5DQm8zaW9PMEhUbTJkV1NINTdJamZIakhJaTZuVmFXMXJjX2NjN0dPWGE4ODF0Z05acmw2OWt5RzNkT1lRSXNaMUFyT0RRcFJuWGZ3WmfSAaQBQVVfeXFMTWlfTnZ4azlSUHFjLVEyTU1HVG93b0w4MHdETzhSeHktdFh3aWpBbjBlS2lJR3FxbThDNXFqemtXTEJucWdVdHN1aGFsWW1PNWlZanZvVnZWaUZPMkczdk1wdlQ2eXhHX1lUaFA3YUk4Ym5NSFk1cWdhcHVzdkdZTTJnUlJfM18wRm5GZXk3ZGZCWm9DNnh5RzB1eVh4UjdvS3N4eGo?oc=5"
     }
    ],
    "history": [
@@ -349,6 +270,10 @@
     {
      "date": "2026-12-27",
      "prob": 0.0475
+    },
+    {
+     "date": "2026-12-28",
+     "prob": 0.054
     }
    ],
    "change_7d": null,
@@ -359,7 +284,7 @@
      "low": 10,
      "high": 30,
      "mid": 20.0,
-     "expected": 0.95,
+     "expected": 1.08,
      "mechanism": "Venezuela ~1 Mbbl/d at risk plus regional premium; elasticity 0.05-0.15"
     },
     {
@@ -367,7 +292,7 @@
      "low": -6,
      "high": -2,
      "mid": -4.0,
-     "expected": -0.19,
+     "expected": -0.22,
      "mechanism": "Risk-off, energy shock"
     },
     {
@@ -375,7 +300,7 @@
      "low": 5,
      "high": 15,
      "mid": 10.0,
-     "expected": 0.47,
+     "expected": 0.54,
      "mechanism": "Rerouting, insurance"
     },
     {
@@ -383,7 +308,7 @@
      "low": 3,
      "high": 10,
      "mid": 6.5,
-     "expected": 0.31,
+     "expected": 0.35,
      "mechanism": "Regional export disruption"
     },
     {
@@ -391,7 +316,7 @@
      "low": 3,
      "high": 8,
      "mid": 5.5,
-     "expected": 0.26,
+     "expected": 0.3,
      "mechanism": "Spending expectations"
     },
     {
@@ -399,7 +324,7 @@
      "low": 1,
      "high": 3,
      "mid": 2.0,
-     "expected": 0.1,
+     "expected": 0.11,
      "mechanism": "Safe haven"
     }
    ],
@@ -420,6 +345,121 @@
    }
   },
   {
+   "id": "us-strike-mexico",
+   "title": "U.S. strike on Mexico",
+   "region": "Latin America",
+   "base": "Cross-border strikes on cartels have been proposed politically; none have occurred.",
+   "market": {
+    "question": "US strike on Mexico by December 31?",
+    "prob": 0.025,
+    "end": "2027-01-01",
+    "volume": 802775,
+    "liquidity": 35358,
+    "token": "112288566808772191752176657553224517134449016925515982914334631049531197841047",
+    "url": "https://polymarket.com/event/us-strike-on-mexico-by"
+   },
+   "headline_count_7d": 12,
+   "headlines": [
+    {
+     "title": "US military kills two people in strike on alleged drug boat in Caribbean - The Guardian",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPM0Q4SDdzV0pHRWowQXJSUmc0ald2aVo3WlZ2bldRZmxJNnVmbVNBZEtDS2dxX3Z5YURrOHI2WHVKSlZ0VDdJUUZ5S1l0X3ZkeE5Hb09EWGFrUHZ1YWpBd1Vjc3lhX3g2Q0MyU1luNlRZOWxmQXpuWU0yYUhGRmVCTnVGb05BS3NlckZjQUhLQTVUdmFMaGs1TWh5bw?oc=5"
+    },
+    {
+     "title": "The Baron of Barons: Felix Gallardo and the Rise of Mexico\u2019s Drug Cartels - Politics Today",
+     "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNZEtmLXY0anJMMXVkeWZ3WjIzaDF6Z0lRTW5nUEI0UHlkM0lyNUNGVXFRNy1xVTlac3NJSE5uZHRhVDVTYXQ4MTFYSHE4TzFiUlF2di1BMjVzMUtRR1QwQk45OEJhZ0dIb2FGMGNqbVZxUG9CclBqemQzanhqNWp5TUdqUQ?oc=5"
+    },
+    {
+     "title": "Will US attack Mexico next? Tabletop exercise warns there will be no winners if Trump targets cartels - The Economic Times",
+     "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxPV2hmdDRCLS15Rk1rdmdla2tQM1A3UllOeVNCb3BUREl6eUZiS0RDczU2MmZ2bzRSWXBxSnlqVHkwdHdIeWV5T2pVaklPank4M2ItbGFlOGVoYXlCZU9wRVJ1Y3RaRms0aXpTZWU4UjMyblVFVG9YeEMtNGFQdHk4WnBLb3dRd2FmMWVUY2FjbklpTGpHNXpwa29wNXJZSXVEdVZzaXRtQzRZWDVQeHZBWE1WZEhtZFM5dTN0LWp5ampTYlA0X29pc2lZTU54QjU3S3pET0dteTM3ZXJ4bEtCYXRtLU1vcFR3Mnpabm5yVmRiNmdXNlpCeUpvZVdLZDBhRy1ieEdOZDRYcEVKaW5CcXpR?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0085
+    },
+    {
+     "date": "2026-12-26",
+     "prob": 0.0085
+    },
+    {
+     "date": "2026-12-27",
+     "prob": 0.0085
+    },
+    {
+     "date": "2026-12-28",
+     "prob": 0.025
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null,
+   "impacts": [
+    {
+     "asset": "Mexican equities",
+     "low": -12,
+     "high": -5,
+     "mid": -8.5,
+     "expected": -0.21,
+     "mechanism": "Direct shock"
+    },
+    {
+     "asset": "USD/MXN",
+     "low": 3,
+     "high": 8,
+     "mid": 5.5,
+     "expected": 0.14,
+     "mechanism": "Peso selloff"
+    },
+    {
+     "asset": "Oil (Brent)",
+     "low": 2,
+     "high": 6,
+     "mid": 4.0,
+     "expected": 0.1,
+     "mechanism": "Mexico ~1.6 Mbbl/d exports at risk"
+    },
+    {
+     "asset": "Autos (U.S. prices)",
+     "low": 2,
+     "high": 6,
+     "mid": 4.0,
+     "expected": 0.1,
+     "mechanism": "Integrated supply chains"
+    },
+    {
+     "asset": "Food (produce)",
+     "low": 3,
+     "high": 10,
+     "mid": 6.5,
+     "expected": 0.16,
+     "mechanism": "Avocado/produce imports disrupted"
+    },
+    {
+     "asset": "U.S. equities",
+     "low": -4,
+     "high": -1,
+     "mid": -2.5,
+     "expected": -0.06,
+     "mechanism": "Trade shock"
+    }
+   ],
+   "also": [
+    "Remittances (~$60B/yr) disrupted",
+    "Migration surge",
+    "Border trade halted",
+    "Cartel retaliation risk"
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.4,
+     "corn_supply": -1.5,
+     "wheat_supply": -0.5,
+     "chips_supply": -1
+    },
+    "detail": "Mexico exports at risk: oil delivered -0.4% of world, produce/food corn -1.5%, wheat -0.5%, autos/chips -1% (declared approximations)."
+   }
+  },
+  {
    "id": "eritrea-ethiopia",
    "title": "Eritrea invades Ethiopia",
    "region": "Africa",
@@ -428,8 +468,8 @@
     "question": "Eritrea invades Ethiopia by December 31?",
     "prob": 0.0195,
     "end": "2027-01-01",
-    "volume": 67841,
-    "liquidity": 15397,
+    "volume": 67862,
+    "liquidity": 9639,
     "token": "14814631491325795371992981802651173954317651848807454867402624396996426557418",
     "url": "https://polymarket.com/event/eritrea-invades-ethiopia-byptptpt"
    },
@@ -440,12 +480,12 @@
      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTWFQUlFfak0xTmdOZkgzNlZLMm5BaFdBLWFHTVRZbEtKOUxONWFZbUhpamlXVllkZm1aMHV4enJWcjlYczlaRF9HTl9vSFFDcDkyR3BZbGQzWUpuanpuUEtrTG1HS2Jyb0Z6SjZ3d3lUd1NEdmZKSlBXUno0SHI2eUNzdnNoTU1QVzlzaDJtMk52ejdqd1VBN0gxVUFsYjIyM2xjd3lTMnNkb2QxYkc5dVg1MVQwWE5T?oc=5"
     },
     {
-     "title": "Trump, Xi and Putin want to reform the UN after bringing it to a standstill - Escudo Digital",
-     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNN1BCZUFPM2dXY21rTDd0VWE4MEtKWTJyUV9SVFIxNW1NZU5VMklSbXNvUzZDUTBTTFlNLTNPblROMEs5Z3BWTXYwaWhSb1BIV25ia1VVX0F0bXkwaFZsc2xoT2FOQzZHTzRYMkJmRFYtTU52MGNiWWFidjdKREt4SG00dnFxVldfMjlmQjhxV24zcTIweE56TVY1UDZsM3NGbXlHWF9sM0htQWJjRG9jcnZqMTdNMTNCbHkwUlEwSU1idklDNEd3?oc=5"
+     "title": "Ethiopia and Eritrea head into 2027 with the risk of war rising - IntelliNews",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUkJtVUZLc3dwUE9NeUw4QmVGQXc0Z1EzS2Q2VzByZjJGdkI2bWdEQWdFdDduRmI4VnFBTnNoQTNPYWhWQm5wSWhrWnJpZXkzcVN2dVZOdDlPLThydHRRci1yMWtkOV80a25BMjdRNWhzUTY5ajgxV21maTA3OWhrTnBnRFlpM244Ym8yX1hLZ2wtaTRKMmx3?oc=5"
     },
     {
-     "title": "#Video_News :-Alliance for Survival declares fight against #RSF, accuses group of rape and forced displacement in #Ethiopia\n\nwatch - Faceboo",
-     "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxObmZrZUszRFdxOU1xTXYtaDJxeGFfODd0Nm1LSFNlSWpvS0kwTFFrWWU1NFZ5Y3pQNk1NX3pRaV9wcGRfN3c5a3lzblk4cjFybEJPcHRvV20yRE5KN0hTaHhEYjFXMVFmRzRWVzd4WEgwRXpVVWJfY3VrNDYwaTNKbklGbktfZWxSakpVTWRqRzdJR0d0Sjhka0FjeUQwLVdxTmRpcm9oWElQanVsTmprWlFFdUVXVEc1WnNUTFZCRVNPNENqWGNjUEVIQnBYNUNnLWFsOFQtcFUzcDlnaFc0?oc=5"
+     "title": "Trump, Xi and Putin want to reform the UN after bringing it to a standstill - Escudo Digital",
+     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNN1BCZUFPM2dXY21rTDd0VWE4MEtKWTJyUV9SVFIxNW1NZU5VMklSbXNvUzZDUTBTTFlNLTNPblROMEs5Z3BWTXYwaWhSb1BIV25ia1VVX0F0bXkwaFZsc2xoT2FOQzZHTzRYMkJmRFYtTU52MGNiWWFidjdKREt4SG00dnFxVldfMjlmQjhxV24zcTIweE56TVY1UDZsM3NGbXlHWF9sM0htQWJjRG9jcnZqMTdNMTNCbHkwUlEwSU1idklDNEd3?oc=5"
     }
    ],
    "history": [
@@ -459,6 +499,10 @@
     },
     {
      "date": "2026-12-27",
+     "prob": 0.0195
+    },
+    {
+     "date": "2026-12-28",
      "prob": 0.0195
     }
    ],
@@ -522,117 +566,6 @@
    }
   },
   {
-   "id": "us-strike-mexico",
-   "title": "U.S. strike on Mexico",
-   "region": "Latin America",
-   "base": "Cross-border strikes on cartels have been proposed politically; none have occurred.",
-   "market": {
-    "question": "US strike on Mexico by December 31?",
-    "prob": 0.0085,
-    "end": "2027-01-01",
-    "volume": 797140,
-    "liquidity": 27597,
-    "token": "112288566808772191752176657553224517134449016925515982914334631049531197841047",
-    "url": "https://polymarket.com/event/us-strike-on-mexico-by"
-   },
-   "headline_count_7d": 6,
-   "headlines": [
-    {
-     "title": "US military kills two people in strike on alleged drug boat in Caribbean - The Guardian",
-     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPM0Q4SDdzV0pHRWowQXJSUmc0ald2aVo3WlZ2bldRZmxJNnVmbVNBZEtDS2dxX3Z5YURrOHI2WHVKSlZ0VDdJUUZ5S1l0X3ZkeE5Hb09EWGFrUHZ1YWpBd1Vjc3lhX3g2Q0MyU1luNlRZOWxmQXpuWU0yYUhGRmVCTnVGb05BS3NlckZjQUhLQTVUdmFMaGs1TWh5bw?oc=5"
-    },
-    {
-     "title": "Tracking U.S. Military Killings in Boat Attacks (Published 2025) - The New York Times",
-     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQngzVl9mYXFKRU13TkJRMUdMakg5SnVXUk9kME9rOW1NVU9BNFY1Ulp6RGZ0OF91N2RERmxVZGNTXzNMVlB2WUg5TFNUZC1SdGJTQWYxakowVk1KMW82TlFFbFYzMUhVMk9GZVhWa3RuajNUbV96MDB2NHFYTS1VR1Y2Q3YwWUVGdUN1cW9iQUJWQQ?oc=5"
-    },
-    {
-     "title": "US strikes alleged drug-smuggling vessel, three survive - Taipei Times",
-     "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE82YnBJUUxYSmdfWUFGd0ZKVmFFd0VjOWRlbmhwQm1hME52NENTWWpIME1Ed0xDTlBST1lWaUE4bFdBZU5EUHhHUkc0VEV3TmpjT3lIRnlDckozSllBNEpKeFNRYTVLckQtSmlNUmVfUHQ5MEVwWlJpNw?oc=5"
-    }
-   ],
-   "history": [
-    {
-     "date": "2026-12-25",
-     "prob": 0.0085
-    },
-    {
-     "date": "2026-12-26",
-     "prob": 0.0085
-    },
-    {
-     "date": "2026-12-27",
-     "prob": 0.0085
-    }
-   ],
-   "change_7d": null,
-   "change_30d": null,
-   "impacts": [
-    {
-     "asset": "Mexican equities",
-     "low": -12,
-     "high": -5,
-     "mid": -8.5,
-     "expected": -0.07,
-     "mechanism": "Direct shock"
-    },
-    {
-     "asset": "USD/MXN",
-     "low": 3,
-     "high": 8,
-     "mid": 5.5,
-     "expected": 0.05,
-     "mechanism": "Peso selloff"
-    },
-    {
-     "asset": "Oil (Brent)",
-     "low": 2,
-     "high": 6,
-     "mid": 4.0,
-     "expected": 0.03,
-     "mechanism": "Mexico ~1.6 Mbbl/d exports at risk"
-    },
-    {
-     "asset": "Autos (U.S. prices)",
-     "low": 2,
-     "high": 6,
-     "mid": 4.0,
-     "expected": 0.03,
-     "mechanism": "Integrated supply chains"
-    },
-    {
-     "asset": "Food (produce)",
-     "low": 3,
-     "high": 10,
-     "mid": 6.5,
-     "expected": 0.06,
-     "mechanism": "Avocado/produce imports disrupted"
-    },
-    {
-     "asset": "U.S. equities",
-     "low": -4,
-     "high": -1,
-     "mid": -2.5,
-     "expected": -0.02,
-     "mechanism": "Trade shock"
-    }
-   ],
-   "also": [
-    "Remittances (~$60B/yr) disrupted",
-    "Migration surge",
-    "Border trade halted",
-    "Cartel retaliation risk"
-   ],
-   "shock": {
-    "set": {
-     "oil_supply": -0.4,
-     "corn_supply": -1.5,
-     "wheat_supply": -0.5,
-     "chips_supply": -1
-    },
-    "detail": "Mexico exports at risk: oil delivered -0.4% of world, produce/food corn -1.5%, wheat -0.5%, autos/chips -1% (declared approximations)."
-   }
-  },
-  {
    "id": "sudan-ceasefire",
    "title": "Sudan civil war ceasefire",
    "region": "Africa",
@@ -642,12 +575,25 @@
     "prob": 0.007,
     "end": "2027-01-01",
     "volume": 113623,
-    "liquidity": 16562,
+    "liquidity": 13998,
     "token": "35267836330639620380791405283862384258570141844469135659890650302203293054066",
     "url": "https://polymarket.com/event/sudan-civil-war-ceasefire-by"
    },
-   "headline_count_7d": 0,
-   "headlines": [],
+   "headline_count_7d": 44,
+   "headlines": [
+    {
+     "title": "Sudan truce is meaningless unless Rubio pressures friends fueling it - Responsible Statecraft",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1UMkRjeGlZRzd1aHRqWVJUYzNSOE1ISmRmd3drX1NHcG9NX281alZVY09lVW1fMGFfcFluTnhqTkU3N0FpdmEySHFleWtMSFdZSy1BRDdnZ05LaXNXR2x6ajVNR2Q?oc=5"
+    },
+    {
+     "title": "The Outer War: How Sudan\u2019s Conflict Became a Regional System - Geopolitical Monitor",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQUR5RGJCZGs1NDByWlJGSEoyZVIzWGt6RlFZdndPMGV0QWRBVTJ3OTlCYndWd3piSHpZcHZ0RWNDZnd2ZFlGUDloTjFUS3U4anRZa1dIUjJ2aGV5aF9adEdES0pyeHA5U05pRHI0NVJxRWNBU3h2ak9qQlMycGc0Q2E2cnFmdmV5ZndnTlJ1aVFVM0h1anNRLXAzRQ?oc=5"
+    },
+    {
+     "title": "What\u2019s happening along the Sudan-Ethiopia border? - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOYXB0ZDBSaU9RNjl4bm1zXzV6aWk0Q1ZXWklaNDVtX1JYZ0x5RGtYazIxOXhMaDN2SEgxbTlqNVlUYW1wX2M3dGxGeVpBX09qTkF3QzFCR1FkdzI4ZzlHWEt0T1AxUjN4RkNoMlZPWDFBSXVNdVRIeV85dTFKXy0tMV9ucjl1emlQdEpHbTZjb2swY3pmbG9TWml1WjZLNzZJYlJYbkphMDZWYkJV0gGyAUFVX3lxTE5LQjNHeFRjSFJyTDZreFdhWE5oQ3Vha012RDJ2QVFvNkx3M0cwRmtQNk9MbjQ5M3p4M0w1VEpTZG85SDVXRUdYVGRKNWZ0Z3hOd0hxclEtUV9LTzNVUWdWZXZwMnRMbW9VVGNGZ0t1OWYxN0M3WUM2Y3FfOFd2ZGRJNlVQWng2MVpjeGZmVGNqT05YVWFuQ00tZnhkcTV3SUd5b2UtUFFwODVBNzFjb240aHc?oc=5"
+    }
+   ],
    "history": [
     {
      "date": "2026-12-25",
@@ -659,6 +605,10 @@
     },
     {
      "date": "2026-12-27",
+     "prob": 0.007
+    },
+    {
+     "date": "2026-12-28",
      "prob": 0.007
     }
    ],
@@ -722,109 +672,6 @@
    }
   },
   {
-   "id": "us-panama-canal",
-   "title": "U.S. takes the Panama Canal",
-   "region": "Latin America",
-   "base": "Canal handed to Panama in 1999 under treaty. Rhetoric about retaking it is new; action would be a treaty rupture.",
-   "market": {
-    "question": "US takes Panama Canal before 2027?",
-    "prob": 0.004,
-    "end": "2027-01-01",
-    "volume": 203759,
-    "liquidity": 57584,
-    "token": "69008261707147190224085600022014883080394632469747216729293676850312272918310",
-    "url": "https://polymarket.com/event/us-takes-panama-canal-before-2027"
-   },
-   "headline_count_7d": 16,
-   "headlines": [
-    {
-     "title": "How was the Panama Canal built\u2014and who owns it? - Britannica",
-     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEdzazQzUEMxLTdSV0VjX2kySk1RT0k2eml3c2VnclJ4SUhPdDFaX1pQZHhVQjAxQUN2ZUNKUHB2NjhTUnluamlQVzRrS3ZMRkY5d3NrTjBJREZkbC1WRHFqMkYteWFVQjR1ZHkxQWV4TDdSa09uWEc0ZUVlM0xiRW5oM2xCYlZtMTVPN3VLWGE?oc=5"
-    },
-    {
-     "title": "US strips Chinese community leaders in Panama and Jamaica of visas over alleged party ties - South China Morning Post",
-     "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNOU43LTdGUjB2RkhNS3lfa0FwTExxQUdmVmZ1YlFldUJWckxVaHo4ZjMxVmZZNEFibmtpQk9fcUhvS2Y1dS1NZXZiV1RFVFFEbldJZU5Eb25nVGFrdzAzbFFMcVpKemw5aHNuZ0ZLWkE4a2pJdENubzU2eE5SbFlxaEZtY2ljMGxscTVITmJGSkVCczNOQVRMNjRmSnJKLWhFRHV2cTBmdkVLc1NTZ1J2bGEzU0MtUmdmdFZjYnNLMDU0ajZTa1A3MnU4Wk9UTzd2Y2xj0gHTAUFVX3lxTE9NdVFra0lfbERNRWJXMUtGc183TjNja0I5T1NfcG1zczV3QlZaTEJSaTZCRzdzWG1QLVlOdHFXY092TDIybWR2clZNSlZLUHl5SnNuNUV0RnQ2MWt0RmFnZ2h4el93QUFZb0lzODBTTWxLeFh0NG1sbUFNa0dWaXFMQVVreGtoU1JpNnhWbEduSFdrQ2JyZ1pucmx5amFINkZsT0JSTEk4N09HVE5YWmN1OGxqdVVFWVFSc3c0cnpHWHFxY3BjeDgzVXMzdm9ENGVhQW8?oc=5"
-    },
-    {
-     "title": "Panama flag detentions put Chinese-controlled carriers under U.S. pressure - Shipping Telegraph",
-     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPMEIwZEFYQkZ6X0JWTlR6X29OTnRtMDNRTWlkeUpqeDBHdUo3Wl9qNlg3NWFLMWgtYTVKano0NFlFN1ZPZjZ3NDEyMVA1MDJkc294cjFSOWM5dTRGeXMxRnBoM0tTTUEzUHV1bjhfem93OG9jaElLWHFoOHIxTG1FWDUwejZXeDhleE1mdmV4dnF1akUyS25kY2t5bFp3MDVhVzNFX09IamZKcmJGTmQ3a2VXOGJTLVZTYl9RQkxMUGlwb2VyTkVn?oc=5"
-    }
-   ],
-   "history": [
-    {
-     "date": "2026-12-25",
-     "prob": 0.0045
-    },
-    {
-     "date": "2026-12-26",
-     "prob": 0.0045
-    },
-    {
-     "date": "2026-12-27",
-     "prob": 0.004
-    }
-   ],
-   "change_7d": null,
-   "change_30d": null,
-   "impacts": [
-    {
-     "asset": "Container shipping rates",
-     "low": 50,
-     "high": 150,
-     "mid": 100.0,
-     "expected": 0.4,
-     "mechanism": "~5% of world trade transits; reroute via Suez/Cape adds weeks"
-    },
-    {
-     "asset": "U.S. equities",
-     "low": -8,
-     "high": -3,
-     "mid": -5.5,
-     "expected": -0.02,
-     "mechanism": "Supply-chain shock"
-    },
-    {
-     "asset": "Oil (Brent)",
-     "low": 3,
-     "high": 8,
-     "mid": 5.5,
-     "expected": 0.02,
-     "mechanism": "Tanker rerouting, product flows"
-    },
-    {
-     "asset": "Food prices",
-     "low": 2,
-     "high": 6,
-     "mid": 4.0,
-     "expected": 0.02,
-     "mechanism": "Grain/fertilizer transit delays"
-    },
-    {
-     "asset": "Autos/electronics",
-     "low": 3,
-     "high": 8,
-     "mid": 5.5,
-     "expected": 0.02,
-     "mechanism": "Component delays, price pass-through"
-    }
-   ],
-   "also": [
-    "LNG transit disrupted",
-    "Insurance rates spike",
-    "Port congestion U.S. West Coast",
-    "Treaty rupture, regional backlash"
-   ],
-   "shock": {
-    "set": {
-     "oil_supply": -0.5,
-     "corn_supply": -1,
-     "wheat_supply": -0.5,
-     "chips_supply": -2
-    },
-    "detail": "Canal seized/disrupted: rerouting cuts delivered oil -0.5% of world, corn -1%, wheat -0.5%, chips -2% (declared approximations)."
-   }
-  },
-  {
    "id": "china-taiwan",
    "title": "China invades Taiwan",
    "region": "Asia",
@@ -833,24 +680,24 @@
     "question": "Will China invade Taiwan by end of 2026?",
     "prob": 0.0025,
     "end": "2027-01-01",
-    "volume": 50160875,
-    "liquidity": 366117,
+    "volume": 50443125,
+    "liquidity": 333023,
     "token": "94559586571241563470235664821564670251180951772614764383113614156422396181162",
     "url": "https://polymarket.com/event/will-china-invade-taiwan-before-2027"
    },
-   "headline_count_7d": 25,
+   "headline_count_7d": 47,
    "headlines": [
     {
-     "title": "Will China invade Taiwan by end of 2026 Odds &amp; Prediction Market Analysis - CryptoSlate",
-     "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxObVlOQVpQNXpxOWF4YkVMZUh6czJONGRQaHpXRkhyOWJ3a3NWaFJ4bGM1Z3VUdmtKYU5aNE9VZDFOWHRVamhYLVZrYzZNQWFGRktlSVdDX3JJZ0FTaWE4RGRyYzFLNFFDUFZXckZPb2k4ejl6SHhnM1hYQ19CN3lVWkpHUFpVcEE?oc=5"
+     "title": "Exclusive: Trump warns chip bill could lead to World War III - Axios",
+     "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBJR2pDNEdLOGNzbnRBSEpuQUlDcll0Um1STGxaMnpkemZUazJOWXdScER2bzl2WHBPMmZtQlJQS3JyQlVfMWozMmhjWEdxRjJxdm1JWmpLVjQ5eTkxVnczNGlkOHAzYWcwUUM1bw?oc=5"
     },
     {
-     "title": "China has an anaconda strategy for unifying with Taiwan - The Economist",
-     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZG9XZUhlWjVielJWaDk0YVlBNzFRTFF5bzNKbzVTR3BRX3hJMDloTmlEVUxMUngzUFRjMEpQVkxFdGtpc2txUkkyeEtmbjdvRG1qd2toNlJsMkhfQVhILTlza3p3Ulh2Qk5IX0hrWWJkdHozMi1ydzNBTng4cVRXMUJUY3ExUXZJM3N0YkZuaXJ5aFdjckpmOElfc1BZS0U?oc=5"
+     "title": "Trump Warns Chinese Attack on Taiwan \u2018Inevitable\u2019 Due to Chip Bill - WSJ",
+     "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOREJRNHRtRFUtZlJPOUI0YUxTTzFaU1RuRkgxQTMzVUhQRlI3MjJZXzAxY2xQVDNtOUFWalZWOWdVR2NrQm5zbmhWeW5fNjZGLThHYWpUd29CVWFMUFNsS21hSUVhNmQ3cW1SNUE4S01ValcyZzhNWUdqZWxTamZYUnJtWGFQMUtRblFCOXJWcXJuV1ZZNlZ4cFdXVEwwV2NsTTRqSGVyOEZYTU1ZWk1VZ2x4UloyOVJ4MFU4dVpqVQ?oc=5"
     },
     {
-     "title": "Why Taiwan matters to America\u2019s national security as experts weigh threats from China - www.wfiwradio.com",
-     "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQdG85Q2p6bThQZllqYTdRTlBPNGJmNkQ3SmZqemFaSUxySEhPOWZRZDREcGdma2xEQUMtaUVxQS1ud0R2U0JLUzI4aVpJN2NqcFY4WEtmNWpYRFdoU0M3TWxkNlJwd0VjQV9PMk5ScWZhaHhNZ3RUYXZUV2ZLQU1iME91THYxYWtGVWxiQlNlRnpzX3Jvak5zYnowajg2Q2ctZjB1SU1QYTVVVWFHYXZtTV95dHp4QWR4eVAtNHhmRQ?oc=5"
+     "title": "Trump warns new chip export bans could spur China to invade Taiwan, trigger World War III \u2014 says Taiwan 'is China,' demands emergency meetin",
+     "url": "https://news.google.com/rss/articles/CBMiuwJBVV95cUxNZHVTODI2Z3VTVFJzV3ZMSmJ3UHpDUy1NeUZNRW5HYmZIcW15eTRZWnBMYnFzbHhhVmljVXdjZjN2aEtLZ1lWbGNyOGRRS1EyQm5HaFAySWUyZ3J3US15UElsa2NSVHR6SnhGbXNYb3Y3Z3ZWUEtKWDBtM29fc3Ixb0U5SXUtUWNQM1c1Rm9pQ0Zva1gySjFZRWgwOTV6bDJDM1AyU0IzTlgzNXVJdHBFUlVFYU81Y0Jidnh5MlIxb0FEcUExeHUzZWFYWHk1UWhZXzFUVlZ3RjhibDNoeFhsRDFyNUxvYl9jUlhIcHBvcWZBY0JMS08xV0JnbXMzTjVyaHlrTVNyUXlQQjBNNks5eHFkRnVGaklLeC1aeFY3RWhxYXNsOEx4bGVnZHNucGdjN0JNUW1lOERpejQ?oc=5"
     }
    ],
    "history": [
@@ -864,6 +711,10 @@
     },
     {
      "date": "2026-12-27",
+     "prob": 0.0025
+    },
+    {
+     "date": "2026-12-28",
      "prob": 0.0025
     }
    ],
@@ -952,6 +803,113 @@
    }
   },
   {
+   "id": "us-panama-canal",
+   "title": "U.S. takes the Panama Canal",
+   "region": "Latin America",
+   "base": "Canal handed to Panama in 1999 under treaty. Rhetoric about retaking it is new; action would be a treaty rupture.",
+   "market": {
+    "question": "US takes Panama Canal before 2027?",
+    "prob": 0.0015,
+    "end": "2027-01-01",
+    "volume": 203769,
+    "liquidity": 64894,
+    "token": "69008261707147190224085600022014883080394632469747216729293676850312272918310",
+    "url": "https://polymarket.com/event/us-takes-panama-canal-before-2027"
+   },
+   "headline_count_7d": 23,
+   "headlines": [
+    {
+     "title": "Trump urges \u2018free\u2019 transit for US ships through Panama, Suez canals - New Age BD",
+     "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPXzJ4bUlxWFhBem9FMm9lYUJtR2Rqb2hwWGtlUG1NZ0tSeFlaWFJ6UW9PUmtxWDA2NmVrN2haU3pMV01LSWxYc1VodVlVdXhqVEJlb0kxVXlFOEpsX2RMNE14M1pYZGVrUWx6blpISzM3RXpiWmE4LWNNT09XZFJSNVVHWklaenhYakwwODRQUkNQR1otM1E?oc=5"
+    },
+    {
+     "title": "US strips Chinese community leaders in Panama and Jamaica of visas over alleged party ties - South China Morning Post",
+     "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNOU43LTdGUjB2RkhNS3lfa0FwTExxQUdmVmZ1YlFldUJWckxVaHo4ZjMxVmZZNEFibmtpQk9fcUhvS2Y1dS1NZXZiV1RFVFFEbldJZU5Eb25nVGFrdzAzbFFMcVpKemw5aHNuZ0ZLWkE4a2pJdENubzU2eE5SbFlxaEZtY2ljMGxscTVITmJGSkVCczNOQVRMNjRmSnJKLWhFRHV2cTBmdkVLc1NTZ1J2bGEzU0MtUmdmdFZjYnNLMDU0ajZTa1A3MnU4Wk9UTzd2Y2xj0gHTAUFVX3lxTE9NdVFra0lfbERNRWJXMUtGc183TjNja0I5T1NfcG1zczV3QlZaTEJSaTZCRzdzWG1QLVlOdHFXY092TDIybWR2clZNSlZLUHl5SnNuNUV0RnQ2MWt0RmFnZ2h4el93QUFZb0lzODBTTWxLeFh0NG1sbUFNa0dWaXFMQVVreGtoU1JpNnhWbEduSFdrQ2JyZ1pucmx5amFINkZsT0JSTEk4N09HVE5YWmN1OGxqdVVFWVFSc3c0cnpHWHFxY3BjeDgzVXMzdm9ENGVhQW8?oc=5"
+    },
+    {
+     "title": "US strikes Cuba, warns against retaliation - AFP.com",
+     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBFUnByaWVVX2Z1V2RteXdKNGRFWUgyUERBcFBYMzZMNXRHMnJwdUJxVUJGSEdNZTk0UUF6QUFpalRzR2REanhWWlFfSEtjdTNHOGJ1elRhSm5ldWw0MDZ0SnlCMXdrYjFSVDFuWlN6TjhTZw?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.0045
+    },
+    {
+     "date": "2026-12-26",
+     "prob": 0.0045
+    },
+    {
+     "date": "2026-12-27",
+     "prob": 0.004
+    },
+    {
+     "date": "2026-12-28",
+     "prob": 0.0015
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null,
+   "impacts": [
+    {
+     "asset": "Container shipping rates",
+     "low": 50,
+     "high": 150,
+     "mid": 100.0,
+     "expected": 0.15,
+     "mechanism": "~5% of world trade transits; reroute via Suez/Cape adds weeks"
+    },
+    {
+     "asset": "U.S. equities",
+     "low": -8,
+     "high": -3,
+     "mid": -5.5,
+     "expected": -0.01,
+     "mechanism": "Supply-chain shock"
+    },
+    {
+     "asset": "Oil (Brent)",
+     "low": 3,
+     "high": 8,
+     "mid": 5.5,
+     "expected": 0.01,
+     "mechanism": "Tanker rerouting, product flows"
+    },
+    {
+     "asset": "Food prices",
+     "low": 2,
+     "high": 6,
+     "mid": 4.0,
+     "expected": 0.01,
+     "mechanism": "Grain/fertilizer transit delays"
+    },
+    {
+     "asset": "Autos/electronics",
+     "low": 3,
+     "high": 8,
+     "mid": 5.5,
+     "expected": 0.01,
+     "mechanism": "Component delays, price pass-through"
+    }
+   ],
+   "also": [
+    "LNG transit disrupted",
+    "Insurance rates spike",
+    "Port congestion U.S. West Coast",
+    "Treaty rupture, regional backlash"
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.5,
+     "corn_supply": -1,
+     "wheat_supply": -0.5,
+     "chips_supply": -2
+    },
+    "detail": "Canal seized/disrupted: rerouting cuts delivered oil -0.5% of world, corn -1%, wheat -0.5%, chips -2% (declared approximations)."
+   }
+  },
+  {
    "id": "us-greenland",
    "title": "U.S. invades Greenland",
    "region": "Arctic",
@@ -961,11 +919,11 @@
     "prob": 0.0015,
     "end": "2027-01-01",
     "volume": 1523111,
-    "liquidity": 210510,
+    "liquidity": 164983,
     "token": "92674041769676787946853574644277638811231469622795349256540717061493540204868",
     "url": "https://polymarket.com/event/will-the-us-invade-greenland-in-2026"
    },
-   "headline_count_7d": 8,
+   "headline_count_7d": 6,
    "headlines": [
     {
      "title": "Why Is the U.S. Interested in Greenland? | History, Russia, China, Europe, &amp; NATO - Britannica",
@@ -976,8 +934,8 @@
      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOMjEzNGVHeGI1TTBHSlZZb1VvWTlKR2RBS3liTGZaNWpRZXBtZ2RzcUFHNnl3bXpPQmxneWRMMkpvXy16ejd3OGZKZWtId1M1OHFvS1k2M0xNQ0cyQ0dkdmQ1ajlJb0s1LThya2EyVm1BbGJxU1NrdktUZ29waHZ2MVdPZHFSN2h4RjB3S00wTHNmVWM?oc=5"
     },
     {
-     "title": "Greenland PM feared Trump would capture him like Maduro: \u2018Couldn\u2019t really sleep\u2019 - New York Post",
-     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPX2FDbjJGZ29sZXplc29xbXRNaGJkZklUQkoyTDVHdE9yWE1BOVBjcU02REkzMnZ6VmdoZU5IT2RWUWZrcEVnaHE4bW93aWdhZTlSY083Qi1td3UtcWNrUWxYMG1yWFZzVm5yV1JYU3dmMHo0MnkxSHVpc2VONTZMa2M5aWQ3T2VnbktDVmdmV2FsbDVGUmpBUll1cGZYcVlOcE9oVnZYbzZJMFBEUGJvamhnV09LUk9uSzFCM1lCWUFsWk5hakFUcldKU2I0Zw?oc=5"
+     "title": "Greenland\u2019s PM feared capture by U.S. amid Trump\u2019s annexation threat - Global News",
+     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNb05RU1VoYVVzX2tSR1VOSWpqT1NDZkFEOVBuTjI0U1h2UVVGRUU4VFRqcmhWVkJld1JJUjNnVGdsb1RDUW1SR28zUm9WSHhFSm9NalZHSTVTa2JGaTMtSkNQV0FpLTJaVEVzVlFlN1kxXzJWUGlSbWloSERrd1dEaGNOenl5RUR6Vm9Dd0F3RXBxWjJIZGkwcnpmLWFVaUVlbnc?oc=5"
     }
    ],
    "history": [
@@ -991,6 +949,10 @@
     },
     {
      "date": "2026-12-27",
+     "prob": 0.0015
+    },
+    {
+     "date": "2026-12-28",
      "prob": 0.0015
     }
    ],
@@ -1062,24 +1024,116 @@
    }
   },
   {
+   "id": "us-strike-cuba",
+   "title": "U.S. military action against Cuba",
+   "region": "Caribbean",
+   "base": "Broader than invasion: strikes, blockade enforcement, or special operations all count in the market rules.",
+   "market": null,
+   "headline_count_7d": 100,
+   "headlines": [
+    {
+     "title": "Trump says U.S. launched 'precision strike' against Cuba, Cuba calls the attack 'unjustified' - NPR",
+     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BNU5DOEw2YURxSC1URmkwdG81eWw2T3dCQlFBREJfYnpIQ0hVNUVzT0hXTjIwUmp6VUtWQ3JVYS02ckNDcFlXUzk5bG5hbXVIRVhaVng5UEtqUW1jbjFBYlNBQ3paVUgxeEZ2LV9QUWhrMm8?oc=5"
+    },
+    {
+     "title": "Miami\u2019s Cuban exiles react as Trump escalates confrontation with Cuba - Miami Herald",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPYTBUcHgxRTItUXFkWlNUbWEzcTFBdDQ0eG1FTGMtNUlBeFFlejAwcW1yNHZLOFYyNGVBLU4zLU5PdmY1V2JFWnhVMU11NU9fb3RFQlFRRWw3WVZRX3ZmQ0ExQmd5M0ozQ3MxejVqX3hKQVFNRUV1Wm4yeTJZaHI2RjJ2eU1vSDlW0gGIAUFVX3lxTE1WaVlDUTE2aVpfMUJiczA4a1VyeVQyc0ZvTWVqS1EyZ1lMem5XN3NBYVlsTE1Oa09hamF2RXZFRHJoaFpidktuUlU3amZmU2hxWWJ1RFM4amlBTTB5emgzYm5IdDI1MnBvbDJ1MkNTV1RSTjRMVXFla1BVUXFOUG9jWnlZeERHVzA?oc=5"
+    },
+    {
+     "title": "US launches long-threatened attack on Cuban military targets - Reuters",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPSmN0ZVBEYU9RbDg4aU9CTmxUN1VQeGdIeUpZRll1eXFHc3o1Wk9fQlBlUzRSLVJRZ3pyOUdBTE1PM1E0S05kc0x5MlpZZWxWcjNBbXdZTTNSVzg2QjVVU3lGTWI3cVhmV0FzeklHOHAyTTRGcUhOSVZFZWRLazJaOWgwNmRkMTNGSlZjWlltbDduaEpJQk1pUzVxTXdoTFg0ZWVhYllidFAydm1RbFpvdE9B?oc=5"
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-25",
+     "prob": 0.187
+    },
+    {
+     "date": "2026-12-26",
+     "prob": 0.1965
+    },
+    {
+     "date": "2026-12-27",
+     "prob": 0.116
+    }
+   ],
+   "change_7d": null,
+   "change_30d": null,
+   "impacts": [
+    {
+     "asset": "Oil (Brent)",
+     "low": 0.5,
+     "high": 2,
+     "mid": 1.2,
+     "expected": null,
+     "mechanism": "Risk premium, no supply loss"
+    },
+    {
+     "asset": "Sugar",
+     "low": 2,
+     "high": 6,
+     "mid": 4.0,
+     "expected": null,
+     "mechanism": "Export disruption risk"
+    },
+    {
+     "asset": "Caribbean tourism",
+     "low": -8,
+     "high": -2,
+     "mid": -5.0,
+     "expected": null,
+     "mechanism": "Headline shock, shorter-lived"
+    },
+    {
+     "asset": "U.S. equities",
+     "low": -2,
+     "high": -0.5,
+     "mid": -1.2,
+     "expected": null,
+     "mechanism": "Risk-off"
+    },
+    {
+     "asset": "Defense stocks",
+     "low": 1,
+     "high": 3,
+     "mid": 2.0,
+     "expected": null,
+     "mechanism": "Spending expectations"
+    }
+   ],
+   "also": [
+    "Migration pressure",
+    "Remittances disrupted",
+    "Airspace closures",
+    "Diplomatic rupture"
+   ],
+   "shock": {
+    "set": {
+     "oil_supply": -0.1
+    },
+    "detail": "Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."
+   }
+  },
+  {
    "id": "rsf-khartoum",
    "title": "RSF captures Khartoum",
    "region": "Africa",
    "base": "Market expired June 2026; headline intensity only. Khartoum has changed hands in this war; capital control is the war's center of gravity.",
    "market": null,
-   "headline_count_7d": 9,
+   "headline_count_7d": 14,
    "headlines": [
-    {
-     "title": "Sudan Army Says It Is Battling RSF Fighters Who Crossed From Ethiopia - ClashReport",
-     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQVGFHYnRZT2sxZ0RNMl9KVU00bGhzTlVUa2hQLU1uVFZReVZzQlV6TF84R0MyNWtYOHJQVnRSUlNQQnBpZDFyaDZuSXZINWo4NFRRdGRBekZHcGNQaFQ2MWRaWjFuMXNvWVFCUFZIXzdwazRKUFpyRlBKYVpmbG5ZUm5xc0FqZUdtUldFbHhaM3hwSWFkMUNZbFZGQ0NJaWZMVUJhUkxoVUNGNkRjYk9SZXNtTWdkS21GYWlWWA?oc=5"
-    },
     {
      "title": "Freed prisoners say Sudan's RSF tortured and starved them - The New Arab",
      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNSFVjeHBQVHh5N01UT21xLVNBeG8xWktjcjV0ZU9lS2NXWC1YakhKd1hrWXNOWTcwVVFaeW51TUVGUkJrc05rM1BmMXRKWDA5OVNPRjZrV2xiX1EwNmpNM2xzTVNSaGpvV1BJMGFSRml0QzJlWVlpdWN3Q3U5ZlJaUFdQeGdmZ003YU1laEdB0gGTAUFVX3lxTE5BTnoyeG1DNWpWTktiMHZzLWFUSHRiZ1h3Ykx3Wm5BUmoxZ0J0RWlZSFZtVGpqVEdOVDJ1ZTNnRmhHNXVuX09mMXY1Y0pNOUxJRlN0Q2h3NUtNWTFiVWdvNXFVNE53WmZORW90LXdxN2hROEctNV9XREdwU3V0Y0Q5VWRyV3htaWRWQ2liSDh5X0l3QQ?oc=5"
     },
     {
-     "title": "Sudan Army Says It Repelled RSF Attack From Ethiopia: 39 outlets compared - NewsCord",
-     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOeHVudkdPWFRQYnF4WkR6UFBYNGZBN2NaZ1JFdWNMa2g4a0ZuV181YlBFYWxERjVsLW42UmM1WDBPbHg5OVZ1aGlkNU01ekJOQkJXZjJHV0I5VFF4RlQyMFUwN1FJd24wZkxZcWVCZENZV1IwNkVCVXJMMndha1Ixd1ZZeFJ2czM0aVFmSzNaNkR5YmV2bk5qeVI4Z1pROHMzUmtJN3dDQWhJUWgza3BBOGVkZ3FTREZU?oc=5"
+     "title": "Sudan Army Says It Is Battling RSF Fighters Who Crossed From Ethiopia - ClashReport",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQVGFHYnRZT2sxZ0RNMl9KVU00bGhzTlVUa2hQLU1uVFZReVZzQlV6TF84R0MyNWtYOHJQVnRSUlNQQnBpZDFyaDZuSXZINWo4NFRRdGRBekZHcGNQaFQ2MWRaWjFuMXNvWVFCUFZIXzdwazRKUFpyRlBKYVpmbG5ZUm5xc0FqZUdtUldFbHhaM3hwSWFkMUNZbFZGQ0NJaWZMVUJhUkxoVUNGNkRjYk9SZXNtTWdkS21GYWlWWA?oc=5"
+    },
+    {
+     "title": "Sudan declares Ethiopia 'aggressor state', calls for emergency UN meeting - RFI",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPLWJZQnNTQm9wR1g5SU5GRzd1b3hfTWhyTmE5elUxUHN2ZzVNUC11dVNndm1XclgxUF9CQmREUV83MnFaTDlWV3hEamVtWWJiMXhIODZacmNoaHdWNk5tNlBqemZHdTRobVo4S0FMYnpMTHJwLUw1WHpIbkR4UGltUUlnOG5JbXczY3Nmdi1pcVR3a3VQZFhXZkJjZTFza2ZTN0gwR2V3ak9pVVZnaklmZGlmY0RDaVZ4?oc=5"
     }
    ],
    "history": [],
@@ -1136,8 +1190,8 @@
    "headline_count_7d": 3,
    "headlines": [
     {
-     "title": "Rebels Claim New Advance In Eastern DR Congo As Residents Flee Strategic Town - Arise News",
-     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPX1RDcGJMOFppUGVtd0VyN1Q5ZnB0aURtYmNzVzJpWmE5NFZhY2VOWXljUnZlX1h0V0RrQ05qd1lNQzh2X2d6WnVfMFFSU3VlTDQyNWxGVE5DZmRCZERIUmFkZUJWcGNyRG5PcE13NzRuYlVNUmJyZFQ5Yy03c3RzLXJQX19ndS1MRnZMeG93ZDFzUXpUallDb3pLcDJvRG1T?oc=5"
+     "title": "Kabila-led rebels reportedly seize key DR Congo town near Uvira - Al Jazeera",
+     "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNQlRkSUM1a0YyU2hUS2xJNUlsbHFodzlRM2k3SEZ6QkJYR1hGWWRJS29hdlN4cTJoS09STzJhQmQxY2Z4QlhtUUloN2dVZElFWkRJVkpzOE5WRUlQUnRWa2tIeWJoT0ZLQmlOVi1OSmRrbldnaFV4aER1OVdJUVgta3RYZW1PaUhES3ZHak1hUjlLaXVDblNNZkVHNS1uODFzUEIzcUEtajDSAa4BQVVfeXFMTXFET2hUNUNMcDNCSnpvWWJWQ1ZkWkYtUXVJbkw1Nm0xdmpLdWtQUTBhZE9pcGpiNWFMNTgzanZ1RFUtdDhTTjdXYUpzS2hveV9UWXp6RHNmamd2dVJXREhoMWlNNjBCMUVpOGRGcmpDOFJjVVpzOUpLTHBEWWswOFlvS0NtXzBsdllabXpzTDJaR0pQc01Hcld3RHFxWXZCanVscjVtY3Job1lTV0NR?oc=5"
     },
     {
      "title": "UN drones film Rwanda surface-to-air missiles deployed on Congolese soil - UG Diplomat",
@@ -1218,8 +1272,8 @@
      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1yNFBhSzFxNjhNN19GdHJRaDlkQUJxZ2tDdzZDeFdBTDNIVGlEWUl1M1RDb2dWQjduX0dvYW00REgtWm1QMngweDJKdUlRVUl1UGVRRVMyTzR4akNEZ2FERUpYY2tBUVBLSUpZNFRuRnhwNFhjU3I4dV9rX0U?oc=5"
     },
     {
-     "title": "Chad turns back to France as Sahel leaders weigh their options - Responsible Statecraft",
-     "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1ObmlvS3hEbEgxYU8wSThxNWNja3BNVi1tRjF4Q3JDUmZ2WDRQRnNrWVJEaDBmRGE1Y3QzT2RjcnFpbVVFNlhKVVlub3pCMmJlNXVCTVNlVWJOdkFleFhnUHMzSmx0UQ?oc=5"
+     "title": "Sahel Alliance bank lacks technical foundation, economist warns - Africanews",
+     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOYzM0cGc3cHZQX3BFLUJLTkF3SVFQZHJDdzFlaTNaUVJPMmtobXYySmRhWVJ1Smp2bkV4aUVseWhqTEExV1JTNTBCWEFrVlNySE5ZSFdXLU5WYjRKbzNmRkVhRUViaEdhV25Ecjc5RS1Kd0E5Sm9RZTJ6OERtMGJ1R0llQjhpZXFLdHl5WTBWQ3N1Ylc1bGkxVHhmMWQxZnpITWt30gGoAUFVX3lxTE9HZUV2Zl9ibjNtSjlJOGE3cmZCMEx2Q1ZDbDR6bU9TTUxWazUxdzJWTktSdml2a2RxVkQwMWtNTjJ6cm1mU1RUV2w0dFo5UkRfQno0anlDWklSRDFsX3IzNmloMmtfWWxNaUNzTTROaGpFTDZLOUJObnBqQm9IRnJhM1pxbl9reks0QWJUNFBVNktTRldLbFR4aWV4aXl5b0Npb2ZnRFVJUQ?oc=5"
     }
    ],
    "history": [],
@@ -1281,12 +1335,12 @@
      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNODd2ZHcyZ1dmSk1nX2dzeUtPOFNHZFpMbFFPbXNWNm8wLUhhMzQ5bkFPWndxUGxoM3J1SnRkN1JOZHBXcEJySE1rS19NLUtXeEp5Y2lGWTJwUHpUa1U2NzFyMzlSSkVMbjVTdGNfYjNobW4tSWVNcjhMZUhBVS1kaTZwWDA4enBIR3hSdGY2WFgzMWxiWWFST05Fb2NBbEFyRTR2ZW1ndVNuRWdDYlAyekRvMEJwdloyeEg5N2NyemdmTWxNb08xMGpmd1V3M0Z3Nnh5X0Vyak1ESV9Gd3lRTw?oc=5"
     },
     {
-     "title": "Somalia Warns of Foreign Interference in National Army - Horn Observer",
-     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNV091Q241SGV1YmlVb1JGTk1Cb1E0Z3RZWkVhdlQzOHA3Umk5R2VQb2lXSlJsbktpOUxKU0FPZHlYTHB6WjNtZHZNTkYtSXBxOHNDb0RTYndJeVZ6UWUxN3Z1SWZVd1FvRHhadTFOa29TSXE1b2RoNnFTTzVZamJpNjdRRU9JSzBDQWxWTVBTbEhpeFBoek1VVQ?oc=5"
+     "title": "Has the United Arab Emirates Outmaneuvered Turkey in Somalia\u2019s Battle for Baidoa? - Middle East Forum",
+     "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxON01iNHFqTXJlcW8yckd6NFVGdmRjV21JWmJIdFRTcGNWQTEzN3FhY2dlU01ia05jQWs3N3ZyMnQ0MGNURnlndTdDTldrVEl6Y1NaMDNJaEk3UEVKZy1OU045c2E1anlDMnk3LVZpTVJWNkVRM0lBMmVnVlViVjZ0Q2hkVUN0VTZjRFhPbjE3R3RLdmMyaEEySGRDRkRKOVY2cG5KR09iWjRJWGZLM0xfX005RFJyWEE?oc=5"
     },
     {
-     "title": "Somalia Denounces Foreign Attempts to Destabilize Its Military - Medafrica Times",
-     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNV1FRU1lUYTJaaVhVUmRpV25Wa3dZN0JFWDdpYWtGYXgxSW1qQmFuZWNRZVB3MGtxcUVjSm0wdkJPdlBGSktHX2tfaFdpNjVJckJjY29EQVFUZk5VSllvam1WZkxJOU81NzZpVTFLeHRpNEQwTDF3bjB5bklZRDdrbkdJQVAwSHNTaWhwVG9QdkY3UEFLaHF4MXpWbjB5VXZLVVE?oc=5"
+     "title": "Somali opposition leader warns President Hassan Sheikh may trade strategic assets for Ethiopian backing - Somali Guardian",
+     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNcDI2ZGJLYWZabXhfSUhqRVdEVUlwSEk3WDlCZFZuMjdZRW9tR2VsTURuSHMzTVIwWl9nQXRvd09fSkVFSURXNlhxcXVLR0pLTVdWWm5lUDBmaEtfR1lxYkdRRzEycExYeGtfMG9pdHlWZFMtYWQ1Tkt2QldyX0gzSnU1REVQemgzWWhxOWFzZ1dKTk1pZ2I3eEZES2ZLWFRJc19pYmJoT2pTTTZIUFQtYQ?oc=5"
     }
    ],
    "history": [],
@@ -1337,24 +1391,25 @@
  ],
  "top_simulations": [
   {
-   "id": "us-strike-cuba",
-   "title": "U.S. military action against Cuba",
-   "prob": 0.116,
-   "set": {
-    "oil_supply": -0.1
-   },
-   "detail": "Strikes/blockade, no supply loss: oil delivered -0.1% of world (risk premium, rerouting). Sugar/tourism hit is not a tracked input."
-  },
-  {
    "id": "ethiopia-eritrea",
    "title": "Ethiopia targets Eritrea",
-   "prob": 0.115,
+   "prob": 0.08,
    "set": {
     "oil_supply": -0.5,
     "corn_supply": -0.5,
     "wheat_supply": -1
    },
    "detail": "Red Sea/Bab el-Mandeb risk: oil delivered -0.5% of world, regional food corridor corn -0.5%, wheat -1% (declared approximations)."
+  },
+  {
+   "id": "us-invade-cuba",
+   "title": "U.S. invades Cuba",
+   "prob": 0.0585,
+   "set": {
+    "oil_supply": -0.2,
+    "corn_supply": -0.5
+   },
+   "detail": "Risk premium only for oil (-0.2% delivered); sugar/nickel/tourism are not tracked inputs, corn -0.5% for regional shipping (declared approximations)."
   }
  ]
 }

@@ -393,14 +393,14 @@
     "n": 14
    },
    "rotterdam_approach": {
-    "latest": 50,
-    "median": 20.0,
-    "n": 82
+    "latest": 262,
+    "median": 20,
+    "n": 83
    },
    "singapore_lane": {
-    "latest": 50,
-    "median": 20.0,
-    "n": 82
+    "latest": 541,
+    "median": 20,
+    "n": 83
    }
   },
   "elasticity": "U[-0.15,-0.05]",

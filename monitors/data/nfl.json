@@ -1,6 +1,6 @@
 {
  "league": "NFL",
- "generated": "2026-12-28T05:12:02.480477+00:00",
+ "generated": "2026-12-28T14:46:29.225208+00:00",
  "games": [
   {
    "id": "401873155",
@@ -192,8 +192,8 @@
    "p_ot": null,
    "model_version": "nfl-v1",
    "p_home_win": 0.631,
-   "market_total": 50.4,
-   "kalshi_total": 50.4,
+   "market_total": 50.5,
+   "kalshi_total": 50.5,
    "market_source": "Kalshi",
    "kalshi_stale": false,
    "kalshi_p_home_win": 0.735,
@@ -204,7 +204,7 @@
     "model_p": 0.514,
     "net_pp": 4.7,
     "spread_c": 1.0,
-    "volume": 4084.52
+    "volume": 19238.99
    },
    "wx": "dome / roof closed",
    "notes": [
@@ -219,7 +219,7 @@
     "p50": 46.3,
     "p90": 65.0,
     "p_home_win_mc": 0.597,
-    "p_over_market_mc": 0.396,
+    "p_over_market_mc": 0.39,
     "hist": {
      "lo": 16.6,
      "width": 4.56,
