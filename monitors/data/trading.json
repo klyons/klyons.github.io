@@ -1,0 +1,59 @@
+{
+ "generated": "2026-12-28T19:18:34.543506+00:00",
+ "launch": "2026-12-29",
+ "books": [
+  {
+   "name": "QQQ volatility breakout",
+   "hist": "+17.8bp/trade n=641 win 60%",
+   "levels": {
+    "last_date": "2026-12-28",
+    "last_close": 677.03,
+    "prior_range": 5.7175,
+    "note": "Next session triggers = open \u00b1 2.8587"
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
+  },
+  {
+   "name": "SPY volatility breakout",
+   "hist": "+8.2bp/trade n=654",
+   "levels": {
+    "last_date": "2026-12-28",
+    "last_close": 737.8,
+    "prior_range": 3.78,
+    "note": "Next session triggers = open \u00b1 1.89"
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
+  },
+  {
+   "name": "SLV COT producer extremes",
+   "hist": "+88.8bp/5d n=71 win 55% E=1.32 t=1.48",
+   "levels": {
+    "index": 100.0,
+    "report_date": "2026-12-21",
+    "signal": "long"
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at \u226520 trades or 12mo if net\u22640; early kill cum <\u2212500bp."
+  }
+ ]
+}

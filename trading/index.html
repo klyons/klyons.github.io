@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading — forward shadow</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/site.css"><style>
+.lede{max-width:980px;margin:0 auto;color:#c6d3df;font-size:15px;line-height:1.6;text-align:left}
+#books{max-width:1180px;margin:18px auto;text-align:left}
+.book{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:16px 18px;margin-bottom:14px;overflow:hidden}
+.k{color:#8a9bac;font-size:12.5px}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th{color:#8a9bac;font-weight:400;text-align:right;padding:4px 8px}th:first-child{text-align:left}
+td{padding:7px 8px;text-align:right;color:#c6d3df;border-top:1px solid #10202f}td:first-child{text-align:left;color:#d6ecff}
+.pos{color:#ffd98a}.neg{color:#ff9d8a}
+</style></head><body><div class="wrap">
+<h1>Trading — forward shadow</h1>
+<p class="lede">Paper only, Larry Williams methods, frozen rules from Dec 28 2026, launch Dec 29. QQQ/SPY volatility breakout (open ± 0.5× prior range, first trigger, exit close, 2bp round trip) and SLV COT producer extremes (26-week index &gt;80 long / &lt;20 short, hold 5 sessions). Historical numbers are backtest, not promise.</p>
+<p class="k" id="gen"></p><div id="books"></div>
+<footer class="src">Our Connected World — by Kelly Lyons</footer></div>
+<script>
+const PW_SHA256="6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d";
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function load(){
+fetch('/monitors/data/trading.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+ document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString()+' · launch '+d.launch;
+ document.getElementById('books').innerHTML=d.books.map(b=>`
+ <div class="book"><h3 style="color:#d6ecff;margin:0">${b.name}</h3>
+ <p class="k">Historical: ${b.hist}<br>Levels: ${JSON.stringify(b.levels)}<br>${b.kill}</p>
+ <p style="color:#c6d3df">Forward: n=${b.summary.n} · win ${b.summary.win??'—'}% · net ${b.summary.net_bp_per_trade??'—'}bp/trade · cum ${b.summary.cum_bp}bp</p>
+ ${b.trades.length?`<table><tr><th>Date</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Net bp</th><th>Status</th></tr>
+ ${b.trades.map(t=>`<tr><td>${t.date}</td><td>${t.dir>0?'long':t.dir<0?'short':'—'}</td><td>${t.entry}</td><td>${t.exit}</td>
+ <td class="${t.net_bp>0?'pos':'neg'}">${t.net_bp}</td><td>${t.status}</td></tr>`).join('')}</table>`:'<p class="k">No forward trades yet.</p>'}
+ </div>`).join('');
+});
+}
+(function(){
+ const wrap=document.querySelector('.wrap');
+ if(sessionStorage.getItem('edges-ok')===PW_SHA256){load();return;}
+ wrap.style.display='none';
+ const gate=document.createElement('div');
+ gate.innerHTML=`<div style="max-width:340px;margin:80px auto;text-align:center">
+  <p style="color:#8a9bac;font-size:14px;letter-spacing:.14em;text-transform:uppercase">Password</p>
+  <input id="pw" type="password" autocomplete="current-password"
+   style="width:100%;padding:12px;background:#060c13;border:1px solid #1d3a52;border-radius:8px;color:#e8e6e1;font-size:16px;text-align:center">
+  <button id="pwgo" style="margin-top:12px;padding:10px 28px;background:#123a5c;border:1px solid #2a5a86;border-radius:8px;color:#d6ecff;cursor:pointer">Enter</button>
+  <p id="pwerr" style="color:#c97b7b;font-size:13px"></p></div>`;
+ document.body.appendChild(gate);
+ const tryPw=async()=>{
+  if(await sha256(document.getElementById('pw').value)===PW_SHA256){
+   sessionStorage.setItem('edges-ok',PW_SHA256);gate.remove();wrap.style.display='';load();
+  }else{document.getElementById('pwerr').textContent='Wrong password';}
+ };
+ document.getElementById('pwgo').onclick=tryPw;
+ document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryPw();});
+ document.getElementById('pw').focus();
+})();
+</script></body></html>
