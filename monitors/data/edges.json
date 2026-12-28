@@ -1,0 +1,257 @@
+{
+ "generated": "2026-12-28T17:43:09.015028+00:00",
+ "games": [
+  {
+   "league": "NBA",
+   "name": "New Orleans Pelicans at Toronto Raptors",
+   "start": "2026-12-29T00:30Z",
+   "model_total": 217.4,
+   "kalshi_total": 222.8,
+   "p_home": 0.495,
+   "kalshi_p_home": 0.619,
+   "home": "TOR",
+   "away": "NOP",
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 221.5",
+     "side": "No",
+     "model_c": 52.5,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 54.0,
+     "net_pp": 3.7,
+     "volume": 913
+    },
+    {
+     "kind": "Winner",
+     "label": "Toronto Raptors win",
+     "side": "No",
+     "model_c": 45.0,
+     "kalshi_c": 40.5,
+     "bid_c": 59.5,
+     "ask_c": 61.5,
+     "net_pp": 2.8,
+     "volume": 0
+    },
+    {
+     "kind": "Total",
+     "label": "Over 223.5",
+     "side": "No",
+     "model_c": 53.6,
+     "kalshi_c": 52.0,
+     "bid_c": 48.0,
+     "ask_c": 49.0,
+     "net_pp": -0.2,
+     "volume": 8355
+    }
+   ]
+  },
+  {
+   "league": "NBA",
+   "name": "Cleveland Cavaliers at Boston Celtics",
+   "start": "2026-12-29T01:00Z",
+   "model_total": 225.9,
+   "kalshi_total": 222.6,
+   "p_home": 0.816,
+   "kalshi_p_home": 0.775,
+   "home": "BOS",
+   "away": "CLE",
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 223.5",
+     "side": "Yes",
+     "model_c": 51.2,
+     "kalshi_c": 49.0,
+     "bid_c": 47.0,
+     "ask_c": 49.0,
+     "net_pp": 0.4,
+     "volume": 9626
+    },
+    {
+     "kind": "Winner",
+     "label": "Boston Celtics win",
+     "side": "Yes",
+     "model_c": 79.5,
+     "kalshi_c": 78.5,
+     "bid_c": 76.5,
+     "ask_c": 78.5,
+     "net_pp": -0.1,
+     "volume": 0
+    },
+    {
+     "kind": "Total",
+     "label": "Over 221.5",
+     "side": "No",
+     "model_c": 47.7,
+     "kalshi_c": 48.0,
+     "bid_c": 52.0,
+     "ask_c": 54.0,
+     "net_pp": -2.0,
+     "volume": 1387
+    }
+   ]
+  },
+  {
+   "league": "NFL",
+   "name": "New York Giants at Detroit Lions",
+   "start": "2026-12-29T01:15Z",
+   "model_total": 46.5,
+   "kalshi_total": 50.4,
+   "p_home": 0.631,
+   "kalshi_p_home": 0.735,
+   "home": "DET",
+   "away": "NYG",
+   "opps": [
+    {
+     "kind": "Prop",
+     "label": "J.J. McCarthy 10+ rush yards",
+     "side": "No",
+     "model_c": 52.5,
+     "kalshi_c": 38.0,
+     "bid_c": 62.0,
+     "ask_c": 63.0,
+     "net_pp": 12.9,
+     "volume": 730
+    },
+    {
+     "kind": "Prop",
+     "label": "Jahmyr Gibbs 4+ receptions",
+     "side": "No",
+     "model_c": 51.3,
+     "kalshi_c": 37.0,
+     "bid_c": 63.0,
+     "ask_c": 64.0,
+     "net_pp": 12.7,
+     "volume": 197
+    },
+    {
+     "kind": "Prop",
+     "label": "Jared Goff 15+ rush yards",
+     "side": "Yes",
+     "model_c": 27.4,
+     "kalshi_c": 14.0,
+     "bid_c": 13.0,
+     "ask_c": 14.0,
+     "net_pp": 12.5,
+     "volume": 33
+    },
+    {
+     "kind": "Prop",
+     "label": "Jahmyr Gibbs 5+ receptions",
+     "side": "No",
+     "model_c": 67.4,
+     "kalshi_c": 54.0,
+     "bid_c": 46.0,
+     "ask_c": 47.0,
+     "net_pp": 11.7,
+     "volume": 4268
+    },
+    {
+     "kind": "Prop",
+     "label": "Jared Goff 20+ rush yards",
+     "side": "Yes",
+     "model_c": 20.7,
+     "kalshi_c": 9.0,
+     "bid_c": 7.0,
+     "ask_c": 9.0,
+     "net_pp": 11.1,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "NBA",
+   "name": "Golden State Warriors at Phoenix Suns",
+   "start": "2026-12-29T02:00Z",
+   "model_total": 222.6,
+   "kalshi_total": 220.4,
+   "p_home": 0.643,
+   "kalshi_p_home": 0.755,
+   "home": "PHX",
+   "away": "GSW",
+   "opps": [
+    {
+     "kind": "Winner",
+     "label": "Phoenix Suns win",
+     "side": "No",
+     "model_c": 29.8,
+     "kalshi_c": 25.0,
+     "bid_c": 75.0,
+     "ask_c": 77.0,
+     "net_pp": 3.5,
+     "volume": 0
+    },
+    {
+     "kind": "Total",
+     "label": "Over 221.5",
+     "side": "Yes",
+     "model_c": 50.4,
+     "kalshi_c": 47.0,
+     "bid_c": 46.0,
+     "ask_c": 47.0,
+     "net_pp": 1.7,
+     "volume": 332
+    },
+    {
+     "kind": "Total",
+     "label": "Over 219.5",
+     "side": "No",
+     "model_c": 48.5,
+     "kalshi_c": 49.0,
+     "bid_c": 51.0,
+     "ask_c": 53.0,
+     "net_pp": -2.3,
+     "volume": 4383
+    }
+   ]
+  },
+  {
+   "league": "NBA",
+   "name": "Minnesota Timberwolves at Denver Nuggets",
+   "start": "2026-12-29T03:30Z",
+   "model_total": 225.1,
+   "kalshi_total": 230.6,
+   "p_home": 0.626,
+   "kalshi_p_home": 0.655,
+   "home": "DEN",
+   "away": "MIN",
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 229.5",
+     "side": "No",
+     "model_c": 52.6,
+     "kalshi_c": 48.0,
+     "bid_c": 52.0,
+     "ask_c": 53.0,
+     "net_pp": 2.9,
+     "volume": 5622
+    },
+    {
+     "kind": "Winner",
+     "label": "Denver Nuggets win",
+     "side": "No",
+     "model_c": 35.8,
+     "kalshi_c": 35.2,
+     "bid_c": 64.8,
+     "ask_c": 66.8,
+     "net_pp": -1.0,
+     "volume": 0
+    },
+    {
+     "kind": "Total",
+     "label": "Over 231.5",
+     "side": "No",
+     "model_c": 53.7,
+     "kalshi_c": 54.0,
+     "bid_c": 46.0,
+     "ask_c": 48.0,
+     "net_pp": -2.0,
+     "volume": 7580
+    }
+   ]
+  }
+ ]
+}
