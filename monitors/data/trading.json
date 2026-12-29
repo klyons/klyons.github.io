@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-29T04:34:27.182914+00:00",
+ "generated": "2026-12-29T14:50:31.458088+00:00",
  "launch": "2026-12-29",
  "books": [
   {
    "name": "QQQ volatility breakout",
    "hist": "+17.8bp/trade n=641 win 60%",
    "levels": {
-    "last_date": "2026-12-28",
-    "last_close": 678.67,
-    "prior_range": 7.19,
-    "note": "Next session triggers = open \u00b1 3.595"
+    "last_date": "2026-12-29",
+    "last_close": 678.09,
+    "prior_range": 2.55,
+    "note": "Next session triggers = open \u00b1 1.275"
    },
    "summary": {
     "n": 0,
@@ -24,10 +24,10 @@
    "name": "SPY volatility breakout",
    "hist": "+8.2bp/trade n=654",
    "levels": {
-    "last_date": "2026-12-28",
-    "last_close": 738.58,
-    "prior_range": 4.34,
-    "note": "Next session triggers = open \u00b1 2.17"
+    "last_date": "2026-12-29",
+    "last_close": 738.24,
+    "prior_range": 1.1,
+    "note": "Next session triggers = open \u00b1 0.55"
    },
    "summary": {
     "n": 0,
