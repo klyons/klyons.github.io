@@ -29,15 +29,64 @@ def kelly(mp, price):
     sized = min(KELLY_CAP, KELLY_FRAC * full) if EDGE_BAR_PP <= net_pp <= 8 else 0.0
     return round(full, 4), round(sized, 4)
 
-def opp(kind, label, model_p, bid, ask, vol):
+STATUS_P = {"out":1.0, "doubtful":.75, "questionable":.35,
+            "day-to-day":.5, "probable":.1}
+def confidence(g, league="NBA"):
+    """Confidence signal (Kelly Dec 29): unresolved injury status, a star
+    out (low-data replacement starts), or a no-stats/returning player all
+    lower confidence in the model total. Returns score 0..1, level, and
+    human reasons. Uncertainty is in points: value x status variance
+    (4p(1-p), max at coin-flip status), plus replacement/return terms."""
+    unc, reasons = 0.0, []
+    game_day = (g.get("start") or "")[:10]
+    for side in (g["home"], g["away"]):
+        for i in side.get("injuries", []):
+            st = (i.get("status") or "").lower(); v = i.get("value_pts") or 0
+            p = STATUS_P.get(st)
+            if p is None: continue  # Active/IR/unknown: no signal
+            if 0 < p < 1 and v >= 0.7:  # unresolved: may or may not play
+                u = v * 4 * p * (1 - p); unc += u
+                if u >= 0.7:
+                    reasons.append((u, f"{i['player']} {i['status']} (value {v:.1f}pts)"))
+            if st == "out" and v >= 3.0:  # star out -> low-data starter
+                unc += 0.4 * (v - 2.0)
+                reasons.append((0.4*(v-2.0), f"{i['player']} out — "
+                                f"replacement minutes are low-data"))
+            if "no stats" in (i.get("basis") or "") and st != "out":
+                unc += 0.3
+                reasons.append((0.3, f"{i['player']} {i['status']}, no stats basis"))
+            ret = (i.get("return") or "")[:10]
+            if ret and game_day and ret <= game_day and st in ("out","day-to-day") \
+                    and v >= 0.7:  # due back: minutes ramp unknown
+                unc += 0.5
+                reasons.append((0.5, f"{i['player']} due back {ret} — ramp unknown"))
+    # NFL lists many routine Questionables: wider scale than NBA.
+    conf = 1 / (1 + unc / (4.0 if league == "NBA" else 7.0))
+    level = "high" if conf >= .75 else "med" if conf >= .5 else "low"
+    return dict(conf=round(conf,2), conf_level=level,
+                conf_reasons=[t for _,t in sorted(reasons, reverse=True)[:4]])
+
+def opp(kind, label, model_p, bid, ask, vol, conf=None):
     if not (0 < bid < ask < 1) or ask - bid > .10: return None
-    cands = [("Yes", model_p, ask), ("No", 1-model_p, round(1-bid,4))]
+    # Widen shrink when confidence is low: pull model p toward the
+    # market mid (factor 1.0 at conf=1, 0.55 at conf=0) before
+    # edge/Kelly — when injuries/low-data starters cloud the model,
+    # trust the market more; a bigger raw gap must clear the bar.
+    shrink = 1.0 if conf is None else 0.55 + 0.45 * conf["conf"]
+    mid = (bid + ask) / 2
+    mp_adj = mid + (model_p - mid) * shrink
+    cands = [("Yes", mp_adj, ask), ("No", 1-mp_adj, round(1-bid,4))]
     side, mp, price = max(cands, key=lambda c: c[1]-c[2]-fee(c[2]))
     full, sized = kelly(mp, price)
-    return dict(kind=kind, label=label, side=side, model_c=round(mp*100,1),
-                kalshi_c=round(price*100,1), bid_c=round(bid*100,1),
-                ask_c=round(ask*100,1), net_pp=round((mp-price-fee(price))*100,1),
-                kelly_full=full, kelly_frac=sized, volume=round(vol))
+    if conf is not None: sized = round(sized * conf["conf"], 4)
+    raw = model_p if side == "Yes" else 1 - model_p
+    o = dict(kind=kind, label=label, side=side, model_c=round(mp*100,1),
+             raw_model_c=round(raw*100,1),
+             kalshi_c=round(price*100,1), bid_c=round(bid*100,1),
+             ask_c=round(ask*100,1), net_pp=round((mp-price-fee(price))*100,1),
+             kelly_full=full, kelly_frac=sized, volume=round(vol))
+    if conf is not None: o.update(conf)
+    return o
 
 def challengers():
     """Main vs challenger totals variants, settled Brier from shadow logger.
@@ -102,14 +151,14 @@ def main():
             # Kalshi pair order varies; try both, verify via p_win keys
             if k and k.get("p_win") and g["home"]["abbr"] not in k["p_win"]:
                 k = kal.get(g["home"]["abbr"]+g["away"]["abbr"]) or k
-            opps = []
+            opps, conf = [], confidence(g, league)
             if k and k.get("ladder"):
                 for r in k["ladder"]:
                     if abs(r["strike"] - (k["total"] or r["strike"])) > .15*CFG[league]["sigma"]:
                         continue
                     mp = model_p_over(g["model_total"], CFG[league]["sigma"],
                                       r["strike"], g.get("model_margin",0), league)
-                    o = opp("Total", f"Over {r['strike']}", mp, r["bid"], r["ask"], r["volume"])
+                    o = opp("Total", f"Over {r['strike']}", mp, r["bid"], r["ask"], r["volume"], conf)
                     if o: opps.append(o)
                 pw = k.get("p_win", {})
                 if g["home"]["abbr"] in pw:
@@ -117,7 +166,7 @@ def main():
                     mid = pw[g["home"]["abbr"]]
                     mp = (g["p_home_win"]+mid)/2
                     o = opp("Winner", f"{g['home']['name']} win", mp,
-                            max(.01,mid-.01), min(.99,mid+.01), 0)
+                            max(.01,mid-.01), min(.99,mid+.01), 0, conf)
                     if o: opps.append(o)
             if league == "NFL":
                 for r in prop_rows:
@@ -153,7 +202,7 @@ def main():
                     start=g["start"], model_total=g["model_total"],
                     kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
                     p_home=g["p_home_win"], kalshi_p_home=g.get("kalshi_p_home_win"),
-                    home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top))
+                    home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top, **conf))
     games_out.sort(key=lambda g: g["start"])
     if not games_out and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
@@ -167,7 +216,9 @@ def main():
                                edge_bar_pp=EDGE_BAR_PP,
                                rule="quarter-Kelly on calibrated p incl fee, "
                                     "cap 2% bankroll/bet, size 0 below 3pp "
-                                    "or above 8pp (missing info)"),
+                                    "or above 8pp (missing info); low confidence "
+                                    "(injury/low-data starter) widens shrink "
+                                    "toward market and scales stake by conf"),
                    totals_focus=totals[:10], challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
     print(f"edges: {len(games_out)} games")
