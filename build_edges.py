@@ -19,14 +19,57 @@ PLATT = {("rec",2):(.942,-.083),("rec",3):(.913,-.058),("rec",4):(.906,-.086),
  ("rec",5):(.873,-.165),("rush",20):(.975,.154),("rush",50):(1.040,.203),
  ("rush",70):(1.025,.095)}
 
+KELLY_FRAC, KELLY_CAP, EDGE_BAR_PP = 0.25, 0.02, 3.0  # quarter-Kelly, 2% cap
+def kelly(mp, price):
+    """Binary-contract Kelly on calibrated p, effective cost incl taker fee.
+    f*=(p-c)/(1-c). Sized only >=3pp net edge and <=8pp (above = likely
+    missing info, pass). Returns (full_kelly, sized_frac_of_bankroll)."""
+    c = price + fee(price); net_pp = (mp - c) * 100
+    full = max(0.0, (mp - c) / (1 - c)) if c < 1 else 0.0
+    sized = min(KELLY_CAP, KELLY_FRAC * full) if EDGE_BAR_PP <= net_pp <= 8 else 0.0
+    return round(full, 4), round(sized, 4)
+
 def opp(kind, label, model_p, bid, ask, vol):
     if not (0 < bid < ask < 1) or ask - bid > .10: return None
     cands = [("Yes", model_p, ask), ("No", 1-model_p, round(1-bid,4))]
     side, mp, price = max(cands, key=lambda c: c[1]-c[2]-fee(c[2]))
+    full, sized = kelly(mp, price)
     return dict(kind=kind, label=label, side=side, model_c=round(mp*100,1),
                 kalshi_c=round(price*100,1), bid_c=round(bid*100,1),
                 ask_c=round(ask*100,1), net_pp=round((mp-price-fee(price))*100,1),
-                volume=round(vol))
+                kelly_full=full, kelly_frac=sized, volume=round(vol))
+
+def challengers():
+    """Main vs challenger totals variants, settled Brier from shadow logger.
+    Main: hl5 mu + OT mixture + temperature T=4. Challengers logged every
+    snapshot, judged only on settled games; promotion needs n>=100 and
+    Brier < main. Raw/T10 columns are new, so n starts at 0 honestly."""
+    import collections
+    path = os.path.expanduser("~/workspace/totals-study/shadow/brier.csv")
+    agg = collections.defaultdict(lambda: collections.defaultdict(list))
+    try: rows = list(csv.DictReader(open(path)))
+    except Exception: rows = []
+    for r in rows:
+        if r["bucket"] not in ("T-2h", "T-10m"): continue
+        for col in ("model_brier", "model_cal_brier", "model_raw_brier", "kalshi_brier"):
+            if r.get(col): agg[r["league"]][col].append(float(r[col]))
+    out = []
+    for league in ("NBA", "NFL"):
+        a = agg[league]
+        row = dict(league=league)
+        for name, col in (("main_T4","model_brier"), ("chall_T10","model_cal_brier"),
+                          ("chall_raw","model_raw_brier"), ("kalshi","kalshi_brier")):
+            v = a.get(col, [])
+            row[name] = dict(n=len(v), brier=round(sum(v)/len(v),4) if v else None)
+        out.append(row)
+    return dict(variants=[
+        dict(name="Main", desc="hl5 mu + OT mixture + temperature T=4 (live)"),
+        dict(name="Challenger A", desc="heavier shrink T=10"),
+        dict(name="Challenger B", desc="raw, no temperature shrink"),
+        dict(name="Challenger C", desc="B2B margin variant (winner; shadow, gate 150 games)"),
+        dict(name="Challenger D", desc="props snaps-ramp + >8pp shrink (shadow)")],
+        promotion="Challenger replaces main only if settled Brier < main over n>=100 games (T-2h/T-10m).",
+        scoreboard=out)
 
 def fetch_props():
     rows = {}
@@ -78,6 +121,8 @@ def main():
                     if o: opps.append(o)
             if league == "NFL":
                 for r in prop_rows:
+                    if {r["team"], r["opp"]} != {g["home"]["abbr"], g["away"]["abbr"]}:
+                        continue  # props belong to their own game only
                     m = props.get((r["series"], r["player"], int(r["threshold"])))
                     if not m: continue
                     kind = "rec" if r["series"]=="KXNFLREC" else "rush"
@@ -103,7 +148,7 @@ def main():
                 top.append(o); counts[o["kind"]] = counts.get(o["kind"],0)+1
                 counts[player] = counts.get(player,0)+1
                 if len(top) == 5: break
-            if top:
+            if True:  # all games on page, even with no qualifying edge
                 games_out.append(dict(league=league, name=g["name"],
                     start=g["start"], model_total=g["model_total"],
                     kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
@@ -112,7 +157,18 @@ def main():
     games_out.sort(key=lambda g: g["start"])
     if not games_out and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
+    # Totals focus board: game totals only, best net edge first (Kelly:
+    # money focus = totals; props/winner stay in per-game lists below).
+    totals = [dict(game=g["name"], league=g["league"], start=g["start"], **o)
+              for g in games_out for o in g["opps"] if o["kind"] == "Total"]
+    totals.sort(key=lambda o: -o["net_pp"])
     json.dump(dict(generated=datetime.now(timezone.utc).isoformat(),
+                   sizing=dict(fraction=KELLY_FRAC, cap=KELLY_CAP,
+                               edge_bar_pp=EDGE_BAR_PP,
+                               rule="quarter-Kelly on calibrated p incl fee, "
+                                    "cap 2% bankroll/bet, size 0 below 3pp "
+                                    "or above 8pp (missing info)"),
+                   totals_focus=totals[:10], challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
     print(f"edges: {len(games_out)} games")
 

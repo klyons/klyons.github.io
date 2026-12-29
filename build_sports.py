@@ -595,7 +595,10 @@ def build(league):
     from zoneinfo import ZoneInfo
     pt = ZoneInfo("America/Los_Angeles")
     today_pt = now.astimezone(pt).date()
-    window = {today_pt, today_pt + timedelta(days=1)}
+    # NFL: full upcoming slate (next 8 days, Kelly Dec 28: all NFL games);
+    # NBA: today + tomorrow (all of tomorrow's games).
+    ndays = 8 if league == "NFL" else 1
+    window = {today_pt + timedelta(days=i) for i in range(ndays + 1)}
     upcoming = [e for e in events if not e["completed"] and e["home"] and e["away"]
                 and parse_ts(e["date"]) > now - timedelta(hours=6)
                 and parse_ts(e["date"]).astimezone(pt).date() in window]

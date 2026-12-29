@@ -23,7 +23,8 @@ td.num,th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 <nav class="site"><a href="/">Home</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/about/">About</a></nav>
 <h1>Edges</h1>
 <p class="lede">Our model's predicted price vs Kalshi's price, by game — top 5 opportunities per game by calibrated edge net of Kalshi taker fees. Totals are temperature-shrunk, NFL props Platt-recalibrated, winner gaps haircut halfway to market. Edge above ~8pp usually means missing information (injuries, role changes), not free money — flagged ⚠. Paper monitoring, not betting advice.</p>
-<p class="k" id="gen"></p><div id="games"></div>
+<p class="lede">Money focus: <b>game totals</b>. Sizing is <b>quarter-Kelly</b> on the calibrated probability (fee included), capped at 2% of bankroll per bet, zero below a 3pp net edge or above 8pp (likely missing info). Bankroll $ <input id="bank" type="number" value="100" min="0" style="width:80px;background:#060c13;border:1px solid #1d3a52;border-radius:6px;color:#e8e6e1;padding:4px 6px"> — stakes update live, nothing is placed.</p>
+<p class="k" id="gen"></p><div id="focus"></div><div id="games"></div><div id="chall"></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
 <script>
 /* Courtesy password gate (same pattern as NBA/NFL sports.js).
@@ -32,20 +33,40 @@ td.num,th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 const EDGES_PASSWORD_SHA256="6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d";
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function bank(){return parseFloat(document.getElementById('bank').value)||0;}
+document.addEventListener('input',e=>{if(e.target.id==='bank')
+ document.querySelectorAll('.stake').forEach(td=>{const f=parseFloat(td.dataset.frac);
+  td.textContent=f?'$'+(f*bank()).toFixed(2):'pass';});});
 function loadEdges(){
 fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString();
+ const tf=d.totals_focus||[];
+ document.getElementById('focus').innerHTML=tf.length?`<div class="game"><div class="ghead"><span>Totals focus — best total edges</span><span class="k">quarter-Kelly, 2% cap</span></div>
+ <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-num"></colgroup>
+ <tr><th>Game · total</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num">¼-Kelly stake</th></tr>
+ ${tf.map(o=>`<tr><td>${o.league} ${o.game} — ${o.side} · ${o.label}${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
+ <td class="hide"><div class="bar"><i class="kal" style="width:${o.kalshi_c}%"></i><i class="model" style="width:${o.model_c}%;opacity:.55"></i></div></td>
+ <td class="num">${o.model_c}¢</td><td class="num">${o.kalshi_c}¢</td>
+ <td class="num ${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
+ <td class="num stake" data-frac="${o.kelly_frac||0}">${o.kelly_frac?'$'+(o.kelly_frac*bank()).toFixed(2):'pass'}</td></tr>`).join('')}</table></div>`:'';
+ const ch=d.challengers;
+ if(ch)document.getElementById('chall').innerHTML=`<div class="game"><div class="ghead"><span>Main model vs challengers — totals Brier (settled, T-2h/T-10m)</span></div>
+ <p class="k">${ch.variants.map(v=>`<b>${v.name}</b>: ${v.desc}`).join(' · ')}</p>
+ <table><tr><th>League</th><th class="num">Main T=4</th><th class="num">Chall. T=10</th><th class="num">Chall. raw</th><th class="num">Kalshi</th></tr>
+ ${ch.scoreboard.map(r=>`<tr><td>${r.league}</td>${['main_T4','chall_T10','chall_raw','kalshi'].map(k=>`<td class="num">${r[k].brier??'—'} <span class="k">n=${r[k].n}</span></td>`).join('')}</tr>`).join('')}</table>
+ <p class="k">${ch.promotion} Lower Brier is better; challengers scan continuously, main model only changes through the gate.</p></div>`;
  document.getElementById('games').innerHTML=d.games.map(g=>`
  <div class="game"><div class="ghead"><span>${g.league} · ${g.name}</span>
  <span class="k">${new Date(g.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
  · model total ${g.model_total} vs Kalshi ${g.kalshi_total??'—'}</span></div>
- <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-vol hide-vol"></colgroup>
- <tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="hide-vol num">Vol</th></tr>
- ${g.opps.map(o=>`<tr><td>${o.side} · ${o.label} <span class="k">${o.kind}</span>${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
+ <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-num"><col class="c-vol hide-vol"></colgroup>
+ <tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num">¼-Kelly stake</th><th class="hide-vol num">Vol</th></tr>
+ ${g.opps.length?g.opps.map(o=>`<tr><td>${o.side} · ${o.label} <span class="k">${o.kind}</span>${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
  <td class="hide"><div class="bar"><i class="kal" style="width:${o.kalshi_c}%"></i><i class="model" style="width:${o.model_c}%;opacity:.55"></i></div></td>
  <td class="num">${o.model_c}¢</td><td class="num">${o.kalshi_c}¢</td>
  <td class="num ${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
- <td class="hide-vol num">${o.volume||'—'}</td></tr>`).join('')}</table></div>`).join('');
+ <td class="num stake" data-frac="${o.kelly_frac||0}">${o.kelly_frac?'$'+(o.kelly_frac*bank()).toFixed(2):'pass'}</td>
+ <td class="hide-vol num">${o.volume||'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="k">No qualifying edge — model total vs Kalshi above; pass.</td></tr>'}</table></div>`).join('');
 });
 }
 (function(){
