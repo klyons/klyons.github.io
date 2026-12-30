@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T14:48:36.961426+00:00",
+ "generated": "2026-12-30T22:38:26.630134+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -7,17 +7,28 @@
    "hist": "+17.8bp/trade n=641 win 60%",
    "levels": {
     "last_date": "2026-12-30",
-    "last_close": 676.42,
-    "prior_range": 1.24,
-    "note": "Next session triggers = open \u00b1 0.62"
+    "last_close": 669.63,
+    "prior_range": 12.5,
+    "note": "Next session triggers = open \u00b1 6.25"
    },
    "summary": {
-    "n": 0,
-    "win": null,
-    "net_bp_per_trade": null,
-    "cum_bp": 0
+    "n": 1,
+    "win": 100.0,
+    "net_bp_per_trade": 53.28,
+    "cum_bp": 53.3
    },
-   "trades": [],
+   "trades": [
+    {
+     "date": "2026-12-30",
+     "sym": "QQQ",
+     "signal": "VB",
+     "dir": -1,
+     "entry": 673.3525,
+     "exit": 669.63,
+     "net_bp": 53.28,
+     "status": "settled"
+    }
+   ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
   },
   {
@@ -25,15 +36,15 @@
    "hist": "+8.2bp/trade n=654",
    "levels": {
     "last_date": "2026-12-30",
-    "last_close": 736.62,
-    "prior_range": 0.63,
-    "note": "Next session triggers = open \u00b1 0.315"
+    "last_close": 729.61,
+    "prior_range": 10.0453,
+    "note": "Next session triggers = open \u00b1 5.0226"
    },
    "summary": {
-    "n": 1,
-    "win": 0.0,
-    "net_bp_per_trade": -12.47,
-    "cum_bp": -12.5
+    "n": 2,
+    "win": 50.0,
+    "net_bp_per_trade": 25.11,
+    "cum_bp": 50.2
    },
    "trades": [
     {
@@ -45,6 +56,16 @@
      "exit": 736.27,
      "net_bp": -12.47,
      "status": "settled"
+    },
+    {
+     "date": "2026-12-30",
+     "sym": "SPY",
+     "signal": "VB",
+     "dir": -1,
+     "entry": 734.36,
+     "exit": 729.61,
+     "net_bp": 62.68,
+     "status": "settled"
     }
    ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
@@ -53,8 +74,8 @@
    "name": "SLV COT producer extremes",
    "hist": "+88.8bp/5d n=71 win 55% E=1.32 t=1.48",
    "levels": {
-    "index": 100.0,
-    "report_date": "2026-12-21",
+    "index": 98.9,
+    "report_date": "2026-12-28",
     "signal": "long"
    },
    "summary": {
@@ -65,6 +86,74 @@
    },
    "trades": [],
    "kill": "Kill at \u226520 trades or 12mo if net\u22640; early kill cum <\u2212500bp."
+  },
+  {
+   "name": "SLV Raschke Anti (daily)",
+   "hist": "+85.6bp/trade n=51 win29% E1.95 t1.78",
+   "levels": {
+    "last_date": "2026-12-30",
+    "last_close": 36.42,
+    "open_or_pending": []
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+  },
+  {
+   "name": "GLD Raschke Anti (daily)",
+   "hist": "+20.0bp/trade n=60 win23% E1.59 t0.95",
+   "levels": {
+    "last_date": "2026-12-30",
+    "last_close": 322.23,
+    "open_or_pending": []
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+  },
+  {
+   "name": "BTC Raschke Anti (daily)",
+   "hist": "+73.9bp/trade n=67 win40% E1.62 t1.27",
+   "levels": {
+    "last_date": "2026-12-29",
+    "last_close": 48029.25,
+    "open_or_pending": []
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+  },
+  {
+   "name": "SOL Raschke 80-20 (15m, R10/H24)",
+   "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
+   "levels": {
+    "last_bar": "2026-12-30T22:15:00+00:00",
+    "last_close": 59.91,
+    "open_or_pending": []
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0
+   },
+   "trades": [],
+   "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades."
   }
  ]
 }

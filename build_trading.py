@@ -116,9 +116,20 @@ def main():
     except Exception as e:
         if OUT.exists(): print('trading: fetch failed, keeping last-good',e); return
         raise
+    # Raschke shadows (frozen Dec 30 2026, Kelly approved): Anti SLV/GLD/BTC
+    # daily + SOL 80-20 15m. Own ledgers; failure here must not kill Larry.
+    import importlib.util
+    for name,path in [('raschke_shadow',H/'workspace/raschke/shadow.py'),
+                      ('raschke_sol_shadow',H/'workspace/raschke-15m/shadow_sol.py')]:
+        try:
+            spec=importlib.util.spec_from_file_location(name,path)
+            mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            books+=mod.run()
+        except Exception as e:
+            print('trading: raschke shadow failed, skipping',name,e)
     data=dict(generated=datetime.now(timezone.utc).isoformat(),launch=str(LAUNCH),books=books)
     OUT.write_text(json.dumps(data,indent=1))
-    all_t=[t for b in books for t in b['trades']]
+    all_t=[t for b in books[:3] for t in b['trades']]
     with open(LEDGER,'w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=['date','sym','signal','dir','entry','exit','net_bp','status'])
         w.writeheader(); w.writerows(all_t)
