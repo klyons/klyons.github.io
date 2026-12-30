@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T07:13:15.206165+00:00",
+ "generated": "2026-12-30T07:18:12.279060+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -481,7 +481,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 1.7,
+  "age_h": 1.8,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -629,12 +629,12 @@
      "kind": "Winner",
      "label": "Detroit Pistons win",
      "side": "No",
-     "model_c": 24.8,
-     "raw_model_c": 25.1,
-     "kalshi_c": 24.5,
-     "bid_c": 75.5,
-     "ask_c": 77.5,
-     "net_pp": -0.9,
+     "model_c": 24.6,
+     "raw_model_c": 24.9,
+     "kalshi_c": 24.1,
+     "bid_c": 75.9,
+     "ask_c": 77.9,
+     "net_pp": -0.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -652,7 +652,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.9pp < 3pp bar",
+      "net -0.8pp < 3pp bar",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
@@ -933,13 +933,13 @@
      "kind": "Winner",
      "label": "Phoenix Suns win",
      "side": "Yes",
-     "model_c": 59.0,
-     "raw_model_c": 60.3,
-     "kalshi_c": 57.2,
-     "bid_c": 55.2,
-     "ask_c": 57.2,
-     "net_pp": 0.1,
-     "kelly_full": 0.0023,
+     "model_c": 58.8,
+     "raw_model_c": 60.2,
+     "kalshi_c": 56.9,
+     "bid_c": 54.9,
+     "ask_c": 56.9,
+     "net_pp": 0.2,
+     "kelly_full": 0.0047,
      "kelly_frac": 0.0,
      "volume": 0,
      "log_growth_bp": 0.0,
@@ -957,7 +957,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.1pp < 3pp bar",
+      "net 0.2pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
@@ -1029,7 +1029,7 @@
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 0.1pp: net 0.1pp < 3pp bar; low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "reason": "best net 0.2pp: net 0.2pp < 3pp bar; low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
     "pick": null
    },
    "state": "pre",
@@ -1185,13 +1185,13 @@
      "kind": "Total",
      "label": "Over 223.5",
      "side": "No",
-     "model_c": 48.3,
+     "model_c": 48.4,
      "raw_model_c": 48.6,
-     "kalshi_c": 45.0,
-     "bid_c": 55.0,
+     "kalshi_c": 46.0,
+     "bid_c": 54.0,
      "ask_c": 56.0,
-     "net_pp": 1.6,
-     "kelly_full": 0.0302,
+     "net_pp": 0.6,
+     "kelly_full": 0.0121,
      "kelly_frac": 0.0,
      "volume": 321,
      "log_growth_bp": 0.0,
@@ -1207,7 +1207,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 1.6pp < 3pp bar"
+      "net 0.6pp < 3pp bar"
      ]
     },
     {
