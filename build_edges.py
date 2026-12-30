@@ -188,6 +188,41 @@ def select(opps):
                            log_growth_bp=pick["log_growth_bp"],
                            kelly_frac=pick["kelly_frac"]) if pick else None))
 
+
+def player_of(o):
+    """Player identity for a Prop opp (explicit field, else parse label)."""
+    if o.get("player"): return o["player"]
+    m = re.match(r"(.+?) \d+\+", o["label"])
+    return m.group(1) if m else o["label"]
+
+def one_per_player(rows):
+    """One paper trade per player (Kelly Dec 30: don't double up on
+    JSN). Eligible prop rows for the same player — different
+    thresholds (110+/120+ receiving) or different stats (receptions
+    + receiving yards) — are one correlated opinion, not separate
+    trades. Keep the best by log growth (a game verdict pick wins
+    ties: it already has the game's best log growth); demote the
+    rest to pass with the reason shown. Display rows stay visible
+    as alternatives; only the winner can carry a stake/alert."""
+    groups = {}
+    for o in rows:
+        if o["kind"] == "Prop" and o.get("eligible"):
+            groups.setdefault(norm_name(player_of(o)), []).append(o)
+    demoted = 0
+    for rows_ in groups.values():
+        if len(rows_) < 2: continue
+        win = max(rows_, key=lambda o: (bool(o.get("selected")),
+                                        o["log_growth_bp"], o["volume"]))
+        for o in rows_:
+            if o is win: continue
+            o["eligible"] = False; o["selected"] = False
+            o["kelly_frac"] = 0.0
+            o.setdefault("pass_reasons", []).append(
+                f"one trade per player: {win['side']} {win['label']} is "
+                f"the {player_of(o)} paper trade — no doubling up")
+            demoted += 1
+    return demoted
+
 def shadow_log(games):
     """Unbiased shadow: log every eligible-category market incl passes,
     deduped by day, so categories are scored on games not bets later."""
@@ -670,6 +705,7 @@ def main(live_mode=False):
                             float(m.get("volume_fp") or 0), max_spread=1.0)
                     if o:
                         o["category"] = "Prop:" + kind
+                        o["player"] = r["player"]
                         o["mu"] = float(r["mu"])
                         opps.append(o)
             # NBA props (Kelly Dec 29: assists/threes/points averages):
@@ -691,6 +727,7 @@ def main(live_mode=False):
                             max_spread=1.0)
                     if o:
                         o["category"] = "Prop:" + r["stat"]
+                        o["player"] = r["player"]
                         o["mu"] = r["mu"]  # model average, shown on page
                         if r["conf"] == "low":
                             o["conf_level"] = "low"
@@ -721,6 +758,7 @@ def main(live_mode=False):
                             float(m.get("volume_fp") or 0), max_spread=1.0)
                     if o:
                         o["category"] = "Prop:" + row["stat"]
+                        o["player"] = row["player"]
                         o["mu"] = info["proj_final"]
                         o["raw_model_c"] = round(
                             (p_yes if o["side"] == "Yes" else 1 - p_yes) * 100, 1)
@@ -759,7 +797,7 @@ def main(live_mode=False):
             for o in disp:
                 if o in top: continue
                 cap = {"Total":2, "Winner":1}.get(o["kind"], 5)
-                player = o["label"].split(" ")[0]
+                player = ("player", norm_name(player_of(o)))
                 if counts.get(o["kind"],0) >= cap: continue
                 if o["kind"]=="Prop" and counts.get(player,0) >= 2: continue
                 top.append(o); counts[o["kind"]] = counts.get(o["kind"],0)+1
@@ -783,6 +821,34 @@ def main(live_mode=False):
     finished = fetched - len(games_out)
     if not fetched and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
+    # One paper trade per player, enforced globally: a player can
+    # only be the verdict pick once across the whole board (normally
+    # impossible — one game per player — but duplicate listings or a
+    # doubleheader must not double the exposure). Loser game passes.
+    sel = [(g, o) for g in games_out for o in g["opps"]
+           if o.get("selected") and o["kind"] == "Prop"]
+    by_player = {}
+    for g, o in sel:
+        by_player.setdefault(norm_name(player_of(o)), []).append((g, o))
+    for rows_ in by_player.values():
+        if len(rows_) < 2: continue
+        win_g, win_o = max(rows_, key=lambda t: (t[1]["log_growth_bp"],
+                                                 t[1]["volume"]))
+        for g, o in rows_:
+            if o is win_o: continue
+            o["selected"] = False; o["eligible"] = False; o["kelly_frac"] = 0.0
+            o.setdefault("pass_reasons", []).append(
+                f"one trade per player: {player_of(o)} already the paper "
+                f"trade in {win_g['name']} — no doubling up")
+            g["verdict"] = dict(verdict="PASS", pick=None, reason=(
+                f"one trade per player: {player_of(o)} paper trade is in "
+                f"{win_g['name']}, not doubled here"))
+    # Candidate lists (props focus + NFL alerts read these): demote
+    # same-player duplicates before best-per-stat selection, so a
+    # second JSN threshold/stat cannot crowd in as a second trade
+    # and the freed slot goes to another player.
+    one_per_player(all_props)
+    one_per_player(live_props)
     totals = [dict(game=g["name"], league=g["league"], start=g["start"],
                    state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]
@@ -813,7 +879,10 @@ def main(live_mode=False):
     json.dump(dict(generated=now.isoformat(), live_mode=live_mode,
                    sizing=dict(fraction=KELLY_FRAC, cap=KELLY_CAP,
                                edge_bar_pp=EDGE_BAR_PP,
-                               rule="one verdict/game: filter >=3pp <=8pp "
+                               rule="one verdict/game and one paper trade/"
+                                    "player (best log growth; other thresholds/"
+                                    "stats for the same player pass — no "
+                                    "doubling up): filter >=3pp <=8pp "
                                     "15-85c, ladder-conflict pass, rank by "
                                     "expected log growth at quarter-Kelly; "
                                     "all categories Shadow (unbiased). "

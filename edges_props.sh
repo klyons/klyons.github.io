@@ -26,20 +26,40 @@ after=$(md5sum monitors/data/edges.json | cut -d' ' -f1)
 # Edge alert: eligible NFL player props (3-8pp net, spread/vol/conf
 # filters passed) printed for the cron worker to report to Kelly.
 python3 - <<'PYEOF' | tee -a "$LOG"
-import json, os
+import json, os, re
 d=json.load(open("monitors/data/edges.json"))
 seen_f=os.path.expanduser("~/workspace/goals/invest-more-intentionally/hidden_files/nfl-edge-alerts-seen.json")
 seen=set(json.load(open(seen_f))) if os.path.exists(seen_f) else set()
+# One paper trade per player (Kelly Dec 30): alert key is game date +
+# game + player, not side/threshold/stat — JSN 120+ then 110+ is the
+# same trade, not a new alert. Migrate old label keys so the switch
+# does not re-alert the current board. Seen accumulates (dated keys),
+# so a player dropping out and reappearing is not re-alerted either.
+def player(o):
+    if o.get("player"): return o["player"]
+    m=re.match(r"(.+?) \d+\+", o["label"])
+    return m.group(1) if m else o["label"]
+migrated=set()
+for k in seen:
+    parts=k.split("|")
+    if len(parts)==3:  # old game|side|label
+        m=re.match(r"(.+?) \d+\+", parts[2])
+        migrated.add(f"{parts[0]}|{m.group(1) if m else parts[2]}")
+    else:
+        migrated.add(k)
+seen=migrated
 cur=set()
-for o in d.get("props_focus",[]):
+for o in sorted(d.get("props_focus",[]),
+                key=lambda o: -o.get("log_growth_bp",0)):
     if o.get("league")=="NFL" and o.get("eligible"):
-        key=f"{o['game']}|{o['side']}|{o['label']}"
+        key=f"{o.get('start','')[:10]}|{o['game']}|{player(o)}"
+        if key in cur: continue  # belt+braces: builder already dedups
         cur.add(key)
-        if key in seen: continue
+        if key in seen or f"{o['game']}|{player(o)}" in seen: continue
         print(f"EDGE ALERT NFL {o['game']} — {o['side']} {o['label']} "
               f"model {o['model_c']}c vs Kalshi {o['kalshi_c']}c "
               f"net +{o['net_pp']}pp vol {o['volume']}")
-json.dump(sorted(cur), open(seen_f,"w"))
+json.dump(sorted(seen|cur), open(seen_f,"w"))
 PYEOF
 [ "$before" = "$after" ] && exit 0
 if ~/workspace/custom-connectors/custom.legacy-github/bin/gh-push-tree \
