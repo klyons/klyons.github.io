@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T07:33:13.918623+00:00",
+ "generated": "2026-12-30T07:58:12.990526+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -120,13 +120,13 @@
    "kind": "Total",
    "label": "Over 228.5",
    "side": "Yes",
-   "model_c": 48.9,
+   "model_c": 49.0,
    "raw_model_c": 49.8,
    "kalshi_c": 45.0,
-   "bid_c": 43.0,
+   "bid_c": 44.0,
    "ask_c": 45.0,
    "net_pp": 2.2,
-   "kelly_full": 0.0406,
+   "kelly_full": 0.0421,
    "kelly_frac": 0.0,
    "volume": 4,
    "log_growth_bp": 0.0,
@@ -164,7 +164,7 @@
    "net_pp": 2.2,
    "kelly_full": 0.0415,
    "kelly_frac": 0.0,
-   "volume": 330,
+   "volume": 340,
    "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
@@ -323,33 +323,34 @@
    ]
   },
   {
-   "game": "Kansas City Chiefs at Los Angeles Chargers",
-   "league": "NFL",
-   "start": "2027-01-03T01:00Z",
+   "game": "New York Knicks at Utah Jazz",
+   "league": "NBA",
+   "start": "2026-12-31T02:00Z",
    "state": "pre",
    "live": null,
    "live_adj": null,
    "kind": "Total",
-   "label": "Over 42.5",
+   "label": "Over 223.5",
    "side": "No",
-   "model_c": 50.4,
-   "raw_model_c": 50.8,
-   "kalshi_c": 47.0,
-   "bid_c": 53.0,
-   "ask_c": 55.0,
+   "model_c": 48.3,
+   "raw_model_c": 48.6,
+   "kalshi_c": 45.0,
+   "bid_c": 55.0,
+   "ask_c": 56.0,
    "net_pp": 1.6,
-   "kelly_full": 0.0314,
+   "kelly_full": 0.0302,
    "kelly_frac": 0.0,
-   "volume": 521,
+   "volume": 321,
    "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
    "selected": false,
-   "conf": 0.79,
+   "conf": 0.87,
    "conf_level": "high",
    "conf_reasons": [
-    "Tre' Harris Questionable (value 0.8pts)"
+    "Tyler Nickel Day-To-Day, no stats basis",
+    "Jusuf Nurkic Day-To-Day, no stats basis"
    ],
    "eligible": false,
    "pass_reasons": [
@@ -475,7 +476,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 2.1,
+  "age_h": 2.5,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -723,7 +724,7 @@
      "net_pp": 0.1,
      "kelly_full": 0.0012,
      "kelly_frac": 0.0,
-     "volume": 23,
+     "volume": 348,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -740,8 +741,7 @@
      "eligible": false,
      "pass_reasons": [
       "net 0.1pp < 3pp bar",
-      "low confidence (unresolved injury/low-data starter)",
-      "thin/no book (vol 23 < 50)"
+      "low confidence (unresolved injury/low-data starter)"
      ]
     },
     {
@@ -809,13 +809,13 @@
      "kind": "Total",
      "label": "Over 228.5",
      "side": "Yes",
-     "model_c": 48.9,
+     "model_c": 49.0,
      "raw_model_c": 49.8,
      "kalshi_c": 45.0,
-     "bid_c": 43.0,
+     "bid_c": 44.0,
      "ask_c": 45.0,
      "net_pp": 2.2,
-     "kelly_full": 0.0406,
+     "kelly_full": 0.0421,
      "kelly_frac": 0.0,
      "volume": 4,
      "log_growth_bp": 0.0,
@@ -1042,7 +1042,7 @@
    "name": "New York Knicks at Utah Jazz",
    "start": "2026-12-31T02:00Z",
    "model_total": 226.4,
-   "kalshi_total": 226.2,
+   "kalshi_total": 226.1,
    "p_home": 0.383,
    "kalshi_p_home": 0.353,
    "home": "UTA",
@@ -1178,13 +1178,13 @@
      "kind": "Total",
      "label": "Over 223.5",
      "side": "No",
-     "model_c": 48.4,
+     "model_c": 48.3,
      "raw_model_c": 48.6,
-     "kalshi_c": 46.0,
-     "bid_c": 54.0,
+     "kalshi_c": 45.0,
+     "bid_c": 55.0,
      "ask_c": 56.0,
-     "net_pp": 0.6,
-     "kelly_full": 0.0121,
+     "net_pp": 1.6,
+     "kelly_full": 0.0302,
      "kelly_frac": 0.0,
      "volume": 321,
      "log_growth_bp": 0.0,
@@ -1200,7 +1200,36 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.6pp < 3pp bar"
+      "net 1.6pp < 3pp bar"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 227.5",
+     "side": "Yes",
+     "model_c": 49.0,
+     "raw_model_c": 49.2,
+     "kalshi_c": 47.0,
+     "bid_c": 46.0,
+     "ask_c": 47.0,
+     "net_pp": 0.3,
+     "kelly_full": 0.0057,
+     "kelly_frac": 0.0,
+     "volume": 471,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.87,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Tyler Nickel Day-To-Day, no stats basis",
+      "Jusuf Nurkic Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.3pp < 3pp bar"
      ]
     },
     {
@@ -1231,35 +1260,6 @@
      "pass_reasons": [
       "net -0.3pp < 3pp bar",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 227.5",
-     "side": "Yes",
-     "model_c": 49.1,
-     "raw_model_c": 49.2,
-     "kalshi_c": 48.0,
-     "bid_c": 46.0,
-     "ask_c": 48.0,
-     "net_pp": -0.7,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 471,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Total",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.87,
-     "conf_level": "high",
-     "conf_reasons": [
-      "Tyler Nickel Day-To-Day, no stats basis",
-      "Jusuf Nurkic Day-To-Day, no stats basis"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net -0.7pp < 3pp bar"
      ]
     }
    ],
@@ -1301,7 +1301,7 @@
      "net_pp": 2.2,
      "kelly_full": 0.0415,
      "kelly_frac": 0.0,
-     "volume": 330,
+     "volume": 340,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
