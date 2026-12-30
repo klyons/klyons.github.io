@@ -308,8 +308,17 @@ def live_map(league, games, now):
     return out
 
 def clock_left(clock, default):
+    """Minutes left in the period from ESPN displayClock. Formats:
+    '10:56' normally, but sub-minute and period-end clocks have no
+    colon and are in SECONDS: '24.5', and '0.0' at halftime / end of
+    quarter. The old parser fell back to a full period on '0.0', so
+    halftime priced as 75% of the game left (model total 312 vs
+    Kalshi 236, Dec 29) and end-of-3rd as 50% left instead of 25%."""
     try:
-        m, sec = clock.split(":"); return int(m) + int(sec) / 60
+        clock = str(clock).strip()
+        if ":" in clock:
+            m, sec = clock.split(":"); return int(m) + float(sec) / 60
+        return float(clock) / 60  # bare number = seconds remaining
     except Exception:
         return default
 
@@ -512,6 +521,31 @@ def main(live_mode=False):
                             float(m.get("yes_ask_dollars") or 1),
                             float(m.get("volume_fp") or 0))
                     if o: opps.append(o)
+            # NBA props (Kelly Dec 29: assists/threes/points averages):
+            # cached board from totals-study/nba-props/model.py, no extra
+            # Kalshi calls in the q5m job. Pregame only, same unbiased
+            # filter/log-growth ranking as every category.
+            if league == "NBA" and state == "pre":
+                try:
+                    nb = json.load(open(os.path.expanduser(
+                        "~/workspace/totals-study/nba-props/board.json")))
+                    age_h = (now - parse_start(nb["generated"])).total_seconds() / 3600
+                except Exception:
+                    nb, age_h = {"rows": []}, 999
+                if age_h < 18:
+                    unit = {"pts": "points", "ast": "assists", "tpm": "threes"}
+                    for r in nb["rows"]:
+                        if r["game"] != pair or r["state"] != "pre":
+                            continue
+                        p_yes = r["p_adj"] if r["side"] == "Yes" else 1 - r["p_adj"]
+                        o = opp("Prop", f"{r['player']} {r['thr']}+ {unit[r['stat']]}",
+                                p_yes, r["bid_c"] / 100, r["ask_c"] / 100,
+                                r["volume"], conf if r["conf"] == "low" else None)
+                        if o:
+                            o["category"] = "Prop:" + r["stat"]
+                            if r["conf"] == "low":
+                                o["conf_level"] = "low"
+                            opps.append(o)
             verdict = select(opps)
             if state == "post":
                 verdict = dict(verdict="PASS", pick=None, reason=(

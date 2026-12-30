@@ -52,7 +52,7 @@ Writes monitors/data/nba.json or nfl.json
 Daily refresh: add `python3 build_nba.py && python3 build_nfl.py` after
 build_oil_model.py in the homepage-daily-refresh cron.
 """
-import json, math, os, sys, urllib.request
+import json, math, os, sys, urllib.error, urllib.request
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from statistics import NormalDist
@@ -120,10 +120,18 @@ NFL_POS_VALUE = {"QB": 4.5, "WR": 0.8, "TE": 0.7, "RB": 0.7, "OT": 0.5,
                  "OG": 0.4, "C": 0.4, "DE": 0.7, "DT": 0.4, "LB": 0.4,
                  "CB": 0.7, "S": 0.4, "PK": 0.3, "K": 0.3, "P": 0.15}
 
+class RateLimited(Exception):
+    """Kalshi 429: hard stop, no retry (edges live guard)."""
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "ocw-sports/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as f:
-        return json.load(f)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as f:
+            return json.load(f)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise RateLimited(url) from e
+        raise
 
 def parse_ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -169,9 +177,14 @@ def espn_events(league, cfg, days_fwd=8):
                     "score": float(t.get("score") or 0), "record": rec}
             if (e.get("season") or {}).get("type") == 1:
                 continue  # preseason: not representative scoring
+            st = e["status"]
             out.append({"id": e["id"], "date": e["date"], "name": e["name"],
                         "home": teams.get("home"), "away": teams.get("away"),
-                        "completed": bool(e["status"]["type"].get("completed"))})
+                        "completed": bool(st["type"].get("completed")),
+                        "state": st["type"].get("state", "pre"),
+                        "period": st.get("period", 0),
+                        "clock": st.get("displayClock", ""),
+                        "detail": st["type"].get("shortDetail", "")})
     json.dump(cache, open(cache_f, "w"))
     return out
 
@@ -339,7 +352,7 @@ def _kalshi_series(series):
         if not cursor:
             return out
 
-def kalshi_markets(cfg):
+def kalshi_markets(cfg, strict=False):
     """pair (away+home concat) -> {total, ladder[], p_win{abbr:prob}}.
     Totals ladder mids -> implied total mu (median strike+sigma*Phi^-1(mid));
     game-winner mids normalized across the two sides. Fetch failure
@@ -363,9 +376,27 @@ def kalshi_markets(cfg):
                     implied.append(float(m["floor_strike"])
                                    + cfg["sigma"] * NORM.inv_cdf(mid))
             if implied:
-                implied.sort()
-                out[pair] = {"total": round(implied[len(implied) // 2], 1),
+                # Implied total = strike where the ladder mid crosses
+                # 50% (interpolated), NOT strike+sigma*Phi^-1(mid) at
+                # pregame sigma: live, the ladder sigma is ~7 not 18,
+                # so the old formula inflated the market total (252.4
+                # vs a 247.6 median, Dec 29) and shifted the near-money
+                # strike window onto far overs. Fall back to the old
+                # extrapolation only if 50% is outside the ladder.
+                total = None
+                for a, b in zip(rows, rows[1:]):
+                    if a["mid"] >= 0.5 >= b["mid"] and a["mid"] > b["mid"]:
+                        t = (a["mid"] - 0.5) / (a["mid"] - b["mid"])
+                        total = a["strike"] + t * (b["strike"] - a["strike"])
+                        break
+                if total is None:
+                    implied.sort()
+                    total = implied[len(implied) // 2]
+                out[pair] = {"total": round(total, 1),
                              "ladder": rows, "p_win": {}}
+    except RateLimited:
+        if strict: raise
+        print("kalshi totals fail 429", file=sys.stderr)
     except Exception as e:
         print(f"kalshi totals fail {e}", file=sys.stderr)
     try:
@@ -382,6 +413,9 @@ def kalshi_markets(cfg):
             if tot > 0 and len(sides) == 2:
                 out.setdefault(pair, {"total": None, "ladder": [], "p_win": {}})
                 out[pair]["p_win"] = {k: round(v / tot, 3) for k, v in sides.items()}
+    except RateLimited:
+        if strict: raise
+        print("kalshi game fail 429", file=sys.stderr)
     except Exception as e:
         print(f"kalshi game fail {e}", file=sys.stderr)
     return out
