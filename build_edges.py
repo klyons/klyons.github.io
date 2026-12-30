@@ -7,11 +7,17 @@ Kalshi bid/ask matched to current_vs_kalshi.csv rows. Net edge = calibrated
 model p - executable ask - taker fee 0.07p(1-p). Diversify top5: max 2
 totals, 1 winner, 2 per player. Last-good fallback on Kalshi 429."""
 import csv, json, math, os, re, sys, time, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from statistics import NormalDist
+from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_sports import CFG, kalshi_markets, model_p_over
+from build_sports import (ABBR, CFG, OT_EXTRA_MEAN, OT_EXTRA_SD, RateLimited,
+                          get, kalshi_markets, model_p_over, nba_p_ot)
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "monitors/data/edges.json")
+CACHE = os.path.join(ROOT, ".edges_cache.json")      # not pushed
+COOLDOWN = os.path.join(ROOT, ".edges_429_until")    # not pushed
+NORM = NormalDist()
 fee = lambda p: 0.07 * p * (1 - p)
 logit = lambda p: math.log(min(.999, max(.001, p)) / (1 - min(.999, max(.001, p))))
 sig = lambda x: 1 / (1 + math.exp(-x))
@@ -231,64 +237,272 @@ def challengers():
         promotion="Challenger replaces main only if settled Brier < main over n>=100 games (T-2h/T-10m).",
         scoreboard=out)
 
-def fetch_props():
+def parse_start(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+def in_window(games, now):
+    """Live-update window: tip/kickoff within 30m, or started <5h ago.
+    Outside it the 5-min job exits without touching Kalshi/ESPN."""
+    return any(now - timedelta(hours=5) <= parse_start(g["start"])
+               <= now + timedelta(minutes=30) for g in games)
+
+def cache_load():
+    try: return json.load(open(CACHE))
+    except Exception: return {}
+
+def cache_save(c):
+    json.dump(c, open(CACHE, "w"))
+
+def fetch_props(cache, live_mode, nfl_window):
+    """NFL prop markets, one attempt per series (429 = hard stop).
+    In live mode outside an NFL window, reuse cache so an NBA night
+    does not spend Kalshi calls re-pricing Sunday props."""
+    if live_mode and not nfl_window and cache.get("props"):
+        return {tuple(k.split("|")): v for k, v in cache["props"].items()}
     rows = {}
     for series in ["KXNFLREC", "KXNFLRSHYDS"]:
-        for attempt in range(3):
-            try:
-                req = urllib.request.Request(
-                    f"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker={series}&status=open&limit=1000",
-                    headers={"User-Agent":"Mozilla/5.0"})
-                d = json.load(urllib.request.urlopen(req, timeout=30))
-                for m in d["markets"]:
-                    player = m["title"].split(":")[0]
-                    thr = int(re.search(r"(\d+)\+", m["title"]).group(1))
-                    rows[(series, player, thr)] = m
-                break
-            except Exception as e:
-                print(f"props {series} {e}", file=sys.stderr); time.sleep(5*(attempt+1))
+        # get() raises RateLimited on 429; other errors -> cache/empty
+        try:
+            d = get(f"https://api.elections.kalshi.com/trade-api/v2/markets"
+                    f"?series_ticker={series}&status=open&limit=1000")
+        except RateLimited:
+            raise
+        except Exception as e:
+            print(f"props {series} {e}", file=sys.stderr); continue
+        for m in d["markets"]:
+            player = m["title"].split(":")[0]
+            thr = int(re.search(r"(\d+)\+", m["title"]).group(1))
+            rows[(series, player, thr)] = {k: m.get(k) for k in
+                ("yes_bid_dollars","yes_ask_dollars","volume_fp")}
+    if rows:
+        cache["props"] = {"|".join(map(str, k)): v for k, v in rows.items()}
+        cache["props_ts"] = datetime.now(timezone.utc).isoformat()
     return rows
 
-def main():
-    games_out, props = [], fetch_props()
+def live_map(league, games, now):
+    """ESPN score/clock by ESPN game id, only for window games.
+    Scoreboard is per-day (ET); fetch the PT+ET dates involved."""
+    todo = [g for g in games if now - timedelta(hours=5)
+            <= parse_start(g["start"]) <= now + timedelta(minutes=30)]
+    if not todo: return {}
+    dates = set()
+    for g in todo:
+        for tz in ("America/Los_Angeles", "America/New_York"):
+            dates.add(parse_start(g["start"]).astimezone(ZoneInfo(tz)).date())
+    out = {}
+    for day in sorted(dates):
+        try:
+            d = get(f"https://site.api.espn.com/apis/site/v2/sports/"
+                    f"{CFG[league]['espn']}/scoreboard?dates={day:%Y%m%d}&limit=100")
+        except Exception as e:
+            print(f"espn live {league} {day} {e}", file=sys.stderr); continue
+        for e in d.get("events", []):
+            c = e["competitions"][0]; st = e["status"]
+            score = {t["homeAway"]: float(t.get("score") or 0)
+                     for t in c["competitors"]}
+            out[str(e["id"])] = dict(
+                state=st["type"].get("state", "pre"),
+                period=st.get("period", 0), clock=st.get("displayClock", ""),
+                detail=st["type"].get("shortDetail", ""),
+                home_score=score.get("home", 0), away_score=score.get("away", 0))
+    return out
+
+def clock_left(clock, default):
+    try:
+        m, sec = clock.split(":"); return int(m) + int(sec) / 60
+    except Exception:
+        return default
+
+def frac_remaining(league, period, clock):
+    """Fraction of regulation left from period+clock. In OT this is
+    ~0 for temperature purposes; live_adjust prices the OT period
+    itself separately (remaining OT scoring is not ~0)."""
+    per_min = 12 if league == "NBA" else 15
+    left = clock_left(clock, per_min)
+    if period <= 0: return 1.0
+    if period > 4: return min(0.03, left / (4 * per_min))
+    return max(0.0, ((4 - period) * per_min + left) / (4 * per_min))
+
+# Live OT/endgame (Kelly Dec 29: a tie sends it to OT, so the under
+# is short an extra period; close endgames foul and inflate scoring).
+# Declared, shadow only, same constants as the pregame OT mixture
+# (build_sports: OT extra 23.2 +/- 11.1 NBA). NFL OT declared smaller.
+OT_LIVE = {"NBA": (OT_EXTRA_MEAN, OT_EXTRA_SD, 5.0),   # mean, sd, OT minutes
+           "NFL": (7.0, 5.5, 10.0)}
+FOUL_A = 3.0  # NBA pts: close-endgame fouling deviation vs average game
+
+def p_tie_live(margin_live, sig_m, frac):
+    """P(tied at the end of the period | live margin). Tie density of
+    the remaining-margin Normal; the 1.8x pregame clustering scale
+    (fouling keeps games close) tapers to 1.2 late, when the discrete
+    last possessions dominate. Tied at the buzzer is handled by caller."""
+    scale = 1.2 + 0.6 * min(1.0, frac)
+    return min(0.95, scale * NORM.pdf(margin_live / sig_m) / sig_m)
+
+def live_adjust(g, live, league):
+    """Conditional model given score+clock (declared, shadow only).
+
+    Regulation remaining = (pregame mu stripped of its average OT
+    expectation) x frac left x pace (observed pace shrunk halfway by
+    elapsed fraction, clamped 0.85-1.15), plus a fouling deviation:
+    FOUL_A x (P(close finish | live margin) - P(close finish)
+    pregame), so a tied endgame scores above the normal rate (FT
+    parade, clock stopped) and a blowout below it (clock runs).
+    On top sits the OT mixture: with prob p_ot_live (tie density of
+    the live margin) an extra period adds OT mean/sd — a tied game
+    late is therefore heavily over-weighted, not a coin flip around
+    the current score. In OT itself, remaining scoring is the OT
+    rate over the OT clock, plus a next-OT tie term. At tip this
+    reduces exactly to the pregame mu. Sigma scales sqrt(time left).
+    Margin likewise: current + pregame margin x frac."""
+    cfg = CFG[league]
+    per_min = 12 if league == "NBA" else 15
+    reg_min = 4 * per_min
+    period = live["period"]
+    left = clock_left(live["clock"], per_min)
+    f = frac_remaining(league, period, live["clock"])
+    cur = live["home_score"] + live["away_score"]
+    margin_cur = live["home_score"] - live["away_score"]
+    mu, margin = g["model_total"], g.get("model_margin", 0)
+    ot_mean, ot_sd, ot_min = OT_LIVE[league]
+    p_ot_pre = nba_p_ot(margin) if league == "NBA" else \
+        p_tie_live(margin, cfg["margin_sigma"], 1.0)
+    elapsed = 1 - f
+    pace = 1.0
+    if elapsed > 0.05 and mu > 0:
+        pace_obs = cur / (mu * elapsed)
+        pace = min(1.15, max(0.85, 1 + 0.5 * elapsed * (pace_obs - 1)))
+    if period > 4:  # in OT: price the rest of this OT + a possible next
+        mins_left = min(left, ot_min)
+        rem = ot_mean * (mins_left / ot_min) * pace
+        sig_reg = max(1.2, ot_sd * math.sqrt(mins_left / ot_min))
+        margin_live = margin_cur + margin * (mins_left / reg_min)
+        sig_m_tie = max(0.8, cfg["margin_sigma"] * math.sqrt(mins_left / reg_min))
+        p_close_avg = 0.90  # reaching OT already means a close game
+    else:
+        mins_left = f * reg_min
+        rem = (mu - p_ot_pre * ot_mean) * f * pace
+        sig_reg = max(1.2 if league == "NBA" else 1.0,
+                      cfg["sigma"] * math.sqrt(max(f, 0.002)))
+        margin_live = margin_cur + margin * f
+        sig_m_tie = max(0.8, cfg["margin_sigma"] * math.sqrt(max(f, 0.002)))
+        p_close_avg = (NORM.cdf((8 - margin) / cfg["margin_sigma"])
+                       - NORM.cdf((-8 - margin) / cfg["margin_sigma"]))
+    # Fouling endgame: deviation only, so tip-off stays at pregame mu.
+    foul = 0.0
+    if league == "NBA" and mins_left > 0:
+        p_close = (NORM.cdf((8 - margin_live) / sig_m_tie)
+                   - NORM.cdf((-8 - margin_live) / sig_m_tie))
+        foul = FOUL_A * (p_close - p_close_avg)
+    mu_reg = cur + rem + foul
+    if mins_left <= 0 and margin_cur == 0:
+        p_ot = 1.0  # tied at the buzzer: OT is certain, not a density
+    elif mins_left <= 0:
+        p_ot = 0.0
+    else:
+        p_ot = p_tie_live(margin_live, sig_m_tie, mins_left / reg_min)
+    mu_live = mu_reg + p_ot * ot_mean
+    sig_live = math.sqrt(sig_reg ** 2
+                         + p_ot * (ot_sd ** 2 + (1 - p_ot) * ot_mean ** 2))
+    sig_m = max(2.0, cfg["margin_sigma"] * math.sqrt(max(f, 0.01)))
+    return dict(frac_remaining=round(f, 3), pace_factor=round(pace, 3),
+                model_total_live=round(mu_live, 1),
+                mu_reg_live=round(mu_reg, 1),
+                sigma_live=round(sig_live, 1),
+                sigma_reg_live=round(sig_reg, 1),
+                p_ot_live=round(p_ot, 3), foul_bump=round(foul, 1),
+                ot_extra_mean=ot_mean, ot_extra_sd=ot_sd,
+                margin_live=round(margin_live, 1),
+                p_home_live=round(NORM.cdf(margin_live / sig_m), 3))
+
+def p_over_live(adj, strike):
+    """P(final total > strike | score, clock): regulation/OT mixture,
+    so No on an over near the current score in a tied game is priced
+    short the extra period. Temperature shrink fades with time left
+    squared (T=4 at tip -> T=1 at the end): pregame the model-vs-line
+    gap is mostly noise, late the score is known."""
+    p_ot = adj.get("p_ot_live", 0.0)
+    mu_reg = adj.get("mu_reg_live", adj["model_total_live"])
+    sig_reg = adj.get("sigma_reg_live", adj["sigma_live"])
+    raw = (1 - p_ot) * (1 - NORM.cdf((strike - mu_reg) / sig_reg))
+    if p_ot > 0:
+        raw += p_ot * (1 - NORM.cdf(
+            (strike - mu_reg - adj["ot_extra_mean"])
+            / math.sqrt(sig_reg ** 2 + adj["ot_extra_sd"] ** 2)))
+    raw = min(0.999, max(0.001, raw))
+    t = 1 + 3 * adj["frac_remaining"] ** 2
+    return sig(logit(raw) / t)
+
+def main(live_mode=False):
+    now = datetime.now(timezone.utc)
+    if live_mode and os.path.exists(COOLDOWN):
+        try:
+            if float(open(COOLDOWN).read()) > now.timestamp():
+                print("edges live: 429 cooldown, skipping"); return
+        except Exception: pass
+    data = {league: json.load(open(os.path.join(
+        ROOT, f"monitors/data/{league.lower()}.json"))) for league in ("NBA", "NFL")}
+    window = {league: in_window(data[league]["games"], now) for league in data}
+    if live_mode and not any(window.values()):
+        print("edges live: no game in window, skipping"); return
+    cache = cache_load()
+    props = fetch_props(cache, live_mode, window["NFL"])
     prop_rows = list(csv.DictReader(open(os.path.expanduser(
         "~/workspace/totals-study/props/current_vs_kalshi.csv"))))
+    games_out = []
     for league in ["NBA", "NFL"]:
-        data = json.load(open(os.path.join(ROOT, f"monitors/data/{league.lower()}.json")))
-        kal = kalshi_markets(CFG[league])
-        for g in data["games"]:
+        # Kalshi: fresh only for window leagues in live mode (429 guard:
+        # an NBA night must not re-price the whole NFL slate q5m);
+        # other league reuses cache from the last full build.
+        if live_mode and not window[league] and cache.get(league):
+            kal = cache[league]
+        else:
+            kal = kalshi_markets(CFG[league], strict=True)
+            cache[league] = kal
+            cache[league + "_ts"] = now.isoformat()
+        live = live_map(league, data[league]["games"], now) if window[league] else {}
+        for g in data[league]["games"]:
             pair = g["away"]["abbr"] + g["home"]["abbr"]
             k = kal.get(pair) or kal.get(g["home"]["abbr"]+g["away"]["abbr"])
-            # Kalshi pair order varies; try both, verify via p_win keys
             if k and k.get("p_win") and g["home"]["abbr"] not in k["p_win"]:
                 k = kal.get(g["home"]["abbr"]+g["away"]["abbr"]) or k
+            lv = live.get(str(g.get("id")))
+            start = parse_start(g["start"])
+            if lv: state = lv["state"]
+            elif start > now: state = "pre"
+            elif start < now - timedelta(hours=5): state = "post"
+            else: state = "unknown"  # started, no ESPN score: never
+            # price a pregame model against in-play Kalshi quotes
+            adj = live_adjust(g, lv, league) if state == "in" and lv else None
             opps, conf = [], confidence(g, league)
-            if k and k.get("ladder"):
+            if state in ("pre", "in") and k and k.get("ladder"):
                 for r in k["ladder"]:
                     if abs(r["strike"] - (k["total"] or r["strike"])) > .15*CFG[league]["sigma"]:
                         continue
-                    mp = model_p_over(g["model_total"], CFG[league]["sigma"],
-                                      r["strike"], g.get("model_margin",0), league)
+                    mp = (p_over_live(adj, r["strike"]) if adj else
+                          model_p_over(g["model_total"], CFG[league]["sigma"],
+                                       r["strike"], g.get("model_margin",0), league))
                     o = opp("Total", f"Over {r['strike']}", mp, r["bid"], r["ask"], r["volume"], conf)
                     if o: opps.append(o)
                 pw = k.get("p_win", {})
                 if g["home"]["abbr"] in pw:
-                    # executable approx: mid +/-1c (ladder fetch has mids only)
                     mid = pw[g["home"]["abbr"]]
-                    mp = (g["p_home_win"]+mid)/2
+                    p_home = adj["p_home_live"] if adj else g["p_home_win"]
+                    mp = (p_home + mid) / 2
                     o = opp("Winner", f"{g['home']['name']} win", mp,
                             max(.01,mid-.01), min(.99,mid+.01), 0, conf)
                     if o: opps.append(o)
-            if league == "NFL":
+            # Props are pregame-only: no live player-stat feed, so an
+            # in-play prop price vs a pregame model is fake edge.
+            if league == "NFL" and state == "pre":
                 for r in prop_rows:
                     if {r["team"], r["opp"]} != {g["home"]["abbr"], g["away"]["abbr"]}:
-                        continue  # props belong to their own game only
+                        continue
                     m = props.get((r["series"], r["player"], int(r["threshold"])))
                     if not m: continue
                     kind = "rec" if r["series"]=="KXNFLREC" else "rush"
                     unit = "receptions" if kind=="rec" else "rush yards"
                     thr = int(r["threshold"])
-                    # nearest Platt bucket
                     key = min([k2 for k2 in PLATT if k2[0]==kind],
                               key=lambda k2: abs(k2[1]-thr))
                     s, i = PLATT[key]
@@ -299,6 +513,15 @@ def main():
                             float(m.get("volume_fp") or 0))
                     if o: opps.append(o)
             verdict = select(opps)
+            if state == "post":
+                verdict = dict(verdict="PASS", pick=None, reason=(
+                    f"final {g['away']['abbr']} {lv['away_score']:.0f}–"
+                    f"{lv['home_score']:.0f} {g['home']['abbr']}" if lv
+                    else "game over"))
+            elif state == "unknown":
+                verdict = dict(verdict="PASS", pick=None,
+                               reason="live score unavailable — not pricing "
+                                      "pregame model vs in-play quotes")
             opps.sort(key=lambda o: (not o["selected"], -o["log_growth_bp"], -o["net_pp"]))
             top, counts = [], {}
             for o in opps:
@@ -309,23 +532,24 @@ def main():
                 top.append(o); counts[o["kind"]] = counts.get(o["kind"],0)+1
                 counts[player] = counts.get(player,0)+1
                 if len(top) == 5: break
-            if True:  # all games on page, even with no qualifying edge
-                games_out.append(dict(league=league, name=g["name"],
-                    start=g["start"], model_total=g["model_total"],
-                    kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
-                    p_home=g["p_home_win"], kalshi_p_home=g.get("kalshi_p_home_win"),
-                    home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top,
-                    verdict=verdict, **conf))
+            games_out.append(dict(league=league, name=g["name"],
+                start=g["start"], model_total=g["model_total"],
+                kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
+                p_home=(adj["p_home_live"] if adj else g["p_home_win"]),
+                kalshi_p_home=g.get("kalshi_p_home_win"),
+                home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top,
+                verdict=verdict, state=state, live=lv, live_adj=adj, **conf))
     games_out.sort(key=lambda g: g["start"])
     if not games_out and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
-    # Totals focus board: game totals only, best net edge first (Kelly:
-    # money focus = totals; props/winner stay in per-game lists below).
-    totals = [dict(game=g["name"], league=g["league"], start=g["start"], **o)
+    totals = [dict(game=g["name"], league=g["league"], start=g["start"],
+                   state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]
     totals.sort(key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))
-    shadow_log(games_out)
-    json.dump(dict(generated=datetime.now(timezone.utc).isoformat(),
+    # Shadow scoring is pregame-only; live rows would contaminate it.
+    shadow_log([g for g in games_out if g["state"] == "pre"])
+    cache_save(cache)
+    json.dump(dict(generated=now.isoformat(), live_mode=live_mode,
                    sizing=dict(fraction=KELLY_FRAC, cap=KELLY_CAP,
                                edge_bar_pp=EDGE_BAR_PP,
                                rule="one verdict/game: filter >=3pp <=8pp "
@@ -336,10 +560,30 @@ def main():
                                     "cap 2% bankroll/bet, size 0 below 3pp "
                                     "or above 8pp (missing info); low confidence "
                                     "(injury/low-data starter) widens shrink "
-                                    "toward market and scales stake by conf"),
+                                    "toward market and scales stake by conf. "
+                                    "Live games: model conditioned on score+"
+                                    "clock (remaining total/margin, sigma "
+                                    "sqrt(time left), pace shrunk/clamped, "
+                                    "temperature fades to 1; regulation/OT "
+                                    "mixture — tie prob from live margin, "
+                                    "extra period priced, tied buzzer = OT "
+                                    "certain — plus close-endgame fouling "
+                                    "deviation); props pregame-"
+                                    "only; updates q5m in game window"),
                    totals_focus=totals[:10], challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
-    print(f"edges: {len(games_out)} games")
+    live_n = sum(1 for g in games_out if g["state"] == "in")
+    print(f"edges: {len(games_out)} games, {live_n} live"
+          f"{' (live mode)' if live_mode else ''}")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main(live_mode="--live" in sys.argv)
+    except RateLimited:
+        # 429 hard stop: keep last-good edges.json, cool down 15m so
+        # the q5m job does not hammer Kalshi. No retry.
+        until = datetime.now(timezone.utc).timestamp() + 900
+        open(COOLDOWN, "w").write(str(until))
+        print("edges: Kalshi 429 — last-good kept, 15m cooldown",
+              file=sys.stderr)
+        sys.exit(2 if "--live" in sys.argv else 0)  # don't break daily chain

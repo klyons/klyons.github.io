@@ -61,7 +61,7 @@ fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  <p class="k">${ch.promotion} Lower Brier is better; challengers scan continuously, main model only changes through the gate.</p></div>`;
  document.getElementById('games').innerHTML=d.games.map(g=>`
  <div class="game"><div class="ghead"><span>${g.league} · ${g.name}${confBadge(g)}</span>
- <span class="k">${g.state==='in'&&g.live?`<b style="color:#9fd8a8">● LIVE ${g.away} ${g.live.away_score}–${g.live.home_score} ${g.home} · ${g.live.detail}</b> · live model total ${g.live_adj.model_total_live} (pregame ${g.model_total}) vs Kalshi ${g.kalshi_total??'—'}`
+ <span class="k">${g.state==='in'&&g.live?`<b style="color:#9fd8a8">● LIVE ${g.away} ${g.live.away_score}–${g.live.home_score} ${g.home} · ${g.live.detail}</b> · live model total ${g.live_adj.model_total_live} (pregame ${g.model_total})${(g.live_adj.p_ot_live||0)>=0.02?` · OT ${Math.round(g.live_adj.p_ot_live*100)}%`:''} vs Kalshi ${g.kalshi_total??'—'}`
  :g.state==='post'&&g.live?`Final ${g.away} ${g.live.away_score}–${g.live.home_score} ${g.home}`
  :`${new Date(g.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})} · model total ${g.model_total} vs Kalshi ${g.kalshi_total??'—'}`}</span></div>
  ${g.verdict?`<div class="verdict ${g.verdict.verdict==='PAPER BET'?'v-bet':g.verdict.verdict==='CHECK DATA'?'v-check':'v-pass'}"><b>${g.verdict.verdict}</b>${g.verdict.pick?` — ${g.verdict.pick.side} · ${g.verdict.pick.label} @ ${g.verdict.pick.kalshi_c}¢`:''} <span class="k">${g.verdict.reason}</span></div>`:''}
