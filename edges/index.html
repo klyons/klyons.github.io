@@ -16,13 +16,13 @@ td.num,th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{position:relative;height:8px;background:#0d2236;border-radius:4px;width:100%;min-width:0;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;height:8px;border-radius:4px;max-width:100%}
 .model{background:#9fc3e8}.kal{background:#3d6f9e;opacity:.85}
-.conf{font-size:11.5px;padding:1px 7px;border-radius:8px;border:1px solid #1d3a52;white-space:nowrap}.conf-high{color:#9fd8a8}.conf-med{color:#ffd98a}.conf-low{color:#ffb3a0;border-color:#5c2e22}.pos{color:#ffd98a}.neg{color:#7d8fa3}.warn{color:#ffb3a0;font-size:12px}
+.conf{font-size:11.5px;padding:1px 7px;border-radius:8px;border:1px solid #1d3a52;white-space:nowrap}.conf-high{color:#9fd8a8}.conf-med{color:#ffd98a}.conf-low{color:#ffb3a0;border-color:#5c2e22}.verdict{margin-top:8px;font-size:14px}.v-bet{color:#9fd8a8}.v-pass{color:#8a9bac}.v-check{color:#ffb3a0}tr.alt{opacity:.55}tr.pick td:first-child{color:#9fd8a8}.pos{color:#ffd98a}.neg{color:#7d8fa3}.warn{color:#ffb3a0;font-size:12px}
 @media(max-width:760px){.hide-vol{display:none}col.c-opp{width:42%}col.c-bar{width:22%}col.c-num{width:11%}col.c-edge{width:14%}table{font-size:13px}.game{padding:14px 12px}}
 @media(max-width:520px){.hide{display:none}col.c-opp{width:52%}col.c-num{width:14%}col.c-edge{width:20%}table{font-size:13px}th,td{padding-left:5px;padding-right:5px}}
 </style></head><body><div class="wrap">
 <nav class="site"><a href="/">Home</a><a href="/nba/">NBA</a><a href="/nfl/">NFL</a><a href="/about/">About</a></nav>
 <h1>Edges</h1>
-<p class="lede">Our model's predicted price vs Kalshi's price, by game — top 5 opportunities per game by calibrated edge net of Kalshi taker fees. Totals are temperature-shrunk, NFL props Platt-recalibrated, winner gaps haircut halfway to market. Edge above ~8pp usually means missing information (injuries, role changes), not free money — flagged ⚠. <b>Confidence</b> badge: unresolved injury status, a star out (low-data replacement starts), or a returning/no-stats player lowers it, widens the shrink toward the market, and scales the stake down — hover for reasons. Paper monitoring, not betting advice.</p>
+<p class="lede">Our model's predicted price vs Kalshi's price, by game — top 5 opportunities per game by calibrated edge net of Kalshi taker fees. Totals are temperature-shrunk, NFL props Platt-recalibrated, winner gaps haircut halfway to market. Edge above ~8pp usually means missing information (injuries, role changes), not free money — flagged ⚠. <b>Confidence</b> badge: unresolved injury status, a star out (low-data replacement starts), or a returning/no-stats player lowers it, widens the shrink toward the market, and scales the stake down — hover for reasons. <b>One verdict per game</b> (PAPER BET / PASS / CHECK DATA): we look at every category unbiased — totals, winner, player stats — filter to 3–8pp net at 15–85¢, pass ladder conflicts (over a low strike + under a high strike both flagging is a variance disagreement, not two bets), then pick the survivor with the best <b>log growth</b>: expected bankroll growth per bet, in bp, at the actual quarter-Kelly stake. Raw pp ignores price; log growth doesn't. All categories are <b>Shadow</b> until they beat the market over ~200 games. Paper monitoring, not betting advice.</p>
 <p class="lede">Money focus: <b>game totals</b>. Sizing is <b>quarter-Kelly</b> on the calibrated probability (fee included), capped at 2% of bankroll per bet, zero below a 3pp net edge or above 8pp (likely missing info). Bankroll $ <input id="bank" type="number" value="100" min="0" style="width:80px;background:#060c13;border:1px solid #1d3a52;border-radius:6px;color:#e8e6e1;padding:4px 6px"> — stakes update live, nothing is placed.</p>
 <p class="k" id="gen"></p><div id="focus"></div><div id="games"></div><div id="chall"></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
@@ -44,13 +44,14 @@ function loadEdges(){
 fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString();
  const tf=d.totals_focus||[];
- document.getElementById('focus').innerHTML=tf.length?`<div class="game"><div class="ghead"><span>Totals focus — best total edges</span><span class="k">quarter-Kelly, 2% cap</span></div>
+ document.getElementById('focus').innerHTML=tf.length?`<div class="game"><div class="ghead"><span>Totals focus — ranked by log growth</span><span class="k">quarter-Kelly, 2% cap</span></div>
  <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-num"></colgroup>
- <tr><th>Game · total</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num">¼-Kelly stake</th></tr>
+ <tr><th>Game · total</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num" title="Expected log bankroll growth per bet at quarter-Kelly stake">Log growth</th><th class="num">¼-Kelly stake</th></tr>
  ${tf.map(o=>`<tr><td>${o.league} ${o.game} — ${o.side} · ${o.label}${confBadge(o)}${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
  <td class="hide"><div class="bar"><i class="kal" style="width:${o.kalshi_c}%"></i><i class="model" style="width:${o.model_c}%;opacity:.55"></i></div></td>
  <td class="num">${o.model_c}¢</td><td class="num">${o.kalshi_c}¢</td>
  <td class="num ${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
+ <td class="num">${o.log_growth_bp??0}bp</td>
  <td class="num stake" data-frac="${o.kelly_frac||0}">${o.kelly_frac?'$'+(o.kelly_frac*bank()).toFixed(2):'pass'}</td></tr>`).join('')}</table></div>`:'';
  const ch=d.challengers;
  if(ch)document.getElementById('chall').innerHTML=`<div class="game"><div class="ghead"><span>Main model vs challengers — totals Brier (settled, T-2h/T-10m)</span></div>
@@ -62,12 +63,14 @@ fetch('/monitors/data/edges.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  <div class="game"><div class="ghead"><span>${g.league} · ${g.name}${confBadge(g)}</span>
  <span class="k">${new Date(g.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
  · model total ${g.model_total} vs Kalshi ${g.kalshi_total??'—'}</span></div>
+ ${g.verdict?`<div class="verdict ${g.verdict.verdict==='PAPER BET'?'v-bet':g.verdict.verdict==='CHECK DATA'?'v-check':'v-pass'}"><b>${g.verdict.verdict}</b>${g.verdict.pick?` — ${g.verdict.pick.side} · ${g.verdict.pick.label} @ ${g.verdict.pick.kalshi_c}¢`:''} <span class="k">${g.verdict.reason}</span></div>`:''}
  <table><colgroup><col class="c-opp"><col class="c-bar hide"><col class="c-num"><col class="c-num"><col class="c-edge"><col class="c-num"><col class="c-vol hide-vol"></colgroup>
- <tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num">¼-Kelly stake</th><th class="hide-vol num">Vol</th></tr>
- ${g.opps.length?g.opps.map(o=>`<tr><td>${o.side} · ${o.label} <span class="k">${o.kind}</span>${o.kind!=='Prop'?confBadge(o):''}${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
+ <tr><th>Opportunity</th><th class="hide">Model vs Kalshi</th><th class="num">Model</th><th class="num">Kalshi</th><th class="num">Net edge</th><th class="num" title="Expected log bankroll growth per bet at quarter-Kelly stake">Log growth</th><th class="num">¼-Kelly stake</th><th class="hide-vol num">Vol</th></tr>
+ ${g.opps.length?g.opps.map(o=>`<tr class="${o.selected?'pick':'alt'}"><td>${o.selected?'▶ ':''}${o.side} · ${o.label} <span class="k">${o.kind} · ${o.status||'Shadow'}</span>${o.kind!=='Prop'?confBadge(o):''}${o.net_pp>8?' <span class="warn">⚠ likely missing info</span>':''}</td>
  <td class="hide"><div class="bar"><i class="kal" style="width:${o.kalshi_c}%"></i><i class="model" style="width:${o.model_c}%;opacity:.55"></i></div></td>
  <td class="num">${o.model_c}¢</td><td class="num">${o.kalshi_c}¢</td>
  <td class="num ${o.net_pp>=3?'pos':'neg'}">${o.net_pp>0?'+':''}${o.net_pp}pp</td>
+ <td class="num">${o.log_growth_bp??0}bp</td>
  <td class="num stake" data-frac="${o.kelly_frac||0}">${o.kelly_frac?'$'+(o.kelly_frac*bank()).toFixed(2):'pass'}</td>
  <td class="hide-vol num">${o.volume||'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="k">No qualifying edge — model total vs Kalshi above; pass.</td></tr>'}</table></div>`).join('');
 });

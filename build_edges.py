@@ -66,6 +66,14 @@ def confidence(g, league="NBA"):
     return dict(conf=round(conf,2), conf_level=level,
                 conf_reasons=[t for _,t in sorted(reasons, reverse=True)[:4]])
 
+def log_growth(mp, price, sized):
+    """Expected log bankroll growth at the actual quarter-Kelly stake
+    (spend fraction `sized`, cost incl fee). Ranking metric: raw pp
+    ignores price, EV/$ over-favors longshots (Claude+Codex Dec 29)."""
+    if sized <= 0: return 0.0
+    c = price + fee(price)
+    return mp*math.log(1+sized*(1-c)/c) + (1-mp)*math.log(1-sized)
+
 def opp(kind, label, model_p, bid, ask, vol, conf=None):
     if not (0 < bid < ask < 1) or ask - bid > .10: return None
     # Widen shrink when confidence is low: pull model p toward the
@@ -79,14 +87,117 @@ def opp(kind, label, model_p, bid, ask, vol, conf=None):
     side, mp, price = max(cands, key=lambda c: c[1]-c[2]-fee(c[2]))
     full, sized = kelly(mp, price)
     if conf is not None: sized = round(sized * conf["conf"], 4)
+    # Same strike, both sides +edge is impossible in a sane book
+    # (model probs sum to 1, asks sum to >=1+spread): if it ever
+    # appears it is stale/bad data, not two bets. Flag, suppress.
+    nets = [c[1]-c[2]-fee(c[2]) for c in cands]
+    check = all(n > 0 for n in nets)
     raw = model_p if side == "Yes" else 1 - model_p
     o = dict(kind=kind, label=label, side=side, model_c=round(mp*100,1),
              raw_model_c=round(raw*100,1),
              kalshi_c=round(price*100,1), bid_c=round(bid*100,1),
              ask_c=round(ask*100,1), net_pp=round((mp-price-fee(price))*100,1),
-             kelly_full=full, kelly_frac=sized, volume=round(vol))
+             kelly_full=full, kelly_frac=sized, volume=round(vol),
+             log_growth_bp=round(log_growth(mp, price, sized)*10000, 2),
+             check_data=check, category=kind, status="Shadow",
+             selected=False)
     if conf is not None: o.update(conf)
     return o
+
+
+def strike_of(o):
+    m = re.search(r"(\d+(?:\.\d+)?)", o["label"].split("win")[0])
+    return float(m.group(1)) if m else None
+
+def select(opps):
+    """Selection layer (Kelly Dec 29, Claude+Codex synthesis): one
+    verdict per game. Filter first (>=3pp, <=8pp, price 15-85c),
+    ladder conflict (Yes low strike + No high strike both eligible
+    = variance disagreement, pass until ranges proven), then rank
+    survivors by expected log growth at quarter-Kelly stake.
+    All categories (Total/Winner/Prop player stats) Shadow, unbiased:
+    same filter, same ranking, no category gets a head start."""
+    for o in opps:
+        why = []
+        if o.get("check_data"): why.append("both sides +edge same strike")
+        if o["net_pp"] < EDGE_BAR_PP: why.append(f"net {o['net_pp']}pp < 3pp bar")
+        if o["net_pp"] > 8: why.append("net >8pp, likely missing info")
+        if not 15 <= o["kalshi_c"] <= 85: why.append("price outside 15-85c")
+        if o.get("conf_level") == "low":
+            why.append("low confidence (unresolved injury/low-data starter)")
+        if o["volume"] < 50:
+            why.append("thin/no book (winner price is mid\u00b11c approx, "
+                       "shadow-logged only until real bid/ask fetched)")
+        o["eligible"] = not why; o["pass_reasons"] = why; o["selected"]=False
+    elig = [o for o in opps if o["eligible"]]
+    # Ladder conflict within one ladder (totals, or one player's stat)
+    def ladder(o):
+        return o["kind"] if o["kind"] != "Prop" else \
+            "Prop:" + " ".join(o["label"].split()[0:1]) + o["label"].split("+")[-1]
+    conflict = set()
+    for a in elig:
+        for b in elig:
+            if ladder(a) == ladder(b) and a["side"] == "Yes" and b["side"] == "No" \
+                    and strike_of(a) is not None and strike_of(b) is not None \
+                    and strike_of(a) < strike_of(b):
+                conflict.update([id(a), id(b)])
+    for o in elig:
+        if id(o) in conflict:
+            o["eligible"] = False
+            o["pass_reasons"].append("ladder conflict: over low + under high "
+                                     "both flag = variance disagreement, pass")
+    live = [o for o in opps if o["eligible"]]
+    if any(o.get("check_data") for o in opps):
+        verdict, pick, reason = "CHECK DATA", None, \
+            "over and under both show edge at same strike — stale/bad quotes, suppress both"
+    elif live:
+        pick = max(live, key=lambda o: (o["log_growth_bp"], o["volume"]))
+        pick["selected"] = True
+        verdict = "PAPER BET"  # all categories Shadow until promotion gate
+        reason = (f"best log growth {pick['log_growth_bp']}bp/bet at "
+                  f"quarter-Kelly, net {pick['net_pp']}pp")
+    elif conflict:
+        verdict, pick, reason = "PASS", None, \
+            "only edges are a ladder conflict (range bet, variance unproven)"
+    elif opps:
+        best = max(opps, key=lambda o: o["net_pp"])
+        verdict, pick = "PASS", None
+        reason = f"best net {best['net_pp']}pp: " + "; ".join(best["pass_reasons"])
+    else:
+        verdict, pick, reason = "PASS", None, "no qualifying market"
+    for o in opps:  # one primary bet per game; alternatives unhighlighted
+        if o is not pick: o["kelly_frac"] = 0.0
+    return dict(verdict=verdict, reason=reason,
+                pick=(dict(kind=pick["kind"], side=pick["side"], label=pick["label"],
+                           kalshi_c=pick["kalshi_c"], net_pp=pick["net_pp"],
+                           log_growth_bp=pick["log_growth_bp"],
+                           kelly_frac=pick["kelly_frac"]) if pick else None))
+
+def shadow_log(games):
+    """Unbiased shadow: log every eligible-category market incl passes,
+    deduped by day, so categories are scored on games not bets later."""
+    path = os.path.expanduser(
+        "~/workspace/totals-study/edge-selection/shadow_log.csv")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    day = datetime.now(timezone.utc).date().isoformat()
+    seen = set()
+    if os.path.exists(path):
+        seen = {(r["day"], r["game"], r["kind"], r["label"], r["side"])
+                for r in csv.DictReader(open(path))}
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if new: w.writerow(["day","league","game","kind","label","side",
+            "model_c","kalshi_c","net_pp","log_growth_bp","conf",
+            "eligible","verdict","status"])
+        for g in games:
+            for o in g["opps"]:
+                key = (day, g["name"], o["kind"], o["label"], o["side"])
+                if key in seen: continue
+                w.writerow([day, g["league"], g["name"], o["kind"], o["label"],
+                    o["side"], o["model_c"], o["kalshi_c"], o["net_pp"],
+                    o["log_growth_bp"], o.get("conf",""), o["eligible"],
+                    g["verdict"]["verdict"], o["status"]])
 
 def challengers():
     """Main vs challenger totals variants, settled Brier from shadow logger.
@@ -187,7 +298,8 @@ def main():
                             float(m.get("yes_ask_dollars") or 1),
                             float(m.get("volume_fp") or 0))
                     if o: opps.append(o)
-            opps.sort(key=lambda o: -o["net_pp"])
+            verdict = select(opps)
+            opps.sort(key=lambda o: (not o["selected"], -o["log_growth_bp"], -o["net_pp"]))
             top, counts = [], {}
             for o in opps:
                 cap = {"Total":2, "Winner":1}.get(o["kind"], 5)
@@ -202,7 +314,8 @@ def main():
                     start=g["start"], model_total=g["model_total"],
                     kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
                     p_home=g["p_home_win"], kalshi_p_home=g.get("kalshi_p_home_win"),
-                    home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top, **conf))
+                    home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top,
+                    verdict=verdict, **conf))
     games_out.sort(key=lambda g: g["start"])
     if not games_out and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
@@ -210,11 +323,16 @@ def main():
     # money focus = totals; props/winner stay in per-game lists below).
     totals = [dict(game=g["name"], league=g["league"], start=g["start"], **o)
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]
-    totals.sort(key=lambda o: -o["net_pp"])
+    totals.sort(key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))
+    shadow_log(games_out)
     json.dump(dict(generated=datetime.now(timezone.utc).isoformat(),
                    sizing=dict(fraction=KELLY_FRAC, cap=KELLY_CAP,
                                edge_bar_pp=EDGE_BAR_PP,
-                               rule="quarter-Kelly on calibrated p incl fee, "
+                               rule="one verdict/game: filter >=3pp <=8pp "
+                                    "15-85c, ladder-conflict pass, rank by "
+                                    "expected log growth at quarter-Kelly; "
+                                    "all categories Shadow (unbiased). "
+                                    "quarter-Kelly on calibrated p incl fee, "
                                     "cap 2% bankroll/bet, size 0 below 3pp "
                                     "or above 8pp (missing info); low confidence "
                                     "(injury/low-data starter) widens shrink "

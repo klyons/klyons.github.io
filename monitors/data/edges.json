@@ -1,35 +1,204 @@
 {
- "generated": "2026-12-29T22:25:55.906141+00:00",
+ "generated": "2026-12-30T03:19:32.695179+00:00",
  "sizing": {
   "fraction": 0.25,
   "cap": 0.02,
   "edge_bar_pp": 3.0,
-  "rule": "quarter-Kelly on calibrated p incl fee, cap 2% bankroll/bet, size 0 below 3pp or above 8pp (missing info); low confidence (injury/low-data starter) widens shrink toward market and scales stake by conf"
+  "rule": "one verdict/game: filter >=3pp <=8pp 15-85c, ladder-conflict pass, rank by expected log growth at quarter-Kelly; all categories Shadow (unbiased). quarter-Kelly on calibrated p incl fee, cap 2% bankroll/bet, size 0 below 3pp or above 8pp (missing info); low confidence (injury/low-data starter) widens shrink toward market and scales stake by conf"
  },
  "totals_focus": [
   {
-   "game": "Orlando Magic at Charlotte Hornets",
+   "game": "Milwaukee Bucks at Oklahoma City Thunder",
    "league": "NBA",
-   "start": "2026-12-30T00:00Z",
+   "start": "2026-12-30T01:00Z",
    "kind": "Total",
-   "label": "Over 205.5",
-   "side": "Yes",
-   "model_c": 52.2,
-   "raw_model_c": 54.7,
-   "kalshi_c": 45.0,
-   "bid_c": 44.0,
-   "ask_c": 45.0,
-   "net_pp": 5.5,
-   "kelly_full": 0.1029,
-   "kelly_frac": 0.0092,
-   "volume": 34069,
-   "conf": 0.46,
+   "label": "Over 215.5",
+   "side": "No",
+   "model_c": 40.6,
+   "raw_model_c": 46.0,
+   "kalshi_c": 8.0,
+   "bid_c": 92.0,
+   "ask_c": 93.0,
+   "net_pp": 32.1,
+   "kelly_full": 0.3512,
+   "kelly_frac": 0.0,
+   "volume": 12115,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.69,
+   "conf_level": "med",
+   "conf_reasons": [
+    "Chet Holmgren out \u2014 replacement minutes are low-data",
+    "Jalen Williams out \u2014 replacement minutes are low-data"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info",
+    "price outside 15-85c"
+   ]
+  },
+  {
+   "game": "Miami Heat at Dallas Mavericks",
+   "league": "NBA",
+   "start": "2026-12-30T01:00Z",
+   "kind": "Total",
+   "label": "Over 215.5",
+   "side": "No",
+   "model_c": 41.0,
+   "raw_model_c": 41.0,
+   "kalshi_c": 12.0,
+   "bid_c": 88.0,
+   "ask_c": 90.0,
+   "net_pp": 28.3,
+   "kelly_full": 0.3241,
+   "kelly_frac": 0.0,
+   "volume": 18771,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 1.0,
+   "conf_level": "high",
+   "conf_reasons": [],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info",
+    "price outside 15-85c"
+   ]
+  },
+  {
+   "game": "San Antonio Spurs at Memphis Grizzlies",
+   "league": "NBA",
+   "start": "2026-12-30T01:00Z",
+   "kind": "Total",
+   "label": "Over 215.5",
+   "side": "No",
+   "model_c": 40.5,
+   "raw_model_c": 51.9,
+   "kalshi_c": 16.0,
+   "bid_c": 84.0,
+   "ask_c": 86.0,
+   "net_pp": 23.5,
+   "kelly_full": 0.283,
+   "kelly_frac": 0.0,
+   "volume": 29214,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.31,
    "conf_level": "low",
    "conf_reasons": [
-    "Naz Reid Day-To-Day (value 2.0pts)",
-    "Franz Wagner out \u2014 replacement minutes are low-data",
-    "Naz Reid due back 2026-12-29 \u2014 ramp unknown",
-    "Moussa Diabate due back 2026-12-29 \u2014 ramp unknown"
+    "Victor Wembanyama Day-To-Day (value 7.8pts)",
+    "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
+    "Maliq Brown Day-To-Day, no stats basis",
+    "Lawson Lovering Day-To-Day, no stats basis"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info",
+    "low confidence (unresolved injury/low-data starter)"
+   ]
+  },
+  {
+   "game": "Miami Heat at Dallas Mavericks",
+   "league": "NBA",
+   "start": "2026-12-30T01:00Z",
+   "kind": "Total",
+   "label": "Over 217.5",
+   "side": "No",
+   "model_c": 42.2,
+   "raw_model_c": 42.2,
+   "kalshi_c": 19.0,
+   "bid_c": 81.0,
+   "ask_c": 83.0,
+   "net_pp": 22.1,
+   "kelly_full": 0.2771,
+   "kelly_frac": 0.0,
+   "volume": 12517,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 1.0,
+   "conf_level": "high",
+   "conf_reasons": [],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info"
+   ]
+  },
+  {
+   "game": "Milwaukee Bucks at Oklahoma City Thunder",
+   "league": "NBA",
+   "start": "2026-12-30T01:00Z",
+   "kind": "Total",
+   "label": "Over 217.5",
+   "side": "No",
+   "model_c": 44.3,
+   "raw_model_c": 47.1,
+   "kalshi_c": 27.0,
+   "bid_c": 73.0,
+   "ask_c": 74.0,
+   "net_pp": 15.9,
+   "kelly_full": 0.2217,
+   "kelly_frac": 0.0,
+   "volume": 27321,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.69,
+   "conf_level": "med",
+   "conf_reasons": [
+    "Chet Holmgren out \u2014 replacement minutes are low-data",
+    "Jalen Williams out \u2014 replacement minutes are low-data"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info"
+   ]
+  },
+  {
+   "game": "San Antonio Spurs at Memphis Grizzlies",
+   "league": "NBA",
+   "start": "2026-12-30T01:00Z",
+   "kind": "Total",
+   "label": "Over 217.5",
+   "side": "No",
+   "model_c": 44.9,
+   "raw_model_c": 53.0,
+   "kalshi_c": 30.0,
+   "bid_c": 70.0,
+   "ask_c": 76.0,
+   "net_pp": 13.5,
+   "kelly_full": 0.1966,
+   "kelly_frac": 0.0,
+   "volume": 50529,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.31,
+   "conf_level": "low",
+   "conf_reasons": [
+    "Victor Wembanyama Day-To-Day (value 7.8pts)",
+    "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
+    "Maliq Brown Day-To-Day, no stats basis",
+    "Lawson Lovering Day-To-Day, no stats basis"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net >8pp, likely missing info",
+    "low confidence (unresolved injury/low-data starter)"
    ]
   },
   {
@@ -39,19 +208,29 @@
    "kind": "Total",
    "label": "Over 40.5",
    "side": "Yes",
-   "model_c": 49.5,
+   "model_c": 49.6,
    "raw_model_c": 50.1,
-   "kalshi_c": 44.0,
+   "kalshi_c": 45.0,
    "bid_c": 42.0,
-   "ask_c": 44.0,
-   "net_pp": 3.8,
-   "kelly_full": 0.0702,
-   "kelly_frac": 0.0143,
+   "ask_c": 45.0,
+   "net_pp": 2.8,
+   "kelly_full": 0.0534,
+   "kelly_frac": 0.0,
    "volume": 0,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
    "conf": 0.81,
    "conf_level": "high",
    "conf_reasons": [
     "Drake Maye out \u2014 replacement minutes are low-data"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.8pp < 3pp bar",
+    "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
    ]
   },
   {
@@ -59,17 +238,22 @@
    "league": "NBA",
    "start": "2026-12-30T03:00Z",
    "kind": "Total",
-   "label": "Over 221.5",
+   "label": "Over 215.5",
    "side": "No",
-   "model_c": 51.2,
-   "raw_model_c": 52.9,
-   "kalshi_c": 47.0,
-   "bid_c": 53.0,
-   "ask_c": 55.0,
-   "net_pp": 2.4,
-   "kelly_full": 0.0472,
+   "model_c": 48.0,
+   "raw_model_c": 49.5,
+   "kalshi_c": 44.0,
+   "bid_c": 56.0,
+   "ask_c": 57.0,
+   "net_pp": 2.3,
+   "kelly_full": 0.0427,
    "kelly_frac": 0.0,
-   "volume": 5964,
+   "volume": 11,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
    "conf": 0.45,
    "conf_level": "low",
    "conf_reasons": [
@@ -77,30 +261,45 @@
     "Damian Lillard out \u2014 replacement minutes are low-data",
     "Donovan Clingan due back 2026-12-29 \u2014 ramp unknown",
     "Damian Lillard due back 2026-12-29 \u2014 ramp unknown"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.3pp < 3pp bar",
+    "low confidence (unresolved injury/low-data starter)",
+    "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
    ]
   },
   {
-   "game": "New York Giants at Dallas Cowboys",
+   "game": "Minnesota Vikings at New York Jets",
    "league": "NFL",
    "start": "2027-01-03T18:00Z",
    "kind": "Total",
-   "label": "Over 52.5",
-   "side": "No",
-   "model_c": 50.7,
-   "raw_model_c": 51.9,
-   "kalshi_c": 47.0,
-   "bid_c": 53.0,
-   "ask_c": 54.0,
+   "label": "Over 39.5",
+   "side": "Yes",
+   "model_c": 47.8,
+   "raw_model_c": 48.9,
+   "kalshi_c": 44.0,
+   "bid_c": 42.0,
+   "ask_c": 44.0,
    "net_pp": 2.0,
-   "kelly_full": 0.0386,
+   "kelly_full": 0.0374,
    "kelly_frac": 0.0,
-   "volume": 6927,
-   "conf": 0.51,
+   "volume": 0,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.57,
    "conf_level": "med",
    "conf_reasons": [
-    "J.J. McCarthy Questionable (value 4.5pts)",
-    "Darnell Mooney Questionable (value 0.8pts)",
-    "CeeDee Lamb Questionable (value 0.8pts)"
+    "Geno Smith Questionable (value 4.5pts)",
+    "Tyler Baron due back 2027-01-03 \u2014 ramp unknown"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.0pp < 3pp bar",
+    "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
    ]
   },
   {
@@ -118,123 +317,19 @@
    "net_pp": 2.0,
    "kelly_full": 0.0389,
    "kelly_frac": 0.0,
-   "volume": 2455,
+   "volume": 2557,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
    "conf": 0.7,
    "conf_level": "med",
-   "conf_reasons": []
-  },
-  {
-   "game": "Chicago Bulls at Atlanta Hawks",
-   "league": "NBA",
-   "start": "2026-12-30T00:00Z",
-   "kind": "Total",
-   "label": "Over 233.5",
-   "side": "No",
-   "model_c": 53.6,
-   "raw_model_c": 54.5,
-   "kalshi_c": 50.0,
-   "bid_c": 50.0,
-   "ask_c": 51.0,
-   "net_pp": 1.9,
-   "kelly_full": 0.0384,
-   "kelly_frac": 0.0,
-   "volume": 17937,
-   "conf": 0.59,
-   "conf_level": "med",
-   "conf_reasons": [
-    "Nic Claxton Day-To-Day (value 1.6pts)",
-    "Jalen Johnson out \u2014 replacement minutes are low-data",
-    "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
+   "conf_reasons": [],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.0pp < 3pp bar"
    ]
-  },
-  {
-   "game": "San Antonio Spurs at Memphis Grizzlies",
-   "league": "NBA",
-   "start": "2026-12-30T01:00Z",
-   "kind": "Total",
-   "label": "Over 217.5",
-   "side": "No",
-   "model_c": 51.3,
-   "raw_model_c": 53.0,
-   "kalshi_c": 48.0,
-   "bid_c": 52.0,
-   "ask_c": 53.0,
-   "net_pp": 1.6,
-   "kelly_full": 0.031,
-   "kelly_frac": 0.0,
-   "volume": 7330,
-   "conf": 0.31,
-   "conf_level": "low",
-   "conf_reasons": [
-    "Victor Wembanyama Day-To-Day (value 7.8pts)",
-    "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
-    "Maliq Brown Day-To-Day, no stats basis",
-    "Lawson Lovering Day-To-Day, no stats basis"
-   ]
-  },
-  {
-   "game": "Kansas City Chiefs at Los Angeles Chargers",
-   "league": "NFL",
-   "start": "2027-01-03T01:00Z",
-   "kind": "Total",
-   "label": "Over 42.5",
-   "side": "No",
-   "model_c": 50.4,
-   "raw_model_c": 50.8,
-   "kalshi_c": 47.0,
-   "bid_c": 53.0,
-   "ask_c": 55.0,
-   "net_pp": 1.6,
-   "kelly_full": 0.0314,
-   "kelly_frac": 0.0,
-   "volume": 521,
-   "conf": 0.79,
-   "conf_level": "high",
-   "conf_reasons": [
-    "Tre' Harris Questionable (value 0.8pts)"
-   ]
-  },
-  {
-   "game": "Houston Texans at Green Bay Packers",
-   "league": "NFL",
-   "start": "2027-01-05T01:15Z",
-   "kind": "Total",
-   "label": "Over 43.5",
-   "side": "Yes",
-   "model_c": 47.3,
-   "raw_model_c": 47.9,
-   "kalshi_c": 44.0,
-   "bid_c": 43.0,
-   "ask_c": 44.0,
-   "net_pp": 1.6,
-   "kelly_full": 0.0296,
-   "kelly_frac": 0.0,
-   "volume": 10678,
-   "conf": 0.73,
-   "conf_level": "med",
-   "conf_reasons": [
-    "Tank Dell Questionable (value 0.8pts)"
-   ]
-  },
-  {
-   "game": "Indianapolis Colts at Cleveland Browns",
-   "league": "NFL",
-   "start": "2027-01-03T18:00Z",
-   "kind": "Total",
-   "label": "Over 39.5",
-   "side": "No",
-   "model_c": 48.1,
-   "raw_model_c": 48.4,
-   "kalshi_c": 45.0,
-   "bid_c": 55.0,
-   "ask_c": 56.0,
-   "net_pp": 1.4,
-   "kelly_full": 0.026,
-   "kelly_frac": 0.0,
-   "volume": 3532,
-   "conf": 0.85,
-   "conf_level": "high",
-   "conf_reasons": []
   }
  ],
  "challengers": {
@@ -308,76 +403,17 @@
    "name": "Chicago Bulls at Atlanta Hawks",
    "start": "2026-12-30T00:00Z",
    "model_total": 225.7,
-   "kalshi_total": 234.3,
+   "kalshi_total": 233.7,
    "p_home": 0.569,
    "kalshi_p_home": 0.652,
    "home": "ATL",
    "away": "CHI",
-   "opps": [
-    {
-     "kind": "Total",
-     "label": "Over 233.5",
-     "side": "No",
-     "model_c": 53.6,
-     "raw_model_c": 54.5,
-     "kalshi_c": 50.0,
-     "bid_c": 50.0,
-     "ask_c": 51.0,
-     "net_pp": 1.9,
-     "kelly_full": 0.0384,
-     "kelly_frac": 0.0,
-     "volume": 17937,
-     "conf": 0.59,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Nic Claxton Day-To-Day (value 1.6pts)",
-      "Jalen Johnson out \u2014 replacement minutes are low-data",
-      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Atlanta Hawks win",
-     "side": "No",
-     "model_c": 38.0,
-     "raw_model_c": 38.8,
-     "kalshi_c": 35.5,
-     "bid_c": 64.5,
-     "ask_c": 66.5,
-     "net_pp": 0.9,
-     "kelly_full": 0.0144,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "conf": 0.59,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Nic Claxton Day-To-Day (value 1.6pts)",
-      "Jalen Johnson out \u2014 replacement minutes are low-data",
-      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 235.5",
-     "side": "No",
-     "model_c": 55.2,
-     "raw_model_c": 55.6,
-     "kalshi_c": 54.0,
-     "bid_c": 46.0,
-     "ask_c": 48.0,
-     "net_pp": -0.6,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 2268,
-     "conf": 0.59,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Nic Claxton Day-To-Day (value 1.6pts)",
-      "Jalen Johnson out \u2014 replacement minutes are low-data",
-      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    }
-   ],
+   "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.59,
    "conf_level": "med",
    "conf_reasons": [
@@ -396,74 +432,12 @@
    "kalshi_p_home": 0.518,
    "home": "CHA",
    "away": "ORL",
-   "opps": [
-    {
-     "kind": "Total",
-     "label": "Over 205.5",
-     "side": "Yes",
-     "model_c": 52.2,
-     "raw_model_c": 54.7,
-     "kalshi_c": 45.0,
-     "bid_c": 44.0,
-     "ask_c": 45.0,
-     "net_pp": 5.5,
-     "kelly_full": 0.1029,
-     "kelly_frac": 0.0092,
-     "volume": 34069,
-     "conf": 0.46,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Naz Reid Day-To-Day (value 2.0pts)",
-      "Franz Wagner out \u2014 replacement minutes are low-data",
-      "Naz Reid due back 2026-12-29 \u2014 ramp unknown",
-      "Moussa Diabate due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 203.5",
-     "side": "Yes",
-     "model_c": 54.8,
-     "raw_model_c": 55.8,
-     "kalshi_c": 52.0,
-     "bid_c": 51.0,
-     "ask_c": 52.0,
-     "net_pp": 1.0,
-     "kelly_full": 0.0225,
-     "kelly_frac": 0.0,
-     "volume": 31029,
-     "conf": 0.46,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Naz Reid Day-To-Day (value 2.0pts)",
-      "Franz Wagner out \u2014 replacement minutes are low-data",
-      "Naz Reid due back 2026-12-29 \u2014 ramp unknown",
-      "Moussa Diabate due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Charlotte Hornets win",
-     "side": "No",
-     "model_c": 50.3,
-     "raw_model_c": 50.6,
-     "kalshi_c": 50.5,
-     "bid_c": 49.5,
-     "ask_c": 51.5,
-     "net_pp": -2.0,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "conf": 0.46,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Naz Reid Day-To-Day (value 2.0pts)",
-      "Franz Wagner out \u2014 replacement minutes are low-data",
-      "Naz Reid due back 2026-12-29 \u2014 ramp unknown",
-      "Moussa Diabate due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    }
-   ],
+   "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.46,
    "conf_level": "low",
    "conf_reasons": [
@@ -478,79 +452,17 @@
    "name": "LA Clippers at Indiana Pacers",
    "start": "2026-12-30T00:00Z",
    "model_total": 223.3,
-   "kalshi_total": 221.3,
+   "kalshi_total": 224.2,
    "p_home": 0.768,
    "kalshi_p_home": 0.71,
    "home": "IND",
    "away": "LAC",
-   "opps": [
-    {
-     "kind": "Total",
-     "label": "Over 222.5",
-     "side": "Yes",
-     "model_c": 49.4,
-     "raw_model_c": 50.3,
-     "kalshi_c": 48.0,
-     "bid_c": 47.0,
-     "ask_c": 48.0,
-     "net_pp": -0.3,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 10377,
-     "conf": 0.32,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Pascal Siakam Day-To-Day (value 3.5pts)",
-      "Darius Garland Day-To-Day (value 3.2pts)",
-      "Tyrese Haliburton out \u2014 replacement minutes are low-data",
-      "Pascal Siakam due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 220.5",
-     "side": "No",
-     "model_c": 48.3,
-     "raw_model_c": 48.6,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 53.0,
-     "net_pp": -1.5,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 4062,
-     "conf": 0.32,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Pascal Siakam Day-To-Day (value 3.5pts)",
-      "Darius Garland Day-To-Day (value 3.2pts)",
-      "Tyrese Haliburton out \u2014 replacement minutes are low-data",
-      "Pascal Siakam due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Indiana Pacers win",
-     "side": "Yes",
-     "model_c": 76.0,
-     "raw_model_c": 76.2,
-     "kalshi_c": 76.5,
-     "bid_c": 74.5,
-     "ask_c": 76.5,
-     "net_pp": -1.8,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "conf": 0.32,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Pascal Siakam Day-To-Day (value 3.5pts)",
-      "Darius Garland Day-To-Day (value 3.2pts)",
-      "Tyrese Haliburton out \u2014 replacement minutes are low-data",
-      "Pascal Siakam due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    }
-   ],
+   "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.32,
    "conf_level": "low",
    "conf_reasons": [
@@ -565,64 +477,98 @@
    "name": "Miami Heat at Dallas Mavericks",
    "start": "2026-12-30T01:00Z",
    "model_total": 231.5,
-   "kalshi_total": 230.5,
+   "kalshi_total": 218.2,
    "p_home": 0.539,
    "kalshi_p_home": 0.47,
    "home": "DAL",
    "away": "MIA",
    "opps": [
     {
+     "kind": "Total",
+     "label": "Over 215.5",
+     "side": "No",
+     "model_c": 41.0,
+     "raw_model_c": 41.0,
+     "kalshi_c": 12.0,
+     "bid_c": 88.0,
+     "ask_c": 90.0,
+     "net_pp": 28.3,
+     "kelly_full": 0.3241,
+     "kelly_frac": 0.0,
+     "volume": 18771,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 1.0,
+     "conf_level": "high",
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "price outside 15-85c"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 217.5",
+     "side": "No",
+     "model_c": 42.2,
+     "raw_model_c": 42.2,
+     "kalshi_c": 19.0,
+     "bid_c": 81.0,
+     "ask_c": 83.0,
+     "net_pp": 22.1,
+     "kelly_full": 0.2771,
+     "kelly_frac": 0.0,
+     "volume": 12517,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 1.0,
+     "conf_level": "high",
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info"
+     ]
+    },
+    {
      "kind": "Winner",
      "label": "Dallas Mavericks win",
-     "side": "Yes",
-     "model_c": 49.7,
-     "raw_model_c": 49.7,
-     "kalshi_c": 46.5,
-     "bid_c": 44.5,
-     "ask_c": 46.5,
-     "net_pp": 1.5,
-     "kelly_full": 0.0282,
+     "side": "No",
+     "model_c": 31.8,
+     "raw_model_c": 31.8,
+     "kalshi_c": 18.5,
+     "bid_c": 81.5,
+     "ask_c": 83.5,
+     "net_pp": 12.2,
+     "kelly_full": 0.1522,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 1.0,
      "conf_level": "high",
-     "conf_reasons": []
-    },
-    {
-     "kind": "Total",
-     "label": "Over 231.5",
-     "side": "Yes",
-     "model_c": 49.8,
-     "raw_model_c": 49.8,
-     "kalshi_c": 47.0,
-     "bid_c": 46.0,
-     "ask_c": 47.0,
-     "net_pp": 1.1,
-     "kelly_full": 0.0205,
-     "kelly_frac": 0.0,
-     "volume": 18900,
-     "conf": 1.0,
-     "conf_level": "high",
-     "conf_reasons": []
-    },
-    {
-     "kind": "Total",
-     "label": "Over 229.5",
-     "side": "No",
-     "model_c": 49.1,
-     "raw_model_c": 49.1,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 53.0,
-     "net_pp": -0.7,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 3228,
-     "conf": 1.0,
-     "conf_level": "high",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 28.3pp: net >8pp, likely missing info; price outside 15-85c",
+    "pick": null
+   },
    "conf": 1.0,
    "conf_level": "high",
    "conf_reasons": []
@@ -632,25 +578,30 @@
    "name": "San Antonio Spurs at Memphis Grizzlies",
    "start": "2026-12-30T01:00Z",
    "model_total": 212.4,
-   "kalshi_total": 218.7,
+   "kalshi_total": 216.4,
    "p_home": 0.629,
    "kalshi_p_home": 0.363,
    "home": "MEM",
    "away": "SAS",
    "opps": [
     {
-     "kind": "Winner",
-     "label": "Memphis Grizzlies win",
-     "side": "Yes",
-     "model_c": 46.5,
-     "raw_model_c": 50.4,
-     "kalshi_c": 38.9,
-     "bid_c": 36.9,
-     "ask_c": 38.9,
-     "net_pp": 6.0,
-     "kelly_full": 0.1002,
-     "kelly_frac": 0.0062,
-     "volume": 0,
+     "kind": "Total",
+     "label": "Over 215.5",
+     "side": "No",
+     "model_c": 40.5,
+     "raw_model_c": 51.9,
+     "kalshi_c": 16.0,
+     "bid_c": 84.0,
+     "ask_c": 86.0,
+     "net_pp": 23.5,
+     "kelly_full": 0.283,
+     "kelly_frac": 0.0,
+     "volume": 29214,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.31,
      "conf_level": "low",
      "conf_reasons": [
@@ -658,21 +609,31 @@
       "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
       "Maliq Brown Day-To-Day, no stats basis",
       "Lawson Lovering Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 217.5",
      "side": "No",
-     "model_c": 51.3,
+     "model_c": 44.9,
      "raw_model_c": 53.0,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 53.0,
-     "net_pp": 1.6,
-     "kelly_full": 0.031,
+     "kalshi_c": 30.0,
+     "bid_c": 70.0,
+     "ask_c": 76.0,
+     "net_pp": 13.5,
+     "kelly_full": 0.1966,
      "kelly_frac": 0.0,
-     "volume": 7330,
+     "volume": 50529,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.31,
      "conf_level": "low",
      "conf_reasons": [
@@ -680,31 +641,19 @@
       "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
       "Maliq Brown Day-To-Day, no stats basis",
       "Lawson Lovering Day-To-Day, no stats basis"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 219.5",
-     "side": "No",
-     "model_c": 53.6,
-     "raw_model_c": 54.1,
-     "kalshi_c": 53.0,
-     "bid_c": 47.0,
-     "ask_c": 48.0,
-     "net_pp": -1.1,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 6576,
-     "conf": 0.31,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Victor Wembanyama Day-To-Day (value 7.8pts)",
-      "Victor Wembanyama due back 2026-12-29 \u2014 ramp unknown",
-      "Maliq Brown Day-To-Day, no stats basis",
-      "Lawson Lovering Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 23.5pp: net >8pp, likely missing info; low confidence (unresolved injury/low-data starter)",
+    "pick": null
+   },
    "conf": 0.31,
    "conf_level": "low",
    "conf_reasons": [
@@ -719,7 +668,7 @@
    "name": "Milwaukee Bucks at Oklahoma City Thunder",
    "start": "2026-12-30T01:00Z",
    "model_total": 222.9,
-   "kalshi_total": 226.7,
+   "kalshi_total": 218.1,
    "p_home": 0.833,
    "kalshi_p_home": 0.845,
    "home": "OKC",
@@ -727,65 +676,69 @@
    "opps": [
     {
      "kind": "Total",
-     "label": "Over 225.5",
+     "label": "Over 215.5",
      "side": "No",
-     "model_c": 51.0,
-     "raw_model_c": 51.6,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 53.0,
-     "net_pp": 1.2,
-     "kelly_full": 0.0248,
+     "model_c": 40.6,
+     "raw_model_c": 46.0,
+     "kalshi_c": 8.0,
+     "bid_c": 92.0,
+     "ask_c": 93.0,
+     "net_pp": 32.1,
+     "kelly_full": 0.3512,
      "kelly_frac": 0.0,
-     "volume": 14676,
+     "volume": 12115,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.69,
      "conf_level": "med",
      "conf_reasons": [
       "Chet Holmgren out \u2014 replacement minutes are low-data",
       "Jalen Williams out \u2014 replacement minutes are low-data"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Oklahoma City Thunder win",
-     "side": "No",
-     "model_c": 16.0,
-     "raw_model_c": 16.1,
-     "kalshi_c": 16.5,
-     "bid_c": 83.5,
-     "ask_c": 85.5,
-     "net_pp": -1.4,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "conf": 0.69,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Chet Holmgren out \u2014 replacement minutes are low-data",
-      "Jalen Williams out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "price outside 15-85c"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 227.5",
+     "label": "Over 217.5",
      "side": "No",
-     "model_c": 52.6,
-     "raw_model_c": 52.7,
-     "kalshi_c": 53.0,
-     "bid_c": 47.0,
-     "ask_c": 48.0,
-     "net_pp": -2.1,
-     "kelly_full": 0.0,
+     "model_c": 44.3,
+     "raw_model_c": 47.1,
+     "kalshi_c": 27.0,
+     "bid_c": 73.0,
+     "ask_c": 74.0,
+     "net_pp": 15.9,
+     "kelly_full": 0.2217,
      "kelly_frac": 0.0,
-     "volume": 3870,
+     "volume": 27321,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.69,
      "conf_level": "med",
      "conf_reasons": [
       "Chet Holmgren out \u2014 replacement minutes are low-data",
       "Jalen Williams out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 32.1pp: net >8pp, likely missing info; price outside 15-85c",
+    "pick": null
+   },
    "conf": 0.69,
    "conf_level": "med",
    "conf_reasons": [
@@ -798,7 +751,7 @@
    "name": "Brooklyn Nets at Portland Trail Blazers",
    "start": "2026-12-30T03:00Z",
    "model_total": 216.7,
-   "kalshi_total": 223.3,
+   "kalshi_total": 217.9,
    "p_home": 0.57,
    "kalshi_p_home": 0.741,
    "home": "POR",
@@ -808,15 +761,20 @@
      "kind": "Winner",
      "label": "Portland Trail Blazers win",
      "side": "No",
-     "model_c": 30.8,
-     "raw_model_c": 33.2,
-     "kalshi_c": 24.5,
-     "bid_c": 75.5,
-     "ask_c": 77.5,
-     "net_pp": 5.0,
-     "kelly_full": 0.0679,
-     "kelly_frac": 0.0077,
+     "model_c": 25.2,
+     "raw_model_c": 28.8,
+     "kalshi_c": 15.5,
+     "bid_c": 84.5,
+     "ask_c": 86.5,
+     "net_pp": 8.8,
+     "kelly_full": 0.1054,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.45,
      "conf_level": "low",
      "conf_reasons": [
@@ -824,21 +782,32 @@
       "Damian Lillard out \u2014 replacement minutes are low-data",
       "Donovan Clingan due back 2026-12-29 \u2014 ramp unknown",
       "Damian Lillard due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 221.5",
+     "label": "Over 215.5",
      "side": "No",
-     "model_c": 51.2,
-     "raw_model_c": 52.9,
-     "kalshi_c": 47.0,
-     "bid_c": 53.0,
-     "ask_c": 55.0,
-     "net_pp": 2.4,
-     "kelly_full": 0.0472,
+     "model_c": 48.0,
+     "raw_model_c": 49.5,
+     "kalshi_c": 44.0,
+     "bid_c": 56.0,
+     "ask_c": 57.0,
+     "net_pp": 2.3,
+     "kelly_full": 0.0427,
      "kelly_frac": 0.0,
-     "volume": 5964,
+     "volume": 11,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.45,
      "conf_level": "low",
      "conf_reasons": [
@@ -846,21 +815,32 @@
       "Damian Lillard out \u2014 replacement minutes are low-data",
       "Donovan Clingan due back 2026-12-29 \u2014 ramp unknown",
       "Damian Lillard due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.3pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 223.5",
+     "label": "Over 217.5",
      "side": "No",
-     "model_c": 53.1,
-     "raw_model_c": 54.0,
-     "kalshi_c": 51.0,
-     "bid_c": 49.0,
-     "ask_c": 50.0,
-     "net_pp": 0.4,
-     "kelly_full": 0.0077,
+     "model_c": 50.1,
+     "raw_model_c": 50.6,
+     "kalshi_c": 49.0,
+     "bid_c": 51.0,
+     "ask_c": 52.0,
+     "net_pp": -0.6,
+     "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 6108,
+     "volume": 1358,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.45,
      "conf_level": "low",
      "conf_reasons": [
@@ -868,9 +848,19 @@
       "Damian Lillard out \u2014 replacement minutes are low-data",
       "Donovan Clingan due back 2026-12-29 \u2014 ramp unknown",
       "Damian Lillard due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.6pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 8.8pp: net >8pp, likely missing info; low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.45,
    "conf_level": "low",
    "conf_reasons": [
@@ -885,7 +875,7 @@
    "name": "Philadelphia 76ers at Sacramento Kings",
    "start": "2026-12-30T03:00Z",
    "model_total": 224.5,
-   "kalshi_total": 226.5,
+   "kalshi_total": 222.1,
    "p_home": 0.458,
    "kalshi_p_home": 0.234,
    "home": "SAC",
@@ -895,37 +885,20 @@
      "kind": "Winner",
      "label": "Sacramento Kings win",
      "side": "Yes",
-     "model_c": 32.3,
-     "raw_model_c": 35.5,
-     "kalshi_c": 26.2,
-     "bid_c": 24.2,
-     "ask_c": 26.2,
-     "net_pp": 4.7,
-     "kelly_full": 0.0655,
-     "kelly_frac": 0.0051,
-     "volume": 0,
-     "conf": 0.31,
-     "conf_level": "low",
-     "conf_reasons": [
-      "LeBron James Day-To-Day (value 4.3pts)",
-      "Joel Embiid Day-To-Day (value 3.5pts)",
-      "LeBron James due back 2026-12-29 \u2014 ramp unknown",
-      "Joel Embiid due back 2026-12-29 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 225.5",
-     "side": "No",
-     "model_c": 49.7,
-     "raw_model_c": 50.8,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 53.0,
-     "net_pp": -0.0,
-     "kelly_full": 0.0,
+     "model_c": 29.9,
+     "raw_model_c": 33.7,
+     "kalshi_c": 22.5,
+     "bid_c": 20.5,
+     "ask_c": 22.5,
+     "net_pp": 6.2,
+     "kelly_full": 0.0807,
      "kelly_frac": 0.0,
-     "volume": 10344,
+     "volume": 0,
+     "log_growth_bp": 15.37,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.31,
      "conf_level": "low",
      "conf_reasons": [
@@ -933,21 +906,63 @@
       "Joel Embiid Day-To-Day (value 3.5pts)",
       "LeBron James due back 2026-12-29 \u2014 ramp unknown",
       "Joel Embiid due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 227.5",
+     "label": "Over 219.5",
+     "side": "No",
+     "model_c": 45.9,
+     "raw_model_c": 47.4,
+     "kalshi_c": 43.0,
+     "bid_c": 57.0,
+     "ask_c": 58.0,
+     "net_pp": 1.2,
+     "kelly_full": 0.0212,
+     "kelly_frac": 0.0,
+     "volume": 4491,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.31,
+     "conf_level": "low",
+     "conf_reasons": [
+      "LeBron James Day-To-Day (value 4.3pts)",
+      "Joel Embiid Day-To-Day (value 3.5pts)",
+      "LeBron James due back 2026-12-29 \u2014 ramp unknown",
+      "Joel Embiid due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.2pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 223.5",
      "side": "Yes",
-     "model_c": 47.9,
-     "raw_model_c": 48.1,
+     "model_c": 49.5,
+     "raw_model_c": 50.4,
      "kalshi_c": 48.0,
      "bid_c": 47.0,
      "ask_c": 48.0,
-     "net_pp": -1.8,
+     "net_pp": -0.3,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 15763,
+     "volume": 2409,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.31,
      "conf_level": "low",
      "conf_reasons": [
@@ -955,9 +970,19 @@
       "Joel Embiid Day-To-Day (value 3.5pts)",
       "LeBron James due back 2026-12-29 \u2014 ramp unknown",
       "Joel Embiid due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.3pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 6.2pp: low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.31,
    "conf_level": "low",
    "conf_reasons": [
@@ -972,7 +997,7 @@
    "name": "Houston Rockets at Los Angeles Lakers",
    "start": "2026-12-30T03:30Z",
    "model_total": 225.1,
-   "kalshi_total": 224.1,
+   "kalshi_total": 225.9,
    "p_home": 0.343,
    "kalshi_p_home": 0.437,
    "home": "LAL",
@@ -982,63 +1007,99 @@
      "kind": "Winner",
      "label": "Los Angeles Lakers win",
      "side": "No",
-     "model_c": 58.4,
-     "raw_model_c": 60.1,
-     "kalshi_c": 55.5,
-     "bid_c": 44.5,
-     "ask_c": 46.5,
-     "net_pp": 1.2,
-     "kelly_full": 0.0271,
+     "model_c": 57.7,
+     "raw_model_c": 59.6,
+     "kalshi_c": 54.5,
+     "bid_c": 45.5,
+     "ask_c": 47.5,
+     "net_pp": 1.5,
+     "kelly_full": 0.0342,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.32,
      "conf_level": "low",
      "conf_reasons": [
       "Luka Doncic Day-To-Day (value 8.0pts)",
       "Luka Doncic due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.5pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 221.5",
+     "label": "Over 223.5",
      "side": "No",
-     "model_c": 46.6,
-     "raw_model_c": 48.2,
-     "kalshi_c": 44.0,
-     "bid_c": 56.0,
-     "ask_c": 58.0,
+     "model_c": 47.7,
+     "raw_model_c": 49.3,
+     "kalshi_c": 45.0,
+     "bid_c": 55.0,
+     "ask_c": 57.0,
      "net_pp": 0.9,
-     "kelly_full": 0.0161,
+     "kelly_full": 0.0178,
      "kelly_frac": 0.0,
-     "volume": 94,
+     "volume": 31858,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.32,
      "conf_level": "low",
      "conf_reasons": [
       "Luka Doncic Day-To-Day (value 8.0pts)",
       "Luka Doncic due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.9pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 225.5",
+     "label": "Over 227.5",
      "side": "Yes",
-     "model_c": 48.8,
-     "raw_model_c": 49.6,
-     "kalshi_c": 48.0,
+     "model_c": 47.9,
+     "raw_model_c": 48.5,
+     "kalshi_c": 47.0,
      "bid_c": 46.0,
-     "ask_c": 48.0,
+     "ask_c": 47.0,
      "net_pp": -0.9,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 5848,
+     "volume": 10181,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.32,
      "conf_level": "low",
      "conf_reasons": [
       "Luka Doncic Day-To-Day (value 8.0pts)",
       "Luka Doncic due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.9pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.5pp: net 1.5pp < 3pp bar; low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.32,
    "conf_level": "low",
    "conf_reasons": [
@@ -1051,12 +1112,111 @@
    "name": "New Orleans Pelicans at Detroit Pistons",
    "start": "2026-12-31T00:00Z",
    "model_total": 219.3,
-   "kalshi_total": null,
+   "kalshi_total": 220.8,
    "p_home": 0.733,
    "kalshi_p_home": 0.757,
    "home": "DET",
    "away": "NOP",
-   "opps": [],
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 222.5",
+     "side": "Yes",
+     "model_c": 47.5,
+     "raw_model_c": 48.1,
+     "kalshi_c": 46.0,
+     "bid_c": 43.0,
+     "ask_c": 46.0,
+     "net_pp": -0.2,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.65,
+     "conf_level": "med",
+     "conf_reasons": [
+      "John Collins Day-To-Day (value 1.4pts)",
+      "John Collins due back 2026-12-30 \u2014 ramp unknown",
+      "Tolu Smith Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.2pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 218.5",
+     "side": "No",
+     "model_c": 49.2,
+     "raw_model_c": 49.7,
+     "kalshi_c": 48.0,
+     "bid_c": 52.0,
+     "ask_c": 55.0,
+     "net_pp": -0.5,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.65,
+     "conf_level": "med",
+     "conf_reasons": [
+      "John Collins Day-To-Day (value 1.4pts)",
+      "John Collins due back 2026-12-30 \u2014 ramp unknown",
+      "Tolu Smith Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.5pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Winner",
+     "label": "Detroit Pistons win",
+     "side": "No",
+     "model_c": 24.6,
+     "raw_model_c": 24.8,
+     "kalshi_c": 24.0,
+     "bid_c": 76.0,
+     "ask_c": 78.0,
+     "net_pp": -0.7,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.65,
+     "conf_level": "med",
+     "conf_reasons": [
+      "John Collins Day-To-Day (value 1.4pts)",
+      "John Collins due back 2026-12-30 \u2014 ramp unknown",
+      "Tolu Smith Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.7pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    }
+   ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net -0.2pp: net -0.2pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.65,
    "conf_level": "med",
    "conf_reasons": [
@@ -1070,12 +1230,116 @@
    "name": "Washington Wizards at Toronto Raptors",
    "start": "2026-12-31T00:30Z",
    "model_total": 217.8,
-   "kalshi_total": null,
+   "kalshi_total": 220.4,
    "p_home": 0.568,
    "kalshi_p_home": 0.64,
    "home": "TOR",
    "away": "WAS",
-   "opps": [],
+   "opps": [
+    {
+     "kind": "Winner",
+     "label": "Toronto Raptors win",
+     "side": "No",
+     "model_c": 32.8,
+     "raw_model_c": 35.1,
+     "kalshi_c": 27.9,
+     "bid_c": 72.1,
+     "ask_c": 74.1,
+     "net_pp": 3.5,
+     "kelly_full": 0.0491,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 5.28,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.38,
+     "conf_level": "low",
+     "conf_reasons": [
+      "Kyshawn George Day-To-Day (value 3.3pts)",
+      "Scottie Barnes out \u2014 replacement minutes are low-data",
+      "Kawhi Leonard out \u2014 replacement minutes are low-data",
+      "Kyshawn George due back 2026-12-30 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 218.5",
+     "side": "No",
+     "model_c": 49.3,
+     "raw_model_c": 50.6,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 55.0,
+     "net_pp": 0.6,
+     "kelly_full": 0.011,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.38,
+     "conf_level": "low",
+     "conf_reasons": [
+      "Kyshawn George Day-To-Day (value 3.3pts)",
+      "Scottie Barnes out \u2014 replacement minutes are low-data",
+      "Kawhi Leonard out \u2014 replacement minutes are low-data",
+      "Kyshawn George due back 2026-12-30 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.6pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 222.5",
+     "side": "Yes",
+     "model_c": 46.6,
+     "raw_model_c": 47.2,
+     "kalshi_c": 46.0,
+     "bid_c": 44.0,
+     "ask_c": 46.0,
+     "net_pp": -1.2,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.38,
+     "conf_level": "low",
+     "conf_reasons": [
+      "Kyshawn George Day-To-Day (value 3.3pts)",
+      "Scottie Barnes out \u2014 replacement minutes are low-data",
+      "Kawhi Leonard out \u2014 replacement minutes are low-data",
+      "Kyshawn George due back 2026-12-30 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -1.2pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    }
+   ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 3.5pp: low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.38,
    "conf_level": "low",
    "conf_reasons": [
@@ -1090,12 +1354,108 @@
    "name": "Boston Celtics at Chicago Bulls",
    "start": "2026-12-31T01:00Z",
    "model_total": 228.4,
-   "kalshi_total": null,
+   "kalshi_total": 226.3,
    "p_home": 0.251,
    "kalshi_p_home": 0.194,
    "home": "CHI",
    "away": "BOS",
-   "opps": [],
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 228.5",
+     "side": "Yes",
+     "model_c": 49.1,
+     "raw_model_c": 49.8,
+     "kalshi_c": 46.0,
+     "bid_c": 44.0,
+     "ask_c": 46.0,
+     "net_pp": 1.3,
+     "kelly_full": 0.0251,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.66,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Nic Claxton Day-To-Day (value 1.6pts)",
+      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.3pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Winner",
+     "label": "Chicago Bulls win",
+     "side": "Yes",
+     "model_c": 21.0,
+     "raw_model_c": 21.6,
+     "kalshi_c": 19.0,
+     "bid_c": 17.0,
+     "ask_c": 19.0,
+     "net_pp": 0.9,
+     "kelly_full": 0.0116,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.66,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Nic Claxton Day-To-Day (value 1.6pts)",
+      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.9pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 224.5",
+     "side": "No",
+     "model_c": 47.7,
+     "raw_model_c": 48.0,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 55.0,
+     "net_pp": -1.1,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 1,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.66,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Nic Claxton Day-To-Day (value 1.6pts)",
+      "Nic Claxton due back 2026-12-29 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -1.1pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    }
+   ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.3pp: net 1.3pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.66,
    "conf_level": "med",
    "conf_reasons": [
@@ -1114,6 +1474,11 @@
    "home": "PHX",
    "away": "PHI",
    "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.3,
    "conf_level": "low",
    "conf_reasons": [
@@ -1128,12 +1493,108 @@
    "name": "New York Knicks at Utah Jazz",
    "start": "2026-12-31T02:00Z",
    "model_total": 226.4,
-   "kalshi_total": null,
+   "kalshi_total": 226.3,
    "p_home": 0.383,
    "kalshi_p_home": 0.353,
    "home": "UTA",
    "away": "NYK",
-   "opps": [],
+   "opps": [
+    {
+     "kind": "Total",
+     "label": "Over 227.5",
+     "side": "Yes",
+     "model_c": 49.0,
+     "raw_model_c": 49.2,
+     "kalshi_c": 47.0,
+     "bid_c": 46.0,
+     "ask_c": 47.0,
+     "net_pp": 0.3,
+     "kelly_full": 0.0057,
+     "kelly_frac": 0.0,
+     "volume": 11,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.87,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Tyler Nickel Day-To-Day, no stats basis",
+      "Jusuf Nurkic Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.3pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Winner",
+     "label": "Utah Jazz win",
+     "side": "Yes",
+     "model_c": 36.8,
+     "raw_model_c": 36.9,
+     "kalshi_c": 36.5,
+     "bid_c": 34.5,
+     "ask_c": 36.5,
+     "net_pp": -1.3,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.87,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Tyler Nickel Day-To-Day, no stats basis",
+      "Jusuf Nurkic Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -1.3pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 225.5",
+     "side": "No",
+     "model_c": 49.7,
+     "raw_model_c": 49.7,
+     "kalshi_c": 50.0,
+     "bid_c": 50.0,
+     "ask_c": 52.0,
+     "net_pp": -2.1,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 6,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.87,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Tyler Nickel Day-To-Day, no stats basis",
+      "Jusuf Nurkic Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -2.1pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    }
+   ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 0.3pp: net 0.3pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.87,
    "conf_level": "high",
    "conf_reasons": [
@@ -1152,6 +1613,11 @@
    "home": "GSW",
    "away": "HOU",
    "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.49,
    "conf_level": "low",
    "conf_reasons": [
@@ -1166,54 +1632,12 @@
    "name": "Baltimore Ravens at Cincinnati Bengals",
    "start": "2027-01-01T01:15Z",
    "model_total": 47.3,
-   "kalshi_total": 52.3,
+   "kalshi_total": 52.2,
    "p_home": 0.635,
    "kalshi_p_home": 0.785,
    "home": "CIN",
    "away": "BAL",
    "opps": [
-    {
-     "kind": "Prop",
-     "label": "Derrick Henry 60+ rush yards",
-     "side": "Yes",
-     "model_c": 48.1,
-     "raw_model_c": 48.1,
-     "kalshi_c": 36.0,
-     "bid_c": 32.0,
-     "ask_c": 36.0,
-     "net_pp": 10.5,
-     "kelly_full": 0.1676,
-     "kelly_frac": 0.0,
-     "volume": 73
-    },
-    {
-     "kind": "Prop",
-     "label": "Derrick Henry 50+ rush yards",
-     "side": "Yes",
-     "model_c": 58.3,
-     "raw_model_c": 58.3,
-     "kalshi_c": 47.0,
-     "bid_c": 45.0,
-     "ask_c": 47.0,
-     "net_pp": 9.6,
-     "kelly_full": 0.187,
-     "kelly_frac": 0.0,
-     "volume": 215
-    },
-    {
-     "kind": "Prop",
-     "label": "Samaje Perine 25+ rush yards",
-     "side": "No",
-     "model_c": 43.1,
-     "raw_model_c": 43.1,
-     "kalshi_c": 32.0,
-     "bid_c": 68.0,
-     "ask_c": 69.0,
-     "net_pp": 9.5,
-     "kelly_full": 0.1436,
-     "kelly_frac": 0.0,
-     "volume": 4
-    },
     {
      "kind": "Prop",
      "label": "Samaje Perine 30+ rush yards",
@@ -1222,11 +1646,89 @@
      "raw_model_c": 50.6,
      "kalshi_c": 41.0,
      "bid_c": 59.0,
-     "ask_c": 61.0,
+     "ask_c": 62.0,
      "net_pp": 8.0,
      "kelly_full": 0.1388,
      "kelly_frac": 0.02,
-     "volume": 0
+     "volume": 56,
+     "log_growth_bp": 34.47,
+     "check_data": false,
+     "category": "Prop",
+     "status": "Shadow",
+     "selected": true,
+     "eligible": true,
+     "pass_reasons": []
+    },
+    {
+     "kind": "Prop",
+     "label": "Derrick Henry 90+ rush yards",
+     "side": "Yes",
+     "model_c": 22.8,
+     "raw_model_c": 22.8,
+     "kalshi_c": 14.0,
+     "bid_c": 9.0,
+     "ask_c": 14.0,
+     "net_pp": 7.9,
+     "kelly_full": 0.0933,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 91.55,
+     "check_data": false,
+     "category": "Prop",
+     "status": "Shadow",
+     "selected": false,
+     "eligible": false,
+     "pass_reasons": [
+      "price outside 15-85c",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Prop",
+     "label": "Derrick Henry 100+ rush yards",
+     "side": "Yes",
+     "model_c": 17.8,
+     "raw_model_c": 17.8,
+     "kalshi_c": 11.0,
+     "bid_c": 5.0,
+     "ask_c": 11.0,
+     "net_pp": 6.1,
+     "kelly_full": 0.0692,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 75.21,
+     "check_data": false,
+     "category": "Prop",
+     "status": "Shadow",
+     "selected": false,
+     "eligible": false,
+     "pass_reasons": [
+      "price outside 15-85c",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Prop",
+     "label": "Samaje Perine 15+ rush yards",
+     "side": "No",
+     "model_c": 25.7,
+     "raw_model_c": 25.7,
+     "kalshi_c": 18.0,
+     "bid_c": 82.0,
+     "ask_c": 88.0,
+     "net_pp": 6.7,
+     "kelly_full": 0.0826,
+     "kelly_frac": 0.0,
+     "volume": 30,
+     "log_growth_bp": 59.98,
+     "check_data": false,
+     "category": "Prop",
+     "status": "Shadow",
+     "selected": false,
+     "eligible": false,
+     "pass_reasons": [
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     },
     {
      "kind": "Winner",
@@ -1239,13 +1741,35 @@
      "ask_c": 82.5,
      "net_pp": 5.2,
      "kelly_full": 0.0655,
-     "kelly_frac": 0.0095,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 21.96,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.58,
      "conf_level": "med",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     }
    ],
+   "verdict": {
+    "verdict": "PAPER BET",
+    "reason": "best log growth 34.47bp/bet at quarter-Kelly, net 8.0pp",
+    "pick": {
+     "kind": "Prop",
+     "side": "No",
+     "label": "Samaje Perine 30+ rush yards",
+     "kalshi_c": 41.0,
+     "net_pp": 8.0,
+     "log_growth_bp": 34.47,
+     "kelly_frac": 0.02
+    }
+   },
    "conf": 0.58,
    "conf_level": "med",
    "conf_reasons": []
@@ -1261,6 +1785,11 @@
    "home": "JAX",
    "away": "WAS",
    "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.59,
    "conf_level": "med",
    "conf_reasons": [
@@ -1275,7 +1804,7 @@
    "name": "Kansas City Chiefs at Los Angeles Chargers",
    "start": "2027-01-03T01:00Z",
    "model_total": 41.4,
-   "kalshi_total": 43.3,
+   "kalshi_total": 43.4,
    "p_home": 0.415,
    "kalshi_p_home": 0.243,
    "home": "LAC",
@@ -1285,19 +1814,28 @@
      "kind": "Winner",
      "label": "Los Angeles Chargers win",
      "side": "Yes",
-     "model_c": 31.1,
-     "raw_model_c": 32.0,
-     "kalshi_c": 23.5,
-     "bid_c": 21.5,
-     "ask_c": 23.5,
-     "net_pp": 6.3,
-     "kelly_full": 0.0843,
-     "kelly_frac": 0.0158,
+     "model_c": 30.8,
+     "raw_model_c": 31.7,
+     "kalshi_c": 22.9,
+     "bid_c": 20.9,
+     "ask_c": 22.9,
+     "net_pp": 6.6,
+     "kelly_full": 0.0875,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 38.91,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.79,
      "conf_level": "high",
      "conf_reasons": [
       "Tre' Harris Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -1313,10 +1851,19 @@
      "kelly_full": 0.0314,
      "kelly_frac": 0.0,
      "volume": 521,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.79,
      "conf_level": "high",
      "conf_reasons": [
       "Tre' Harris Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.6pp < 3pp bar"
      ]
     },
     {
@@ -1332,13 +1879,27 @@
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 1919,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.79,
      "conf_level": "high",
      "conf_reasons": [
       "Tre' Harris Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.2pp < 3pp bar"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 6.6pp: thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.79,
    "conf_level": "high",
    "conf_reasons": [
@@ -1356,6 +1917,11 @@
    "home": "ATL",
    "away": "NOP",
    "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.62,
    "conf_level": "med",
    "conf_reasons": [
@@ -1386,27 +1952,46 @@
      "net_pp": 1.4,
      "kelly_full": 0.026,
      "kelly_frac": 0.0,
-     "volume": 3532,
+     "volume": 4188,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.85,
      "conf_level": "high",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.4pp < 3pp bar"
+     ]
     },
     {
      "kind": "Winner",
      "label": "Cleveland Browns win",
      "side": "No",
-     "model_c": 35.6,
-     "raw_model_c": 35.9,
-     "kalshi_c": 33.2,
-     "bid_c": 66.8,
-     "ask_c": 68.8,
-     "net_pp": 0.9,
-     "kelly_full": 0.013,
+     "model_c": 35.4,
+     "raw_model_c": 35.7,
+     "kalshi_c": 32.8,
+     "bid_c": 67.2,
+     "ask_c": 69.2,
+     "net_pp": 1.0,
+     "kelly_full": 0.0159,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.85,
      "conf_level": "high",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.0pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     },
     {
      "kind": "Total",
@@ -1421,11 +2006,26 @@
      "kelly_full": 0.0079,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.85,
      "conf_level": "high",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.4pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.4pp: net 1.4pp < 3pp bar",
+    "pick": null
+   },
    "conf": 0.85,
    "conf_level": "high",
    "conf_reasons": []
@@ -1435,7 +2035,7 @@
    "name": "New York Giants at Dallas Cowboys",
    "start": "2027-01-03T18:00Z",
    "model_total": 49.9,
-   "kalshi_total": 53.8,
+   "kalshi_total": 53.6,
    "p_home": 0.576,
    "kalshi_p_home": 0.595,
    "home": "DAL",
@@ -1445,66 +2045,99 @@
      "kind": "Total",
      "label": "Over 52.5",
      "side": "No",
-     "model_c": 50.7,
+     "model_c": 50.8,
      "raw_model_c": 51.9,
-     "kalshi_c": 47.0,
-     "bid_c": 53.0,
+     "kalshi_c": 48.0,
+     "bid_c": 52.0,
      "ask_c": 54.0,
-     "net_pp": 2.0,
-     "kelly_full": 0.0386,
+     "net_pp": 1.1,
+     "kelly_full": 0.0216,
      "kelly_frac": 0.0,
-     "volume": 6927,
+     "volume": 6931,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.51,
      "conf_level": "med",
      "conf_reasons": [
       "J.J. McCarthy Questionable (value 4.5pts)",
       "Darnell Mooney Questionable (value 0.8pts)",
       "CeeDee Lamb Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.1pp < 3pp bar"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 53.5",
-     "side": "No",
-     "model_c": 52.1,
-     "raw_model_c": 52.7,
-     "kalshi_c": 51.0,
-     "bid_c": 49.0,
-     "ask_c": 51.0,
-     "net_pp": -0.7,
+     "label": "Over 55.5",
+     "side": "Yes",
+     "model_c": 45.2,
+     "raw_model_c": 45.9,
+     "kalshi_c": 44.0,
+     "bid_c": 42.0,
+     "ask_c": 44.0,
+     "net_pp": -0.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 1181,
+     "volume": 75,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.51,
      "conf_level": "med",
      "conf_reasons": [
       "J.J. McCarthy Questionable (value 4.5pts)",
       "Darnell Mooney Questionable (value 0.8pts)",
       "CeeDee Lamb Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.5pp < 3pp bar"
      ]
     },
     {
      "kind": "Winner",
      "label": "Dallas Cowboys win",
      "side": "No",
-     "model_c": 40.4,
-     "raw_model_c": 40.8,
-     "kalshi_c": 40.1,
-     "bid_c": 59.9,
-     "ask_c": 61.9,
-     "net_pp": -1.4,
+     "model_c": 39.7,
+     "raw_model_c": 40.2,
+     "kalshi_c": 39.0,
+     "bid_c": 61.0,
+     "ask_c": 63.0,
+     "net_pp": -1.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.51,
      "conf_level": "med",
      "conf_reasons": [
       "J.J. McCarthy Questionable (value 4.5pts)",
       "Darnell Mooney Questionable (value 0.8pts)",
       "CeeDee Lamb Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -1.0pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.1pp: net 1.1pp < 3pp bar",
+    "pick": null
+   },
    "conf": 0.51,
    "conf_level": "med",
    "conf_reasons": [
@@ -1528,42 +2161,62 @@
      "kind": "Total",
      "label": "Over 39.5",
      "side": "Yes",
-     "model_c": 48.7,
+     "model_c": 48.8,
      "raw_model_c": 49.7,
      "kalshi_c": 46.0,
-     "bid_c": 44.0,
+     "bid_c": 45.0,
      "ask_c": 46.0,
-     "net_pp": 1.0,
-     "kelly_full": 0.019,
+     "net_pp": 1.1,
+     "kelly_full": 0.021,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.54,
      "conf_level": "med",
      "conf_reasons": [
       "Mason Rudolph out \u2014 replacement minutes are low-data",
       "Carnell Tate Questionable (value 0.8pts)",
       "Donte Kent due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.1pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Winner",
      "label": "Tennessee Titans win",
      "side": "Yes",
-     "model_c": 49.1,
-     "raw_model_c": 50.0,
-     "kalshi_c": 46.5,
-     "bid_c": 44.5,
-     "ask_c": 46.5,
-     "net_pp": 0.8,
-     "kelly_full": 0.016,
+     "model_c": 48.9,
+     "raw_model_c": 49.9,
+     "kalshi_c": 46.2,
+     "bid_c": 44.2,
+     "ask_c": 46.2,
+     "net_pp": 0.9,
+     "kelly_full": 0.0182,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.54,
      "conf_level": "med",
      "conf_reasons": [
       "Mason Rudolph out \u2014 replacement minutes are low-data",
       "Carnell Tate Questionable (value 0.8pts)",
       "Donte Kent due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.9pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -1579,15 +2232,30 @@
      "kelly_full": 0.0095,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.54,
      "conf_level": "med",
      "conf_reasons": [
       "Mason Rudolph out \u2014 replacement minutes are low-data",
       "Carnell Tate Questionable (value 0.8pts)",
       "Donte Kent due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.5pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.1pp: net 1.1pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.54,
    "conf_level": "med",
    "conf_reasons": [
@@ -1601,7 +2269,7 @@
    "name": "Buffalo Bills at Miami Dolphins",
    "start": "2027-01-03T18:00Z",
    "model_total": 43.2,
-   "kalshi_total": 43.6,
+   "kalshi_total": 43.8,
    "p_home": 0.354,
    "kalshi_p_home": 0.085,
    "home": "MIA",
@@ -1620,33 +2288,53 @@
      "kelly_full": 0.1035,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.58,
      "conf_level": "med",
      "conf_reasons": [
       "Malik Willis out \u2014 replacement minutes are low-data",
       "Jalen Reagor Questionable (value 0.8pts)",
       "DJ Moore Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net >8pp, likely missing info",
+      "price outside 15-85c",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 45.5",
      "side": "Yes",
-     "model_c": 47.6,
+     "model_c": 47.5,
      "raw_model_c": 48.3,
      "kalshi_c": 45.0,
-     "bid_c": 44.0,
+     "bid_c": 43.0,
      "ask_c": 45.0,
-     "net_pp": 0.9,
-     "kelly_full": 0.016,
+     "net_pp": 0.8,
+     "kelly_full": 0.0143,
      "kelly_frac": 0.0,
      "volume": 13335,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.58,
      "conf_level": "med",
      "conf_reasons": [
       "Malik Willis out \u2014 replacement minutes are low-data",
       "Jalen Reagor Questionable (value 0.8pts)",
       "DJ Moore Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.8pp < 3pp bar"
      ]
     },
     {
@@ -1661,16 +2349,30 @@
      "net_pp": -0.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 775,
+     "volume": 878,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.58,
      "conf_level": "med",
      "conf_reasons": [
       "Malik Willis out \u2014 replacement minutes are low-data",
       "Jalen Reagor Questionable (value 0.8pts)",
       "DJ Moore Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.0pp < 3pp bar"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 9.3pp: net >8pp, likely missing info; price outside 15-85c; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.58,
    "conf_level": "med",
    "conf_reasons": [
@@ -1684,7 +2386,7 @@
    "name": "Minnesota Vikings at New York Jets",
    "start": "2027-01-03T18:00Z",
    "model_total": 38.0,
-   "kalshi_total": 37.7,
+   "kalshi_total": 37.6,
    "p_home": 0.523,
    "kalshi_p_home": 0.343,
    "home": "NYJ",
@@ -1694,63 +2396,96 @@
      "kind": "Winner",
      "label": "New York Jets win",
      "side": "Yes",
-     "model_c": 41.6,
-     "raw_model_c": 43.3,
-     "kalshi_c": 35.3,
-     "bid_c": 33.3,
-     "ask_c": 35.3,
+     "model_c": 41.5,
+     "raw_model_c": 43.2,
+     "kalshi_c": 35.2,
+     "bid_c": 33.2,
+     "ask_c": 35.2,
      "net_pp": 4.7,
-     "kelly_full": 0.0738,
-     "kelly_frac": 0.0105,
-     "volume": 0,
-     "conf": 0.57,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Geno Smith Questionable (value 4.5pts)",
-      "Tyler Baron due back 2027-01-03 \u2014 ramp unknown"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 38.5",
-     "side": "Yes",
-     "model_c": 49.0,
-     "raw_model_c": 49.6,
-     "kalshi_c": 47.0,
-     "bid_c": 46.0,
-     "ask_c": 47.0,
-     "net_pp": 0.3,
-     "kelly_full": 0.0055,
+     "kelly_full": 0.0744,
      "kelly_frac": 0.0,
-     "volume": 410,
+     "volume": 0,
+     "log_growth_bp": 12.53,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.57,
      "conf_level": "med",
      "conf_reasons": [
       "Geno Smith Questionable (value 4.5pts)",
       "Tyler Baron due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 39.5",
      "side": "Yes",
-     "model_c": 47.9,
+     "model_c": 47.8,
      "raw_model_c": 48.9,
-     "kalshi_c": 46.0,
+     "kalshi_c": 44.0,
      "bid_c": 42.0,
-     "ask_c": 46.0,
-     "net_pp": 0.2,
-     "kelly_full": 0.004,
+     "ask_c": 44.0,
+     "net_pp": 2.0,
+     "kelly_full": 0.0374,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.57,
      "conf_level": "med",
      "conf_reasons": [
       "Geno Smith Questionable (value 4.5pts)",
       "Tyler Baron due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.0pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 38.5",
+     "side": "Yes",
+     "model_c": 48.9,
+     "raw_model_c": 49.6,
+     "kalshi_c": 47.0,
+     "bid_c": 45.0,
+     "ask_c": 47.0,
+     "net_pp": 0.2,
+     "kelly_full": 0.0036,
+     "kelly_frac": 0.0,
+     "volume": 410,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.57,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Geno Smith Questionable (value 4.5pts)",
+      "Tyler Baron due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.2pp < 3pp bar"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 4.7pp: thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.57,
    "conf_level": "med",
    "conf_reasons": [
@@ -1769,6 +2504,11 @@
    "home": "TB",
    "away": "LA",
    "opps": [],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "no qualifying market",
+    "pick": null
+   },
    "conf": 0.79,
    "conf_level": "high",
    "conf_reasons": []
@@ -1778,7 +2518,7 @@
    "name": "Seattle Seahawks at Carolina Panthers",
    "start": "2027-01-03T18:00Z",
    "model_total": 45.8,
-   "kalshi_total": 45.3,
+   "kalshi_total": 45.2,
    "p_home": 0.511,
    "kalshi_p_home": 0.375,
    "home": "CAR",
@@ -1795,12 +2535,21 @@
      "ask_c": 37.5,
      "net_pp": 3.8,
      "kelly_full": 0.062,
-     "kelly_frac": 0.0113,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 9.87,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Irv Charles Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -1815,11 +2564,20 @@
      "net_pp": 0.3,
      "kelly_full": 0.0062,
      "kelly_frac": 0.0,
-     "volume": 0,
+     "volume": 306,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Irv Charles Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.3pp < 3pp bar"
      ]
     },
     {
@@ -1835,13 +2593,28 @@
      "kelly_full": 0.002,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Irv Charles Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.1pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 3.8pp: thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.73,
    "conf_level": "med",
    "conf_reasons": [
@@ -1853,7 +2626,7 @@
    "name": "Las Vegas Raiders at Arizona Cardinals",
    "start": "2027-01-03T21:05Z",
    "model_total": 48.6,
-   "kalshi_total": 46.4,
+   "kalshi_total": 46.5,
    "p_home": 0.458,
    "kalshi_p_home": 0.302,
    "home": "ARI",
@@ -1870,12 +2643,52 @@
      "ask_c": 30.5,
      "net_pp": 3.7,
      "kelly_full": 0.0547,
-     "kelly_frac": 0.0064,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 6.99,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.47,
      "conf_level": "low",
      "conf_reasons": [
       "Kedon Slovis Questionable (value 4.5pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 48.5",
+     "side": "Yes",
+     "model_c": 48.5,
+     "raw_model_c": 50.1,
+     "kalshi_c": 45.0,
+     "bid_c": 42.0,
+     "ask_c": 45.0,
+     "net_pp": 1.8,
+     "kelly_full": 0.0333,
+     "kelly_frac": 0.0,
+     "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.47,
+     "conf_level": "low",
+     "conf_reasons": [
+      "Kedon Slovis Questionable (value 4.5pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.8pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -1891,32 +2704,28 @@
      "kelly_full": 0.0078,
      "kelly_frac": 0.0,
      "volume": 50,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.47,
      "conf_level": "low",
      "conf_reasons": [
       "Kedon Slovis Questionable (value 4.5pts)"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 47.5",
-     "side": "Yes",
-     "model_c": 49.9,
-     "raw_model_c": 50.8,
-     "kalshi_c": 48.0,
-     "bid_c": 46.0,
-     "ask_c": 48.0,
-     "net_pp": 0.2,
-     "kelly_full": 0.0031,
-     "kelly_frac": 0.0,
-     "volume": 186,
-     "conf": 0.47,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Kedon Slovis Questionable (value 4.5pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.4pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 3.7pp: low confidence (unresolved injury/low-data starter); thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.47,
    "conf_level": "low",
    "conf_reasons": [
@@ -1947,9 +2756,19 @@
      "kelly_full": 0.0381,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.7,
      "conf_level": "med",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.4pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
+     ]
     },
     {
      "kind": "Total",
@@ -1963,10 +2782,19 @@
      "net_pp": 2.0,
      "kelly_full": 0.0389,
      "kelly_frac": 0.0,
-     "volume": 2455,
+     "volume": 2557,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.7,
      "conf_level": "med",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.0pp < 3pp bar"
+     ]
     },
     {
      "kind": "Total",
@@ -1980,12 +2808,26 @@
      "net_pp": -0.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 5208,
+     "volume": 9214,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.7,
      "conf_level": "med",
-     "conf_reasons": []
+     "conf_reasons": [],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.0pp < 3pp bar"
+     ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 2.4pp: net 2.4pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.7,
    "conf_level": "med",
    "conf_reasons": []
@@ -1995,7 +2837,7 @@
    "name": "Philadelphia Eagles at San Francisco 49ers",
    "start": "2027-01-03T21:25Z",
    "model_total": 41.0,
-   "kalshi_total": 39.6,
+   "kalshi_total": 39.8,
    "p_home": 0.692,
    "kalshi_p_home": 0.916,
    "home": "SF",
@@ -2006,14 +2848,19 @@
      "label": "San Francisco 49ers win",
      "side": "No",
      "model_c": 17.3,
-     "raw_model_c": 19.6,
-     "kalshi_c": 9.4,
-     "bid_c": 90.6,
-     "ask_c": 92.6,
-     "net_pp": 7.3,
-     "kelly_full": 0.0809,
-     "kelly_frac": 0.0108,
+     "raw_model_c": 19.7,
+     "kalshi_c": 9.5,
+     "bid_c": 90.5,
+     "ask_c": 92.5,
+     "net_pp": 7.2,
+     "kelly_full": 0.0805,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 69.39,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.54,
      "conf_level": "med",
      "conf_reasons": [
@@ -2021,21 +2868,31 @@
       "Deebo Samuel Sr. Questionable (value 0.8pts)",
       "Darius Cooper Questionable (value 0.8pts)",
       "Isaac Guerendo due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "price outside 15-85c",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 39.5",
      "side": "No",
-     "model_c": 48.8,
+     "model_c": 48.4,
      "raw_model_c": 48.9,
-     "kalshi_c": 49.0,
-     "bid_c": 51.0,
-     "ask_c": 52.0,
-     "net_pp": -1.9,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 54.0,
+     "net_pp": -0.3,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 5307,
+     "volume": 7211,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.54,
      "conf_level": "med",
      "conf_reasons": [
@@ -2043,9 +2900,18 @@
       "Deebo Samuel Sr. Questionable (value 0.8pts)",
       "Darius Cooper Questionable (value 0.8pts)",
       "Isaac Guerendo due back 2027-01-03 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.3pp < 3pp bar"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 7.2pp: price outside 15-85c; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.54,
    "conf_level": "med",
    "conf_reasons": [
@@ -2060,7 +2926,7 @@
    "name": "Denver Broncos at New England Patriots",
    "start": "2027-01-04T01:20Z",
    "model_total": 40.7,
-   "kalshi_total": 38.8,
+   "kalshi_total": 38.7,
    "p_home": 0.44,
    "kalshi_p_home": 0.398,
    "home": "NE",
@@ -2070,19 +2936,29 @@
      "kind": "Total",
      "label": "Over 40.5",
      "side": "Yes",
-     "model_c": 49.5,
+     "model_c": 49.6,
      "raw_model_c": 50.1,
-     "kalshi_c": 44.0,
+     "kalshi_c": 45.0,
      "bid_c": 42.0,
-     "ask_c": 44.0,
-     "net_pp": 3.8,
-     "kelly_full": 0.0702,
-     "kelly_frac": 0.0143,
+     "ask_c": 45.0,
+     "net_pp": 2.8,
+     "kelly_full": 0.0534,
+     "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.81,
      "conf_level": "high",
      "conf_reasons": [
       "Drake Maye out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.8pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -2091,17 +2967,27 @@
      "side": "Yes",
      "model_c": 50.6,
      "raw_model_c": 50.9,
-     "kalshi_c": 49.0,
+     "kalshi_c": 48.0,
      "bid_c": 46.0,
-     "ask_c": 49.0,
-     "net_pp": -0.2,
-     "kelly_full": 0.0,
+     "ask_c": 48.0,
+     "net_pp": 0.8,
+     "kelly_full": 0.016,
      "kelly_frac": 0.0,
      "volume": 6,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.81,
      "conf_level": "high",
      "conf_reasons": [
       "Drake Maye out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.8pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
@@ -2117,13 +3003,28 @@
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.81,
      "conf_level": "high",
      "conf_reasons": [
       "Drake Maye out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.9pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 2.8pp: net 2.8pp < 3pp bar; thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)",
+    "pick": null
+   },
    "conf": 0.81,
    "conf_level": "high",
    "conf_reasons": [
@@ -2135,7 +3036,7 @@
    "name": "Houston Texans at Green Bay Packers",
    "start": "2027-01-05T01:15Z",
    "model_total": 40.6,
-   "kalshi_total": 41.6,
+   "kalshi_total": 41.7,
    "p_home": 0.552,
    "kalshi_p_home": 0.635,
    "home": "GB",
@@ -2154,51 +3055,84 @@
      "kelly_full": 0.0296,
      "kelly_frac": 0.0,
      "volume": 10678,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Tank Dell Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 1.6pp < 3pp bar"
      ]
     },
     {
      "kind": "Winner",
      "label": "Green Bay Packers win",
      "side": "No",
-     "model_c": 40.1,
-     "raw_model_c": 40.6,
-     "kalshi_c": 37.5,
-     "bid_c": 62.5,
-     "ask_c": 64.5,
-     "net_pp": 1.0,
-     "kelly_full": 0.0165,
+     "model_c": 40.3,
+     "raw_model_c": 40.8,
+     "kalshi_c": 37.8,
+     "bid_c": 62.2,
+     "ask_c": 64.2,
+     "net_pp": 0.9,
+     "kelly_full": 0.0143,
      "kelly_frac": 0.0,
      "volume": 0,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Tank Dell Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.9pp < 3pp bar",
+      "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 40.5",
      "side": "No",
-     "model_c": 49.4,
+     "model_c": 49.5,
      "raw_model_c": 49.9,
      "kalshi_c": 47.0,
      "bid_c": 53.0,
-     "ask_c": 55.0,
-     "net_pp": 0.7,
-     "kelly_full": 0.0138,
+     "ask_c": 54.0,
+     "net_pp": 0.8,
+     "kelly_full": 0.015,
      "kelly_frac": 0.0,
-     "volume": 634,
+     "volume": 669,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.73,
      "conf_level": "med",
      "conf_reasons": [
       "Tank Dell Questionable (value 0.8pts)"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.8pp < 3pp bar"
      ]
     }
    ],
+   "verdict": {
+    "verdict": "PASS",
+    "reason": "best net 1.6pp: net 1.6pp < 3pp bar",
+    "pick": null
+   },
    "conf": 0.73,
    "conf_level": "med",
    "conf_reasons": [
