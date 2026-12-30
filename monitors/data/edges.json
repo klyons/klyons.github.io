@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T07:58:12.990526+00:00",
+ "generated": "2026-12-30T08:03:13.453942+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -147,44 +147,6 @@
    ]
   },
   {
-   "game": "Houston Rockets at Golden State Warriors",
-   "league": "NBA",
-   "start": "2026-12-31T03:00Z",
-   "state": "pre",
-   "live": null,
-   "live_adj": null,
-   "kind": "Total",
-   "label": "Over 222.5",
-   "side": "Yes",
-   "model_c": 49.9,
-   "raw_model_c": 51.2,
-   "kalshi_c": 46.0,
-   "bid_c": 45.0,
-   "ask_c": 46.0,
-   "net_pp": 2.2,
-   "kelly_full": 0.0415,
-   "kelly_frac": 0.0,
-   "volume": 340,
-   "log_growth_bp": 0.0,
-   "check_data": false,
-   "category": "Total",
-   "status": "Shadow",
-   "selected": false,
-   "conf": 0.49,
-   "conf_level": "low",
-   "conf_reasons": [
-    "Stephen Curry out \u2014 replacement minutes are low-data",
-    "Jimmy Butler III out \u2014 replacement minutes are low-data",
-    "Kristaps Porzingis out \u2014 replacement minutes are low-data",
-    "Stephen Curry due back 2026-12-30 \u2014 ramp unknown"
-   ],
-   "eligible": false,
-   "pass_reasons": [
-    "net 2.2pp < 3pp bar",
-    "low confidence (unresolved injury/low-data starter)"
-   ]
-  },
-  {
    "game": "New York Giants at Dallas Cowboys",
    "league": "NFL",
    "start": "2027-01-03T18:00Z",
@@ -323,38 +285,69 @@
    ]
   },
   {
-   "game": "New York Knicks at Utah Jazz",
-   "league": "NBA",
-   "start": "2026-12-31T02:00Z",
+   "game": "Kansas City Chiefs at Los Angeles Chargers",
+   "league": "NFL",
+   "start": "2027-01-03T01:00Z",
    "state": "pre",
    "live": null,
    "live_adj": null,
    "kind": "Total",
-   "label": "Over 223.5",
+   "label": "Over 42.5",
    "side": "No",
-   "model_c": 48.3,
-   "raw_model_c": 48.6,
-   "kalshi_c": 45.0,
-   "bid_c": 55.0,
-   "ask_c": 56.0,
+   "model_c": 50.4,
+   "raw_model_c": 50.8,
+   "kalshi_c": 47.0,
+   "bid_c": 53.0,
+   "ask_c": 55.0,
    "net_pp": 1.6,
-   "kelly_full": 0.0302,
+   "kelly_full": 0.0314,
    "kelly_frac": 0.0,
-   "volume": 321,
+   "volume": 521,
    "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
    "selected": false,
-   "conf": 0.87,
+   "conf": 0.79,
    "conf_level": "high",
    "conf_reasons": [
-    "Tyler Nickel Day-To-Day, no stats basis",
-    "Jusuf Nurkic Day-To-Day, no stats basis"
+    "Tre' Harris Questionable (value 0.8pts)"
    ],
    "eligible": false,
    "pass_reasons": [
     "net 1.6pp < 3pp bar"
+   ]
+  },
+  {
+   "game": "Indianapolis Colts at Cleveland Browns",
+   "league": "NFL",
+   "start": "2027-01-03T18:00Z",
+   "state": "pre",
+   "live": null,
+   "live_adj": null,
+   "kind": "Total",
+   "label": "Over 39.5",
+   "side": "No",
+   "model_c": 48.1,
+   "raw_model_c": 48.4,
+   "kalshi_c": 45.0,
+   "bid_c": 55.0,
+   "ask_c": 56.0,
+   "net_pp": 1.4,
+   "kelly_full": 0.026,
+   "kelly_frac": 0.0,
+   "volume": 4188,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.85,
+   "conf_level": "high",
+   "conf_reasons": [],
+   "eligible": false,
+   "pass_reasons": [
+    "net 1.4pp < 3pp bar"
    ]
   }
  ],
@@ -476,7 +469,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 2.5,
+  "age_h": 2.6,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -1178,13 +1171,13 @@
      "kind": "Total",
      "label": "Over 223.5",
      "side": "No",
-     "model_c": 48.3,
+     "model_c": 48.4,
      "raw_model_c": 48.6,
-     "kalshi_c": 45.0,
-     "bid_c": 55.0,
+     "kalshi_c": 46.0,
+     "bid_c": 54.0,
      "ask_c": 56.0,
-     "net_pp": 1.6,
-     "kelly_full": 0.0302,
+     "net_pp": 0.6,
+     "kelly_full": 0.0121,
      "kelly_frac": 0.0,
      "volume": 321,
      "log_growth_bp": 0.0,
@@ -1200,7 +1193,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 1.6pp < 3pp bar"
+      "net 0.6pp < 3pp bar"
      ]
     },
     {
@@ -1293,13 +1286,13 @@
      "kind": "Total",
      "label": "Over 222.5",
      "side": "Yes",
-     "model_c": 49.9,
+     "model_c": 50.0,
      "raw_model_c": 51.2,
-     "kalshi_c": 46.0,
+     "kalshi_c": 47.0,
      "bid_c": 45.0,
-     "ask_c": 46.0,
-     "net_pp": 2.2,
-     "kelly_full": 0.0415,
+     "ask_c": 47.0,
+     "net_pp": 1.3,
+     "kelly_full": 0.0249,
      "kelly_frac": 0.0,
      "volume": 340,
      "log_growth_bp": 0.0,
@@ -1317,7 +1310,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 2.2pp < 3pp bar",
+      "net 1.3pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
@@ -1333,7 +1326,7 @@
      "net_pp": -0.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 315,
+     "volume": 320,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1389,7 +1382,7 @@
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 2.2pp: net 2.2pp < 3pp bar; low confidence (unresolved injury/low-data starter)",
+    "reason": "best net 1.3pp: net 1.3pp < 3pp bar; low confidence (unresolved injury/low-data starter)",
     "pick": null
    },
    "state": "pre",
