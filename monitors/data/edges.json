@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T08:13:13.998724+00:00",
+ "generated": "2026-12-30T08:18:13.236479+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -472,7 +472,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 2.7,
+  "age_h": 2.8,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -598,7 +598,7 @@
      "net_pp": -0.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 1499,
+     "volume": 1544,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -912,7 +912,7 @@
    "name": "Philadelphia 76ers at Phoenix Suns",
    "start": "2026-12-31T02:00Z",
    "model_total": 220.9,
-   "kalshi_total": 219.5,
+   "kalshi_total": 219.6,
    "p_home": 0.644,
    "kalshi_p_home": 0.567,
    "home": "PHX",
@@ -987,12 +987,12 @@
      "kind": "Total",
      "label": "Over 220.5",
      "side": "Yes",
-     "model_c": 49.2,
+     "model_c": 49.4,
      "raw_model_c": 50.0,
      "kalshi_c": 49.0,
-     "bid_c": 46.0,
+     "bid_c": 47.0,
      "ask_c": 49.0,
-     "net_pp": -1.5,
+     "net_pp": -1.4,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 53,
@@ -1011,7 +1011,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.5pp < 3pp bar",
+      "net -1.4pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     }
@@ -1211,7 +1211,7 @@
      "net_pp": 0.3,
      "kelly_full": 0.0057,
      "kelly_frac": 0.0,
-     "volume": 471,
+     "volume": 515,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1353,12 +1353,12 @@
      "kind": "Winner",
      "label": "Golden State Warriors win",
      "side": "No",
-     "model_c": 72.1,
-     "raw_model_c": 72.2,
-     "kalshi_c": 72.4,
-     "bid_c": 27.6,
-     "ask_c": 29.6,
-     "net_pp": -1.7,
+     "model_c": 71.6,
+     "raw_model_c": 71.9,
+     "kalshi_c": 71.6,
+     "bid_c": 28.4,
+     "ask_c": 30.4,
+     "net_pp": -1.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -1377,7 +1377,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.7pp < 3pp bar",
+      "net -1.5pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
