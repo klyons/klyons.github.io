@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T22:55:56.526469+00:00",
+ "generated": "2026-12-30T22:56:19.977097+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -41,7 +41,7 @@
     }
    ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
-   "family": "Larry Williams",
+   "family": "Selective books",
    "launch": "2026-12-29",
    "cost_bp": 2.0,
    "rule": "Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.",
@@ -102,7 +102,7 @@
     }
    ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
-   "family": "Larry Williams",
+   "family": "Selective books",
    "launch": "2026-12-29",
    "cost_bp": 2.0,
    "rule": "Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.",
@@ -143,14 +143,14 @@
    },
    "trades": [],
    "kill": "Kill at \u226520 trades or 12mo if net\u22640; early kill cum <\u2212500bp.",
-   "family": "Larry Williams",
+   "family": "Selective books",
    "launch": "2026-12-29",
    "cost_bp": 2.0,
    "rule": "Producer net/OI 26-week index >80 long / <20 short; enter first session after Friday release, hold 5 sessions.",
    "history": []
   },
   {
-   "name": "SLV Raschke Anti (daily)",
+   "name": "SLV Anti (daily)",
    "hist": "+85.6bp/trade n=51 win29% E1.95 t1.78",
    "levels": {
     "last_date": "2026-12-30",
@@ -175,14 +175,14 @@
    },
    "trades": [],
    "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
-   "family": "Linda Raschke",
+   "family": "Selective books",
    "launch": "2026-12-30",
    "cost_bp": 2.0,
    "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
    "history": []
   },
   {
-   "name": "GLD Raschke Anti (daily)",
+   "name": "GLD Anti (daily)",
    "hist": "+20.0bp/trade n=60 win23% E1.59 t0.95",
    "levels": {
     "last_date": "2026-12-30",
@@ -207,14 +207,14 @@
    },
    "trades": [],
    "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
-   "family": "Linda Raschke",
+   "family": "Selective books",
    "launch": "2026-12-30",
    "cost_bp": 2.0,
    "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
    "history": []
   },
   {
-   "name": "BTC Raschke Anti (daily)",
+   "name": "BTC Anti (daily)",
    "hist": "+73.9bp/trade n=67 win40% E1.62 t1.27",
    "levels": {
     "last_date": "2026-12-29",
@@ -239,14 +239,14 @@
    },
    "trades": [],
    "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
-   "family": "Linda Raschke",
+   "family": "Selective books",
    "launch": "2026-12-30",
    "cost_bp": 4.0,
    "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
    "history": []
   },
   {
-   "name": "SOL Raschke 80-20 (15m, R10/H24)",
+   "name": "SOL 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
     "last_bar": "2026-12-30T22:30:00+00:00",
@@ -271,7 +271,7 @@
    },
    "trades": [],
    "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades.",
-   "family": "Linda Raschke",
+   "family": "Selective books",
    "launch": "2026-12-31",
    "cost_bp": 4.0,
    "rule": "80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).",

@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Trading forward shadow -> monitors/data/trading.json + ledger CSV.
-Larry Williams (~/workspace/larry-williams/SHADOW_PREREG.md) + Linda
-Raschke Anti / SOL 80-20 (~/workspace/raschke*/SHADOW_PREREG.md).
-Paper only. Full forward trade history is kept (no truncation) so the
+Selective books + alpha paper books (results only). Paper only. Full forward trade history is kept (no truncation) so the
 page can show cumulative results over time."""
 import csv, json, subprocess, urllib.parse, urllib.request
 from datetime import date, timedelta, datetime, timezone
@@ -107,19 +105,19 @@ def summary(trades):
         cum_bp=round(sum(t['net_bp'] for t in s),1))
 
 META={
- 'QQQ volatility breakout':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+ 'QQQ volatility breakout':dict(family='Selective books',launch='2026-12-29',cost_bp=2.0,
    rule='Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.'),
- 'SPY volatility breakout':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+ 'SPY volatility breakout':dict(family='Selective books',launch='2026-12-29',cost_bp=2.0,
    rule='Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.'),
- 'SLV COT producer extremes':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+ 'SLV COT producer extremes':dict(family='Selective books',launch='2026-12-29',cost_bp=2.0,
    rule='Producer net/OI 26-week index >80 long / <20 short; enter first session after Friday release, hold 5 sessions.'),
- 'SLV Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=2.0,
+ 'SLV Anti (daily)':dict(family='Selective books',launch='2026-12-30',cost_bp=2.0,
    rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
- 'GLD Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=2.0,
+ 'GLD Anti (daily)':dict(family='Selective books',launch='2026-12-30',cost_bp=2.0,
    rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
- 'BTC Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=4.0,
+ 'BTC Anti (daily)':dict(family='Selective books',launch='2026-12-30',cost_bp=4.0,
    rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
- 'SOL Raschke 80-20 (15m, R10/H24)':dict(family='Linda Raschke',launch='2026-12-31',cost_bp=4.0,
+ 'SOL 80-20 (15m, R10/H24)':dict(family='Selective books',launch='2026-12-31',cost_bp=4.0,
    rule='80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).'),
  'Daily blend (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-21',cost_bp=2.0,
    rule='Daily long-short paper book. Results only — signals and positions are not shown. Each row is one settled session.'),
@@ -202,8 +200,8 @@ def main():
     except Exception as e:
         if OUT.exists(): print('trading: fetch failed, keeping last-good',e); return
         raise
-    # Raschke shadows (frozen Dec 30 2026, Kelly approved): Anti SLV/GLD/BTC
-    # daily + SOL 80-20 15m. Own ledgers; failure here must not kill Larry.
+    # Selective shadows (frozen Dec 30 2026, Kelly approved): Anti SLV/GLD/BTC
+    # daily + SOL 80-20 15m. Own ledgers; failure here must not kill the first books.
     import importlib.util
     for name,path in [('raschke_shadow',H/'workspace/raschke/shadow.py'),
                       ('raschke_sol_shadow',H/'workspace/raschke-15m/shadow_sol.py')]:
@@ -217,6 +215,7 @@ def main():
         books+=alpha_books()
     except Exception as e:
         print('trading: alpha books failed, skipping',e)
+    for b in books: b['name']=b['name'].replace(' Raschke','')
     books=[enrich(b) for b in books]
     data=dict(generated=datetime.now(timezone.utc).isoformat(),launch=str(LAUNCH),books=books)
     OUT.write_text(json.dumps(data,indent=1))
