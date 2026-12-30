@@ -451,6 +451,121 @@ def p_over_live(adj, strike):
     t = 1 + 3 * adj["frac_remaining"] ** 2
     return sig(logit(raw) / t)
 
+# --- Live (midgame) NBA player props (Kelly Dec 29: "Reaves likelihood
+# to reach 20 points"). P(final >= thr | current stat, minutes played,
+# clock, margin, fouls): remaining minutes from pregame expected
+# minutes minus played (capped by clock, cut for blowout benching and
+# foul trouble, plus OT expectation), per-minute rate = pregame rate
+# blended toward tonight's observed rate (weight played/(played+18),
+# ratio capped 0.6-1.6x: hot hand regresses), remaining stat NegBin
+# with k scaled by minutes share. Declared, shadow only, same filter/
+# log-growth selection as every category. Fresh Kalshi prop prices
+# each q5m run while a game is in play (one attempt/series, 429 hard
+# stop -> last-good + cooldown); ESPN summary boxscore per live game.
+PROP_SERIES = {"KXNBAPTS":"pts","KXNBAAST":"ast","KXNBA3PT":"tpm",
+               "KXNBAREB":"reb"}
+PROP_K = {"pts":12.0,"ast":6.0,"tpm":8.0,"reb":8.0}
+# Live remaining-count dispersion: pregame NegBin k mostly prices
+# minutes/role uncertainty, already conditioned on live. Scaling k
+# down with minutes left made P(no more stat) far too high vs the
+# in-play book (a board of fake No edges, Dec 29). Remaining counts
+# are near-Poisson (points clustered in 2s/3s, so lower k).
+PROP_K_LIVE = {"pts":18.0,"ast":25.0,"tpm":20.0,"reb":25.0}
+PROP_UNIT = {"pts":"points","ast":"assists","tpm":"threes","reb":"rebounds"}
+
+def p_ge_nb(mu, k, thr):
+    """P(X >= thr), NegBin mean mu size k (same as nba-props model)."""
+    if thr <= 0: return 0.999
+    if mu <= 0: return 0.001
+    p = k / (k + mu); term = p ** k; cdf = term
+    for x in range(1, thr):
+        term *= (x - 1 + k) / x * (1 - p); cdf += term
+    return max(0.001, min(0.999, 1 - cdf))
+
+def norm_name(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", s).encode("ascii","ignore").decode()
+    return re.sub(r"[^a-z ]", "", s.lower()).strip()
+
+def fetch_live_prop_markets():
+    """Fresh in-play Kalshi NBA prop markets by ticker. 429 raises."""
+    out = {}
+    for series in PROP_SERIES:
+        d = get("https://api.elections.kalshi.com/trade-api/v2/markets"
+                f"?series_ticker={series}&status=open&limit=1000")
+        for m in d.get("markets", []):
+            out[m["ticker"]] = m
+    return out
+
+def boxscore(game_id):
+    """ESPN summary boxscore: norm name -> live stat line."""
+    try:
+        d = get("https://site.api.espn.com/apis/site/v2/sports/"
+                f"basketball/nba/summary?event={game_id}")
+    except Exception as e:
+        print(f"boxscore {game_id} {e}", file=sys.stderr); return {}
+    out = {}
+    for t in d.get("boxscore", {}).get("players", []):
+        for st in t.get("statistics", []):
+            names = st.get("names", [])
+            for a in st.get("athletes", []):
+                v = dict(zip(names, a.get("stats") or []))
+                if not v: continue
+                def num(k):
+                    try: return float(str(v.get(k, "0")).split("-")[0])
+                    except Exception: return 0.0
+                out[norm_name(a["athlete"]["displayName"])] = dict(
+                    name=a["athlete"]["displayName"], min=num("MIN"),
+                    pts=num("PTS"), ast=num("AST"), reb=num("REB"),
+                    tpm=num("3PT"), pf=num("PF"),
+                    starter=bool(a.get("starter")),
+                    dnp=bool(a.get("didNotPlay")))
+    return out
+
+def live_prop_p(row, box, lv, adj):
+    """(p_yes, info) for one board row given the live boxscore line."""
+    stat, thr = row["stat"], row["thr"]
+    cur, played = box[stat], box["min"]
+    exp_min = row.get("exp_min") or (32 if box["starter"] else 20)
+    f = adj["frac_remaining"] if adj else 0
+    period = lv["period"]
+    if period > 4:  # OT: share of remaining OT clock + next-OT term
+        share = exp_min / 48
+        rem = share * min(clock_left(lv["clock"], 5), 5)
+        rem += share * 5 * (adj.get("p_ot_live", 0) if adj else 0)
+    else:
+        # Remaining minutes: blend (expected total - played) with
+        # rotation share x clock left. exp-played alone undercounts
+        # starters late in close games (coach extends them), which
+        # manufactured a board of fake No/under edges Dec 29.
+        game_left = f * 48
+        rem = 0.5 * max(0.0, exp_min - played) \
+            + 0.5 * (exp_min / 48) * game_left
+        margin0 = abs(lv["home_score"] - lv["away_score"])
+        if period >= 4 and margin0 <= 12 and box["starter"]:
+            rem = max(rem, 0.8 * game_left)  # closers stay in
+        rem = min(rem, game_left)
+        rem += (exp_min / 48) * 5 * (adj.get("p_ot_live", 0) if adj else 0)
+    margin = abs(lv["home_score"] - lv["away_score"])
+    if period >= 4 and margin >= 20: rem *= 0.35   # starters sit
+    elif period >= 4 and margin >= 15: rem *= 0.6
+    if box["pf"] >= 5: rem *= 0.5                  # foul trouble
+    elif box["pf"] >= 4 and period <= 3: rem *= 0.75
+    pre_rate = row["mu"] / exp_min if exp_min else 0
+    obs_rate = cur / played if played >= 3 else pre_rate
+    w = played / (played + 18)                     # tonight, shrunk
+    rate = (1 - w) * pre_rate + w * obs_rate
+    if pre_rate > 0:
+        rate = min(1.6 * pre_rate, max(0.6 * pre_rate, rate))
+    mu_rem = rate * rem
+    k_rem = PROP_K_LIVE[stat]
+    need = thr - cur
+    p = p_ge_nb(mu_rem, k_rem, int(math.ceil(need))) if need > 0 else 0.999
+    info = dict(now=cur, played_min=round(played), rem_min=round(rem, 1),
+                proj_final=round(cur + mu_rem, 1), need=max(0, need))
+    return p, info
+
+
 def main(live_mode=False):
     now = datetime.now(timezone.utc)
     if live_mode and os.path.exists(COOLDOWN):
@@ -480,7 +595,8 @@ def main(live_mode=False):
                        pre_rows=sum(r["state"] == "pre" for r in nb["rows"]),
                        pre_games=sorted({r["game"] for r in nb["rows"]
                                          if r["state"] == "pre"}))
-    games_out, all_props = [], []
+    games_out, all_props, live_props = [], [], []
+    board_by_ticker = {r["ticker"]: r for r in nb["rows"]}
     for league in ["NBA", "NFL"]:
         # Kalshi: fresh only for window leagues in live mode (429 guard:
         # an NBA night must not re-price the whole NFL slate q5m);
@@ -492,6 +608,14 @@ def main(live_mode=False):
             cache[league] = kal
             cache[league + "_ts"] = now.isoformat()
         live = live_map(league, data[league]["games"], now) if window[league] else {}
+        # Midgame props: fresh Kalshi prices + ESPN boxscores, only
+        # while an NBA game is actually in play (429 = hard stop).
+        live_markets, boxes = {}, {}
+        if league == "NBA" and any(v["state"] == "in" for v in live.values()):
+            live_markets = fetch_live_prop_markets()
+            for gid, v in live.items():
+                if v["state"] == "in":
+                    boxes[gid] = boxscore(gid)
         for g in data[league]["games"]:
             pair = g["away"]["abbr"] + g["home"]["abbr"]
             k = kal.get(pair) or kal.get(g["home"]["abbr"]+g["away"]["abbr"])
@@ -548,7 +672,7 @@ def main(live_mode=False):
             # Kalshi calls in the q5m job. Pregame only, same unbiased
             # filter/log-growth ranking as every category.
             if league == "NBA" and state == "pre" and nb_age_h < 18:
-                unit = {"pts": "points", "ast": "assists", "tpm": "threes"}
+                unit = PROP_UNIT
                 for r in nb["rows"]:
                     if r["game"] != pair or r["state"] != "pre":
                         continue
@@ -566,6 +690,37 @@ def main(live_mode=False):
                         if r["conf"] == "low":
                             o["conf_level"] = "low"
                         opps.append(o)
+            if league == "NBA" and state == "in" and live_markets:
+                box = boxes.get(str(g.get("id")), {})
+                for ticker, m in live_markets.items():
+                    row = board_by_ticker.get(ticker)
+                    if not row or row["game"] != pair:
+                        continue
+                    line = box.get(norm_name(row["player"]))
+                    if not line or line["dnp"]:
+                        continue
+                    p_yes, info = live_prop_p(row, line, lv, adj)
+                    bid = float(m.get("yes_bid_dollars") or 0)
+                    ask = float(m.get("yes_ask_dollars") or 1)
+                    if not 0 < bid < ask < 1:
+                        continue
+                    # Same halfway shrink to market as pregame props
+                    # (uncalibrated vs market); raw kept for audit.
+                    mid = (bid + ask) / 2
+                    p_adj = mid + (p_yes - mid) * 0.5
+                    o = opp("Prop",
+                            f"{row['player']} {row['thr']}+ {PROP_UNIT[row['stat']]}"
+                            f" · now {info['now']:.0f} in {info['played_min']}m,"
+                            f" ~{info['rem_min']}m left, proj {info['proj_final']}",
+                            p_adj, bid, ask,
+                            float(m.get("volume_fp") or 0), max_spread=1.0)
+                    if o:
+                        o["category"] = "Prop:" + row["stat"]
+                        o["mu"] = info["proj_final"]
+                        o["raw_model_c"] = round(
+                            (p_yes if o["side"] == "Yes" else 1 - p_yes) * 100, 1)
+                        o["live_prop"] = info
+                        opps.append(o)
             verdict = select(opps)
             if state == "post":
                 verdict = dict(verdict="PASS", pick=None, reason=(
@@ -576,6 +731,10 @@ def main(live_mode=False):
                 verdict = dict(verdict="PASS", pick=None,
                                reason="live score unavailable — not pricing "
                                       "pregame model vs in-play quotes")
+            if state == "in":
+                live_props += [dict(game=g["name"], league=league,
+                                    start=g["start"], live=lv, **o)
+                               for o in opps if o.get("live_prop")]
             if state == "pre":
                 all_props += [dict(game=g["name"], league=league,
                                    start=g["start"], **o)
@@ -626,6 +785,15 @@ def main(live_mode=False):
         cur = best_prop.get(key)
         if cur is None or (o["eligible"], o["net_pp"]) > (cur["eligible"], cur["net_pp"]):
             best_prop[key] = o
+    best_live = {}
+    for o in live_props:
+        key = (o["game"], o["label"].split(" ·")[0].rsplit(" ", 2)[0],
+               o["category"])
+        cur = best_live.get(key)
+        if cur is None or (o["eligible"], o["net_pp"]) > (cur["eligible"], cur["net_pp"]):
+            best_live[key] = o
+    live_props_focus = sorted(best_live.values(),
+        key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))[:18]
     props_focus = sorted(best_prop.values(),
                          key=lambda o: (not o["eligible"], -o["net_pp"]))[:18]
     # Shadow scoring is pregame-only; live rows would contaminate it.
@@ -650,9 +818,12 @@ def main(live_mode=False):
                                     "mixture — tie prob from live margin, "
                                     "extra period priced, tied buzzer = OT "
                                     "certain — plus close-endgame fouling "
-                                    "deviation); props pregame-"
-                                    "only; updates q5m in game window"),
+                                    "deviation); live player props conditioned on "
+                                    "current stat + remaining minutes (rate "
+                                    "shrunk to pregame, blowout/foul/OT "
+                                    "adjustments); updates q5m in game window"),
                    totals_focus=totals[:10], props_focus=props_focus,
+                   live_props_focus=live_props_focus,
                    props_board=props_board, challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
     live_n = sum(1 for g in games_out if g["state"] == "in")
