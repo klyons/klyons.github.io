@@ -80,8 +80,12 @@ def log_growth(mp, price, sized):
     c = price + fee(price)
     return mp*math.log(1+sized*(1-c)/c) + (1-mp)*math.log(1-sized)
 
-def opp(kind, label, model_p, bid, ask, vol, conf=None):
-    if not (0 < bid < ask < 1) or ask - bid > .10: return None
+def opp(kind, label, model_p, bid, ask, vol, conf=None, max_spread=.10):
+    # Wide books are display-only, not invisible: pregame player props
+    # list with 11-25c spreads and vol 0, tightening game-day. Dropping
+    # them here made per-player stats vanish from the page entirely
+    # (Kelly Dec 29). select() marks spread>10c ineligible instead.
+    if not (0 < bid < ask < 1) or ask - bid > max_spread: return None
     # Widen shrink when confidence is low: pull model p toward the
     # market mid (factor 1.0 at conf=1, 0.55 at conf=0) before
     # edge/Kelly — when injuries/low-data starters cloud the model,
@@ -133,7 +137,12 @@ def select(opps):
             why.append("low confidence (unresolved injury/low-data starter)")
         if o["volume"] < 50:
             why.append("thin/no book (winner price is mid\u00b11c approx, "
-                       "shadow-logged only until real bid/ask fetched)")
+                       "shadow-logged only until real bid/ask fetched)"
+                       if o["kind"] == "Winner" else
+                       f"thin/no book (vol {o['volume']} < 50)")
+        if o["ask_c"] - o["bid_c"] > 10:
+            why.append(f"spread {o['ask_c']-o['bid_c']:.0f}c > 10c "
+                       "(early/wide book, display only)")
         o["eligible"] = not why; o["pass_reasons"] = why; o["selected"]=False
     elig = [o for o in opps if o["eligible"]]
     # Ladder conflict within one ladder (totals, or one player's stat)
@@ -458,7 +467,20 @@ def main(live_mode=False):
     props = fetch_props(cache, live_mode, window["NFL"])
     prop_rows = list(csv.DictReader(open(os.path.expanduser(
         "~/workspace/totals-study/props/current_vs_kalshi.csv"))))
-    games_out = []
+    # NBA props board, loaded once (was re-read per game). Refreshed by
+    # edges_props.sh twice daily; stale >18h is not shown as current.
+    try:
+        nb = json.load(open(os.path.expanduser(
+            "~/workspace/totals-study/nba-props/board.json")))
+        nb_age_h = (now - parse_start(nb["generated"])).total_seconds() / 3600
+    except Exception:
+        nb, nb_age_h = {"rows": [], "generated": None}, 999
+    props_board = dict(generated=nb.get("generated"),
+                       age_h=round(nb_age_h, 1),
+                       pre_rows=sum(r["state"] == "pre" for r in nb["rows"]),
+                       pre_games=sorted({r["game"] for r in nb["rows"]
+                                         if r["state"] == "pre"}))
+    games_out, all_props = [], []
     for league in ["NBA", "NFL"]:
         # Kalshi: fresh only for window leagues in live mode (429 guard:
         # an NBA night must not re-price the whole NFL slate q5m);
@@ -519,33 +541,31 @@ def main(live_mode=False):
                     o = opp("Prop", f"{r['player']} {thr}+ {unit}", mp,
                             float(m.get("yes_bid_dollars") or 0),
                             float(m.get("yes_ask_dollars") or 1),
-                            float(m.get("volume_fp") or 0))
+                            float(m.get("volume_fp") or 0), max_spread=1.0)
                     if o: opps.append(o)
             # NBA props (Kelly Dec 29: assists/threes/points averages):
             # cached board from totals-study/nba-props/model.py, no extra
             # Kalshi calls in the q5m job. Pregame only, same unbiased
             # filter/log-growth ranking as every category.
-            if league == "NBA" and state == "pre":
-                try:
-                    nb = json.load(open(os.path.expanduser(
-                        "~/workspace/totals-study/nba-props/board.json")))
-                    age_h = (now - parse_start(nb["generated"])).total_seconds() / 3600
-                except Exception:
-                    nb, age_h = {"rows": []}, 999
-                if age_h < 18:
-                    unit = {"pts": "points", "ast": "assists", "tpm": "threes"}
-                    for r in nb["rows"]:
-                        if r["game"] != pair or r["state"] != "pre":
-                            continue
-                        p_yes = r["p_adj"] if r["side"] == "Yes" else 1 - r["p_adj"]
-                        o = opp("Prop", f"{r['player']} {r['thr']}+ {unit[r['stat']]}",
-                                p_yes, r["bid_c"] / 100, r["ask_c"] / 100,
-                                r["volume"], conf if r["conf"] == "low" else None)
-                        if o:
-                            o["category"] = "Prop:" + r["stat"]
-                            if r["conf"] == "low":
-                                o["conf_level"] = "low"
-                            opps.append(o)
+            if league == "NBA" and state == "pre" and nb_age_h < 18:
+                unit = {"pts": "points", "ast": "assists", "tpm": "threes"}
+                for r in nb["rows"]:
+                    if r["game"] != pair or r["state"] != "pre":
+                        continue
+                    # board p_adj is P(Yes) on every row (model.py stores
+                    # mp if Yes else 1-mp); flipping No rows here made
+                    # fake 80pp edges once wide books became visible.
+                    p_yes = r["p_adj"]
+                    o = opp("Prop", f"{r['player']} {r['thr']}+ {unit[r['stat']]}",
+                            p_yes, r["bid_c"] / 100, r["ask_c"] / 100,
+                            r["volume"], conf if r["conf"] == "low" else None,
+                            max_spread=1.0)
+                    if o:
+                        o["category"] = "Prop:" + r["stat"]
+                        o["mu"] = r["mu"]  # model average, shown on page
+                        if r["conf"] == "low":
+                            o["conf_level"] = "low"
+                        opps.append(o)
             verdict = select(opps)
             if state == "post":
                 verdict = dict(verdict="PASS", pick=None, reason=(
@@ -556,16 +576,33 @@ def main(live_mode=False):
                 verdict = dict(verdict="PASS", pick=None,
                                reason="live score unavailable — not pricing "
                                       "pregame model vs in-play quotes")
+            if state == "pre":
+                all_props += [dict(game=g["name"], league=league,
+                                   start=g["start"], **o)
+                              for o in opps if o["kind"] == "Prop"]
             opps.sort(key=lambda o: (not o["selected"], -o["log_growth_bp"], -o["net_pp"]))
-            top, counts = [], {}
+            # Display order guarantees per-player stats are visible:
+            # pick first, then best prop per stat (points/assists/threes,
+            # NFL rec/rush), then the rest. Selection above is unchanged.
+            seen_cat, disp = set(), []
             for o in opps:
+                if o["kind"] == "Prop" and o["category"] not in seen_cat:
+                    seen_cat.add(o["category"]); disp.append(o)
+            disp = [o for o in opps if o["selected"]] + disp + \
+                   [o for o in opps if o not in disp and not o["selected"]]
+            top, counts = [], {}
+            limit = 8 if any(o["kind"] == "Prop" for o in opps) else 5
+            for o in disp:
+                if o in top: continue
                 cap = {"Total":2, "Winner":1}.get(o["kind"], 5)
                 player = o["label"].split(" ")[0]
                 if counts.get(o["kind"],0) >= cap: continue
                 if o["kind"]=="Prop" and counts.get(player,0) >= 2: continue
                 top.append(o); counts[o["kind"]] = counts.get(o["kind"],0)+1
                 counts[player] = counts.get(player,0)+1
-                if len(top) == 5: break
+                if len(top) == limit: break
+            top.sort(key=lambda o: (not o["selected"], o["kind"] != "Prop",
+                                    -o["log_growth_bp"], -o["net_pp"]))
             games_out.append(dict(league=league, name=g["name"],
                 start=g["start"], model_total=g["model_total"],
                 kalshi_total=(k or {}).get("total") or g.get("kalshi_total"),
@@ -580,6 +617,17 @@ def main(live_mode=False):
                    state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]
     totals.sort(key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))
+    # Player-props focus: best pregame prop per game+stat, so per-player
+    # stats are visible at the top even when every book is still wide/
+    # thin (ineligible) or the game card is far down the page.
+    best_prop = {}
+    for o in all_props:
+        key = (o["game"], o["category"], o["label"].split("+")[-1].strip())
+        cur = best_prop.get(key)
+        if cur is None or (o["eligible"], o["net_pp"]) > (cur["eligible"], cur["net_pp"]):
+            best_prop[key] = o
+    props_focus = sorted(best_prop.values(),
+                         key=lambda o: (not o["eligible"], -o["net_pp"]))[:18]
     # Shadow scoring is pregame-only; live rows would contaminate it.
     shadow_log([g for g in games_out if g["state"] == "pre"])
     cache_save(cache)
@@ -604,7 +652,8 @@ def main(live_mode=False):
                                     "certain — plus close-endgame fouling "
                                     "deviation); props pregame-"
                                     "only; updates q5m in game window"),
-                   totals_focus=totals[:10], challengers=challengers(),
+                   totals_focus=totals[:10], props_focus=props_focus,
+                   props_board=props_board, challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
     live_n = sum(1 for g in games_out if g["state"] == "in")
     print(f"edges: {len(games_out)} games, {live_n} live"
