@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T06:53:14.067011+00:00",
+ "generated": "2026-12-30T06:58:13.012929+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -77,45 +77,6 @@
    ]
   },
   {
-   "game": "Washington Wizards at Toronto Raptors",
-   "league": "NBA",
-   "start": "2026-12-31T00:30Z",
-   "state": "pre",
-   "live": null,
-   "live_adj": null,
-   "kind": "Total",
-   "label": "Over 218.5",
-   "side": "No",
-   "model_c": 48.6,
-   "raw_model_c": 50.6,
-   "kalshi_c": 44.0,
-   "bid_c": 56.0,
-   "ask_c": 57.0,
-   "net_pp": 2.9,
-   "kelly_full": 0.0532,
-   "kelly_frac": 0.0,
-   "volume": 3,
-   "log_growth_bp": 0.0,
-   "check_data": false,
-   "category": "Total",
-   "status": "Shadow",
-   "selected": false,
-   "conf": 0.38,
-   "conf_level": "low",
-   "conf_reasons": [
-    "Kyshawn George Day-To-Day (value 3.3pts)",
-    "Scottie Barnes out \u2014 replacement minutes are low-data",
-    "Kawhi Leonard out \u2014 replacement minutes are low-data",
-    "Kyshawn George due back 2026-12-30 \u2014 ramp unknown"
-   ],
-   "eligible": false,
-   "pass_reasons": [
-    "net 2.9pp < 3pp bar",
-    "low confidence (unresolved injury/low-data starter)",
-    "thin/no book (vol 3 < 50)"
-   ]
-  },
-  {
    "game": "New York Giants at Dallas Cowboys",
    "league": "NFL",
    "start": "2027-01-03T18:00Z",
@@ -185,6 +146,45 @@
    "pass_reasons": [
     "net 2.8pp < 3pp bar",
     "thin/no book (vol 0 < 50)"
+   ]
+  },
+  {
+   "game": "Washington Wizards at Toronto Raptors",
+   "league": "NBA",
+   "start": "2026-12-31T00:30Z",
+   "state": "pre",
+   "live": null,
+   "live_adj": null,
+   "kind": "Total",
+   "label": "Over 218.5",
+   "side": "No",
+   "model_c": 48.5,
+   "raw_model_c": 50.6,
+   "kalshi_c": 44.0,
+   "bid_c": 56.0,
+   "ask_c": 58.0,
+   "net_pp": 2.7,
+   "kelly_full": 0.0506,
+   "kelly_frac": 0.0,
+   "volume": 3,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.38,
+   "conf_level": "low",
+   "conf_reasons": [
+    "Kyshawn George Day-To-Day (value 3.3pts)",
+    "Scottie Barnes out \u2014 replacement minutes are low-data",
+    "Kawhi Leonard out \u2014 replacement minutes are low-data",
+    "Kyshawn George due back 2026-12-30 \u2014 ramp unknown"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.7pp < 3pp bar",
+    "low confidence (unresolved injury/low-data starter)",
+    "thin/no book (vol 3 < 50)"
    ]
   },
   {
@@ -480,7 +480,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 1.4,
+  "age_h": 1.5,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -720,13 +720,13 @@
      "kind": "Total",
      "label": "Over 218.5",
      "side": "No",
-     "model_c": 48.6,
+     "model_c": 48.5,
      "raw_model_c": 50.6,
      "kalshi_c": 44.0,
      "bid_c": 56.0,
-     "ask_c": 57.0,
-     "net_pp": 2.9,
-     "kelly_full": 0.0532,
+     "ask_c": 58.0,
+     "net_pp": 2.7,
+     "kelly_full": 0.0506,
      "kelly_frac": 0.0,
      "volume": 3,
      "log_growth_bp": 0.0,
@@ -744,7 +744,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 2.9pp < 3pp bar",
+      "net 2.7pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (vol 3 < 50)"
      ]
@@ -883,7 +883,7 @@
      "net_pp": -1.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 25,
+     "volume": 38,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -898,7 +898,7 @@
      "eligible": false,
      "pass_reasons": [
       "net -1.0pp < 3pp bar",
-      "thin/no book (vol 25 < 50)"
+      "thin/no book (vol 38 < 50)"
      ]
     }
    ],
@@ -963,17 +963,17 @@
     },
     {
      "kind": "Total",
-     "label": "Over 220.5",
-     "side": "Yes",
-     "model_c": 49.4,
-     "raw_model_c": 50.0,
-     "kalshi_c": 49.0,
-     "bid_c": 47.0,
-     "ask_c": 49.0,
-     "net_pp": -1.4,
+     "label": "Over 218.5",
+     "side": "No",
+     "model_c": 48.1,
+     "raw_model_c": 48.9,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 54.0,
+     "net_pp": -0.6,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 53,
+     "volume": 130,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -989,23 +989,23 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.4pp < 3pp bar",
+      "net -0.6pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 218.5",
-     "side": "No",
-     "model_c": 48.3,
-     "raw_model_c": 48.9,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 54.0,
+     "label": "Over 220.5",
+     "side": "Yes",
+     "model_c": 49.2,
+     "raw_model_c": 50.0,
+     "kalshi_c": 49.0,
+     "bid_c": 46.0,
+     "ask_c": 49.0,
      "net_pp": -1.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 130,
+     "volume": 53,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1363,12 +1363,12 @@
      "kind": "Winner",
      "label": "Golden State Warriors win",
      "side": "No",
-     "model_c": 71.1,
-     "raw_model_c": 71.5,
-     "kalshi_c": 70.8,
-     "bid_c": 29.2,
-     "ask_c": 31.2,
-     "net_pp": -1.2,
+     "model_c": 72.1,
+     "raw_model_c": 72.3,
+     "kalshi_c": 72.5,
+     "bid_c": 27.5,
+     "ask_c": 29.5,
+     "net_pp": -1.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -1387,7 +1387,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.2pp < 3pp bar",
+      "net -1.8pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
