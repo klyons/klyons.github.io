@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Trading forward shadow (Larry Williams methods) -> monitors/data/trading.json + ledger CSV.
-Frozen rules: ~/workspace/larry-williams/SHADOW_PREREG.md. Paper only."""
+"""Trading forward shadow -> monitors/data/trading.json + ledger CSV.
+Larry Williams (~/workspace/larry-williams/SHADOW_PREREG.md) + Linda
+Raschke Anti / SOL 80-20 (~/workspace/raschke*/SHADOW_PREREG.md).
+Paper only. Full forward trade history is kept (no truncation) so the
+page can show cumulative results over time."""
 import csv, json, subprocess, urllib.parse, urllib.request
 from datetime import date, timedelta, datetime, timezone
 from pathlib import Path
@@ -103,15 +106,60 @@ def summary(trades):
         net_bp_per_trade=round(sum(t['net_bp'] for t in s)/len(s),2),
         cum_bp=round(sum(t['net_bp'] for t in s),1))
 
+META={
+ 'QQQ volatility breakout':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+   rule='Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.'),
+ 'SPY volatility breakout':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+   rule='Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.'),
+ 'SLV COT producer extremes':dict(family='Larry Williams',launch='2026-12-29',cost_bp=2.0,
+   rule='Producer net/OI 26-week index >80 long / <20 short; enter first session after Friday release, hold 5 sessions.'),
+ 'SLV Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=2.0,
+   rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
+ 'GLD Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=2.0,
+   rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
+ 'BTC Raschke Anti (daily)':dict(family='Linda Raschke',launch='2026-12-30',cost_bp=4.0,
+   rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
+ 'SOL Raschke 80-20 (15m, R10/H24)':dict(family='Linda Raschke',launch='2026-12-31',cost_bp=4.0,
+   rule='80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).'),
+}
+
+def enrich(book):
+    """Attach metadata, full-history stats and cumulative series."""
+    book.update(META.get(book['name'],{}))
+    trades=sorted(book['trades'],key=lambda t:(str(t.get('signal_date') or t.get('date') or ''),str(t.get('date') or '')))
+    book['trades']=trades
+    settled=[t for t in trades if t['status']=='settled' and t.get('net_bp')!='']
+    cum=0.0; peak=0.0; maxdd=0.0; hist=[]
+    for t in settled:
+        cum+=float(t['net_bp']); peak=max(peak,cum); maxdd=min(maxdd,cum-peak)
+        t['cum_bp']=round(cum,1)
+        hist.append(dict(date=str(t.get('exit_date') or t['date']),cum_bp=round(cum,1)))
+    wins=[float(t['net_bp']) for t in settled if float(t['net_bp'])>0]
+    losses=[float(t['net_bp']) for t in settled if float(t['net_bp'])<=0]
+    book['history']=hist
+    book['summary'].update(
+        open_n=sum(1 for t in trades if t['status']=='open'),
+        pending_n=sum(1 for t in trades if t['status']=='pending'),
+        ambiguous_n=sum(1 for t in trades if t['status']=='ambiguous'),
+        avg_win_bp=round(sum(wins)/len(wins),1) if wins else None,
+        avg_loss_bp=round(sum(losses)/len(losses),1) if losses else None,
+        profit_factor=round(sum(wins)/abs(sum(losses)),2) if losses and sum(losses)!=0 else None,
+        max_drawdown_bp=round(maxdd,1),
+        best_bp=max((float(t['net_bp']) for t in settled),default=None),
+        worst_bp=min((float(t['net_bp']) for t in settled),default=None),
+        last_settled=str(settled[-1].get('exit_date') or settled[-1]['date']) if settled else None)
+    return book
+
+
 def main():
     books=[]
     try:
         for sym,hist in [('QQQ','+17.8bp/trade n=641 win 60%'),('SPY','+8.2bp/trade n=654')]:
             t,lev=vb(sym); books.append(dict(name=f'{sym} volatility breakout',hist=hist,
-                levels=lev,summary=summary(t),trades=t[-30:],
+                levels=lev,summary=summary(t),trades=t,
                 kill='Kill at ≥40 trades if net≤0 or win<50%; early kill cum <−300bp. Report 21/63 sessions.'))
         t,lev=cot_slv(); books.append(dict(name='SLV COT producer extremes',
-            hist='+88.8bp/5d n=71 win 55% E=1.32 t=1.48',levels=lev,summary=summary(t),trades=t[-30:],
+            hist='+88.8bp/5d n=71 win 55% E=1.32 t=1.48',levels=lev,summary=summary(t),trades=t,
             kill='Kill at ≥20 trades or 12mo if net≤0; early kill cum <−500bp.'))
     except Exception as e:
         if OUT.exists(): print('trading: fetch failed, keeping last-good',e); return
@@ -127,12 +175,13 @@ def main():
             books+=mod.run()
         except Exception as e:
             print('trading: raschke shadow failed, skipping',name,e)
+    books=[enrich(b) for b in books]
     data=dict(generated=datetime.now(timezone.utc).isoformat(),launch=str(LAUNCH),books=books)
     OUT.write_text(json.dumps(data,indent=1))
     all_t=[t for b in books[:3] for t in b['trades']]
     with open(LEDGER,'w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=['date','sym','signal','dir','entry','exit','net_bp','status'])
-        w.writeheader(); w.writerows(all_t)
+        w.writeheader(); w.writerows({k:t.get(k,'') for k in w.fieldnames} for t in all_t)
     print('trading.json',[(b['name'],b['summary']) for b in books])
 
 if __name__=='__main__': main()

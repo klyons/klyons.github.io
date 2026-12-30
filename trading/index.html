@@ -3,33 +3,110 @@
 <title>Trading — forward shadow</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/site.css"><style>
 .lede{max-width:980px;margin:0 auto;color:#c6d3df;font-size:15px;line-height:1.6;text-align:left}
-#books{max-width:1180px;margin:18px auto;text-align:left}
+#overview,#books{max-width:1180px;margin:18px auto;text-align:left}
 .book{border:1px solid #14202c;border-radius:10px;background:#060c13;padding:16px 18px;margin-bottom:14px;overflow:hidden}
-.k{color:#8a9bac;font-size:12.5px}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.k{color:#8a9bac;font-size:12.5px;line-height:1.55}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;white-space:nowrap}
 th{color:#8a9bac;font-weight:400;text-align:right;padding:4px 8px}th:first-child{text-align:left}
 td{padding:7px 8px;text-align:right;color:#c6d3df;border-top:1px solid #10202f}td:first-child{text-align:left;color:#d6ecff}
-.pos{color:#ffd98a}.neg{color:#ff9d8a}
+.pos{color:#ffd98a}.neg{color:#ff9d8a}.flat{color:#8a9bac}
+.pill{display:inline-block;padding:1px 9px;border:1px solid #1d3a52;border-radius:999px;font-size:11.5px;color:#9fc6e8;margin-left:8px;vertical-align:2px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin:10px 0 2px}
+.stat b{display:block;color:#e8f4ff;font-size:17px;font-weight:600}
+.stat span{color:#8a9bac;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+canvas.curve{width:100%;height:110px;display:block;margin-top:10px}
+canvas.spark{width:120px;height:30px;display:block;margin-left:auto}
+.scroll{max-height:340px;overflow:auto}
+h2{color:#d6ecff;font-size:18px;margin:22px 0 4px}
+@media(max-width:640px){.book{padding:13px 12px}table{font-size:13px}th,td{padding:6px 5px}#overview th:nth-child(2),#overview td:nth-child(2),#overview th:nth-child(8),#overview td:nth-child(8){display:none}}
 </style></head><body><div class="wrap">
 <h1>Trading — forward shadow</h1>
-<p class="lede">Paper only, Larry Williams methods, frozen rules from Dec 28 2026, launch Dec 29. QQQ/SPY volatility breakout (open ± 0.5× prior range, first trigger, exit close, 2bp round trip) and SLV COT producer extremes (26-week index &gt;80 long / &lt;20 short, hold 5 sessions). Historical numbers are backtest, not promise.</p>
-<p class="k" id="gen"></p><div id="books"></div>
+<p class="lede">Paper only — no orders. Frozen rules, judged forward against pre-registered kill criteria.
+Larry Williams books launched Dec 29, 2026: QQQ/SPY volatility breakout and SLV COT producer extremes.
+Linda Raschke books added Dec 30, 2026: Anti on SLV/GLD/BTC (daily) and SOL 80-20 (15-minute, from Dec 31).
+Every forward trade is kept below with its running cumulative result, so each book's history builds over time.
+Historical numbers are backtest, not a promise; small forward samples are noise until the report gates.</p>
+<p class="k" id="gen"></p>
+<div id="overview"></div>
+<div id="books"></div>
 <footer class="src">Our Connected World — by Kelly Lyons</footer></div>
 <script>
 const PW_SHA256="6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d";
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=1)=>v==null||v===''?'—':Number(v).toFixed(d);
+const cls=v=>v==null||v===''?'flat':(+v>0?'pos':(+v<0?'neg':'flat'));
+const sgn=(v,d=1)=>v==null||v===''?'—':((+v>0?'+':'')+Number(v).toFixed(d));
+const bp=(v,d=1)=>v==null||v===''?'—':sgn(v,d)+'bp';
+function status(b){const s=b.summary;
+ if(s.open_n)return s.open_n+' open'; if(s.pending_n)return s.pending_n+' pending';
+ return s.n?'tracking':'awaiting first trade';}
+function levelsHtml(b){const L=b.levels||{};const rows=[];
+ const label={last_date:'Last bar',last_bar:'Last bar',last_close:'Last close',prior_range:'Prior range',
+  note:'Next triggers',index:'COT index (26w)',report_date:'COT report',signal:'COT signal'};
+ for(const[k,v]of Object.entries(L)){if(k==='open_or_pending')continue;
+  rows.push(esc(label[k]||k)+': <b style="color:#d6ecff">'+esc(k==='last_bar'?String(v).slice(0,16).replace('T',' ')+' UTC':v)+'</b>');}
+ const op=L.open_or_pending||[];
+ if(op.length)rows.push('Open/pending: '+op.map(t=>esc((t.dir>0?'long':t.dir<0?'short':'—')+' '+(t.sym||'')+
+   (t.entry?' @ '+t.entry:'')+(t.stop?' stop '+t.stop:'')+' ('+t.status+')')).join('; '));
+ return rows.join(' · ');}
+function drawCurve(cv,hist,big){
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(!W||!H)return; cv.width=W*dpr;cv.height=H*dpr;
+ const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const vals=[0,...hist.map(h=>h.cum_bp)];
+ const lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*0.15||10;
+ const Y=v=>H-6-((v-lo+pad)/((hi-lo)+2*pad))*(H-12);
+ const X=i=>vals.length<2?W/2:8+i*(W-16)/(vals.length-1);
+ x.strokeStyle='#1d3a52';x.setLineDash([3,4]);x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();x.setLineDash([]);
+ if(vals.length>1){x.strokeStyle=vals[vals.length-1]>=0?'#ffd98a':'#ff9d8a';x.lineWidth=big?2:1.6;
+  x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.fillStyle=x.strokeStyle;x.beginPath();x.arc(X(vals.length-1),Y(vals[vals.length-1]),big?3:2,0,7);x.fill();}
+ if(big&&!hist.length){x.fillStyle='#5b6b7a';x.font='12px system-ui';x.textAlign='center';x.fillText('cumulative curve appears after the first settled trade',W/2,H/2-8);x.textAlign='left';}
+ if(big){x.fillStyle='#8a9bac';x.font='11px system-ui';
+  x.fillText(sgn(hi)+'bp',8,13);x.fillText(sgn(lo)+'bp',8,H-4);
+  if(hist.length){x.textAlign='right';x.fillText('cum '+sgn(vals[vals.length-1])+'bp · '+hist.length+' settled',W-8,13);x.textAlign='left';}}
+}
 function load(){
 fetch('/monitors/data/trading.json?v='+Date.now()).then(r=>r.json()).then(d=>{
- document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString()+' · launch '+d.launch;
- document.getElementById('books').innerHTML=d.books.map(b=>`
- <div class="book"><h3 style="color:#d6ecff;margin:0">${b.name}</h3>
- <p class="k">Historical: ${b.hist}<br>Levels: ${JSON.stringify(b.levels)}<br>${b.kill}</p>
- <p style="color:#c6d3df">Forward: n=${b.summary.n} · win ${b.summary.win??'—'}% · net ${b.summary.net_bp_per_trade??'—'}bp/trade · cum ${b.summary.cum_bp}bp</p>
- ${b.trades.length?`<table><tr><th>Date</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Net bp</th><th>Status</th></tr>
- ${b.trades.map(t=>`<tr><td>${t.date}</td><td>${t.dir>0?'long':t.dir<0?'short':'—'}</td><td>${t.entry}</td><td>${t.exit}</td>
- <td class="${t.net_bp>0?'pos':'neg'}">${t.net_bp}</td><td>${t.status}</td></tr>`).join('')}</table>`:'<p class="k">No forward trades yet.</p>'}
- </div>`).join('');
-});
+ document.getElementById('gen').textContent='Updated '+new Date(d.generated).toLocaleString()+
+  ' · '+d.books.length+' paper books · full forward history, newest trade first in each book';
+ document.getElementById('overview').innerHTML='<h2>All books</h2><div class="book"><div class="tblwrap"><table>'+
+  '<tr><th>Book</th><th>Launch</th><th>Settled</th><th>Win</th><th>Net/trade</th><th>Cumulative</th><th>Status</th><th>Cumulative curve</th></tr>'+
+  d.books.map((b,i)=>{const s=b.summary;return `<tr><td>${esc(b.name)}</td><td>${esc(b.launch||'—')}</td>
+   <td>${s.n}</td><td>${s.win==null?'—':fmt(s.win)+'%'} </td>
+   <td class="${cls(s.net_bp_per_trade)}">${bp(s.net_bp_per_trade,2)}</td>
+   <td class="${cls(s.cum_bp)}">${bp(s.cum_bp)}</td><td>${esc(status(b))}</td>
+   <td><canvas class="spark" data-spark="${i}"></canvas></td></tr>`;}).join('')+'</table></div>'+
+  '<p class="k">Cumulative bp is per-trade return summed, not account equity — books are not sized or combined. Costs are already deducted.</p></div>';
+ document.getElementById('books').innerHTML=d.books.map((b,i)=>{const s=b.summary;
+  const trades=[...b.trades].reverse();
+  return `<div class="book"><h3 style="color:#d6ecff;margin:0">${esc(b.name)}<span class="pill">${esc(b.family||'')}</span><span class="pill">${esc(status(b))}</span></h3>
+  <p class="k" style="margin:6px 0 0">${esc(b.rule||'')} Launch ${esc(b.launch||'—')} · cost ${fmt(b.cost_bp)}bp round trip.<br>
+  Historical: ${esc(b.hist)}<br>${levelsHtml(b)}<br>${esc(b.kill)}</p>
+  <div class="stats">
+   <div class="stat"><b>${s.n}</b><span>settled</span></div>
+   <div class="stat"><b>${s.win==null?'—':fmt(s.win)+'%'}</b><span>win rate</span></div>
+   <div class="stat"><b class="${cls(s.net_bp_per_trade)}">${bp(s.net_bp_per_trade,2)}</b><span>net / trade</span></div>
+   <div class="stat"><b class="${cls(s.cum_bp)}">${bp(s.cum_bp)}</b><span>cumulative</span></div>
+   <div class="stat"><b>${sgn(s.avg_win_bp)} / ${sgn(s.avg_loss_bp)}</b><span>avg win / loss bp</span></div>
+   <div class="stat"><b>${s.profit_factor==null?'—':fmt(s.profit_factor,2)}</b><span>profit factor</span></div>
+   <div class="stat"><b>${bp(s.max_drawdown_bp)}</b><span>max drawdown</span></div>
+   <div class="stat"><b>${sgn(s.best_bp)} / ${sgn(s.worst_bp)}</b><span>best / worst bp</span></div>
+  </div>
+  <canvas class="curve" data-curve="${i}"></canvas>
+  ${trades.length?`<div class="tblwrap scroll"><table><tr><th>Date</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Stop</th><th>Net bp</th><th>Cum bp</th><th>Status</th></tr>
+  ${trades.map(t=>`<tr><td>${esc(String(t.date||t.signal_date||'—').slice(0,16).replace('T',' '))}</td>
+   <td>${t.dir>0?'long':t.dir<0?'short':'—'}</td><td>${esc(t.entry??'—')}</td><td>${esc(t.exit??'—')}</td>
+   <td>${esc(t.stop??'—')}</td><td class="${cls(t.net_bp)}">${sgn(t.net_bp,2)}</td>
+   <td class="${cls(t.cum_bp)}">${sgn(t.cum_bp)}</td><td>${esc(t.status)}</td></tr>`).join('')}</table></div>`
+  :'<p class="k">No forward trades yet — this book is waiting for its first signal.</p>'}
+  </div>`;}).join('');
+ document.querySelectorAll('[data-spark]').forEach(cv=>drawCurve(cv,d.books[+cv.dataset.spark].history||[],false));
+ document.querySelectorAll('[data-curve]').forEach(cv=>drawCurve(cv,d.books[+cv.dataset.curve].history||[],true));
+}).catch(e=>{document.getElementById('gen').textContent='Could not load trading data: '+e;});
 }
 (function(){
  const wrap=document.querySelector('.wrap');

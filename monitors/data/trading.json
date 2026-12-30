@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T22:38:26.630134+00:00",
+ "generated": "2026-12-30T22:47:39.517441+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -15,7 +15,17 @@
     "n": 1,
     "win": 100.0,
     "net_bp_per_trade": 53.28,
-    "cum_bp": 53.3
+    "cum_bp": 53.3,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": 53.3,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": 53.28,
+    "worst_bp": 53.28,
+    "last_settled": "2026-12-30"
    },
    "trades": [
     {
@@ -26,10 +36,21 @@
      "entry": 673.3525,
      "exit": 669.63,
      "net_bp": 53.28,
-     "status": "settled"
+     "status": "settled",
+     "cum_bp": 53.3
     }
    ],
-   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
+   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
+   "family": "Larry Williams",
+   "launch": "2026-12-29",
+   "cost_bp": 2.0,
+   "rule": "Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "cum_bp": 53.3
+    }
+   ]
   },
   {
    "name": "SPY volatility breakout",
@@ -44,7 +65,17 @@
     "n": 2,
     "win": 50.0,
     "net_bp_per_trade": 25.11,
-    "cum_bp": 50.2
+    "cum_bp": 50.2,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": 62.7,
+    "avg_loss_bp": -12.5,
+    "profit_factor": 5.03,
+    "max_drawdown_bp": -12.5,
+    "best_bp": 62.68,
+    "worst_bp": -12.47,
+    "last_settled": "2026-12-30"
    },
    "trades": [
     {
@@ -55,7 +86,8 @@
      "entry": 735.5,
      "exit": 736.27,
      "net_bp": -12.47,
-     "status": "settled"
+     "status": "settled",
+     "cum_bp": -12.5
     },
     {
      "date": "2026-12-30",
@@ -65,10 +97,25 @@
      "entry": 734.36,
      "exit": 729.61,
      "net_bp": 62.68,
-     "status": "settled"
+     "status": "settled",
+     "cum_bp": 50.2
     }
    ],
-   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions."
+   "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
+   "family": "Larry Williams",
+   "launch": "2026-12-29",
+   "cost_bp": 2.0,
+   "rule": "Open \u00b1 0.5\u00d7 prior-day range; first trigger wins, exit at close.",
+   "history": [
+    {
+     "date": "2026-12-29",
+     "cum_bp": -12.5
+    },
+    {
+     "date": "2026-12-30",
+     "cum_bp": 50.2
+    }
+   ]
   },
   {
    "name": "SLV COT producer extremes",
@@ -82,10 +129,25 @@
     "n": 0,
     "win": null,
     "net_bp_per_trade": null,
-    "cum_bp": 0
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
    },
    "trades": [],
-   "kill": "Kill at \u226520 trades or 12mo if net\u22640; early kill cum <\u2212500bp."
+   "kill": "Kill at \u226520 trades or 12mo if net\u22640; early kill cum <\u2212500bp.",
+   "family": "Larry Williams",
+   "launch": "2026-12-29",
+   "cost_bp": 2.0,
+   "rule": "Producer net/OI 26-week index >80 long / <20 short; enter first session after Friday release, hold 5 sessions.",
+   "history": []
   },
   {
    "name": "SLV Raschke Anti (daily)",
@@ -99,10 +161,25 @@
     "n": 0,
     "win": null,
     "net_bp_per_trade": null,
-    "cum_bp": 0
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
    },
    "trades": [],
-   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
+   "family": "Linda Raschke",
+   "launch": "2026-12-30",
+   "cost_bp": 2.0,
+   "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
+   "history": []
   },
   {
    "name": "GLD Raschke Anti (daily)",
@@ -116,10 +193,25 @@
     "n": 0,
     "win": null,
     "net_bp_per_trade": null,
-    "cum_bp": 0
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
    },
    "trades": [],
-   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
+   "family": "Linda Raschke",
+   "launch": "2026-12-30",
+   "cost_bp": 2.0,
+   "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
+   "history": []
   },
   {
    "name": "BTC Raschke Anti (daily)",
@@ -133,27 +225,57 @@
     "n": 0,
     "win": null,
     "net_bp_per_trade": null,
-    "cum_bp": 0
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
    },
    "trades": [],
-   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions."
+   "kill": "Kill at >=20 settled or 18mo if cum net<=0; early kill cum <-1000bp. Report 21/63/126 sessions.",
+   "family": "Linda Raschke",
+   "launch": "2026-12-30",
+   "cost_bp": 4.0,
+   "rule": "3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.",
+   "history": []
   },
   {
    "name": "SOL Raschke 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
-    "last_bar": "2026-12-30T22:15:00+00:00",
-    "last_close": 59.91,
+    "last_bar": "2026-12-30T22:30:00+00:00",
+    "last_close": 60.04,
     "open_or_pending": []
    },
    "summary": {
     "n": 0,
     "win": null,
     "net_bp_per_trade": null,
-    "cum_bp": 0
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
    },
    "trades": [],
-   "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades."
+   "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades.",
+   "family": "Linda Raschke",
+   "launch": "2026-12-31",
+   "cost_bp": 4.0,
+   "rule": "80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).",
+   "history": []
   }
  ]
 }
