@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T08:03:13.453942+00:00",
+ "generated": "2026-12-30T08:08:14.173529+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -285,6 +285,41 @@
    ]
   },
   {
+   "game": "New York Knicks at Utah Jazz",
+   "league": "NBA",
+   "start": "2026-12-31T02:00Z",
+   "state": "pre",
+   "live": null,
+   "live_adj": null,
+   "kind": "Total",
+   "label": "Over 223.5",
+   "side": "No",
+   "model_c": 48.3,
+   "raw_model_c": 48.6,
+   "kalshi_c": 45.0,
+   "bid_c": 55.0,
+   "ask_c": 56.0,
+   "net_pp": 1.6,
+   "kelly_full": 0.0302,
+   "kelly_frac": 0.0,
+   "volume": 321,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.87,
+   "conf_level": "high",
+   "conf_reasons": [
+    "Tyler Nickel Day-To-Day, no stats basis",
+    "Jusuf Nurkic Day-To-Day, no stats basis"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 1.6pp < 3pp bar"
+   ]
+  },
+  {
    "game": "Kansas City Chiefs at Los Angeles Chargers",
    "league": "NFL",
    "start": "2027-01-03T01:00Z",
@@ -316,38 +351,6 @@
    "eligible": false,
    "pass_reasons": [
     "net 1.6pp < 3pp bar"
-   ]
-  },
-  {
-   "game": "Indianapolis Colts at Cleveland Browns",
-   "league": "NFL",
-   "start": "2027-01-03T18:00Z",
-   "state": "pre",
-   "live": null,
-   "live_adj": null,
-   "kind": "Total",
-   "label": "Over 39.5",
-   "side": "No",
-   "model_c": 48.1,
-   "raw_model_c": 48.4,
-   "kalshi_c": 45.0,
-   "bid_c": 55.0,
-   "ask_c": 56.0,
-   "net_pp": 1.4,
-   "kelly_full": 0.026,
-   "kelly_frac": 0.0,
-   "volume": 4188,
-   "log_growth_bp": 0.0,
-   "check_data": false,
-   "category": "Total",
-   "status": "Shadow",
-   "selected": false,
-   "conf": 0.85,
-   "conf_level": "high",
-   "conf_reasons": [],
-   "eligible": false,
-   "pass_reasons": [
-    "net 1.4pp < 3pp bar"
    ]
   }
  ],
@@ -469,7 +472,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 2.6,
+  "age_h": 2.7,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -1171,13 +1174,13 @@
      "kind": "Total",
      "label": "Over 223.5",
      "side": "No",
-     "model_c": 48.4,
+     "model_c": 48.3,
      "raw_model_c": 48.6,
-     "kalshi_c": 46.0,
-     "bid_c": 54.0,
+     "kalshi_c": 45.0,
+     "bid_c": 55.0,
      "ask_c": 56.0,
-     "net_pp": 0.6,
-     "kelly_full": 0.0121,
+     "net_pp": 1.6,
+     "kelly_full": 0.0302,
      "kelly_frac": 0.0,
      "volume": 321,
      "log_growth_bp": 0.0,
@@ -1193,7 +1196,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.6pp < 3pp bar"
+      "net 1.6pp < 3pp bar"
      ]
     },
     {
@@ -1351,11 +1354,11 @@
      "label": "Golden State Warriors win",
      "side": "No",
      "model_c": 72.1,
-     "raw_model_c": 72.3,
-     "kalshi_c": 72.5,
-     "bid_c": 27.5,
-     "ask_c": 29.5,
-     "net_pp": -1.8,
+     "raw_model_c": 72.2,
+     "kalshi_c": 72.4,
+     "bid_c": 27.6,
+     "ask_c": 29.6,
+     "net_pp": -1.7,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -1374,7 +1377,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.8pp < 3pp bar",
+      "net -1.7pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
