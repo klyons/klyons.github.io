@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T22:47:39.517441+00:00",
+ "generated": "2026-12-30T22:55:56.526469+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -276,6 +276,349 @@
    "cost_bp": 4.0,
    "rule": "80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).",
    "history": []
+  },
+  {
+   "name": "Daily blend (alpha, $100k paper)",
+   "hist": "forward paper only; report gates 21/63/126 sessions",
+   "levels": {
+    "equity_usd": 100097.55,
+    "sessions": 7,
+    "gate": "TRACKING"
+   },
+   "summary": {
+    "n": 7,
+    "win": 57.1,
+    "net_bp_per_trade": 1.39,
+    "cum_bp": 9.8,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": 13.5,
+    "avg_loss_bp": -14.7,
+    "profit_factor": 1.22,
+    "max_drawdown_bp": -39.3,
+    "best_bp": 33.49,
+    "worst_bp": -19.53,
+    "last_settled": "2026-12-30"
+   },
+   "trades": [
+    {
+     "date": "2026-12-21",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 5.85,
+     "status": "settled",
+     "cum_bp": 5.8
+    },
+    {
+     "date": "2026-12-22",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 9.74,
+     "status": "settled",
+     "cum_bp": 15.6
+    },
+    {
+     "date": "2026-12-23",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 33.49,
+     "status": "settled",
+     "cum_bp": 49.1
+    },
+    {
+     "date": "2026-12-24",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": -7.41,
+     "status": "settled",
+     "cum_bp": 41.7
+    },
+    {
+     "date": "2026-12-28",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 4.74,
+     "status": "settled",
+     "cum_bp": 46.4
+    },
+    {
+     "date": "2026-12-29",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": -17.13,
+     "status": "settled",
+     "cum_bp": 29.3
+    },
+    {
+     "date": "2026-12-30",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": -19.53,
+     "status": "settled",
+     "cum_bp": 9.8
+    }
+   ],
+   "kill": "Promotion discussion only at 126 sessions if Sharpe \u22650.5 @2bp; kill if gross \u22640 at 63.",
+   "family": "Alpha books",
+   "launch": "2026-12-21",
+   "cost_bp": 2.0,
+   "rule": "Daily long-short paper book. Results only \u2014 signals and positions are not shown. Each row is one settled session.",
+   "history": [
+    {
+     "date": "2026-12-21",
+     "cum_bp": 5.8
+    },
+    {
+     "date": "2026-12-22",
+     "cum_bp": 15.6
+    },
+    {
+     "date": "2026-12-23",
+     "cum_bp": 49.1
+    },
+    {
+     "date": "2026-12-24",
+     "cum_bp": 41.7
+    },
+    {
+     "date": "2026-12-28",
+     "cum_bp": 46.4
+    },
+    {
+     "date": "2026-12-29",
+     "cum_bp": 29.3
+    },
+    {
+     "date": "2026-12-30",
+     "cum_bp": 9.8
+    }
+   ]
+  },
+  {
+   "name": "K1 intraday (alpha, $100k paper)",
+   "hist": "forward paper only; report gates 21/63/126 sessions",
+   "levels": {
+    "equity_usd": 99699.19,
+    "sessions": 6,
+    "gate": "TRACKING"
+   },
+   "summary": {
+    "n": 6,
+    "win": 33.3,
+    "net_bp_per_trade": -5.01,
+    "cum_bp": -30.1,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": 5.6,
+    "avg_loss_bp": -10.3,
+    "profit_factor": 0.27,
+    "max_drawdown_bp": -41.3,
+    "best_bp": 7.43,
+    "worst_bp": -41.33,
+    "last_settled": "2026-12-30"
+   },
+   "trades": [
+    {
+     "date": "2026-12-21",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": -41.33,
+     "status": "settled",
+     "cum_bp": -41.3
+    },
+    {
+     "date": "2026-12-22",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 3.83,
+     "status": "settled",
+     "cum_bp": -37.5
+    },
+    {
+     "date": "2026-12-23",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": -37.5
+    },
+    {
+     "date": "2026-12-28",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 7.43,
+     "status": "settled",
+     "cum_bp": -30.1
+    },
+    {
+     "date": "2026-12-29",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": -30.1
+    },
+    {
+     "date": "2026-12-30",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": -30.1
+    }
+   ],
+   "kill": "Pre-registered kill rule; underpowered early \u2014 no verdict until the gates.",
+   "family": "Alpha books",
+   "launch": "2026-12-21",
+   "cost_bp": 1.0,
+   "rule": "Intraday long-short paper book. Results only \u2014 signals and positions are not shown. Each row is one settled session.",
+   "history": [
+    {
+     "date": "2026-12-21",
+     "cum_bp": -41.3
+    },
+    {
+     "date": "2026-12-22",
+     "cum_bp": -37.5
+    },
+    {
+     "date": "2026-12-23",
+     "cum_bp": -37.5
+    },
+    {
+     "date": "2026-12-28",
+     "cum_bp": -30.1
+    },
+    {
+     "date": "2026-12-29",
+     "cum_bp": -30.1
+    },
+    {
+     "date": "2026-12-30",
+     "cum_bp": -30.1
+    }
+   ]
+  },
+  {
+   "name": "Sector vol-gate (alpha, $100k paper)",
+   "hist": "forward paper only; report gates 21/63/126 sessions",
+   "levels": {
+    "equity_usd": 100000.0,
+    "sessions": 3,
+    "gate_on_days": 0,
+    "gate": "TRACKING"
+   },
+   "summary": {
+    "n": 3,
+    "win": 0.0,
+    "net_bp_per_trade": 0.0,
+    "cum_bp": 0.0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": 0.0,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": 0.0,
+    "worst_bp": 0.0,
+    "last_settled": "2026-12-30"
+   },
+   "trades": [
+    {
+     "date": "2026-12-28",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-29",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-30",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": 0.0
+    }
+   ],
+   "kill": "Kill if gross \u22640 at 63 sessions.",
+   "family": "Alpha books",
+   "launch": "2026-12-28",
+   "cost_bp": 1.0,
+   "rule": "Intraday long-short paper book, traded only on gate-on days. Results only \u2014 signals and positions are not shown. Each row is one session.",
+   "history": [
+    {
+     "date": "2026-12-28",
+     "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-29",
+     "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-30",
+     "cum_bp": 0.0
+    }
+   ]
   }
  ]
 }

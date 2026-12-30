@@ -25,6 +25,7 @@ h2{color:#d6ecff;font-size:18px;margin:22px 0 4px}
 <p class="lede">Paper only — no orders. Frozen rules, judged forward against pre-registered kill criteria.
 Larry Williams books launched Dec 29, 2026: QQQ/SPY volatility breakout and SLV COT producer extremes.
 Linda Raschke books added Dec 30, 2026: Anti on SLV/GLD/BTC (daily) and SOL 80-20 (15-minute, from Dec 31).
+Alpha paper books (daily blend, K1 intraday, sector vol-gate) show settled session results and equity only — no signals or positions.
 Every forward trade is kept below with its running cumulative result, so each book's history builds over time.
 Historical numbers are backtest, not a promise; small forward samples are noise until the report gates.</p>
 <p class="k" id="gen"></p>
@@ -44,7 +45,7 @@ function status(b){const s=b.summary;
  if(s.open_n)return s.open_n+' open'; if(s.pending_n)return s.pending_n+' pending';
  return s.n?'tracking':'awaiting first trade';}
 function levelsHtml(b){const L=b.levels||{};const rows=[];
- const label={last_date:'Last bar',last_bar:'Last bar',last_close:'Last close',prior_range:'Prior range',
+ const label={equity_usd:'Paper equity $',sessions:'Sessions',gate:'Gate',gate_on_days:'Gate-on days',last_date:'Last bar',last_bar:'Last bar',last_close:'Last close',prior_range:'Prior range',
   note:'Next triggers',index:'COT index (26w)',report_date:'COT report',signal:'COT signal'};
  for(const[k,v]of Object.entries(L)){if(k==='open_or_pending')continue;
   rows.push(esc(label[k]||k)+': <b style="color:#d6ecff">'+esc(k==='last_bar'?String(v).slice(0,16).replace('T',' ')+' UTC':v)+'</b>');}

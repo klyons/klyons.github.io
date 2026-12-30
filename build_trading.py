@@ -121,7 +121,45 @@ META={
    rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
  'SOL Raschke 80-20 (15m, R10/H24)':dict(family='Linda Raschke',launch='2026-12-31',cost_bp=4.0,
    rule='80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).'),
+ 'Daily blend (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-21',cost_bp=2.0,
+   rule='Daily long-short paper book. Results only — signals and positions are not shown. Each row is one settled session.'),
+ 'K1 intraday (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-21',cost_bp=1.0,
+   rule='Intraday long-short paper book. Results only — signals and positions are not shown. Each row is one settled session.'),
+ 'Sector vol-gate (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-28',cost_bp=1.0,
+   rule='Intraday long-short paper book, traded only on gate-on days. Results only — signals and positions are not shown. Each row is one session.'),
 }
+
+def alpha_books():
+    # Results only (Kelly Dec 30 2026): read settled session P&L/equity,
+    # never signals/positions/universe files.
+    books=[]
+    def rows(path):
+        with open(path,newline='') as f: return list(csv.DictReader(f))
+    def book(name,hist,kill,trades,levels):
+        return dict(name=name,hist=hist,levels=levels,summary=summary(trades),trades=trades,kill=kill)
+    # Daily blend: net $ on $100k -> bp = net/10
+    r=rows(H/'workspace/momentum-stocks/blend-live/daily.csv')
+    t=[dict(date=x['date'],sym='',signal='session',dir=0,entry='',exit='',
+            net_bp=round(float(x['net'])/10,2),status='settled') for x in r]
+    books.append(book('Daily blend (alpha, $100k paper)','forward paper only; report gates 21/63/126 sessions',
+      'Promotion discussion only at 126 sessions if Sharpe ≥0.5 @2bp; kill if gross ≤0 at 63.',t,
+      dict(equity_usd=round(float(r[-1]['equity']),2) if r else 100000,sessions=len(r),gate=r[-1]['gate'] if r else 'TRACKING')))
+    # K1: net1 is already bp at 1bp cost
+    r=rows(H/'workspace/momentum-stocks/k1-live/daily.csv')
+    t=[dict(date=x['date'],sym='',signal='session',dir=0,entry='',exit='',
+            net_bp=round(float(x['net1']),2),status='settled') for x in r]
+    books.append(book('K1 intraday (alpha, $100k paper)','forward paper only; report gates 21/63/126 sessions',
+      'Pre-registered kill rule; underpowered early — no verdict until the gates.',t,
+      dict(equity_usd=round(float(r[-1]['equity_net1']),2) if r else 100000,sessions=len(r),gate='TRACKING')))
+    # Sector vol-gate: gross_bp per session (0 while gate off)
+    r=rows(H/'workspace/momentum-stocks/sector-volgate-live/ledger.csv')
+    st=json.loads((H/'workspace/momentum-stocks/sector-volgate-live/state.json').read_text())
+    t=[dict(date=x['signal_date'],sym='',signal='session',dir=0,entry='',exit='',
+            net_bp=round(float(x['gross_bp']),2),status='settled') for x in r]
+    books.append(book('Sector vol-gate (alpha, $100k paper)','forward paper only; report gates 21/63/126 sessions',
+      'Kill if gross ≤0 at 63 sessions.',t,
+      dict(equity_usd=st.get('equity_1bp',100000),sessions=len(r),gate_on_days=st.get('gate_on_days',0),gate=st.get('gate','TRACKING'))))
+    return books
 
 def enrich(book):
     """Attach metadata, full-history stats and cumulative series."""
@@ -175,6 +213,10 @@ def main():
             books+=mod.run()
         except Exception as e:
             print('trading: raschke shadow failed, skipping',name,e)
+    try:
+        books+=alpha_books()
+    except Exception as e:
+        print('trading: alpha books failed, skipping',e)
     books=[enrich(b) for b in books]
     data=dict(generated=datetime.now(timezone.utc).isoformat(),launch=str(LAUNCH),books=books)
     OUT.write_text(json.dumps(data,indent=1))
