@@ -770,7 +770,13 @@ def main(live_mode=False):
                 home=g["home"]["abbr"], away=g["away"]["abbr"], opps=top,
                 verdict=verdict, state=state, live=lv, live_adj=adj, **conf))
     games_out.sort(key=lambda g: g["start"])
-    if not games_out and os.path.exists(OUT):
+    fetched = len(games_out)
+    # Finished games leave the screen (Kelly Dec 29): a final is not
+    # an opportunity, and nine final cards bury tomorrow's pregame
+    # props. Settlement/scoring lives in the shadow ledgers, not here.
+    games_out = [g for g in games_out if g["state"] != "post"]
+    finished = fetched - len(games_out)
+    if not fetched and os.path.exists(OUT):
         print("no games fetched; keeping last-good", file=sys.stderr); return
     totals = [dict(game=g["name"], league=g["league"], start=g["start"],
                    state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
@@ -827,7 +833,8 @@ def main(live_mode=False):
                    props_board=props_board, challengers=challengers(),
                    games=games_out), open(OUT,"w"), indent=1)
     live_n = sum(1 for g in games_out if g["state"] == "in")
-    print(f"edges: {len(games_out)} games, {live_n} live"
+    print(f"edges: {len(games_out)} games, {live_n} live, "
+          f"{finished} finished removed"
           f"{' (live mode)' if live_mode else ''}")
 
 if __name__ == "__main__":
