@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T06:28:12.319805+00:00",
+ "generated": "2026-12-30T06:33:12.917080+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -37,45 +37,6 @@
    "conf_reasons": [],
    "eligible": true,
    "pass_reasons": []
-  },
-  {
-   "game": "Houston Rockets at Golden State Warriors",
-   "league": "NBA",
-   "start": "2026-12-31T03:00Z",
-   "state": "pre",
-   "live": null,
-   "live_adj": null,
-   "kind": "Total",
-   "label": "Over 222.5",
-   "side": "Yes",
-   "model_c": 49.7,
-   "raw_model_c": 51.2,
-   "kalshi_c": 45.0,
-   "bid_c": 44.0,
-   "ask_c": 45.0,
-   "net_pp": 2.9,
-   "kelly_full": 0.0553,
-   "kelly_frac": 0.0,
-   "volume": 0,
-   "log_growth_bp": 0.0,
-   "check_data": false,
-   "category": "Total",
-   "status": "Shadow",
-   "selected": false,
-   "conf": 0.49,
-   "conf_level": "low",
-   "conf_reasons": [
-    "Stephen Curry out \u2014 replacement minutes are low-data",
-    "Jimmy Butler III out \u2014 replacement minutes are low-data",
-    "Kristaps Porzingis out \u2014 replacement minutes are low-data",
-    "Stephen Curry due back 2026-12-30 \u2014 ramp unknown"
-   ],
-   "eligible": false,
-   "pass_reasons": [
-    "net 2.9pp < 3pp bar",
-    "low confidence (unresolved injury/low-data starter)",
-    "thin/no book (vol 0 < 50)"
-   ]
   },
   {
    "game": "New York Giants at Dallas Cowboys",
@@ -150,6 +111,42 @@
    ]
   },
   {
+   "game": "New York Knicks at Utah Jazz",
+   "league": "NBA",
+   "start": "2026-12-31T02:00Z",
+   "state": "pre",
+   "live": null,
+   "live_adj": null,
+   "kind": "Total",
+   "label": "Over 223.5",
+   "side": "No",
+   "model_c": 48.3,
+   "raw_model_c": 48.6,
+   "kalshi_c": 44.0,
+   "bid_c": 56.0,
+   "ask_c": 57.0,
+   "net_pp": 2.6,
+   "kelly_full": 0.0472,
+   "kelly_frac": 0.0,
+   "volume": 0,
+   "log_growth_bp": 0.0,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.87,
+   "conf_level": "high",
+   "conf_reasons": [
+    "Tyler Nickel Day-To-Day, no stats basis",
+    "Jusuf Nurkic Day-To-Day, no stats basis"
+   ],
+   "eligible": false,
+   "pass_reasons": [
+    "net 2.6pp < 3pp bar",
+    "thin/no book (vol 0 < 50)"
+   ]
+  },
+  {
    "game": "Boston Celtics at Chicago Bulls",
    "league": "NBA",
    "start": "2026-12-31T01:00Z",
@@ -159,15 +156,15 @@
    "kind": "Total",
    "label": "Over 228.5",
    "side": "Yes",
-   "model_c": 48.9,
+   "model_c": 49.0,
    "raw_model_c": 49.8,
    "kalshi_c": 45.0,
-   "bid_c": 43.0,
+   "bid_c": 44.0,
    "ask_c": 45.0,
    "net_pp": 2.2,
-   "kelly_full": 0.0406,
+   "kelly_full": 0.0421,
    "kelly_frac": 0.0,
-   "volume": 0,
+   "volume": 4,
    "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
@@ -182,7 +179,7 @@
    "eligible": false,
    "pass_reasons": [
     "net 2.2pp < 3pp bar",
-    "thin/no book (vol 0 < 50)"
+    "thin/no book (vol 4 < 50)"
    ]
   },
   {
@@ -481,7 +478,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T05:28:23.702518+00:00",
-  "age_h": 1.0,
+  "age_h": 1.1,
   "pre_rows": 82,
   "pre_games": [
    "NYKUTA"
@@ -863,7 +860,7 @@
    "name": "New Orleans Pelicans at Detroit Pistons",
    "start": "2026-12-31T00:00Z",
    "model_total": 219.3,
-   "kalshi_total": 219.9,
+   "kalshi_total": 219.8,
    "p_home": 0.733,
    "kalshi_p_home": 0.757,
    "home": "DET",
@@ -935,12 +932,12 @@
      "kind": "Winner",
      "label": "Detroit Pistons win",
      "side": "No",
-     "model_c": 24.6,
-     "raw_model_c": 24.9,
-     "kalshi_c": 24.1,
-     "bid_c": 75.9,
-     "ask_c": 77.9,
-     "net_pp": -0.8,
+     "model_c": 24.8,
+     "raw_model_c": 25.1,
+     "kalshi_c": 24.5,
+     "bid_c": 75.5,
+     "ask_c": 77.5,
+     "net_pp": -0.9,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -958,7 +955,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.8pp < 3pp bar",
+      "net -0.9pp < 3pp bar",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
     }
@@ -1122,15 +1119,15 @@
      "kind": "Total",
      "label": "Over 228.5",
      "side": "Yes",
-     "model_c": 48.9,
+     "model_c": 49.0,
      "raw_model_c": 49.8,
      "kalshi_c": 45.0,
-     "bid_c": 43.0,
+     "bid_c": 44.0,
      "ask_c": 45.0,
      "net_pp": 2.2,
-     "kelly_full": 0.0406,
+     "kelly_full": 0.0421,
      "kelly_frac": 0.0,
-     "volume": 0,
+     "volume": 4,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1145,20 +1142,20 @@
      "eligible": false,
      "pass_reasons": [
       "net 2.2pp < 3pp bar",
-      "thin/no book (vol 0 < 50)"
+      "thin/no book (vol 4 < 50)"
      ]
     },
     {
      "kind": "Winner",
      "label": "Chicago Bulls win",
      "side": "Yes",
-     "model_c": 21.3,
+     "model_c": 21.2,
      "raw_model_c": 21.8,
-     "kalshi_c": 19.5,
-     "bid_c": 17.5,
-     "ask_c": 19.5,
+     "kalshi_c": 19.4,
+     "bid_c": 17.4,
+     "ask_c": 19.4,
      "net_pp": 0.7,
-     "kelly_full": 0.0088,
+     "kelly_full": 0.0093,
      "kelly_frac": 0.0,
      "volume": 0,
      "log_growth_bp": 0.0,
@@ -1190,7 +1187,7 @@
      "net_pp": -1.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 19,
+     "volume": 25,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1205,13 +1202,13 @@
      "eligible": false,
      "pass_reasons": [
       "net -1.0pp < 3pp bar",
-      "thin/no book (vol 19 < 50)"
+      "thin/no book (vol 25 < 50)"
      ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 2.2pp: net 2.2pp < 3pp bar; thin/no book (vol 0 < 50)",
+    "reason": "best net 2.2pp: net 2.2pp < 3pp bar; thin/no book (vol 4 < 50)",
     "pick": null
    },
    "state": "pre",
@@ -1270,17 +1267,17 @@
     },
     {
      "kind": "Total",
-     "label": "Over 220.5",
-     "side": "Yes",
-     "model_c": 49.2,
-     "raw_model_c": 50.0,
+     "label": "Over 218.5",
+     "side": "No",
+     "model_c": 48.3,
+     "raw_model_c": 48.9,
      "kalshi_c": 48.0,
-     "bid_c": 47.0,
-     "ask_c": 48.0,
-     "net_pp": -0.5,
+     "bid_c": 52.0,
+     "ask_c": 54.0,
+     "net_pp": -1.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 0,
+     "volume": 130,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1296,24 +1293,23 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.5pp < 3pp bar",
-      "low confidence (unresolved injury/low-data starter)",
-      "thin/no book (vol 0 < 50)"
+      "net -1.5pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
      ]
     },
     {
      "kind": "Total",
-     "label": "Over 218.5",
-     "side": "No",
-     "model_c": 48.3,
-     "raw_model_c": 48.9,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 54.0,
+     "label": "Over 220.5",
+     "side": "Yes",
+     "model_c": 49.2,
+     "raw_model_c": 50.0,
+     "kalshi_c": 49.0,
+     "bid_c": 46.0,
+     "ask_c": 49.0,
      "net_pp": -1.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 125,
+     "volume": 53,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1356,7 +1352,7 @@
    "name": "New York Knicks at Utah Jazz",
    "start": "2026-12-31T02:00Z",
    "model_total": 226.4,
-   "kalshi_total": 226.1,
+   "kalshi_total": 226.2,
    "p_home": 0.383,
    "kalshi_p_home": 0.353,
    "home": "UTA",
@@ -1494,11 +1490,11 @@
      "side": "No",
      "model_c": 48.3,
      "raw_model_c": 48.6,
-     "kalshi_c": 45.0,
-     "bid_c": 55.0,
+     "kalshi_c": 44.0,
+     "bid_c": 56.0,
      "ask_c": 57.0,
-     "net_pp": 1.6,
-     "kelly_full": 0.0297,
+     "net_pp": 2.6,
+     "kelly_full": 0.0472,
      "kelly_frac": 0.0,
      "volume": 0,
      "log_growth_bp": 0.0,
@@ -1514,37 +1510,8 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 1.6pp < 3pp bar",
+      "net 2.6pp < 3pp bar",
       "thin/no book (vol 0 < 50)"
-     ]
-    },
-    {
-     "kind": "Total",
-     "label": "Over 227.5",
-     "side": "Yes",
-     "model_c": 49.0,
-     "raw_model_c": 49.2,
-     "kalshi_c": 47.0,
-     "bid_c": 46.0,
-     "ask_c": 47.0,
-     "net_pp": 0.3,
-     "kelly_full": 0.0057,
-     "kelly_frac": 0.0,
-     "volume": 109,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Total",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.87,
-     "conf_level": "high",
-     "conf_reasons": [
-      "Tyler Nickel Day-To-Day, no stats basis",
-      "Jusuf Nurkic Day-To-Day, no stats basis"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net 0.3pp < 3pp bar"
      ]
     },
     {
@@ -1576,6 +1543,35 @@
       "net -0.3pp < 3pp bar",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 227.5",
+     "side": "Yes",
+     "model_c": 49.1,
+     "raw_model_c": 49.2,
+     "kalshi_c": 48.0,
+     "bid_c": 46.0,
+     "ask_c": 48.0,
+     "net_pp": -0.7,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 109,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.87,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Tyler Nickel Day-To-Day, no stats basis",
+      "Jusuf Nurkic Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -0.7pp < 3pp bar"
+     ]
     }
    ],
    "verdict": {
@@ -1598,7 +1594,7 @@
    "name": "Houston Rockets at Golden State Warriors",
    "start": "2026-12-31T03:00Z",
    "model_total": 225.0,
-   "kalshi_total": 219.8,
+   "kalshi_total": 219.7,
    "p_home": 0.269,
    "kalshi_p_home": 0.333,
    "home": "GSW",
@@ -1606,50 +1602,17 @@
    "opps": [
     {
      "kind": "Total",
-     "label": "Over 222.5",
-     "side": "Yes",
-     "model_c": 49.7,
-     "raw_model_c": 51.2,
-     "kalshi_c": 45.0,
-     "bid_c": 44.0,
-     "ask_c": 45.0,
-     "net_pp": 2.9,
-     "kelly_full": 0.0553,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Total",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.49,
-     "conf_level": "low",
-     "conf_reasons": [
-      "Stephen Curry out \u2014 replacement minutes are low-data",
-      "Jimmy Butler III out \u2014 replacement minutes are low-data",
-      "Kristaps Porzingis out \u2014 replacement minutes are low-data",
-      "Stephen Curry due back 2026-12-30 \u2014 ramp unknown"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net 2.9pp < 3pp bar",
-      "low confidence (unresolved injury/low-data starter)",
-      "thin/no book (vol 0 < 50)"
-     ]
-    },
-    {
-     "kind": "Total",
      "label": "Over 220.5",
      "side": "Yes",
-     "model_c": 51.5,
+     "model_c": 51.2,
      "raw_model_c": 52.3,
-     "kalshi_c": 49.0,
-     "bid_c": 48.0,
-     "ask_c": 49.0,
-     "net_pp": 0.7,
-     "kelly_full": 0.0143,
+     "kalshi_c": 48.0,
+     "bid_c": 47.0,
+     "ask_c": 48.0,
+     "net_pp": 1.5,
+     "kelly_full": 0.0294,
      "kelly_frac": 0.0,
-     "volume": 156,
+     "volume": 206,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1665,7 +1628,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.7pp < 3pp bar",
+      "net 1.5pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
@@ -1701,11 +1664,43 @@
       "low confidence (unresolved injury/low-data starter)",
       "thin/no book (winner price is mid\u00b11c approx, shadow-logged only until real bid/ask fetched)"
      ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 218.5",
+     "side": "No",
+     "model_c": 46.5,
+     "raw_model_c": 46.5,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
+     "ask_c": 54.0,
+     "net_pp": -2.2,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 212,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.49,
+     "conf_level": "low",
+     "conf_reasons": [
+      "Stephen Curry out \u2014 replacement minutes are low-data",
+      "Jimmy Butler III out \u2014 replacement minutes are low-data",
+      "Kristaps Porzingis out \u2014 replacement minutes are low-data",
+      "Stephen Curry due back 2026-12-30 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -2.2pp < 3pp bar",
+      "low confidence (unresolved injury/low-data starter)"
+     ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 2.9pp: net 2.9pp < 3pp bar; low confidence (unresolved injury/low-data starter); thin/no book (vol 0 < 50)",
+    "reason": "best net 1.5pp: net 1.5pp < 3pp bar; low confidence (unresolved injury/low-data starter)",
     "pick": null
    },
    "state": "pre",
