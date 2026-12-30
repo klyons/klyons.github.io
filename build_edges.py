@@ -23,7 +23,7 @@ logit = lambda p: math.log(min(.999, max(.001, p)) / (1 - min(.999, max(.001, p)
 sig = lambda x: 1 / (1 + math.exp(-x))
 PLATT = {("rec",2):(.942,-.083),("rec",3):(.913,-.058),("rec",4):(.906,-.086),
  ("rec",5):(.873,-.165),("rush",20):(.975,.154),("rush",50):(1.040,.203),
- ("rush",70):(1.025,.095)}
+ ("rush",70):(1.025,.095),("recyds",25):(1.0,0.0),("recyds",50):(1.0,0.0),("recyds",75):(1.0,0.0)}
 
 KELLY_FRAC, KELLY_CAP, EDGE_BAR_PP = 0.25, 0.02, 3.0  # quarter-Kelly, 2% cap
 def kelly(mp, price):
@@ -269,7 +269,7 @@ def fetch_props(cache, live_mode, nfl_window):
     if live_mode and not nfl_window and cache.get("props"):
         return {tuple(k.split("|")): v for k, v in cache["props"].items()}
     rows = {}
-    for series in ["KXNFLREC", "KXNFLRSHYDS"]:
+    for series in ["KXNFLREC", "KXNFLRSHYDS", "KXNFLRECYDS"]:
         # get() raises RateLimited on 429; other errors -> cache/empty
         try:
             d = get(f"https://api.elections.kalshi.com/trade-api/v2/markets"
@@ -654,9 +654,11 @@ def main(live_mode=False):
                     if {r["team"], r["opp"]} != {g["home"]["abbr"], g["away"]["abbr"]}:
                         continue
                     m = props.get((r["series"], r["player"], int(r["threshold"])))
-                    if not m: continue
-                    kind = "rec" if r["series"]=="KXNFLREC" else "rush"
-                    unit = "receptions" if kind=="rec" else "rush yards"
+                    if not m or not r.get("model_p"): continue
+                    kind = {"KXNFLREC":"rec","KXNFLRSHYDS":"rush",
+                            "KXNFLRECYDS":"recyds"}[r["series"]]
+                    unit = {"rec":"receptions","rush":"rush yards",
+                            "recyds":"receiving yards"}[kind]
                     thr = int(r["threshold"])
                     key = min([k2 for k2 in PLATT if k2[0]==kind],
                               key=lambda k2: abs(k2[1]-thr))
@@ -666,7 +668,10 @@ def main(live_mode=False):
                             float(m.get("yes_bid_dollars") or 0),
                             float(m.get("yes_ask_dollars") or 1),
                             float(m.get("volume_fp") or 0), max_spread=1.0)
-                    if o: opps.append(o)
+                    if o:
+                        o["category"] = "Prop:" + kind
+                        o["mu"] = float(r["mu"])
+                        opps.append(o)
             # NBA props (Kelly Dec 29: assists/threes/points averages):
             # cached board from totals-study/nba-props/model.py, no extra
             # Kalshi calls in the q5m job. Pregame only, same unbiased
@@ -801,7 +806,7 @@ def main(live_mode=False):
     live_props_focus = sorted(best_live.values(),
         key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))[:18]
     props_focus = sorted(best_prop.values(),
-                         key=lambda o: (not o["eligible"], -o["net_pp"]))[:18]
+                         key=lambda o: (not o["eligible"], not (3 <= o["net_pp"] <= 8), -o["log_growth_bp"], -o["net_pp"]))[:30]
     # Shadow scoring is pregame-only; live rows would contaminate it.
     shadow_log([g for g in games_out if g["state"] == "pre"])
     cache_save(cache)

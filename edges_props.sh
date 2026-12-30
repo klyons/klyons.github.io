@@ -12,13 +12,35 @@ mkdir -p "$(dirname "$LOG")"
 exec 9>.edges_live.lock
 flock -n 9 || { echo "$(date -Is) skip: edges job already running" >>"$LOG"; exit 0; }
 out=$(python3 ~/workspace/totals-study/nba-props/model.py 2>&1); rc=$?
-echo "$(date -Is) props rc=$rc $out" >>"$LOG"
-[ $rc -ne 0 ] && exit 0   # 429/error: last board kept, honest timestamp
+echo "$(date -Is) nba-props rc=$rc $out" >>"$LOG"
+# NFL props (Kelly Dec 29: rushing/receptions/receiving yards, alert on
+# edge): refresh model-vs-Kalshi board for all listed games. Failure
+# keeps last board; still rebuild edges with whatever is current.
+out=$(~/workspace/corn-monitor/.venv/bin/python ~/workspace/totals-study/props/props_model.py --refresh-current 2>&1); rc=$?
+echo "$(date -Is) nfl-props rc=$rc $out" >>"$LOG"
 before=$(md5sum monitors/data/edges.json 2>/dev/null | cut -d' ' -f1)
 out=$(python3 build_edges.py 2>&1); rc=$?
 echo "$(date -Is) edges rc=$rc $out" >>"$LOG"
 [ $rc -ne 0 ] && exit 0
 after=$(md5sum monitors/data/edges.json | cut -d' ' -f1)
+# Edge alert: eligible NFL player props (3-8pp net, spread/vol/conf
+# filters passed) printed for the cron worker to report to Kelly.
+python3 - <<'PYEOF' | tee -a "$LOG"
+import json, os
+d=json.load(open("monitors/data/edges.json"))
+seen_f=os.path.expanduser("~/workspace/goals/invest-more-intentionally/hidden_files/nfl-edge-alerts-seen.json")
+seen=set(json.load(open(seen_f))) if os.path.exists(seen_f) else set()
+cur=set()
+for o in d.get("props_focus",[]):
+    if o.get("league")=="NFL" and o.get("eligible"):
+        key=f"{o['game']}|{o['side']}|{o['label']}"
+        cur.add(key)
+        if key in seen: continue
+        print(f"EDGE ALERT NFL {o['game']} — {o['side']} {o['label']} "
+              f"model {o['model_c']}c vs Kalshi {o['kalshi_c']}c "
+              f"net +{o['net_pp']}pp vol {o['volume']}")
+json.dump(sorted(cur), open(seen_f,"w"))
+PYEOF
 [ "$before" = "$after" ] && exit 0
 if ~/workspace/custom-connectors/custom.legacy-github/bin/gh-push-tree \
      klyons/klyons.github.io "Edges player-props refresh" \
