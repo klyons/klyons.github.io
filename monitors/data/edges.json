@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T07:13:14.696397+00:00",
+ "generated": "2026-12-31T07:28:12.513592+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -289,7 +289,7 @@
    "net_pp": 3.9,
    "kelly_full": 0.0711,
    "kelly_frac": 0.0,
-   "volume": 0,
+   "volume": 11,
    "log_growth_bp": 8.69,
    "check_data": false,
    "category": "Total",
@@ -304,44 +304,44 @@
    ],
    "eligible": false,
    "pass_reasons": [
-    "thin/no book (vol 0 < 50)"
+    "thin/no book (vol 11 < 50)"
    ]
   },
   {
-   "game": "Denver Nuggets at Minnesota Timberwolves",
-   "league": "NBA",
-   "start": "2026-12-31T21:00Z",
+   "game": "Philadelphia Eagles at San Francisco 49ers",
+   "league": "NFL",
+   "start": "2027-01-03T21:25Z",
    "state": "pre",
    "live": null,
    "live_adj": null,
    "kind": "Total",
-   "label": "Over 229.5",
-   "side": "No",
-   "model_c": 51.4,
-   "raw_model_c": 53.3,
-   "kalshi_c": 46.0,
-   "bid_c": 54.0,
-   "ask_c": 55.0,
-   "net_pp": 3.7,
-   "kelly_full": 0.0703,
+   "label": "Over 43.5",
+   "side": "Yes",
+   "model_c": 48.6,
+   "raw_model_c": 49.9,
+   "kalshi_c": 44.0,
+   "bid_c": 43.0,
+   "ask_c": 44.0,
+   "net_pp": 2.9,
+   "kelly_full": 0.0529,
    "kelly_frac": 0.0,
-   "volume": 2344,
-   "log_growth_bp": 5.87,
+   "volume": 4448,
+   "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
    "selected": false,
-   "conf": 0.46,
-   "conf_level": "low",
+   "conf": 0.54,
+   "conf_level": "med",
    "conf_reasons": [
-    "Derrick Jones Jr. Day-To-Day (value 1.5pts)",
-    "Anthony Edwards out \u2014 replacement minutes are low-data",
-    "Rui Hachimura due back 2026-12-31 \u2014 ramp unknown",
-    "Derrick Jones Jr. due back 2026-12-31 \u2014 ramp unknown"
+    "Mike Evans Questionable (value 0.8pts)",
+    "Deebo Samuel Sr. Questionable (value 0.8pts)",
+    "Darius Cooper Questionable (value 0.8pts)",
+    "Isaac Guerendo due back 2027-01-03 \u2014 ramp unknown"
    ],
    "eligible": false,
    "pass_reasons": [
-    "low confidence (unresolved injury/low-data starter)"
+    "net 2.9pp < 3pp bar"
    ]
   }
  ],
@@ -906,7 +906,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2026-12-30T23:35:50.888590+00:00",
-  "age_h": 7.6,
+  "age_h": 7.9,
   "pre_rows": 1169,
   "pre_games": [
    "BOSCHI",
@@ -1240,7 +1240,7 @@
      "net_pp": 4.8,
      "kelly_full": 0.0633,
      "kelly_frac": 0.0147,
-     "volume": 86857,
+     "volume": 88886,
      "log_growth_bp": 25.35,
      "check_data": false,
      "category": "Winner",
@@ -1292,7 +1292,7 @@
      "net_pp": -0.7,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 1151,
+     "volume": 1566,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1619,7 +1619,7 @@
      "net_pp": 0.7,
      "kelly_full": 0.0145,
      "kelly_frac": 0.0,
-     "volume": 437,
+     "volume": 1567,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1642,15 +1642,15 @@
      "kind": "Winner",
      "label": "Atlanta Hawks win",
      "side": "No",
-     "model_c": 22.0,
-     "raw_model_c": 22.4,
+     "model_c": 21.7,
+     "raw_model_c": 22.0,
      "kalshi_c": 21.0,
      "bid_c": 79.0,
      "ask_c": 80.0,
-     "net_pp": -0.1,
+     "net_pp": -0.4,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 38633,
+     "volume": 39076,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -1666,7 +1666,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.1pp < 3pp bar"
+      "net -0.4pp < 3pp bar"
      ]
     }
    ],
@@ -1736,6 +1736,35 @@
      ]
     },
     {
+     "kind": "Winner",
+     "label": "Cleveland Cavaliers win",
+     "side": "No",
+     "model_c": 18.5,
+     "raw_model_c": 18.7,
+     "kalshi_c": 17.0,
+     "bid_c": 83.0,
+     "ask_c": 84.0,
+     "net_pp": 0.5,
+     "kelly_full": 0.0063,
+     "kelly_frac": 0.0,
+     "volume": 11625,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.8,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Darius Garland due back 2026-12-31 \u2014 ramp unknown",
+      "Darius Garland out \u2014 replacement minutes are low-data"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 0.5pp < 3pp bar"
+     ]
+    },
+    {
      "kind": "Total",
      "label": "Over 227.5",
      "side": "No",
@@ -1763,35 +1792,6 @@
      "pass_reasons": [
       "net 0.3pp < 3pp bar",
       "thin/no book (vol 12 < 50)"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Cleveland Cavaliers win",
-     "side": "No",
-     "model_c": 18.7,
-     "raw_model_c": 18.8,
-     "kalshi_c": 18.0,
-     "bid_c": 82.0,
-     "ask_c": 83.0,
-     "net_pp": -0.4,
-     "kelly_full": 0.0,
-     "kelly_frac": 0.0,
-     "volume": 10064,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Winner",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.8,
-     "conf_level": "high",
-     "conf_reasons": [
-      "Darius Garland due back 2026-12-31 \u2014 ramp unknown",
-      "Darius Garland out \u2014 replacement minutes are low-data"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net -0.4pp < 3pp bar"
      ]
     }
    ],
@@ -1863,7 +1863,7 @@
      "net_pp": 0.5,
      "kelly_full": 0.0131,
      "kelly_frac": 0.0,
-     "volume": 40078,
+     "volume": 40111,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2171,7 +2171,7 @@
    "name": "Denver Nuggets at Minnesota Timberwolves",
    "start": "2026-12-31T21:00Z",
    "model_total": 223.9,
-   "kalshi_total": 231.1,
+   "kalshi_total": 231.0,
    "p_home": 0.561,
    "kalshi_p_home": 0.507,
    "home": "MIN",
@@ -2181,16 +2181,16 @@
      "kind": "Total",
      "label": "Over 229.5",
      "side": "No",
-     "model_c": 51.4,
+     "model_c": 51.5,
      "raw_model_c": 53.3,
-     "kalshi_c": 46.0,
-     "bid_c": 54.0,
+     "kalshi_c": 47.0,
+     "bid_c": 53.0,
      "ask_c": 55.0,
-     "net_pp": 3.7,
-     "kelly_full": 0.0703,
+     "net_pp": 2.8,
+     "kelly_full": 0.0544,
      "kelly_frac": 0.0,
-     "volume": 2344,
-     "log_growth_bp": 5.87,
+     "volume": 2345,
+     "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
      "status": "Shadow",
@@ -2205,6 +2205,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
+      "net 2.8pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
@@ -2220,7 +2221,7 @@
      "net_pp": 2.3,
      "kelly_full": 0.0434,
      "kelly_frac": 0.0,
-     "volume": 45360,
+     "volume": 45507,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2244,15 +2245,15 @@
      "kind": "Total",
      "label": "Over 231.5",
      "side": "No",
-     "model_c": 53.6,
+     "model_c": 53.7,
      "raw_model_c": 54.4,
      "kalshi_c": 52.0,
      "bid_c": 48.0,
-     "ask_c": 50.0,
-     "net_pp": -0.2,
+     "ask_c": 49.0,
+     "net_pp": -0.0,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 2673,
+     "volume": 2743,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2268,14 +2269,14 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.2pp < 3pp bar",
+      "net -0.0pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 3.7pp: low confidence (unresolved injury/low-data starter)",
+    "reason": "best net 2.8pp: net 2.8pp < 3pp bar; low confidence (unresolved injury/low-data starter)",
     "pick": null
    },
    "state": "pre",
@@ -2361,15 +2362,15 @@
      "kind": "Winner",
      "label": "Sacramento Kings win",
      "side": "Yes",
-     "model_c": 35.7,
-     "raw_model_c": 35.8,
-     "kalshi_c": 35.0,
+     "model_c": 35.9,
+     "raw_model_c": 35.9,
+     "kalshi_c": 36.0,
      "bid_c": 34.0,
-     "ask_c": 35.0,
-     "net_pp": -0.9,
+     "ask_c": 36.0,
+     "net_pp": -1.7,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 7615,
+     "volume": 7890,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2382,7 +2383,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.9pp < 3pp bar"
+      "net -1.7pp < 3pp bar"
      ]
     }
    ],
@@ -2660,7 +2661,7 @@
      "net_pp": 6.8,
      "kelly_full": 0.0806,
      "kelly_frac": 0.0134,
-     "volume": 8042,
+     "volume": 8120,
      "log_growth_bp": 51.04,
      "check_data": false,
      "category": "Winner",
@@ -2768,7 +2769,7 @@
    "name": "Miami Heat at Oklahoma City Thunder",
    "start": "2027-01-01T01:00Z",
    "model_total": 228.3,
-   "kalshi_total": 228.9,
+   "kalshi_total": 229.0,
    "p_home": 0.575,
    "kalshi_p_home": 0.56,
    "home": "OKC",
@@ -2808,15 +2809,15 @@
      "kind": "Total",
      "label": "Over 230.5",
      "side": "Yes",
-     "model_c": 48.3,
+     "model_c": 48.4,
      "raw_model_c": 48.6,
-     "kalshi_c": 47.0,
+     "kalshi_c": 48.0,
      "bid_c": 46.0,
-     "ask_c": 47.0,
-     "net_pp": -0.5,
+     "ask_c": 48.0,
+     "net_pp": -1.4,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 55,
+     "volume": 108,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2830,7 +2831,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.5pp < 3pp bar"
+      "net -1.4pp < 3pp bar"
      ]
     },
     {
@@ -2845,7 +2846,7 @@
      "net_pp": -1.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 9283,
+     "volume": 9328,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -3009,7 +3010,7 @@
      "net_pp": 3.9,
      "kelly_full": 0.0711,
      "kelly_frac": 0.0,
-     "volume": 0,
+     "volume": 11,
      "log_growth_bp": 8.69,
      "check_data": false,
      "category": "Total",
@@ -3024,7 +3025,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "thin/no book (vol 0 < 50)"
+      "thin/no book (vol 11 < 50)"
      ]
     },
     {
@@ -3061,15 +3062,15 @@
      "kind": "Winner",
      "label": "Phoenix Suns win",
      "side": "Yes",
-     "model_c": 47.6,
-     "raw_model_c": 47.9,
+     "model_c": 47.5,
+     "raw_model_c": 47.8,
      "kalshi_c": 47.0,
      "bid_c": 46.0,
      "ask_c": 47.0,
-     "net_pp": -1.1,
+     "net_pp": -1.2,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 6848,
+     "volume": 6850,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -3084,13 +3085,13 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.1pp < 3pp bar"
+      "net -1.2pp < 3pp bar"
      ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 3.9pp: thin/no book (vol 0 < 50)",
+    "reason": "best net 3.9pp: thin/no book (vol 11 < 50)",
     "pick": null
    },
    "state": "pre",
