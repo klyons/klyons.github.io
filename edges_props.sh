@@ -18,6 +18,10 @@ echo "$(date -Is) nba-props rc=$rc $out" >>"$LOG"
 # keeps last board; still rebuild edges with whatever is current.
 out=$(~/workspace/corn-monitor/.venv/bin/python ~/workspace/totals-study/props/props_model.py --refresh-current 2>&1); rc=$?
 echo "$(date -Is) nfl-props rc=$rc $out" >>"$LOG"
+# CFB (Kelly Dec 30): EPA/pace games + Kalshi winner/total/team
+# rushing/receiving ladders. Failure keeps last cfb.json.
+out=$(python3 build_cfb.py 2>&1); rc=$?
+echo "$(date -Is) cfb rc=$rc $out" >>"$LOG"
 before=$(md5sum monitors/data/edges.json 2>/dev/null | cut -d' ' -f1)
 out=$(python3 build_edges.py 2>&1); rc=$?
 echo "$(date -Is) edges rc=$rc $out" >>"$LOG"

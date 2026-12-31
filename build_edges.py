@@ -323,6 +323,33 @@ def fetch_props(cache, live_mode, nfl_window):
         cache["props_ts"] = datetime.now(timezone.utc).isoformat()
     return rows
 
+CFB_TEAM_SERIES = {"KXNCAAFTEAMRSHYDS": ("team_rush", "team rushing yards", 55.0),
+                   "KXNCAAFTEAMRECYDS": ("team_rec", "team receiving yards", 65.0)}
+def fetch_cfb_team(cache, live_mode, cfb_window):
+    """Kalshi CFB team rushing/receiving ladders (no CFB player props
+    are listed; team receptions series exists but has no open markets).
+    One attempt per series, 429 hard stop, cache outside CFB window."""
+    if live_mode and not cfb_window and cache.get("cfb_team"):
+        return cache["cfb_team"]
+    rows = {}
+    for series in CFB_TEAM_SERIES:
+        d = get("https://api.elections.kalshi.com/trade-api/v2/markets"
+                f"?series_ticker={series}&status=open&limit=1000")
+        for m in d.get("markets", []):
+            pair = m["event_ticker"].split("-")[-1][7:] \
+                .replace("MIZZ", "MIZ").replace("OKLA", "OU")
+            tail = m["ticker"].split("-")[-1]
+            mm = re.match(r"([A-Z]+)(\d+)$", tail)
+            if not mm: continue
+            team = {"MIZZ": "MIZ", "OKLA": "OU"}.get(mm.group(1), mm.group(1))
+            rows[f"{series}|{pair}|{team}|{mm.group(2)}"] = {
+                k: m.get(k) for k in ("yes_bid_dollars", "yes_ask_dollars",
+                                      "volume_fp")}
+    if rows:
+        cache["cfb_team"] = rows
+        cache["cfb_team_ts"] = datetime.now(timezone.utc).isoformat()
+    return rows
+
 def live_map(league, games, now):
     """ESPN score/clock by ESPN game id, only for window games.
     Scoreboard is per-day (ET); fetch the PT+ET dates involved."""
@@ -381,7 +408,7 @@ def frac_remaining(league, period, clock):
 # Declared, shadow only, same constants as the pregame OT mixture
 # (build_sports: OT extra 23.2 +/- 11.1 NBA). NFL OT declared smaller.
 OT_LIVE = {"NBA": (OT_EXTRA_MEAN, OT_EXTRA_SD, 5.0),   # mean, sd, OT minutes
-           "NFL": (7.0, 5.5, 10.0)}
+           "NFL": (7.0, 5.5, 10.0), "CFB": (10.0, 7.0, 10.0)}
 FOUL_A = 3.0  # NBA pts: close-endgame fouling deviation vs average game
 
 def p_tie_live(margin_live, sig_m, frac):
@@ -608,13 +635,17 @@ def main(live_mode=False):
             if float(open(COOLDOWN).read()) > now.timestamp():
                 print("edges live: 429 cooldown, skipping"); return
         except Exception: pass
+    leagues = [lg for lg in ("NBA", "NFL", "CFB") if os.path.exists(
+        os.path.join(ROOT, f"monitors/data/{lg.lower()}.json"))]
     data = {league: json.load(open(os.path.join(
-        ROOT, f"monitors/data/{league.lower()}.json"))) for league in ("NBA", "NFL")}
+        ROOT, f"monitors/data/{league.lower()}.json"))) for league in leagues}
     window = {league: in_window(data[league]["games"], now) for league in data}
     if live_mode and not any(window.values()):
         print("edges live: no game in window, skipping"); return
     cache = cache_load()
     props = fetch_props(cache, live_mode, window["NFL"])
+    cfb_team = fetch_cfb_team(cache, live_mode, window.get("CFB", False)) \
+        if "CFB" in data else {}
     prop_rows = list(csv.DictReader(open(os.path.expanduser(
         "~/workspace/totals-study/props/current_vs_kalshi.csv"))))
     # NBA props board, loaded once (was re-read per game). Refreshed by
@@ -632,7 +663,7 @@ def main(live_mode=False):
                                          if r["state"] == "pre"}))
     games_out, all_props, live_props = [], [], []
     board_by_ticker = {r["ticker"]: r for r in nb["rows"]}
-    for league in ["NBA", "NFL"]:
+    for league in leagues:
         # Kalshi: fresh only for window leagues in live mode (429 guard:
         # an NBA night must not re-price the whole NFL slate q5m);
         # other league reuses cache from the last full build.
@@ -664,7 +695,8 @@ def main(live_mode=False):
             else: state = "unknown"  # started, no ESPN score: never
             # price a pregame model against in-play Kalshi quotes
             adj = live_adjust(g, lv, league) if state == "in" and lv else None
-            opps, conf = [], confidence(g, league)
+            opps = []
+            conf = g.get("conf_override") or confidence(g, league)
             if state in ("pre", "in") and k and k.get("ladder"):
                 for r in k["ladder"]:
                     if abs(r["strike"] - (k["total"] or r["strike"])) > .15*CFG[league]["sigma"]:
@@ -679,8 +711,13 @@ def main(live_mode=False):
                     mid = pw[g["home"]["abbr"]]
                     p_home = adj["p_home_live"] if adj else g["p_home_win"]
                     mp = (p_home + mid) / 2
-                    o = opp("Winner", f"{g['home']['name']} win", mp,
-                            max(.01,mid-.01), min(.99,mid+.01), 0, conf)
+                    book = (k.get("p_win_book") or {}).get(g["home"]["abbr"])
+                    if book:  # real executable winner book
+                        o = opp("Winner", f"{g['home']['name']} win", mp,
+                                book["bid"], book["ask"], book["volume"], conf)
+                    else:     # synthetic mid+-1c, shadow-logged only
+                        o = opp("Winner", f"{g['home']['name']} win", mp,
+                                max(.01,mid-.01), min(.99,mid+.01), 0, conf)
                     if o: opps.append(o)
             # Props are pregame-only: no live player-stat feed, so an
             # in-play prop price vs a pregame model is fake edge.
@@ -708,6 +745,44 @@ def main(live_mode=False):
                         o["player"] = r["player"]
                         o["mu"] = float(r["mu"])
                         opps.append(o)
+            # CFB team rushing/receiving (Kelly Dec 30): Kalshi lists
+            # team ladders, no player props. Model mu from build_cfb
+            # (pace/efficiency), Normal sigma declared, halfway shrink
+            # to market. Books are wide/thin (vol ~0): display-only
+            # until they pass the same spread/vol filter as everything.
+            if league == "CFB" and state == "pre":
+                for series, (kind, unit, sigma) in CFB_TEAM_SERIES.items():
+                    for abbr in (g["away"]["abbr"], g["home"]["abbr"]):
+                        mu = (g.get("team_mu") or {}).get(abbr, {}).get(
+                            "rush_mu" if kind == "team_rush" else "rec_mu")
+                        if mu is None: continue
+                        for key, m in cfb_team.items():
+                            s2, pair2, team2, thr2 = key.split("|")
+                            if s2 != series or team2 != abbr or \
+                                    pair2 not in (pair, g["home"]["abbr"] +
+                                                  g["away"]["abbr"]):
+                                continue
+                            thr = int(thr2)
+                            if abs(thr - mu) > 1.2 * sigma: continue
+                            bid = float(m.get("yes_bid_dollars") or 0)
+                            ask = float(m.get("yes_ask_dollars") or 1)
+                            if not 0 < bid < ask < 1: continue
+                            p_yes = 1 - NORM.cdf((thr - 0.5 - mu) / sigma)
+                            mid = (bid + ask) / 2
+                            p_adj = mid + (p_yes - mid) * 0.5
+                            name = g["home"]["name"] if abbr == \
+                                g["home"]["abbr"] else g["away"]["name"]
+                            o = opp("Prop", f"{name} {thr}+ {unit}", p_adj,
+                                    bid, ask, float(m.get("volume_fp") or 0),
+                                    conf, max_spread=1.0)
+                            if o:
+                                o["category"] = "Prop:" + kind
+                                o["player"] = name + " team"
+                                o["mu"] = mu
+                                o["raw_model_c"] = round(
+                                    (p_yes if o["side"] == "Yes"
+                                     else 1 - p_yes) * 100, 1)
+                                opps.append(o)
             # NBA props (Kelly Dec 29: assists/threes/points averages):
             # cached board from totals-study/nba-props/model.py, no extra
             # Kalshi calls in the q5m job. Pregame only, same unbiased
@@ -849,6 +924,8 @@ def main(live_mode=False):
     # and the freed slot goes to another player.
     one_per_player(all_props)
     one_per_player(live_props)
+    for g in games_out:  # game cards too: duplicate player/team rows
+        one_per_player(g["opps"])  # demote to pass, pick protected
     totals = [dict(game=g["name"], league=g["league"], start=g["start"],
                    state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]

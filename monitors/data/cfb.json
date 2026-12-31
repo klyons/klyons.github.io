@@ -1,0 +1,457 @@
+{
+ "generated": "2026-12-31T06:04:11.467797+00:00",
+ "league": "CFB",
+ "games": [
+  {
+   "id": "401874429",
+   "name": "Florida Gators at Nebraska Cornhuskers",
+   "start": "2026-12-31T17:00Z",
+   "home": {
+    "abbr": "NEB",
+    "name": "Nebraska Cornhuskers",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "FLA",
+    "name": "Florida Gators",
+    "injuries": []
+   },
+   "model_total": 49.6,
+   "model_margin": 4.0,
+   "p_home_win": 0.599,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "NEB": {
+     "plays": 68.8,
+     "pts": 26.8,
+     "rush_mu": 158.9,
+     "rec_mu": 225.9
+    },
+    "FLA": {
+     "plays": 63.2,
+     "pts": 22.8,
+     "rush_mu": 134.8,
+     "rec_mu": 192.8
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874396",
+   "name": "SMU Mustangs at UCLA Bruins",
+   "start": "2026-12-31T19:00Z",
+   "home": {
+    "abbr": "UCLA",
+    "name": "UCLA Bruins",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "SMU",
+    "name": "SMU Mustangs",
+    "injuries": []
+   },
+   "model_total": 46.9,
+   "model_margin": 5.5,
+   "p_home_win": 0.634,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "UCLA": {
+     "plays": 65.7,
+     "pts": 26.2,
+     "rush_mu": 164.8,
+     "rec_mu": 217.2
+    },
+    "SMU": {
+     "plays": 66.3,
+     "pts": 20.7,
+     "rush_mu": 130.9,
+     "rec_mu": 194.8
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874430",
+   "name": "USC Trojans at Ole Miss Rebels",
+   "start": "2026-12-31T20:45Z",
+   "home": {
+    "abbr": "MISS",
+    "name": "Ole Miss Rebels",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "USC",
+    "name": "USC Trojans",
+    "injuries": []
+   },
+   "model_total": 67.8,
+   "model_margin": 0.6,
+   "p_home_win": 0.515,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "MISS": {
+     "plays": 65.5,
+     "pts": 34.2,
+     "rush_mu": 132.5,
+     "rec_mu": 227.2
+    },
+    "USC": {
+     "plays": 68.5,
+     "pts": 33.6,
+     "rush_mu": 166.4,
+     "rec_mu": 255.5
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874431",
+   "name": "Baylor Bears at Missouri Tigers",
+   "start": "2027-01-01T00:30Z",
+   "home": {
+    "abbr": "MIZ",
+    "name": "Missouri Tigers",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "BAY",
+    "name": "Baylor Bears",
+    "injuries": []
+   },
+   "model_total": 44.1,
+   "model_margin": 2.3,
+   "p_home_win": 0.557,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "MIZ": {
+     "plays": 69.2,
+     "pts": 23.2,
+     "rush_mu": 168.1,
+     "rec_mu": 275.3
+    },
+    "BAY": {
+     "plays": 71.5,
+     "pts": 20.9,
+     "rush_mu": 139.9,
+     "rec_mu": 252.8
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874320",
+   "name": "Iowa Hawkeyes at Notre Dame Fighting Irish",
+   "start": "2027-01-01T17:00Z",
+   "home": {
+    "abbr": "ND",
+    "name": "Notre Dame Fighting Irish",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "IOWA",
+    "name": "Iowa Hawkeyes",
+    "injuries": []
+   },
+   "model_total": 45.5,
+   "model_margin": 5.9,
+   "p_home_win": 0.644,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "ND": {
+     "plays": 65.1,
+     "pts": 25.7,
+     "rush_mu": 143.1,
+     "rec_mu": 236.3
+    },
+    "IOWA": {
+     "plays": 61.3,
+     "pts": 19.8,
+     "rush_mu": 131.0,
+     "rec_mu": 153.2
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874342",
+   "name": "BYU Cougars at Georgia Bulldogs",
+   "start": "2027-01-01T21:00Z",
+   "home": {
+    "abbr": "UGA",
+    "name": "Georgia Bulldogs",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "BYU",
+    "name": "BYU Cougars",
+    "injuries": []
+   },
+   "model_total": 51.5,
+   "model_margin": 4.3,
+   "p_home_win": 0.606,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "UGA": {
+     "plays": 64.0,
+     "pts": 27.9,
+     "rush_mu": 163.2,
+     "rec_mu": 220.8
+    },
+    "BYU": {
+     "plays": 61.7,
+     "pts": 23.6,
+     "rush_mu": 143.4,
+     "rec_mu": 195.2
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874321",
+   "name": "Texas Longhorns at Wake Forest Demon Deacons",
+   "start": "2027-01-02T01:00Z",
+   "home": {
+    "abbr": "WAKE",
+    "name": "Wake Forest Demon Deacons",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "TEX",
+    "name": "Texas Longhorns",
+    "injuries": []
+   },
+   "model_total": 44.9,
+   "model_margin": 1.7,
+   "p_home_win": 0.542,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "WAKE": {
+     "plays": 66.5,
+     "pts": 23.3,
+     "rush_mu": 155.4,
+     "rec_mu": 244.5
+    },
+    "TEX": {
+     "plays": 65.8,
+     "pts": 21.6,
+     "rush_mu": 129.7,
+     "rec_mu": 222.5
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874432",
+   "name": "Oklahoma Sooners at Wisconsin Badgers",
+   "start": "2027-01-02T17:00Z",
+   "home": {
+    "abbr": "WIS",
+    "name": "Wisconsin Badgers",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "OU",
+    "name": "Oklahoma Sooners",
+    "injuries": []
+   },
+   "model_total": 39.1,
+   "model_margin": 0.1,
+   "p_home_win": 0.502,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "WIS": {
+     "plays": 58.2,
+     "pts": 19.6,
+     "rush_mu": 140.8,
+     "rec_mu": 176.2
+    },
+    "OU": {
+     "plays": 65.4,
+     "pts": 19.5,
+     "rush_mu": 115.2,
+     "rec_mu": 189.7
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874433",
+   "name": "Memphis Tigers at Louisiana Tech Bulldogs",
+   "start": "2027-01-02T20:30Z",
+   "home": {
+    "abbr": "LT",
+    "name": "Louisiana Tech Bulldogs",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "MEM",
+    "name": "Memphis Tigers",
+    "injuries": []
+   },
+   "model_total": 50.2,
+   "model_margin": 1.4,
+   "p_home_win": 0.535,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "LT": {
+     "plays": 66.8,
+     "pts": 25.8,
+     "rush_mu": 193.2,
+     "rec_mu": 228.4
+    },
+    "MEM": {
+     "plays": 67.5,
+     "pts": 24.4,
+     "rush_mu": 186.8,
+     "rec_mu": 249.1
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401923399",
+   "name": "Ohio Bobcats at North Dakota State Bison",
+   "start": "2027-01-02T21:30Z",
+   "home": {
+    "abbr": "NDSU",
+    "name": "North Dakota State Bison",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "OHIO",
+    "name": "Ohio Bobcats",
+    "injuries": []
+   },
+   "model_total": 45.7,
+   "model_margin": 3.7,
+   "p_home_win": 0.591,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "NDSU": {
+     "plays": 64.8,
+     "pts": 24.7,
+     "rush_mu": 173.3,
+     "rec_mu": 202.9
+    },
+    "OHIO": {
+     "plays": 62.5,
+     "pts": 21.0,
+     "rush_mu": 155.8,
+     "rec_mu": 186.7
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  },
+  {
+   "id": "401874395",
+   "name": "Iowa State Cyclones at LSU Tigers",
+   "start": "2027-01-03T00:30Z",
+   "home": {
+    "abbr": "LSU",
+    "name": "LSU Tigers",
+    "injuries": []
+   },
+   "away": {
+    "abbr": "ISU",
+    "name": "Iowa State Cyclones",
+    "injuries": []
+   },
+   "model_total": 52.9,
+   "model_margin": 9.3,
+   "p_home_win": 0.719,
+   "kalshi_total": null,
+   "kalshi_p_home_win": null,
+   "team_mu": {
+    "LSU": {
+     "plays": 69.8,
+     "pts": 31.1,
+     "rush_mu": 164.9,
+     "rec_mu": 241.7
+    },
+    "ISU": {
+     "plays": 63.7,
+     "pts": 21.8,
+     "rush_mu": 165.4,
+     "rec_mu": 188.1
+    }
+   },
+   "conf_override": {
+    "conf": 0.6,
+    "conf_level": "med",
+    "conf_reasons": [
+     "bowl opt-outs/injuries not in ratings \u2014 rosters are the model"
+    ]
+   }
+  }
+ ]
+}

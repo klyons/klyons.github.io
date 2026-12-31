@@ -89,9 +89,16 @@ CFG = {
  "NFL": dict(espn="football/nfl", series="KXNFLTOTAL", game_series="KXNFLGAME", league_pts=23.0,
              sigma=META["nfl_sigma"], margin_sigma=13.45, hca=1.8,
              hist_n=24, min_games=4, shrink_w=12, edge_pts=4.5,
+             inj_cap=7.0, inj_weight=0.5, days_back=150),
+ # CFB (Kelly Dec 30): EPA/pace model in build_cfb.py; sigma/margin
+ # declared from 2026 in-sample residuals (total 14.6, shrunk up).
+ "CFB": dict(espn="football/college-football", series="KXNCAAFTOTAL",
+             game_series="KXNCAAFGAME", league_pts=25.6,
+             sigma=15.0, margin_sigma=16.0, hca=0.0,
+             hist_n=12, min_games=4, shrink_w=12, edge_pts=4.5,
              inj_cap=7.0, inj_weight=0.5, days_back=150)}
 ABBR = {"GS": "GSW", "NY": "NYK", "SA": "SAS", "NO": "NOP", "UTAH": "UTA",
-        "WSH": "WAS", "LAR": "LA"}
+        "WSH": "WAS", "LAR": "LA", "MIZZ": "MIZ", "OKLA": "OU"}
 STADIUM = {  # home abbr -> (lat, lon, dome) approx
  "ARI": (33.53,-112.26,1),"ATL": (33.76,-84.40,1),"BAL": (39.28,-76.62,0),
  "BUF": (42.77,-78.79,0),"CAR": (35.23,-80.85,0),"CHI": (41.86,-87.62,0),
@@ -363,7 +370,7 @@ def kalshi_markets(cfg, strict=False):
         for m in _kalshi_series(cfg["series"]):
             ladders[m["event_ticker"]].append(m)
         for ev, ladder in ladders.items():
-            pair = ev.split("-")[-1][7:]  # e.g. 26DEC25DENGSW -> DENGSW
+            pair = ev.split("-")[-1][7:].replace("MIZZ","MIZ").replace("OKLA","OU")
             rows, implied = [], []
             for m in sorted(ladder, key=lambda x: float(x["floor_strike"])):
                 bid = float(m.get("yes_bid_dollars") or 0)
@@ -402,17 +409,24 @@ def kalshi_markets(cfg, strict=False):
     try:
         games = defaultdict(dict)
         for m in _kalshi_series(cfg["game_series"]):
-            pair = m["event_ticker"].split("-")[-1][7:]
-            team = m["ticker"].split("-")[-1]
+            pair = m["event_ticker"].split("-")[-1][7:].replace("MIZZ","MIZ").replace("OKLA","OU")
+            team = ABBR.get(m["ticker"].split("-")[-1],
+                            m["ticker"].split("-")[-1])
             bid = float(m.get("yes_bid_dollars") or 0)
             ask = float(m.get("yes_ask_dollars") or 1)
             if 0 < bid < ask < 1:
-                games[pair][team] = (bid + ask) / 2
+                games[pair][team] = dict(mid=(bid + ask) / 2, bid=bid,
+                                         ask=ask,
+                                         volume=float(m.get("volume_fp") or 0))
         for pair, sides in games.items():
-            tot = sum(sides.values())
+            tot = sum(v["mid"] for v in sides.values())
             if tot > 0 and len(sides) == 2:
                 out.setdefault(pair, {"total": None, "ladder": [], "p_win": {}})
-                out[pair]["p_win"] = {k: round(v / tot, 3) for k, v in sides.items()}
+                out[pair]["p_win"] = {k: round(v["mid"] / tot, 3)
+                                      for k, v in sides.items()}
+                # Real winner book (bid/ask/vol) so edges can price the
+                # winner leg executably instead of mid+-1c synthetic.
+                out[pair]["p_win_book"] = sides
     except RateLimited:
         if strict: raise
         print("kalshi game fail 429", file=sys.stderr)
