@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-30T22:56:19.977097+00:00",
+ "generated": "2026-12-31T14:49:48.102102+00:00",
  "launch": "2026-12-29",
  "books": [
   {
    "name": "QQQ volatility breakout",
    "hist": "+17.8bp/trade n=641 win 60%",
    "levels": {
-    "last_date": "2026-12-30",
-    "last_close": 669.63,
-    "prior_range": 12.5,
-    "note": "Next session triggers = open \u00b1 6.25"
+    "last_date": "2026-12-31",
+    "last_close": 667.43,
+    "prior_range": 2.35,
+    "note": "Next session triggers = open \u00b1 1.175"
    },
    "summary": {
     "n": 1,
@@ -56,10 +56,10 @@
    "name": "SPY volatility breakout",
    "hist": "+8.2bp/trade n=654",
    "levels": {
-    "last_date": "2026-12-30",
-    "last_close": 729.61,
-    "prior_range": 10.0453,
-    "note": "Next session triggers = open \u00b1 5.0226"
+    "last_date": "2026-12-31",
+    "last_close": 727.36,
+    "prior_range": 1.9699,
+    "note": "Next session triggers = open \u00b1 0.9849"
    },
    "summary": {
     "n": 2,
@@ -217,8 +217,8 @@
    "name": "BTC Anti (daily)",
    "hist": "+73.9bp/trade n=67 win40% E1.62 t1.27",
    "levels": {
-    "last_date": "2026-12-29",
-    "last_close": 48029.25,
+    "last_date": "2026-12-30",
+    "last_close": 49949.03,
     "open_or_pending": []
    },
    "summary": {
@@ -249,33 +249,98 @@
    "name": "SOL 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
-    "last_bar": "2026-12-30T22:30:00+00:00",
-    "last_close": 60.04,
-    "open_or_pending": []
+    "last_bar": "2026-12-31T14:30:00+00:00",
+    "last_close": 62.32,
+    "open_or_pending": [
+     {
+      "date": "2026-12-31T09:45:00+00:00",
+      "sym": "SOL",
+      "signal": "E8020",
+      "dir": 1,
+      "entry": 60.55,
+      "exit": "",
+      "net_bp": "",
+      "status": "open",
+      "signal_date": "2026-12-31T09:30:00+00:00",
+      "stop": 60.33,
+      "exit_date": ""
+     }
+    ]
    },
    "summary": {
-    "n": 0,
-    "win": null,
-    "net_bp_per_trade": null,
-    "cum_bp": 0,
-    "open_n": 0,
+    "n": 2,
+    "win": 0.0,
+    "net_bp_per_trade": -35.16,
+    "cum_bp": -70.3,
+    "open_n": 1,
     "pending_n": 0,
     "ambiguous_n": 0,
     "avg_win_bp": null,
-    "avg_loss_bp": null,
-    "profit_factor": null,
-    "max_drawdown_bp": 0.0,
-    "best_bp": null,
-    "worst_bp": null,
-    "last_settled": null
+    "avg_loss_bp": -35.2,
+    "profit_factor": 0.0,
+    "max_drawdown_bp": -70.3,
+    "best_bp": -22.03,
+    "worst_bp": -48.28,
+    "last_settled": "2026-12-31T09:00:00+00:00"
    },
-   "trades": [],
+   "trades": [
+    {
+     "date": "2026-12-31T02:00:00+00:00",
+     "sym": "SOL",
+     "signal": "E8020",
+     "dir": 1,
+     "entry": 61.01,
+     "exit": 60.9,
+     "net_bp": -22.03,
+     "status": "settled",
+     "signal_date": "2026-12-31T01:45:00+00:00",
+     "stop": 60.9,
+     "exit_date": "2026-12-31T02:00:00+00:00",
+     "cum_bp": -22.0
+    },
+    {
+     "date": "2026-12-31T08:30:00+00:00",
+     "sym": "SOL",
+     "signal": "E8020",
+     "dir": 1,
+     "entry": 60.97,
+     "exit": 60.7,
+     "net_bp": -48.28,
+     "status": "settled",
+     "signal_date": "2026-12-31T08:15:00+00:00",
+     "stop": 60.7,
+     "exit_date": "2026-12-31T09:00:00+00:00",
+     "cum_bp": -70.3
+    },
+    {
+     "date": "2026-12-31T09:45:00+00:00",
+     "sym": "SOL",
+     "signal": "E8020",
+     "dir": 1,
+     "entry": 60.55,
+     "exit": "",
+     "net_bp": "",
+     "status": "open",
+     "signal_date": "2026-12-31T09:30:00+00:00",
+     "stop": 60.33,
+     "exit_date": ""
+    }
+   ],
    "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades.",
    "family": "Selective books",
    "launch": "2026-12-31",
    "cost_bp": 4.0,
    "rule": "80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-31T02:00:00+00:00",
+     "cum_bp": -22.0
+    },
+    {
+     "date": "2026-12-31T09:00:00+00:00",
+     "cum_bp": -70.3
+    }
+   ]
   },
   {
    "name": "Daily blend (alpha, $100k paper)",
