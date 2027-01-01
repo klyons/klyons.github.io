@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-31T14:49:26+00:00",
+ "generated": "2027-01-01T14:47:59+00:00",
  "countries": [
   {
    "country": "United States",
    "curve": [
     [
      0.08333333333333333,
-     4.33
+     4.37
     ],
     [
      0.25,
@@ -14,42 +14,42 @@
     ],
     [
      0.5,
-     4.62
+     4.66
     ],
     [
      1,
-     4.74
+     4.82
     ],
     [
      2,
-     4.83
+     4.98
     ],
     [
      3,
-     4.84
+     5.0
     ],
     [
      5,
-     4.87
+     5.04
     ],
     [
      7,
-     4.95
+     5.12
     ],
     [
      10,
-     5.06
+     5.21
     ],
     [
      20,
-     5.5
+     5.62
     ],
     [
      30,
-     5.47
+     5.59
     ]
    ],
-   "curve_date": "30-DEC-26",
+   "curve_date": "31-DEC-26",
    "curve_source": "US Treasury daily par yield curve",
    "cpi_yoy": 3.73,
    "cpi_date": "2026-11",
@@ -96,12 +96,12 @@
    "policy": null,
    "policy_date": null,
    "policy_source": null,
-   "real10": 1.33,
+   "real10": 2.26,
    "breakeven10": null,
-   "ten_y": 5.06,
+   "ten_y": 5.21,
    "gaps": [
     "policy rate not wired",
-    "stale (source failed, last good kept): core_yoy,cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "stale (source failed, last good kept): core_yoy"
    ],
    "ten_y_hist": [
     5.06,
@@ -124,7 +124,8 @@
     5.04,
     5.04,
     5.07,
-    5.06
+    5.06,
+    5.21
    ],
    "drivers": [
     {
@@ -165,10 +166,6 @@
     }
    ],
    "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist",
     "core_yoy"
    ]
   },
@@ -210,8 +207,7 @@
    "ten_y": 5.0,
    "gaps": [
     "curve only 3 tenor(s)",
-    "CPI annual only",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "CPI annual only"
    ],
    "ten_y_hist": [
     5.1677,
@@ -286,12 +282,6 @@
      "hi": 0.05,
      "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -346,7 +336,7 @@
    ],
    "core_yoy": 1.7,
    "policy": 2.75,
-   "policy_date": "2026-12-31",
+   "policy_date": "2027-01-01",
    "policy_source": "ECB deposit facility rate",
    "real10": 1.71,
    "breakeven10": null,
@@ -460,7 +450,7 @@
    ],
    "core_yoy": 2.3,
    "policy": 2.75,
-   "policy_date": "2026-12-31",
+   "policy_date": "2027-01-01",
    "policy_source": "ECB deposit facility rate",
    "real10": 0.59,
    "breakeven10": null,
@@ -574,7 +564,7 @@
    ],
    "core_yoy": 2.0,
    "policy": 2.75,
-   "policy_date": "2026-12-31",
+   "policy_date": "2027-01-01",
    "policy_source": "ECB deposit facility rate",
    "real10": -1.1,
    "breakeven10": null,
@@ -720,7 +710,7 @@
    ],
    "core_yoy": 2.4,
    "policy": 2.75,
-   "policy_date": "2026-12-31",
+   "policy_date": "2027-01-01",
    "policy_source": "ECB deposit facility rate",
    "real10": -0.26,
    "breakeven10": null,
@@ -851,8 +841,7 @@
    "ten_y": 2.765,
    "gaps": [
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "ten_y_hist": [
     2.724,
@@ -912,12 +901,6 @@
      "hi": 0.05,
      "mechanism": "direct weight small; electricity/imported electronics"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -925,26 +908,26 @@
    "curve": [
     [
      2,
-     3.23
+     3.33
     ],
     [
      3,
-     3.31
+     3.41
     ],
     [
      5,
-     3.4
+     3.52
     ],
     [
      7,
-     3.51
+     3.63
     ],
     [
      10,
-     3.72
+     3.83
     ]
    ],
-   "curve_date": "2026-12-30",
+   "curve_date": "2026-12-31",
    "curve_source": "Bank of Canada benchmark bond yields",
    "cpi_yoy": 2.07,
    "cpi_date": "2025 (annual)",
@@ -961,13 +944,12 @@
    "policy": null,
    "policy_date": null,
    "policy_source": null,
-   "real10": 1.65,
+   "real10": 1.76,
    "breakeven10": null,
-   "ten_y": 3.72,
+   "ten_y": 3.83,
    "gaps": [
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1006,12 +988,6 @@
      "hi": 0.05,
      "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1056,8 +1032,7 @@
    "ten_y": 4.823,
    "gaps": [
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1096,12 +1071,6 @@
      "hi": 0.05,
      "mechanism": "direct IT weight 1.7% is tiny; indirect electricity/cloud/metals"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1130,8 +1099,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1170,12 +1138,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1204,8 +1166,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1244,12 +1205,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1278,8 +1233,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1318,12 +1272,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1352,8 +1300,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1392,12 +1339,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1426,8 +1367,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1466,12 +1406,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1500,8 +1434,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1540,12 +1473,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1574,8 +1501,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1614,12 +1540,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1648,8 +1568,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1688,12 +1607,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1722,8 +1635,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1762,12 +1674,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1795,8 +1701,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1835,12 +1740,6 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   },
   {
@@ -1869,8 +1768,7 @@
    "gaps": [
     "no free official yield curve found",
     "CPI annual only",
-    "policy rate not wired",
-    "stale (source failed, last good kept): cpi_date,cpi_hist,cpi_source,cpi_yoy"
+    "policy rate not wired"
    ],
    "drivers": [
     {
@@ -1909,17 +1807,11 @@
      "hi": 0.06,
      "mechanism": "small direct weight; imported electronics + electricity"
     }
-   ],
-   "stale": [
-    "cpi_yoy",
-    "cpi_date",
-    "cpi_source",
-    "cpi_hist"
    ]
   }
  ],
  "source_log": [
-  "US Treasury curve: ok 30-DEC-26",
+  "US Treasury curve: ok 31-DEC-26",
   "US BLS CPI: FAIL 503 Server Error: Service Unavailable for url: https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR",
   "UK BoE: ok 17 Dec 2026",
   "Eurostat HICP: ok {'EA20': ('2026-11', 3.6), 'DE': ('2026-11', 2.7), 'FR': ('2026-11', 3.1), 'IT': ('2026-11', 5.6)}",
@@ -1931,9 +1823,9 @@
   "ECB DFR: ok 2.75",
   "Bundesbank curve: FAIL 0 tenors",
   "Japan MoF: ok 2026/12/25",
-  "Canada BoC: ok 5 tenors 2026-12-30",
+  "Canada BoC: ok 5 tenors 2026-12-31",
   "Australia RBA: ok 4 tenors 23-Dec-2026",
-  "World Bank CPI: FAIL HTTPSConnectionPool(host='api.worldbank.org', port=443): Read timed out. (read timeout=40)",
+  "World Bank CPI: ok 20 countries",
   "US decomposition: ok 2026-11 headline 3.733 residual -0.033"
  ],
  "us_decomposition": {

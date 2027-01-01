@@ -384,8 +384,8 @@
    },
    "malacca_approach": {
     "latest": 0,
-    "median": 2.5,
-    "n": 14
+    "median": 2,
+    "n": 15
    },
    "panama_canal": {
     "latest": 50,
@@ -393,14 +393,14 @@
     "n": 14
    },
    "rotterdam_approach": {
-    "latest": 262,
-    "median": 20,
-    "n": 83
+    "latest": 213,
+    "median": 20.0,
+    "n": 84
    },
    "singapore_lane": {
-    "latest": 541,
-    "median": 20,
-    "n": 83
+    "latest": 334,
+    "median": 20.0,
+    "n": 84
    }
   },
   "elasticity": "U[-0.15,-0.05]",

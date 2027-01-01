@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T14:49:48.102102+00:00",
+ "generated": "2027-01-01T14:48:14.886354+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -7,25 +7,25 @@
    "hist": "+17.8bp/trade n=641 win 60%",
    "levels": {
     "last_date": "2026-12-31",
-    "last_close": 667.43,
-    "prior_range": 2.35,
-    "note": "Next session triggers = open \u00b1 1.175"
+    "last_close": 662.52,
+    "prior_range": 12.56,
+    "note": "Next session triggers = open \u00b1 6.28"
    },
    "summary": {
-    "n": 1,
-    "win": 100.0,
-    "net_bp_per_trade": 53.28,
-    "cum_bp": 53.3,
+    "n": 2,
+    "win": 50.0,
+    "net_bp_per_trade": 22.24,
+    "cum_bp": 44.5,
     "open_n": 0,
     "pending_n": 0,
     "ambiguous_n": 0,
     "avg_win_bp": 53.3,
-    "avg_loss_bp": null,
-    "profit_factor": null,
-    "max_drawdown_bp": 0.0,
+    "avg_loss_bp": -8.8,
+    "profit_factor": 6.05,
+    "max_drawdown_bp": -8.8,
     "best_bp": 53.28,
-    "worst_bp": 53.28,
-    "last_settled": "2026-12-30"
+    "worst_bp": -8.8,
+    "last_settled": "2026-12-31"
    },
    "trades": [
     {
@@ -38,6 +38,17 @@
      "net_bp": 53.28,
      "status": "settled",
      "cum_bp": 53.3
+    },
+    {
+     "date": "2026-12-31",
+     "sym": "QQQ",
+     "signal": "VB",
+     "dir": -1,
+     "entry": 662.07,
+     "exit": 662.52,
+     "net_bp": -8.8,
+     "status": "settled",
+     "cum_bp": 44.5
     }
    ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
@@ -49,6 +60,10 @@
     {
      "date": "2026-12-30",
      "cum_bp": 53.3
+    },
+    {
+     "date": "2026-12-31",
+     "cum_bp": 44.5
     }
    ]
   },
@@ -57,25 +72,25 @@
    "hist": "+8.2bp/trade n=654",
    "levels": {
     "last_date": "2026-12-31",
-    "last_close": 727.36,
-    "prior_range": 1.9699,
-    "note": "Next session triggers = open \u00b1 0.9849"
+    "last_close": 723.41,
+    "prior_range": 10.4699,
+    "note": "Next session triggers = open \u00b1 5.2349"
    },
    "summary": {
-    "n": 2,
-    "win": 50.0,
-    "net_bp_per_trade": 25.11,
-    "cum_bp": 50.2,
+    "n": 3,
+    "win": 33.3,
+    "net_bp_per_trade": 15.46,
+    "cum_bp": 46.4,
     "open_n": 0,
     "pending_n": 0,
     "ambiguous_n": 0,
     "avg_win_bp": 62.7,
-    "avg_loss_bp": -12.5,
-    "profit_factor": 5.03,
+    "avg_loss_bp": -8.2,
+    "profit_factor": 3.85,
     "max_drawdown_bp": -12.5,
     "best_bp": 62.68,
     "worst_bp": -12.47,
-    "last_settled": "2026-12-30"
+    "last_settled": "2026-12-31"
    },
    "trades": [
     {
@@ -99,6 +114,17 @@
      "net_bp": 62.68,
      "status": "settled",
      "cum_bp": 50.2
+    },
+    {
+     "date": "2026-12-31",
+     "sym": "SPY",
+     "signal": "VB",
+     "dir": -1,
+     "entry": 723.2773,
+     "exit": 723.41,
+     "net_bp": -3.83,
+     "status": "settled",
+     "cum_bp": 46.4
     }
    ],
    "kill": "Kill at \u226540 trades if net\u22640 or win<50%; early kill cum <\u2212300bp. Report 21/63 sessions.",
@@ -114,6 +140,10 @@
     {
      "date": "2026-12-30",
      "cum_bp": 50.2
+    },
+    {
+     "date": "2026-12-31",
+     "cum_bp": 46.4
     }
    ]
   },
@@ -153,8 +183,8 @@
    "name": "SLV Anti (daily)",
    "hist": "+85.6bp/trade n=51 win29% E1.95 t1.78",
    "levels": {
-    "last_date": "2026-12-30",
-    "last_close": 36.42,
+    "last_date": "2026-12-31",
+    "last_close": 38.03,
     "open_or_pending": []
    },
    "summary": {
@@ -185,8 +215,8 @@
    "name": "GLD Anti (daily)",
    "hist": "+20.0bp/trade n=60 win23% E1.59 t0.95",
    "levels": {
-    "last_date": "2026-12-30",
-    "last_close": 322.23,
+    "last_date": "2026-12-31",
+    "last_close": 326.88,
     "open_or_pending": []
    },
    "summary": {
@@ -217,8 +247,8 @@
    "name": "BTC Anti (daily)",
    "hist": "+73.9bp/trade n=67 win40% E1.62 t1.27",
    "levels": {
-    "last_date": "2026-12-30",
-    "last_close": 49949.03,
+    "last_date": "2026-12-31",
+    "last_close": 49315.76,
     "open_or_pending": []
    },
    "summary": {
@@ -249,39 +279,25 @@
    "name": "SOL 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
-    "last_bar": "2026-12-31T14:30:00+00:00",
-    "last_close": 62.32,
-    "open_or_pending": [
-     {
-      "date": "2026-12-31T09:45:00+00:00",
-      "sym": "SOL",
-      "signal": "E8020",
-      "dir": 1,
-      "entry": 60.55,
-      "exit": "",
-      "net_bp": "",
-      "status": "open",
-      "signal_date": "2026-12-31T09:30:00+00:00",
-      "stop": 60.33,
-      "exit_date": ""
-     }
-    ]
+    "last_bar": "2027-01-01T14:30:00+00:00",
+    "last_close": 60.49,
+    "open_or_pending": []
    },
    "summary": {
-    "n": 2,
+    "n": 5,
     "win": 0.0,
-    "net_bp_per_trade": -35.16,
-    "cum_bp": -70.3,
-    "open_n": 1,
+    "net_bp_per_trade": -30.4,
+    "cum_bp": -152.0,
+    "open_n": 0,
     "pending_n": 0,
     "ambiguous_n": 0,
     "avg_win_bp": null,
-    "avg_loss_bp": -35.2,
+    "avg_loss_bp": -30.4,
     "profit_factor": 0.0,
-    "max_drawdown_bp": -70.3,
-    "best_bp": -22.03,
+    "max_drawdown_bp": -152.0,
+    "best_bp": -19.0,
     "worst_bp": -48.28,
-    "last_settled": "2026-12-31T09:00:00+00:00"
+    "last_settled": "2027-01-01T02:30:00+00:00"
    },
    "trades": [
     {
@@ -318,12 +334,41 @@
      "signal": "E8020",
      "dir": 1,
      "entry": 60.55,
-     "exit": "",
-     "net_bp": "",
-     "status": "open",
+     "exit": 60.33,
+     "net_bp": -40.33,
+     "status": "settled",
      "signal_date": "2026-12-31T09:30:00+00:00",
      "stop": 60.33,
-     "exit_date": ""
+     "exit_date": "2026-12-31T15:30:00+00:00",
+     "cum_bp": -110.6
+    },
+    {
+     "date": "2026-12-31T21:45:00+00:00",
+     "sym": "SOL",
+     "signal": "E8020",
+     "dir": -1,
+     "entry": 60.02,
+     "exit": 60.11,
+     "net_bp": -19.0,
+     "status": "settled",
+     "signal_date": "2026-12-31T21:30:00+00:00",
+     "stop": 60.11,
+     "exit_date": "2026-12-31T22:00:00+00:00",
+     "cum_bp": -129.6
+    },
+    {
+     "date": "2027-01-01T00:30:00+00:00",
+     "sym": "SOL",
+     "signal": "E8020",
+     "dir": -1,
+     "entry": 59.96,
+     "exit": 60.07,
+     "net_bp": -22.35,
+     "status": "settled",
+     "signal_date": "2027-01-01T00:15:00+00:00",
+     "stop": 60.07,
+     "exit_date": "2027-01-01T02:30:00+00:00",
+     "cum_bp": -152.0
     }
    ],
    "kill": "Kill at >=300 settled or 3mo if cum net<=0; early kill cum <-1000bp. Report monthly/300 trades.",
@@ -339,6 +384,18 @@
     {
      "date": "2026-12-31T09:00:00+00:00",
      "cum_bp": -70.3
+    },
+    {
+     "date": "2026-12-31T15:30:00+00:00",
+     "cum_bp": -110.6
+    },
+    {
+     "date": "2026-12-31T22:00:00+00:00",
+     "cum_bp": -129.6
+    },
+    {
+     "date": "2027-01-01T02:30:00+00:00",
+     "cum_bp": -152.0
     }
    ]
   },
@@ -346,25 +403,25 @@
    "name": "Daily blend (alpha, $100k paper)",
    "hist": "forward paper only; report gates 21/63/126 sessions",
    "levels": {
-    "equity_usd": 100097.55,
-    "sessions": 7,
+    "equity_usd": 99924.2,
+    "sessions": 8,
     "gate": "TRACKING"
    },
    "summary": {
-    "n": 7,
-    "win": 57.1,
-    "net_bp_per_trade": 1.39,
-    "cum_bp": 9.8,
+    "n": 8,
+    "win": 50.0,
+    "net_bp_per_trade": -0.95,
+    "cum_bp": -7.6,
     "open_n": 0,
     "pending_n": 0,
     "ambiguous_n": 0,
     "avg_win_bp": 13.5,
-    "avg_loss_bp": -14.7,
-    "profit_factor": 1.22,
-    "max_drawdown_bp": -39.3,
+    "avg_loss_bp": -15.3,
+    "profit_factor": 0.88,
+    "max_drawdown_bp": -56.7,
     "best_bp": 33.49,
     "worst_bp": -19.53,
-    "last_settled": "2026-12-30"
+    "last_settled": "2026-12-31"
    },
    "trades": [
     {
@@ -443,6 +500,17 @@
      "net_bp": -19.53,
      "status": "settled",
      "cum_bp": 9.8
+    },
+    {
+     "date": "2026-12-31",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": -17.33,
+     "status": "settled",
+     "cum_bp": -7.6
     }
    ],
    "kill": "Promotion discussion only at 126 sessions if Sharpe \u22650.5 @2bp; kill if gross \u22640 at 63.",
@@ -478,6 +546,10 @@
     {
      "date": "2026-12-30",
      "cum_bp": 9.8
+    },
+    {
+     "date": "2026-12-31",
+     "cum_bp": -7.6
     }
    ]
   },
@@ -610,12 +682,12 @@
    "hist": "forward paper only; report gates 21/63/126 sessions",
    "levels": {
     "equity_usd": 100000.0,
-    "sessions": 3,
+    "sessions": 4,
     "gate_on_days": 0,
     "gate": "TRACKING"
    },
    "summary": {
-    "n": 3,
+    "n": 4,
     "win": 0.0,
     "net_bp_per_trade": 0.0,
     "cum_bp": 0.0,
@@ -628,7 +700,7 @@
     "max_drawdown_bp": 0.0,
     "best_bp": 0.0,
     "worst_bp": 0.0,
-    "last_settled": "2026-12-30"
+    "last_settled": "2026-12-31"
    },
    "trades": [
     {
@@ -663,6 +735,17 @@
      "net_bp": 0.0,
      "status": "settled",
      "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-31",
+     "sym": "",
+     "signal": "session",
+     "dir": 0,
+     "entry": "",
+     "exit": "",
+     "net_bp": 0.0,
+     "status": "settled",
+     "cum_bp": 0.0
     }
    ],
    "kill": "Kill if gross \u22640 at 63 sessions.",
@@ -681,6 +764,10 @@
     },
     {
      "date": "2026-12-30",
+     "cum_bp": 0.0
+    },
+    {
+     "date": "2026-12-31",
      "cum_bp": 0.0
     }
    ]
