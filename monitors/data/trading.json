@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T14:48:14.886354+00:00",
+ "generated": "2027-01-01T21:31:58.068047+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -279,8 +279,8 @@
    "name": "SOL 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
-    "last_bar": "2027-01-01T14:30:00+00:00",
-    "last_close": 60.49,
+    "last_bar": "2027-01-01T21:15:00+00:00",
+    "last_close": 59.33,
     "open_or_pending": []
    },
    "summary": {
@@ -398,6 +398,74 @@
      "cum_bp": -152.0
     }
    ]
+  },
+  {
+   "name": "Smash reclaim + accumulation filter (15 ETFs)",
+   "hist": "filtered train +44.6bp/trade n=155 equity4; fresher pooled +20.7bp n=1168",
+   "kill": "Kill if cum net \u22640 after \u226560 settled, or cum <\u22121500bp early. Report 21/63/126 sessions.",
+   "levels": {
+    "launch": "2027-01-02",
+    "universe": "SPY,QQQ,DIA,IWM,XLK,XLF,XLE,XLV,XLI,XLP,XLY,XLU,XLB,XLRE,XLC",
+    "last_session": "2026-12-31",
+    "stale_symbols": "none",
+    "gate": "TRACKING"
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
+   },
+   "trades": [],
+   "family": "Selective books",
+   "launch": "2027-01-02",
+   "cost_bp": 2.0,
+   "rule": "Smash bar closes beyond prior extreme; next session reclaim through its opposite extreme enters opposite (gap fill at open), exit next close. Only when 5-session accumulation/distribution change points in trade direction.",
+   "history": []
+  },
+  {
+   "name": "Monday dip, long-only (equity ETFs)",
+   "hist": "train +32.2bp/trade n=281 exit Tue; long-only, ~1 independent bet/week",
+   "kill": "Kill if cum net \u22640 after \u226540 settled, or cum <\u22121000bp early. Report 21/63/126 sessions.",
+   "levels": {
+    "launch": "2027-01-02",
+    "universe": "SPY,QQQ,DIA,IWM",
+    "last_session": "2026-12-31",
+    "stale_symbols": "none",
+    "gate": "TRACKING"
+   },
+   "summary": {
+    "n": 0,
+    "win": null,
+    "net_bp_per_trade": null,
+    "cum_bp": 0,
+    "open_n": 0,
+    "pending_n": 0,
+    "ambiguous_n": 0,
+    "avg_win_bp": null,
+    "avg_loss_bp": null,
+    "profit_factor": null,
+    "max_drawdown_bp": 0.0,
+    "best_bp": null,
+    "worst_bp": null,
+    "last_settled": null
+   },
+   "trades": [],
+   "family": "Selective books",
+   "launch": "2027-01-02",
+   "cost_bp": 2.0,
+   "rule": "Long-only: Monday opens below Friday close, buy Monday open, exit Tuesday close.",
+   "history": []
   },
   {
    "name": "Daily blend (alpha, $100k paper)",
