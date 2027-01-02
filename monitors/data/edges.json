@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T05:08:14.001414+00:00",
+ "generated": "2027-01-02T05:23:14.513117+00:00",
  "live_mode": true,
  "sizing": {
   "fraction": 0.25,
@@ -21,13 +21,13 @@
    "model_c": 53.0,
    "raw_model_c": 53.3,
    "kalshi_c": 46.0,
-   "bid_c": 44.0,
+   "bid_c": 43.0,
    "ask_c": 46.0,
    "net_pp": 5.3,
-   "kelly_full": 0.1008,
+   "kelly_full": 0.1005,
    "kelly_frac": 0.0186,
    "volume": 1106,
-   "log_growth_bp": 18.61,
+   "log_growth_bp": 18.55,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
@@ -73,6 +73,38 @@
    "pass_reasons": []
   },
   {
+   "game": "Cleveland Cavaliers at Charlotte Hornets",
+   "league": "NBA",
+   "start": "2027-01-02T18:00Z",
+   "state": "pre",
+   "live": null,
+   "live_adj": null,
+   "kind": "Total",
+   "label": "Over 217.5",
+   "side": "Yes",
+   "model_c": 54.2,
+   "raw_model_c": 54.4,
+   "kalshi_c": 49.0,
+   "bid_c": 48.0,
+   "ask_c": 49.0,
+   "net_pp": 3.5,
+   "kelly_full": 0.0704,
+   "kelly_frac": 0.0,
+   "volume": 1180,
+   "log_growth_bp": 9.9,
+   "check_data": false,
+   "category": "Total",
+   "status": "Shadow",
+   "selected": false,
+   "conf": 0.93,
+   "conf_level": "high",
+   "conf_reasons": [
+    "Grant Williams Day-To-Day, no stats basis"
+   ],
+   "eligible": true,
+   "pass_reasons": []
+  },
+  {
    "game": "New York Giants at Dallas Cowboys",
    "league": "NFL",
    "start": "2027-01-03T18:00Z",
@@ -107,40 +139,40 @@
    "pass_reasons": []
   },
   {
-   "game": "Miami Heat at New Orleans Pelicans",
+   "game": "Los Angeles Lakers at Chicago Bulls",
    "league": "NBA",
-   "start": "2027-01-03T00:00Z",
+   "start": "2027-01-03T01:00Z",
    "state": "pre",
    "live": null,
    "live_adj": null,
    "kind": "Total",
-   "label": "Over 228.5",
+   "label": "Over 232.5",
    "side": "No",
-   "model_c": 50.2,
-   "raw_model_c": 52.7,
-   "kalshi_c": 45.0,
-   "bid_c": 55.0,
-   "ask_c": 56.0,
-   "net_pp": 3.5,
-   "kelly_full": 0.0653,
+   "model_c": 52.6,
+   "raw_model_c": 53.5,
+   "kalshi_c": 48.0,
+   "bid_c": 52.0,
+   "ask_c": 53.0,
+   "net_pp": 2.9,
+   "kelly_full": 0.0571,
    "kelly_frac": 0.0,
-   "volume": 53,
-   "log_growth_bp": 3.71,
+   "volume": 90,
+   "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
    "selected": false,
-   "conf": 0.32,
-   "conf_level": "low",
+   "conf": 0.68,
+   "conf_level": "med",
    "conf_reasons": [
-    "Zion Williamson Day-To-Day (value 4.5pts)",
-    "Michael Porter Jr. Day-To-Day (value 2.9pts)",
-    "Zion Williamson due back 2027-01-02 \u2014 ramp unknown",
-    "Michael Porter Jr. due back 2027-01-02 \u2014 ramp unknown"
+    "Walker Kessler out \u2014 replacement minutes are low-data",
+    "Walker Kessler due back 2027-01-02 \u2014 ramp unknown",
+    "Tobe Awaka Day-To-Day, no stats basis",
+    "Chris Manon Day-To-Day, no stats basis"
    ],
    "eligible": false,
    "pass_reasons": [
-    "low confidence (unresolved injury/low-data starter)"
+    "net 2.9pp < 3pp bar"
    ]
   },
   {
@@ -181,40 +213,41 @@
    ]
   },
   {
-   "game": "Los Angeles Lakers at Chicago Bulls",
+   "game": "Miami Heat at New Orleans Pelicans",
    "league": "NBA",
-   "start": "2027-01-03T01:00Z",
+   "start": "2027-01-03T00:00Z",
    "state": "pre",
    "live": null,
    "live_adj": null,
    "kind": "Total",
-   "label": "Over 232.5",
+   "label": "Over 228.5",
    "side": "No",
-   "model_c": 52.5,
-   "raw_model_c": 53.5,
-   "kalshi_c": 48.0,
-   "bid_c": 52.0,
-   "ask_c": 54.0,
-   "net_pp": 2.8,
-   "kelly_full": 0.0557,
+   "model_c": 50.4,
+   "raw_model_c": 52.7,
+   "kalshi_c": 46.0,
+   "bid_c": 54.0,
+   "ask_c": 56.0,
+   "net_pp": 2.6,
+   "kelly_full": 0.0502,
    "kelly_frac": 0.0,
-   "volume": 84,
+   "volume": 53,
    "log_growth_bp": 0.0,
    "check_data": false,
    "category": "Total",
    "status": "Shadow",
    "selected": false,
-   "conf": 0.68,
-   "conf_level": "med",
+   "conf": 0.32,
+   "conf_level": "low",
    "conf_reasons": [
-    "Walker Kessler out \u2014 replacement minutes are low-data",
-    "Walker Kessler due back 2027-01-02 \u2014 ramp unknown",
-    "Tobe Awaka Day-To-Day, no stats basis",
-    "Chris Manon Day-To-Day, no stats basis"
+    "Zion Williamson Day-To-Day (value 4.5pts)",
+    "Michael Porter Jr. Day-To-Day (value 2.9pts)",
+    "Zion Williamson due back 2027-01-02 \u2014 ramp unknown",
+    "Michael Porter Jr. due back 2027-01-02 \u2014 ramp unknown"
    ],
    "eligible": false,
    "pass_reasons": [
-    "net 2.8pp < 3pp bar"
+    "net 2.6pp < 3pp bar",
+    "low confidence (unresolved injury/low-data starter)"
    ]
   },
   {
@@ -253,40 +286,6 @@
    "pass_reasons": [
     "net 2.6pp < 3pp bar",
     "low confidence (unresolved injury/low-data starter)"
-   ]
-  },
-  {
-   "game": "Cleveland Cavaliers at Charlotte Hornets",
-   "league": "NBA",
-   "start": "2027-01-02T18:00Z",
-   "state": "pre",
-   "live": null,
-   "live_adj": null,
-   "kind": "Total",
-   "label": "Over 217.5",
-   "side": "Yes",
-   "model_c": 54.2,
-   "raw_model_c": 54.4,
-   "kalshi_c": 50.0,
-   "bid_c": 48.0,
-   "ask_c": 50.0,
-   "net_pp": 2.5,
-   "kelly_full": 0.0514,
-   "kelly_frac": 0.0,
-   "volume": 983,
-   "log_growth_bp": 0.0,
-   "check_data": false,
-   "category": "Total",
-   "status": "Shadow",
-   "selected": false,
-   "conf": 0.93,
-   "conf_level": "high",
-   "conf_reasons": [
-    "Grant Williams Day-To-Day, no stats basis"
-   ],
-   "eligible": false,
-   "pass_reasons": [
-    "net 2.5pp < 3pp bar"
    ]
   },
   {
@@ -631,7 +630,7 @@
  "live_props_focus": [],
  "props_board": {
   "generated": "2027-01-01T23:35:48.833492+00:00",
-  "age_h": 5.5,
+  "age_h": 5.8,
   "pre_rows": 933,
   "pre_games": [
    "BOSUTA",
@@ -943,7 +942,7 @@
    "name": "Cleveland Cavaliers at Charlotte Hornets",
    "start": "2027-01-02T18:00Z",
    "model_total": 225.7,
-   "kalshi_total": 217.1,
+   "kalshi_total": 216.9,
    "p_home": 0.536,
    "kalshi_p_home": 0.438,
    "home": "CHA",
@@ -956,17 +955,43 @@
      "model_c": 53.0,
      "raw_model_c": 53.3,
      "kalshi_c": 46.0,
-     "bid_c": 44.0,
+     "bid_c": 43.0,
      "ask_c": 46.0,
      "net_pp": 5.3,
-     "kelly_full": 0.1008,
+     "kelly_full": 0.1005,
      "kelly_frac": 0.0186,
      "volume": 1106,
-     "log_growth_bp": 18.61,
+     "log_growth_bp": 18.55,
      "check_data": false,
      "category": "Total",
      "status": "Shadow",
      "selected": true,
+     "conf": 0.93,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Grant Williams Day-To-Day, no stats basis"
+     ],
+     "eligible": true,
+     "pass_reasons": []
+    },
+    {
+     "kind": "Total",
+     "label": "Over 217.5",
+     "side": "Yes",
+     "model_c": 54.2,
+     "raw_model_c": 54.4,
+     "kalshi_c": 49.0,
+     "bid_c": 48.0,
+     "ask_c": 49.0,
+     "net_pp": 3.5,
+     "kelly_full": 0.0704,
+     "kelly_frac": 0.0,
+     "volume": 1180,
+     "log_growth_bp": 9.9,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
      "conf": 0.93,
      "conf_level": "high",
      "conf_reasons": [
@@ -987,7 +1012,7 @@
      "net_pp": 3.2,
      "kelly_full": 0.0571,
      "kelly_frac": 0.0,
-     "volume": 37606,
+     "volume": 53829,
      "log_growth_bp": 8.29,
      "check_data": false,
      "category": "Winner",
@@ -1000,46 +1025,18 @@
      ],
      "eligible": true,
      "pass_reasons": []
-    },
-    {
-     "kind": "Total",
-     "label": "Over 217.5",
-     "side": "Yes",
-     "model_c": 54.2,
-     "raw_model_c": 54.4,
-     "kalshi_c": 50.0,
-     "bid_c": 48.0,
-     "ask_c": 50.0,
-     "net_pp": 2.5,
-     "kelly_full": 0.0514,
-     "kelly_frac": 0.0,
-     "volume": 983,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Total",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.93,
-     "conf_level": "high",
-     "conf_reasons": [
-      "Grant Williams Day-To-Day, no stats basis"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net 2.5pp < 3pp bar"
-     ]
     }
    ],
    "verdict": {
     "verdict": "PAPER BET",
-    "reason": "best log growth 18.61bp/bet at quarter-Kelly, net 5.3pp",
+    "reason": "best log growth 18.55bp/bet at quarter-Kelly, net 5.3pp",
     "pick": {
      "kind": "Total",
      "side": "Yes",
      "label": "Over 219.5",
      "kalshi_c": 46.0,
      "net_pp": 5.3,
-     "log_growth_bp": 18.61,
+     "log_growth_bp": 18.55,
      "kelly_frac": 0.0186
     }
    },
@@ -1688,7 +1685,7 @@
      "net_pp": 0.5,
      "kelly_full": 0.0108,
      "kelly_frac": 0.0,
-     "volume": 2377,
+     "volume": 2397,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -1744,15 +1741,15 @@
      "kind": "Winner",
      "label": "Denver Nuggets win",
      "side": "No",
-     "model_c": 37.8,
-     "raw_model_c": 37.9,
+     "model_c": 37.6,
+     "raw_model_c": 37.8,
      "kalshi_c": 38.0,
      "bid_c": 62.0,
-     "ask_c": 63.0,
-     "net_pp": -1.9,
+     "ask_c": 64.0,
+     "net_pp": -2.1,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 13582,
+     "volume": 14299,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -1768,7 +1765,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -1.9pp < 3pp bar",
+      "net -2.1pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     }
@@ -1802,6 +1799,36 @@
    "away": "MIN",
    "opps": [
     {
+     "kind": "Winner",
+     "label": "Indiana Pacers win",
+     "side": "Yes",
+     "model_c": 47.6,
+     "raw_model_c": 48.8,
+     "kalshi_c": 43.0,
+     "bid_c": 42.0,
+     "ask_c": 43.0,
+     "net_pp": 2.9,
+     "kelly_full": 0.0523,
+     "kelly_frac": 0.0,
+     "volume": 2078,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.58,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Anthony Edwards out \u2014 replacement minutes are low-data",
+      "Tyrese Haliburton out \u2014 replacement minutes are low-data",
+      "Bones Hyland due back 2027-01-02 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.9pp < 3pp bar"
+     ]
+    },
+    {
      "kind": "Total",
      "label": "Over 224.5",
      "side": "No",
@@ -1830,36 +1857,6 @@
      "pass_reasons": [
       "net 2.8pp < 3pp bar",
       "thin/no book (vol 0 < 50)"
-     ]
-    },
-    {
-     "kind": "Winner",
-     "label": "Indiana Pacers win",
-     "side": "Yes",
-     "model_c": 47.9,
-     "raw_model_c": 49.1,
-     "kalshi_c": 44.0,
-     "bid_c": 42.0,
-     "ask_c": 44.0,
-     "net_pp": 2.2,
-     "kelly_full": 0.0402,
-     "kelly_frac": 0.0,
-     "volume": 2023,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Winner",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.58,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Anthony Edwards out \u2014 replacement minutes are low-data",
-      "Tyrese Haliburton out \u2014 replacement minutes are low-data",
-      "Bones Hyland due back 2027-01-02 \u2014 ramp unknown"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net 2.2pp < 3pp bar"
      ]
     },
     {
@@ -1895,7 +1892,7 @@
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 2.8pp: net 2.8pp < 3pp bar; thin/no book (vol 0 < 50)",
+    "reason": "best net 2.9pp: net 2.9pp < 3pp bar",
     "pick": null
    },
    "state": "pre",
@@ -1924,16 +1921,16 @@
      "kind": "Total",
      "label": "Over 228.5",
      "side": "No",
-     "model_c": 50.2,
+     "model_c": 50.4,
      "raw_model_c": 52.7,
-     "kalshi_c": 45.0,
-     "bid_c": 55.0,
+     "kalshi_c": 46.0,
+     "bid_c": 54.0,
      "ask_c": 56.0,
-     "net_pp": 3.5,
-     "kelly_full": 0.0653,
+     "net_pp": 2.6,
+     "kelly_full": 0.0502,
      "kelly_frac": 0.0,
      "volume": 53,
-     "log_growth_bp": 3.71,
+     "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
      "status": "Shadow",
@@ -1948,6 +1945,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
+      "net 2.6pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
@@ -1987,15 +1985,15 @@
      "kind": "Winner",
      "label": "New Orleans Pelicans win",
      "side": "Yes",
-     "model_c": 31.0,
-     "raw_model_c": 31.1,
-     "kalshi_c": 32.0,
+     "model_c": 30.8,
+     "raw_model_c": 30.9,
+     "kalshi_c": 31.0,
      "bid_c": 30.0,
-     "ask_c": 32.0,
-     "net_pp": -2.5,
+     "ask_c": 31.0,
+     "net_pp": -1.7,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 5848,
+     "volume": 5943,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2011,14 +2009,14 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -2.5pp < 3pp bar",
+      "net -1.7pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 3.5pp: low confidence (unresolved injury/low-data starter)",
+    "reason": "best net 2.6pp: net 2.6pp < 3pp bar; low confidence (unresolved injury/low-data starter)",
     "pick": null
    },
    "state": "pre",
@@ -2081,15 +2079,15 @@
      "kind": "Winner",
      "label": "Atlanta Hawks win",
      "side": "No",
-     "model_c": 37.5,
-     "raw_model_c": 39.0,
+     "model_c": 37.1,
+     "raw_model_c": 38.5,
      "kalshi_c": 35.0,
      "bid_c": 65.0,
      "ask_c": 66.0,
-     "net_pp": 0.9,
-     "kelly_full": 0.0137,
+     "net_pp": 0.5,
+     "kelly_full": 0.0085,
      "kelly_frac": 0.0,
-     "volume": 4457,
+     "volume": 4601,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2105,7 +2103,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.9pp < 3pp bar",
+      "net 0.5pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)"
      ]
     },
@@ -2121,7 +2119,7 @@
      "net_pp": -0.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 0,
+     "volume": 9,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2139,7 +2137,7 @@
      "pass_reasons": [
       "net -0.8pp < 3pp bar",
       "low confidence (unresolved injury/low-data starter)",
-      "thin/no book (vol 0 < 50)"
+      "thin/no book (vol 9 < 50)"
      ]
     }
    ],
@@ -2397,7 +2395,7 @@
    "name": "Los Angeles Lakers at Chicago Bulls",
    "start": "2027-01-03T01:00Z",
    "model_total": 226.6,
-   "kalshi_total": 233.7,
+   "kalshi_total": 233.6,
    "p_home": 0.515,
    "kalshi_p_home": 0.303,
    "home": "CHI",
@@ -2407,15 +2405,15 @@
      "kind": "Winner",
      "label": "Chicago Bulls win",
      "side": "Yes",
-     "model_c": 37.7,
-     "raw_model_c": 39.5,
+     "model_c": 37.6,
+     "raw_model_c": 39.4,
      "kalshi_c": 28.0,
      "bid_c": 27.0,
      "ask_c": 28.0,
-     "net_pp": 8.3,
-     "kelly_full": 0.1178,
+     "net_pp": 8.2,
+     "kelly_full": 0.1166,
      "kelly_frac": 0.0,
-     "volume": 21306,
+     "volume": 21475,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2438,15 +2436,15 @@
      "kind": "Total",
      "label": "Over 232.5",
      "side": "No",
-     "model_c": 52.5,
+     "model_c": 52.6,
      "raw_model_c": 53.5,
      "kalshi_c": 48.0,
      "bid_c": 52.0,
-     "ask_c": 54.0,
-     "net_pp": 2.8,
-     "kelly_full": 0.0557,
+     "ask_c": 53.0,
+     "net_pp": 2.9,
+     "kelly_full": 0.0571,
      "kelly_frac": 0.0,
-     "volume": 84,
+     "volume": 90,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2462,7 +2460,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 2.8pp < 3pp bar"
+      "net 2.9pp < 3pp bar"
      ]
     },
     {
@@ -2477,7 +2475,7 @@
      "net_pp": -0.5,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 229,
+     "volume": 248,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2499,7 +2497,7 @@
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 8.3pp: net >8pp, likely missing info",
+    "reason": "best net 8.2pp: net >8pp, likely missing info",
     "pick": null
    },
    "state": "pre",
@@ -2519,57 +2517,25 @@
    "name": "Utah Jazz at Oklahoma City Thunder",
    "start": "2027-01-03T01:00Z",
    "model_total": 228.0,
-   "kalshi_total": 230.1,
+   "kalshi_total": 230.5,
    "p_home": 0.794,
    "kalshi_p_home": 0.792,
    "home": "OKC",
    "away": "UTA",
    "opps": [
     {
-     "kind": "Total",
-     "label": "Over 232.5",
-     "side": "Yes",
-     "model_c": 46.6,
-     "raw_model_c": 47.4,
-     "kalshi_c": 44.0,
-     "bid_c": 43.0,
-     "ask_c": 44.0,
-     "net_pp": 0.8,
-     "kelly_full": 0.0156,
-     "kelly_frac": 0.0,
-     "volume": 0,
-     "log_growth_bp": 0.0,
-     "check_data": false,
-     "category": "Total",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.54,
-     "conf_level": "med",
-     "conf_reasons": [
-      "Chet Holmgren out \u2014 replacement minutes are low-data",
-      "Jalen Williams out \u2014 replacement minutes are low-data",
-      "Jaxson Hayes due back 2027-01-02 \u2014 ramp unknown",
-      "Ace Bailey due back 2027-01-02 \u2014 ramp unknown"
-     ],
-     "eligible": false,
-     "pass_reasons": [
-      "net 0.8pp < 3pp bar",
-      "thin/no book (vol 0 < 50)"
-     ]
-    },
-    {
      "kind": "Winner",
      "label": "Oklahoma City Thunder win",
      "side": "No",
-     "model_c": 18.3,
-     "raw_model_c": 18.8,
+     "model_c": 18.1,
+     "raw_model_c": 18.6,
      "kalshi_c": 17.0,
      "bid_c": 83.0,
      "ask_c": 84.0,
-     "net_pp": 0.3,
-     "kelly_full": 0.0036,
+     "net_pp": 0.1,
+     "kelly_full": 0.0017,
      "kelly_frac": 0.0,
-     "volume": 4913,
+     "volume": 5763,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2585,19 +2551,19 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.3pp < 3pp bar"
+      "net 0.1pp < 3pp bar"
      ]
     },
     {
      "kind": "Total",
      "label": "Over 228.5",
      "side": "No",
-     "model_c": 49.6,
+     "model_c": 49.5,
      "raw_model_c": 50.4,
-     "kalshi_c": 48.0,
-     "bid_c": 52.0,
-     "ask_c": 55.0,
-     "net_pp": -0.1,
+     "kalshi_c": 49.0,
+     "bid_c": 51.0,
+     "ask_c": 57.0,
+     "net_pp": -1.2,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
      "volume": 0,
@@ -2616,14 +2582,46 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net -0.1pp < 3pp bar",
+      "net -1.2pp < 3pp bar",
       "thin/no book (vol 0 < 50)"
+     ]
+    },
+    {
+     "kind": "Total",
+     "label": "Over 230.5",
+     "side": "No",
+     "model_c": 51.2,
+     "raw_model_c": 51.5,
+     "kalshi_c": 51.0,
+     "bid_c": 49.0,
+     "ask_c": 51.0,
+     "net_pp": -1.5,
+     "kelly_full": 0.0,
+     "kelly_frac": 0.0,
+     "volume": 20,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Total",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.54,
+     "conf_level": "med",
+     "conf_reasons": [
+      "Chet Holmgren out \u2014 replacement minutes are low-data",
+      "Jalen Williams out \u2014 replacement minutes are low-data",
+      "Jaxson Hayes due back 2027-01-02 \u2014 ramp unknown",
+      "Ace Bailey due back 2027-01-02 \u2014 ramp unknown"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net -1.5pp < 3pp bar",
+      "thin/no book (vol 20 < 50)"
      ]
     }
    ],
    "verdict": {
     "verdict": "PASS",
-    "reason": "best net 0.8pp: net 0.8pp < 3pp bar; thin/no book (vol 0 < 50)",
+    "reason": "best net 0.1pp: net 0.1pp < 3pp bar",
     "pick": null
    },
    "state": "pre",
@@ -2775,7 +2773,7 @@
      "net_pp": 8.6,
      "kelly_full": 0.1196,
      "kelly_frac": 0.0,
-     "volume": 23248,
+     "volume": 23687,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2840,7 +2838,7 @@
      "net_pp": -1.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 452,
+     "volume": 472,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Total",
@@ -2923,15 +2921,15 @@
      "kind": "Winner",
      "label": "Phoenix Suns win",
      "side": "No",
-     "model_c": 16.3,
-     "raw_model_c": 16.7,
+     "model_c": 16.2,
+     "raw_model_c": 16.5,
      "kalshi_c": 15.0,
      "bid_c": 85.0,
      "ask_c": 86.0,
-     "net_pp": 0.5,
-     "kelly_full": 0.0054,
+     "net_pp": 0.3,
+     "kelly_full": 0.0034,
      "kelly_frac": 0.0,
-     "volume": 11061,
+     "volume": 11421,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
@@ -2946,7 +2944,7 @@
      ],
      "eligible": false,
      "pass_reasons": [
-      "net 0.5pp < 3pp bar"
+      "net 0.3pp < 3pp bar"
      ]
     },
     {
