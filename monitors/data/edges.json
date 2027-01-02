@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T08:31:42.081433+00:00",
+ "generated": "2027-01-02T08:32:03.471933+00:00",
  "live_mode": false,
  "sizing": {
   "fraction": 0.25,
@@ -9,7 +9,7 @@
   "nba_overs_only": "totals overs only; props over any stat/threshold, under only threshold>8 events",
   "nba_price_floor_c": 35.0,
   "nba_winner": "kept (not over/under): either side if model >=40% and price >35c",
-  "nba_props": "model strictly >40%, Yes only, price >35c, existing edge/liquidity/one-per-player gates; every eligible NBA prop is a paper pick",
+  "nba_props": "model strictly >40%, over any stat/threshold, under only threshold>8 events, price >35c, existing edge/liquidity/one-per-player gates; every eligible NBA prop is a paper pick",
   "rule": "one verdict/game and one paper trade/player (best log growth; other thresholds/stats for the same player pass \u2014 no doubling up): filter model >=40% on side taken (Kelly Jan 1 2027; below = display only, \"model <40%\"); Kelly Jan 2 NBA totals/totals overs only; props over any stat/threshold, under only if threshold >8 events (\"NBA overs only\"), every NBA pick price >35c (\"price \u226435\u00a2\" passes), NBA winner kept either side under model>=40% + price>35c, NBA props model strictly >40% and every eligible NBA prop is a paper pick; >=3pp <=8pp 15-85c, ladder-conflict pass, rank by expected log growth at quarter-Kelly; all categories Shadow (unbiased). quarter-Kelly on calibrated p incl fee, cap 2% bankroll/bet, size 0 below 3pp or above 8pp (missing info); low confidence (injury/low-data starter) widens shrink toward market and scales stake by conf. Live games: model conditioned on score+clock (remaining total/margin, sigma sqrt(time left), pace shrunk/clamped, temperature fades to 1; regulation/OT mixture \u2014 tie prob from live margin, extra period priced, tied buzzer = OT certain \u2014 plus close-endgame fouling deviation); live player props conditioned on current stat + remaining minutes (rate shrunk to pregame, blowout/foul/OT adjustments); updates q5m in game window"
  },
  "totals_focus": [
@@ -430,6 +430,35 @@
   },
   {
    "kind": "Prop",
+   "label": "Josh Allen 30+ rush yards",
+   "side": "Yes",
+   "model_c": 43.1,
+   "model_p": 0.4309,
+   "raw_model_c": 43.1,
+   "kalshi_c": 35.0,
+   "price_p": 0.35,
+   "league": "NFL",
+   "paper_pick": false,
+   "bid_c": 30.0,
+   "ask_c": 35.0,
+   "net_pp": 6.5,
+   "kelly_full": 0.1025,
+   "kelly_frac": 0.02,
+   "volume": 119,
+   "log_growth_bp": 31.85,
+   "check_data": false,
+   "category": "Prop:rush",
+   "status": "Shadow",
+   "selected": true,
+   "player": "Josh Allen",
+   "mu": 30.27,
+   "eligible": true,
+   "pass_reasons": [],
+   "game": "Buffalo Bills at Miami Dolphins",
+   "start": "2027-01-03T18:00Z"
+  },
+  {
+   "kind": "Prop",
    "label": "Jacory Croskey-Merritt 55+ rush yards",
    "side": "Yes",
    "model_c": 46.6,
@@ -456,35 +485,6 @@
    "pass_reasons": [],
    "game": "Washington Commanders at Jacksonville Jaguars",
    "start": "2027-01-02T21:30Z"
-  },
-  {
-   "kind": "Prop",
-   "label": "James Cook III 80+ rush yards",
-   "side": "No",
-   "model_c": 51.0,
-   "model_p": 0.5101,
-   "raw_model_c": 51.0,
-   "kalshi_c": 42.0,
-   "price_p": 0.42,
-   "league": "NFL",
-   "paper_pick": false,
-   "bid_c": 58.0,
-   "ask_c": 60.0,
-   "net_pp": 7.3,
-   "kelly_full": 0.1298,
-   "kelly_frac": 0.0,
-   "volume": 151,
-   "log_growth_bp": 30.78,
-   "check_data": false,
-   "category": "Prop:rush",
-   "status": "Shadow",
-   "selected": false,
-   "player": "James Cook III",
-   "mu": 86.23,
-   "eligible": true,
-   "pass_reasons": [],
-   "game": "Buffalo Bills at Miami Dolphins",
-   "start": "2027-01-03T18:00Z"
   },
   {
    "kind": "Prop",
@@ -1402,17 +1402,17 @@
      "kind": "Prop",
      "label": "Wisconsin Badgers 100+ team rushing yards",
      "side": "Yes",
-     "model_c": 73.9,
-     "model_p": 0.739,
+     "model_c": 73.6,
+     "model_p": 0.7361,
      "raw_model_c": 77.4,
-     "kalshi_c": 73.0,
-     "price_p": 0.73,
+     "kalshi_c": 72.0,
+     "price_p": 0.72,
      "league": "CFB",
      "paper_pick": false,
      "bid_c": 70.0,
-     "ask_c": 73.0,
-     "net_pp": -0.5,
-     "kelly_full": 0.0,
+     "ask_c": 72.0,
+     "net_pp": 0.2,
+     "kelly_full": 0.0075,
      "kelly_frac": 0.0,
      "volume": 110,
      "log_growth_bp": 0.0,
@@ -1429,7 +1429,7 @@
      "mu": 140.8,
      "eligible": false,
      "pass_reasons": [
-      "net -0.5pp < 3pp bar"
+      "net 0.2pp < 3pp bar"
      ]
     },
     {
@@ -1811,36 +1811,6 @@
      ]
     },
     {
-     "kind": "Winner",
-     "label": "Charlotte Hornets win",
-     "side": "Yes",
-     "model_c": 48.0,
-     "model_p": 0.4797,
-     "raw_model_c": 48.2,
-     "kalshi_c": 43.0,
-     "price_p": 0.43,
-     "league": "NBA",
-     "paper_pick": false,
-     "bid_c": 42.0,
-     "ask_c": 43.0,
-     "net_pp": 3.3,
-     "kelly_full": 0.0589,
-     "kelly_frac": 0.0,
-     "volume": 68570,
-     "log_growth_bp": 8.8,
-     "check_data": false,
-     "category": "Winner",
-     "status": "Shadow",
-     "selected": false,
-     "conf": 0.93,
-     "conf_level": "high",
-     "conf_reasons": [
-      "Grant Williams Day-To-Day, no stats basis"
-     ],
-     "eligible": true,
-     "pass_reasons": []
-    },
-    {
      "kind": "Total",
      "label": "Over 217.5",
      "side": "Yes",
@@ -1870,6 +1840,38 @@
      "eligible": false,
      "pass_reasons": [
       "net 2.5pp < 3pp bar"
+     ]
+    },
+    {
+     "kind": "Winner",
+     "label": "Charlotte Hornets win",
+     "side": "Yes",
+     "model_c": 48.1,
+     "model_p": 0.4813,
+     "raw_model_c": 48.3,
+     "kalshi_c": 44.0,
+     "price_p": 0.44,
+     "league": "NBA",
+     "paper_pick": false,
+     "bid_c": 42.0,
+     "ask_c": 44.0,
+     "net_pp": 2.4,
+     "kelly_full": 0.0444,
+     "kelly_frac": 0.0,
+     "volume": 68592,
+     "log_growth_bp": 0.0,
+     "check_data": false,
+     "category": "Winner",
+     "status": "Shadow",
+     "selected": false,
+     "conf": 0.93,
+     "conf_level": "high",
+     "conf_reasons": [
+      "Grant Williams Day-To-Day, no stats basis"
+     ],
+     "eligible": false,
+     "pass_reasons": [
+      "net 2.4pp < 3pp bar"
      ]
     }
    ],
@@ -3890,7 +3892,7 @@
      "net_pp": -1.8,
      "kelly_full": 0.0,
      "kelly_frac": 0.0,
-     "volume": 53271,
+     "volume": 53281,
      "log_growth_bp": 0.0,
      "check_data": false,
      "category": "Winner",
