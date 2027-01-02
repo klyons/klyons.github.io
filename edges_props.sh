@@ -27,8 +27,9 @@ out=$(python3 build_edges.py 2>&1); rc=$?
 echo "$(date -Is) edges rc=$rc $out" >>"$LOG"
 [ $rc -ne 0 ] && exit 0
 after=$(md5sum monitors/data/edges.json | cut -d' ' -f1)
-# Edge alert: eligible NFL player props (3-8pp net, spread/vol/conf
-# filters passed) printed for the cron worker to report to Kelly.
+# Edge alert: eligible NFL player props (model >=40% on side taken,
+# 3-8pp net, spread/vol/conf filters passed) for the cron worker.
+# model_c guard is belt+braces vs a stale pre-floor edges.json.
 python3 - <<'PYEOF' | tee -a "$LOG"
 import json, os, re
 d=json.load(open("monitors/data/edges.json"))
@@ -46,20 +47,43 @@ def player(o):
 migrated=set()
 for k in seen:
     parts=k.split("|")
-    if len(parts)==3:  # old game|side|label
+    if len(parts)==3 and parts[1] in ("Yes","No"):  # old game|side|label
         m=re.match(r"(.+?) \d+\+", parts[2])
         migrated.add(f"{parts[0]}|{m.group(1) if m else parts[2]}")
-    else:
+    else:  # current date|game|player, and date|player / game|player
         migrated.add(k)
 seen=migrated
 cur=set()
 for o in sorted(d.get("props_focus",[]),
                 key=lambda o: -o.get("log_growth_bp",0)):
-    if o.get("league")=="NFL" and o.get("eligible"):
+    # Kelly Jan 2 belt+braces vs stale JSON. NBA prop: price>35c and
+    # (over any stat/threshold, or under only threshold>8). NFL prop
+    # (alerts are NFL-only): model>40%, price>35c, unders only
+    # receptions>=5 or rush/rec yards>=40 (no under 10 rush).
+    def careful_ok(o):
+        m = re.search(r"(\d+)\+", o.get("label", ""))
+        thr = int(m.group(1)) if m else None
+        if o.get("kalshi_c", 0) <= 35: return False
+        if o.get("model_p", o.get("model_c", 0) / 100) <= 0.40:
+            return False
+        if o.get("side") == "Yes": return True
+        if o.get("league") == "NBA":
+            return bool(thr and thr > 8)
+        if o.get("league") == "NFL":
+            stat = (o.get("category") or "").split(":")[-1]
+            return thr is not None and thr >= (5 if stat == "rec" else 40)
+        return False
+    if (o.get("league")=="NFL" and o.get("eligible")
+            and careful_ok(o)):
         key=f"{o.get('start','')[:10]}|{o['game']}|{player(o)}"
         if key in cur: continue  # belt+braces: builder already dedups
         cur.add(key)
-        if key in seen or f"{o['game']}|{player(o)}" in seen: continue
+        # date|player covers keys mangled by the pre-2027-01-01
+        # migration, which stripped the game out of date|game|player
+        # and re-alerted 9 of 15 players on Jan 1.
+        if (key in seen or f"{o['game']}|{player(o)}" in seen
+                or f"{o.get('start','')[:10]}|{player(o)}" in seen):
+            continue
         print(f"EDGE ALERT NFL {o['game']} — {o['side']} {o['label']} "
               f"model {o['model_c']}c vs Kalshi {o['kalshi_c']}c "
               f"net +{o['net_pp']}pp vol {o['volume']}")

@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T21:31:58.068047+00:00",
+ "generated": "2027-01-02T14:48:07.980504+00:00",
  "launch": "2026-12-29",
  "books": [
   {
@@ -247,8 +247,8 @@
    "name": "BTC Anti (daily)",
    "hist": "+73.9bp/trade n=67 win40% E1.62 t1.27",
    "levels": {
-    "last_date": "2026-12-31",
-    "last_close": 49315.76,
+    "last_date": "2027-01-01",
+    "last_close": 47320.01,
     "open_or_pending": []
    },
    "summary": {
@@ -279,8 +279,8 @@
    "name": "SOL 80-20 (15m, R10/H24)",
    "hist": "+2.5bp/trade n=1688 win26% E1.45 t1.03 (WFO OOS)",
    "levels": {
-    "last_bar": "2027-01-01T21:15:00+00:00",
-    "last_close": 59.33,
+    "last_bar": "2027-01-02T14:30:00+00:00",
+    "last_close": 57.18,
     "open_or_pending": []
    },
    "summary": {

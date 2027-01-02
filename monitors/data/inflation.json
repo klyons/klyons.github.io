@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T14:47:59+00:00",
+ "generated": "2027-01-02T14:47:41+00:00",
  "countries": [
   {
    "country": "United States",
@@ -336,7 +336,7 @@
    ],
    "core_yoy": 1.7,
    "policy": 2.75,
-   "policy_date": "2027-01-01",
+   "policy_date": "2027-01-02",
    "policy_source": "ECB deposit facility rate",
    "real10": 1.71,
    "breakeven10": null,
@@ -450,7 +450,7 @@
    ],
    "core_yoy": 2.3,
    "policy": 2.75,
-   "policy_date": "2027-01-01",
+   "policy_date": "2027-01-02",
    "policy_source": "ECB deposit facility rate",
    "real10": 0.59,
    "breakeven10": null,
@@ -564,7 +564,7 @@
    ],
    "core_yoy": 2.0,
    "policy": 2.75,
-   "policy_date": "2027-01-01",
+   "policy_date": "2027-01-02",
    "policy_source": "ECB deposit facility rate",
    "real10": -1.1,
    "breakeven10": null,
@@ -710,7 +710,7 @@
    ],
    "core_yoy": 2.4,
    "policy": 2.75,
-   "policy_date": "2027-01-01",
+   "policy_date": "2027-01-02",
    "policy_source": "ECB deposit facility rate",
    "real10": -0.26,
    "breakeven10": null,

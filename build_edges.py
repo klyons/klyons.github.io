@@ -5,7 +5,44 @@ p shrunk logit/2 for edge (uncalibrated vs market, haircut). NFL props:
 props model_p with Platt slopes (2026 fit, overnight_results.json), live
 Kalshi bid/ask matched to current_vs_kalshi.csv rows. Net edge = calibrated
 model p - executable ask - taker fee 0.07p(1-p). Diversify top5: max 2
-totals, 1 winner, 2 per player. Last-good fallback on Kalshi 429."""
+totals, 1 winner, 2 per player. Kelly Jan 1 2027: no bet whose
+side-taken model probability (after calibration/shrinkage) is <40%
+— display-only with reason "model <40%".
+Kelly Jan 2 2027 (careful NBA, paper/shadow only): NBA totals and
+player props are overs/Yes only (no NBA unders/No props) and every
+NBA pick needs executable price >35c on top of the >=40% model floor.
+NBA winner is not an over/under, so it stays eligible on either side
+but only if model >=40% and price >35c (literal reading, chosen over
+excluding winner entirely). NBA props (Kelly Jan 2 final, supersedes
+stat/threshold restrictions): take over/Yes on any NBA prop event
+(any stat/threshold) as long as model >40%; only take under/No if
+the threshold has more than eight events (threshold >8, any stat) —
+low-count unders are jagged.
+Kelly Jan 2 NFL props, careful unders: overs fine, unders only at
+higher thresholds — receptions >=5, rushing/receiving yards >=40
+(no under 10 rushing yards); model strictly >40%, price >35c, same
+edge/liquidity/one-per-player gates. CFB team props analogous:
+model >40%, price >35c, unders only team-yards threshold >=40
+(listed team ladders are far above that). NFL/CFB totals/winner
+unchanged beyond the >=40% floor.
+Breadth (Kelly Jan 2): capture edge wherever found within those
+rules — every eligible prop across games/leagues is a paper pick
+(selected, stake kept, ranked by log growth, logged deduped in
+paper_picks.csv), multiple players per game allowed, one per
+player; the one-verdict-per-game pick does not suppress prop
+breadth. No negative/insufficient-edge expansion: 3-8pp net,
+spread/vol/confidence/ladder gates unchanged. Concentration
+guardrails: one per player, quarter-Kelly capped 2%/bet, ladder
+conflict pass; same-game multi-player correlation is reported in
+sizing.props_breadth, not hidden.
+NBA props: model must be strictly >40%
+("prop bets definitely take as long as over 40%") plus the existing
+3-8pp edge/liquidity/confidence/one-per-player gates — a >40% prop
+with negative/insufficient edge is still a pass. Every eligible NBA
+prop is a paper pick (selected, stake kept, logged deduped in
+edge-selection/paper_picks.csv) in addition to the one verdict/game;
+totals/winner still compete for that verdict. NFL/CFB unchanged
+beyond the >=40% floor. Last-good fallback on 429."""
 import csv, json, math, os, re, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 from statistics import NormalDist
@@ -26,6 +63,58 @@ PLATT = {("rec",2):(.942,-.083),("rec",3):(.913,-.058),("rec",4):(.906,-.086),
  ("rush",70):(1.025,.095),("recyds",25):(1.0,0.0),("recyds",50):(1.0,0.0),("recyds",75):(1.0,0.0)}
 
 KELLY_FRAC, KELLY_CAP, EDGE_BAR_PP = 0.25, 0.02, 3.0  # quarter-Kelly, 2% cap
+MODEL_FLOOR = 0.40  # Kelly Jan 1 2027: side-taken model p must be >=40%
+NBA_PRICE_FLOOR_C = 35.0  # Kelly Jan 2 2027: NBA executable price must be >35c (strict)
+def nba_prop_stat(o):
+    """Stat + threshold for an NBA prop opp (category Prop:<stat>,
+    label '<player> <thr>+ <unit> ...')."""
+    cat = (o.get("category") or "").split(":")[-1]
+    stat = cat if cat in ("pts", "reb", "tpm", "ast") else None
+    if stat is None:
+        lab = (o.get("label") or "").lower()
+        stat = ("ast" if "assist" in lab else "pts" if "point" in lab
+                else "reb" if "rebound" in lab else "tpm" if "three" in lab
+                else None)
+    m = re.search(r"(\d+)\+", o.get("label") or "")
+    return stat, (int(m.group(1)) if m else o.get("thr"))
+def careful_pass_reasons(league, kind, side, price_c, side_p=None, opp=None):
+    """Kelly Jan 2 careful rules. NBA: totals overs only, props over
+    any stat/threshold, under only threshold >8, winner either side,
+    all price >35c, props model >40%. NFL props: model >40%, price
+    >35c, unders only receptions >=5 / rush+rec yards >=40. CFB team
+    props: model >40%, price >35c, unders only threshold >=40.
+    NFL/CFB totals/winner: no extra rule. Reasons [] = passes."""
+    why = []
+    if league == "NBA":
+        if kind == "Total" and side != "Yes":
+            why.append("NBA overs only (Kelly Jan 2: no NBA unders)")
+        if kind == "Prop" and side != "Yes":
+            _stat, thr = nba_prop_stat(opp or {})
+            if thr is None or thr <= 8:
+                why.append("NBA prop under only if threshold >8 events "
+                           "(Kelly Jan 2: low-count unders are jagged)")
+        if price_c is not None and price_c <= NBA_PRICE_FLOOR_C:
+            why.append(f"price \u226435\u00a2 ({price_c:.1f}\u00a2; NBA picks need >35\u00a2)")
+        if kind == "Prop" and side_p is not None and side_p <= MODEL_FLOOR:
+            why.append(f"NBA prop model \u226440% ({side_p*100:.1f}% on side taken; "
+                       "props only over 40%)")
+    elif league in ("NFL", "CFB") and kind == "Prop":
+        stat, thr = nba_prop_stat(opp or {})
+        cat = ((opp or {}).get("category") or "").split(":")[-1]
+        if side_p is not None and side_p <= MODEL_FLOOR:
+            why.append(f"{league} prop model \u226440% ({side_p*100:.1f}% on "
+                       "side taken; props only over 40%)")
+        if price_c is not None and price_c <= NBA_PRICE_FLOOR_C:
+            why.append(f"price \u226435\u00a2 ({price_c:.1f}\u00a2; {league} prop "
+                       "picks need >35\u00a2)")
+        if side != "Yes":
+            need = 5 if cat == "rec" else 40
+            if thr is None or thr < need:
+                why.append(f"{league} prop under threshold too low "
+                           f"({thr}+; unders only receptions \u22655, "
+                           "rush/rec yards \u226540 — careful low-count unders)")
+    return why
+nba_pass_reasons = careful_pass_reasons  # back-compat alias
 def kelly(mp, price):
     """Binary-contract Kelly on calibrated p, effective cost incl taker fee.
     f*=(p-c)/(1-c). Sized only >=3pp net edge and <=8pp (above = likely
@@ -80,7 +169,7 @@ def log_growth(mp, price, sized):
     c = price + fee(price)
     return mp*math.log(1+sized*(1-c)/c) + (1-mp)*math.log(1-sized)
 
-def opp(kind, label, model_p, bid, ask, vol, conf=None, max_spread=.10):
+def opp(kind, label, model_p, bid, ask, vol, conf=None, max_spread=.10, league=None):
     # Wide books are display-only, not invisible: pregame player props
     # list with 11-25c spreads and vol 0, tightening game-day. Dropping
     # them here made per-player stats vanish from the page entirely
@@ -104,8 +193,10 @@ def opp(kind, label, model_p, bid, ask, vol, conf=None, max_spread=.10):
     check = all(n > 0 for n in nets)
     raw = model_p if side == "Yes" else 1 - model_p
     o = dict(kind=kind, label=label, side=side, model_c=round(mp*100,1),
+             model_p=round(mp,4),  # exact side-taken p for the 40% floor
              raw_model_c=round(raw*100,1),
-             kalshi_c=round(price*100,1), bid_c=round(bid*100,1),
+             kalshi_c=round(price*100,1), price_p=round(price,4),
+             league=league, paper_pick=False, bid_c=round(bid*100,1),
              ask_c=round(ask*100,1), net_pp=round((mp-price-fee(price))*100,1),
              kelly_full=full, kelly_frac=sized, volume=round(vol),
              log_growth_bp=round(log_growth(mp, price, sized)*10000, 2),
@@ -119,9 +210,13 @@ def strike_of(o):
     m = re.search(r"(\d+(?:\.\d+)?)", o["label"].split("win")[0])
     return float(m.group(1)) if m else None
 
-def select(opps):
+def select(opps, league=None):
     """Selection layer (Kelly Dec 29, Claude+Codex synthesis): one
-    verdict per game. Filter first (>=3pp, <=8pp, price 15-85c),
+    verdict per game. Filter first (model >=40% on the side taken
+    after calibration/shrinkage, >=3pp, <=8pp, price 15-85c; Kelly
+    Jan 2 NBA: totals/props overs only, price >35c, winner kept
+    either side under the same model/price guards, NBA props model
+    strictly >40% and every eligible NBA prop is a paper pick),
     ladder conflict (Yes low strike + No high strike both eligible
     = variance disagreement, pass until ranges proven), then rank
     survivors by expected log growth at quarter-Kelly stake.
@@ -130,6 +225,12 @@ def select(opps):
     for o in opps:
         why = []
         if o.get("check_data"): why.append("both sides +edge same strike")
+        side_p = o.get("model_p", o["model_c"] / 100)
+        if side_p < MODEL_FLOOR:
+            why.append(f"model <40% ({side_p*100:.1f}% on side taken)")
+        price_c = o.get("price_p", o["kalshi_c"] / 100) * 100
+        why += careful_pass_reasons(o.get("league") or league, o["kind"],
+                                o["side"], price_c, side_p, o)
         if o["net_pp"] < EDGE_BAR_PP: why.append(f"net {o['net_pp']}pp < 3pp bar")
         if o["net_pp"] > 8: why.append("net >8pp, likely missing info")
         if not 15 <= o["kalshi_c"] <= 85: why.append("price outside 15-85c")
@@ -180,8 +281,17 @@ def select(opps):
         reason = f"best net {best['net_pp']}pp: " + "; ".join(best["pass_reasons"])
     else:
         verdict, pick, reason = "PASS", None, "no qualifying market"
-    for o in opps:  # one primary bet per game; alternatives unhighlighted
-        if o is not pick: o["kelly_frac"] = 0.0
+    # Kelly Jan 2 breadth: every eligible prop (any league, within
+    # careful-unders/model>40 rules) is a paper pick — selected +
+    # stake kept even when a total/winner (or another player's prop)
+    # wins the one game verdict. Multiple players/game allowed;
+    # one-per-player demotion afterwards removes duplicates only.
+    for o in opps:
+        o["paper_pick"] = bool(o["eligible"] and o["kind"] == "Prop")
+        if o["paper_pick"]: o["selected"] = True
+    for o in opps:  # alternatives unhighlighted/unfunded
+        if o is not pick and not o.get("paper_pick"):
+            o["kelly_frac"] = 0.0
     return dict(verdict=verdict, reason=reason,
                 pick=(dict(kind=pick["kind"], side=pick["side"], label=pick["label"],
                            kalshi_c=pick["kalshi_c"], net_pp=pick["net_pp"],
@@ -216,7 +326,7 @@ def one_per_player(rows):
         for o in rows_:
             if o is win: continue
             o["eligible"] = False; o["selected"] = False
-            o["kelly_frac"] = 0.0
+            o["paper_pick"] = False; o["kelly_frac"] = 0.0
             o.setdefault("pass_reasons", []).append(
                 f"one trade per player: {win['side']} {win['label']} is "
                 f"the {player_of(o)} paper trade — no doubling up")
@@ -248,6 +358,87 @@ def shadow_log(games):
                     o["side"], o["model_c"], o["kalshi_c"], o["net_pp"],
                     o["log_growth_bp"], o.get("conf",""), o["eligible"],
                     g["verdict"]["verdict"], o["status"]])
+    # Forward settlement ledger (Jan 2, 2027 audit): the shadow log above
+    # lacks timestamp, game start, selected pick, bid/ask and volume, so
+    # verdict picks had to be reconstructed. Log those fields here,
+    # deduped by UTC day + start + market + eligible/selected state.
+    # Settlement dedup: first eligible row and first selected row per
+    # (start, game, kind, label, side). Paper only.
+    fpath = os.path.expanduser(
+        "~/workspace/totals-study/settlement-audit/forward_ledger.csv")
+    os.makedirs(os.path.dirname(fpath), exist_ok=True)
+    fseen = set()
+    if os.path.exists(fpath):
+        fseen = {(r["day"], r["start"], r["game"], r["kind"], r["label"],
+                  r["side"], r["eligible"], r["selected"])
+                 for r in csv.DictReader(open(fpath))}
+    fnew = not os.path.exists(fpath)
+    ts = datetime.now(timezone.utc).isoformat()
+    with open(fpath, "a", newline="") as f:
+        w = csv.writer(f)
+        if fnew: w.writerow(["ts","day","league","game","start","kind",
+            "category","player","label","side","model_c","raw_model_c",
+            "kalshi_c","bid_c","ask_c","net_pp","log_growth_bp",
+            "kelly_frac","volume","conf","conf_level","eligible",
+            "selected","verdict","status"])
+        for g in games:
+            for o in g["opps"]:
+                key = (day, g.get("start",""), g["name"], o["kind"],
+                       o["label"], o["side"], str(o["eligible"]),
+                       str(bool(o.get("selected"))))
+                if key in fseen: continue
+                fseen.add(key)
+                w.writerow([ts, day, g["league"], g["name"],
+                    g.get("start",""), o["kind"], o.get("category",""),
+                    o.get("player",""), o["label"], o["side"],
+                    o["model_c"], o.get("raw_model_c",""), o["kalshi_c"],
+                    o.get("bid_c",""), o.get("ask_c",""), o["net_pp"],
+                    o["log_growth_bp"], o.get("kelly_frac",""),
+                    o.get("volume",""), o.get("conf",""),
+                    o.get("conf_level",""), o["eligible"],
+                    bool(o.get("selected")), g["verdict"]["verdict"],
+                    o["status"]])
+
+def paper_pick_log(rows):
+    """Deduped forward ledger of eligible prop paper picks, all
+    leagues (Kelly Jan 2 breadth: capture edge wherever found within
+    careful-unders/model>40 rules; ranked by log growth). Existing
+    shadow_log/forward_ledger only carry each game's top display
+    opps, so an eligible prop outside the top-8 could go unlogged;
+    this logs every eligible NBA prop from the full pregame prop
+    list, first snapshot per day+start+game+label+side. Paper only."""
+    path = os.path.expanduser(
+        "~/workspace/totals-study/edge-selection/paper_picks.csv")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    day = datetime.now(timezone.utc).date().isoformat()
+    seen = set()
+    if os.path.exists(path):
+        seen = {(r["day"], r["start"], r["game"], r["label"], r["side"])
+                for r in csv.DictReader(open(path))}
+    fields = ["ts","day","league","game","start","kind","category",
+              "player","label","side","model_c","model_p","kalshi_c",
+              "net_pp","log_growth_bp","kelly_frac","volume","eligible",
+              "paper_pick","status"]
+    new = not os.path.exists(path); n = 0
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        if new: w.writeheader()
+        ts = datetime.now(timezone.utc).isoformat()
+        for o in sorted(rows, key=lambda x: -x.get("log_growth_bp", 0)):
+            if not (o["kind"] == "Prop"
+                    and o.get("eligible") and o.get("paper_pick")
+                    and not careful_pass_reasons(o.get("league"), "Prop",
+                        o["side"],
+                        o.get("price_p", o["kalshi_c"] / 100) * 100,
+                        o.get("model_p"), o)
+                    ):
+                continue
+            key = (day, o.get("start", ""), o["game"], o["label"], o["side"])
+            if key in seen: continue
+            seen.add(key); n += 1
+            w.writerow({k: o.get(k, "") for k in fields} | dict(
+                ts=ts, day=day, status=o.get("status", "Shadow")))
+    return n
 
 def challengers():
     """Main vs challenger totals variants, settled Brier from shadow logger.
@@ -704,7 +895,7 @@ def main(live_mode=False):
                     mp = (p_over_live(adj, r["strike"]) if adj else
                           model_p_over(g["model_total"], CFG[league]["sigma"],
                                        r["strike"], g.get("model_margin",0), league))
-                    o = opp("Total", f"Over {r['strike']}", mp, r["bid"], r["ask"], r["volume"], conf)
+                    o = opp("Total", f"Over {r['strike']}", mp, r["bid"], r["ask"], r["volume"], conf, league=league)
                     if o: opps.append(o)
                 pw = k.get("p_win", {})
                 if g["home"]["abbr"] in pw:
@@ -714,10 +905,12 @@ def main(live_mode=False):
                     book = (k.get("p_win_book") or {}).get(g["home"]["abbr"])
                     if book:  # real executable winner book
                         o = opp("Winner", f"{g['home']['name']} win", mp,
-                                book["bid"], book["ask"], book["volume"], conf)
+                                book["bid"], book["ask"], book["volume"], conf,
+                                league=league)
                     else:     # synthetic mid+-1c, shadow-logged only
                         o = opp("Winner", f"{g['home']['name']} win", mp,
-                                max(.01,mid-.01), min(.99,mid+.01), 0, conf)
+                                max(.01,mid-.01), min(.99,mid+.01), 0, conf,
+                                league=league)
                     if o: opps.append(o)
             # Props are pregame-only: no live player-stat feed, so an
             # in-play prop price vs a pregame model is fake edge.
@@ -739,7 +932,8 @@ def main(live_mode=False):
                     o = opp("Prop", f"{r['player']} {thr}+ {unit}", mp,
                             float(m.get("yes_bid_dollars") or 0),
                             float(m.get("yes_ask_dollars") or 1),
-                            float(m.get("volume_fp") or 0), max_spread=1.0)
+                            float(m.get("volume_fp") or 0), max_spread=1.0,
+                            league=league)
                     if o:
                         o["category"] = "Prop:" + kind
                         o["player"] = r["player"]
@@ -774,7 +968,7 @@ def main(live_mode=False):
                                 g["home"]["abbr"] else g["away"]["name"]
                             o = opp("Prop", f"{name} {thr}+ {unit}", p_adj,
                                     bid, ask, float(m.get("volume_fp") or 0),
-                                    conf, max_spread=1.0)
+                                    conf, max_spread=1.0, league=league)
                             if o:
                                 o["category"] = "Prop:" + kind
                                 o["player"] = name + " team"
@@ -799,7 +993,7 @@ def main(live_mode=False):
                     o = opp("Prop", f"{r['player']} {r['thr']}+ {unit[r['stat']]}",
                             p_yes, r["bid_c"] / 100, r["ask_c"] / 100,
                             r["volume"], conf if r["conf"] == "low" else None,
-                            max_spread=1.0)
+                            max_spread=1.0, league=league)
                     if o:
                         o["category"] = "Prop:" + r["stat"]
                         o["player"] = r["player"]
@@ -830,7 +1024,8 @@ def main(live_mode=False):
                             f" · now {info['now']:.0f} in {info['played_min']}m,"
                             f" ~{info['rem_min']}m left, proj {info['proj_final']}",
                             p_adj, bid, ask,
-                            float(m.get("volume_fp") or 0), max_spread=1.0)
+                            float(m.get("volume_fp") or 0), max_spread=1.0,
+                            league=league)
                     if o:
                         o["category"] = "Prop:" + row["stat"]
                         o["player"] = row["player"]
@@ -839,7 +1034,7 @@ def main(live_mode=False):
                             (p_yes if o["side"] == "Yes" else 1 - p_yes) * 100, 1)
                         o["live_prop"] = info
                         opps.append(o)
-            verdict = select(opps)
+            verdict = select(opps, league)
             if state == "post":
                 verdict = dict(verdict="PASS", pick=None, reason=(
                     f"final {g['away']['abbr']} {lv['away_score']:.0f}–"
@@ -850,12 +1045,12 @@ def main(live_mode=False):
                                reason="live score unavailable — not pricing "
                                       "pregame model vs in-play quotes")
             if state == "in":
-                live_props += [dict(game=g["name"], league=league,
-                                    start=g["start"], live=lv, **o)
+                live_props += [{**o, "game": g["name"], "league": league,
+                                "start": g["start"], "live": lv}
                                for o in opps if o.get("live_prop")]
             if state == "pre":
-                all_props += [dict(game=g["name"], league=league,
-                                   start=g["start"], **o)
+                all_props += [{**o, "game": g["name"], "league": league,
+                               "start": g["start"]}
                               for o in opps if o["kind"] == "Prop"]
             opps.sort(key=lambda o: (not o["selected"], -o["log_growth_bp"], -o["net_pp"]))
             # Display order guarantees per-player stats are visible:
@@ -911,23 +1106,55 @@ def main(live_mode=False):
                                                  t[1]["volume"]))
         for g, o in rows_:
             if o is win_o: continue
-            o["selected"] = False; o["eligible"] = False; o["kelly_frac"] = 0.0
+            o["selected"] = False; o["eligible"] = False
+            o["paper_pick"] = False; o["kelly_frac"] = 0.0
             o.setdefault("pass_reasons", []).append(
                 f"one trade per player: {player_of(o)} already the paper "
                 f"trade in {win_g['name']} — no doubling up")
-            g["verdict"] = dict(verdict="PASS", pick=None, reason=(
-                f"one trade per player: {player_of(o)} paper trade is in "
-                f"{win_g['name']}, not doubled here"))
+            # An eligible NBA prop paper pick need not be the verdict
+            # pick; only a demoted verdict pick turns the game to PASS.
+            vp = g["verdict"].get("pick")
+            if vp and vp["label"] == o["label"] and vp["side"] == o["side"]:
+                g["verdict"] = dict(verdict="PASS", pick=None, reason=(
+                    f"one trade per player: {player_of(o)} paper trade is in "
+                    f"{win_g['name']}, not doubled here"))
     # Candidate lists (props focus + NFL alerts read these): demote
     # same-player duplicates before best-per-stat selection, so a
     # second JSN threshold/stat cannot crowd in as a second trade
     # and the freed slot goes to another player.
+    # Breadth accounting: eligible props before careful rules (pass
+    # reasons only careful-rule ones) vs after, before one-per-player.
+    careful_prefixes = ("NBA overs only", "NBA prop under", "price \u226435\u00a2",
+                        "NBA prop model", "NFL prop", "CFB prop")
+    def _before(o):
+        return o.get("eligible") or (o.get("pass_reasons") and all(
+            r.startswith(careful_prefixes) for r in o["pass_reasons"]))
+    breadth_before = sum(1 for o in all_props if _before(o))
+    breadth_after = sum(1 for o in all_props if o.get("eligible"))
     one_per_player(all_props)
     one_per_player(live_props)
+    picks = [o for o in all_props if o.get("eligible") and o.get("paper_pick")]
+    from collections import Counter as _Counter
+    _per_game = _Counter(o["game"] for o in picks)
+    props_breadth = dict(
+        eligible_before_careful_rules=breadth_before,
+        eligible_after_careful_rules=breadth_after,
+        paper_picks_after_one_per_player=len(picks),
+        by_league=dict(_Counter(o["league"] for o in picks)),
+        max_picks_one_game=max(_per_game.values(), default=0),
+        games_with_picks=len(_per_game),
+        total_paper_stake_frac=round(sum(o.get("kelly_frac", 0)
+                                         for o in picks), 4),
+        guardrails="one per player; quarter-Kelly cap 2%/bet; 3-8pp "
+                   "net/spread/vol/conf/ladder gates; same-game "
+                   "multi-player picks are correlated — count/stake "
+                   "reported here, verdict still one/game")
+    paper_pick_log(all_props)  # eligible props, deduped forward ledger
     for g in games_out:  # game cards too: duplicate player/team rows
         one_per_player(g["opps"])  # demote to pass, pick protected
-    totals = [dict(game=g["name"], league=g["league"], start=g["start"],
-                   state=g["state"], live=g["live"], live_adj=g["live_adj"], **o)
+    totals = [{**o, "game": g["name"], "league": g["league"],
+               "start": g["start"], "state": g["state"], "live": g["live"],
+               "live_adj": g["live_adj"]}
               for g in games_out for o in g["opps"] if o["kind"] == "Total"]
     totals.sort(key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))
     # Player-props focus: best pregame prop per game+stat, so per-player
@@ -948,18 +1175,60 @@ def main(live_mode=False):
             best_live[key] = o
     live_props_focus = sorted(best_live.values(),
         key=lambda o: (not o["eligible"], -o["log_growth_bp"], -o["net_pp"]))[:18]
-    props_focus = sorted(best_prop.values(),
-                         key=lambda o: (not o["eligible"], not (3 <= o["net_pp"] <= 8), -o["log_growth_bp"], -o["net_pp"]))[:30]
+    # Breadth: every eligible prop ranked by log growth first (cap
+    # 60), then best-per-game/stat display rows fill remaining slots.
+    _elig_props = sorted([o for o in all_props if o.get("eligible")],
+                         key=lambda o: -o["log_growth_bp"])
+    _seen_ids = {id(o) for o in _elig_props}
+    props_focus = (_elig_props + sorted(
+        [o for o in best_prop.values() if id(o) not in _seen_ids],
+        key=lambda o: (not (3 <= o["net_pp"] <= 8),
+                       -o["log_growth_bp"], -o["net_pp"])))[:60]
     # Shadow scoring is pregame-only; live rows would contaminate it.
     shadow_log([g for g in games_out if g["state"] == "pre"])
     cache_save(cache)
     json.dump(dict(generated=now.isoformat(), live_mode=live_mode,
                    sizing=dict(fraction=KELLY_FRAC, cap=KELLY_CAP,
                                edge_bar_pp=EDGE_BAR_PP,
+                               model_floor_pct=MODEL_FLOOR * 100,
+                               nba_overs_only="totals overs only; props "
+                                              "over any stat/threshold, under "
+                                              "only threshold>8 events",
+                               nba_price_floor_c=NBA_PRICE_FLOOR_C,
+                               nba_winner="kept (not over/under): either "
+                                          "side if model >=40% and price >35c",
+                               props_breadth=props_breadth,
+                               nfl_props="model >40%, price >35c, overs "
+                                         "fine, unders only receptions>=5 "
+                                         "or rush/rec yards>=40",
+                               cfb_props="team props model >40%, price "
+                                         ">35c, unders only threshold>=40",
+                               nba_props="model strictly >40%, over any "
+                                         "stat/threshold, under only "
+                                         "threshold>8 events, "
+                                         "price >35c, existing edge/liquidity/"
+                                         "one-per-player gates; every eligible "
+                                         "NBA prop is a paper pick",
                                rule="one verdict/game and one paper trade/"
                                     "player (best log growth; other thresholds/"
                                     "stats for the same player pass — no "
-                                    "doubling up): filter >=3pp <=8pp "
+                                    "doubling up): filter model >=40% on side taken "
+                                    "(Kelly Jan 1 2027; below = display only, "
+                                    "\"model <40%\"); Kelly Jan 2 NBA totals/"
+                                    "totals overs only; props over any "
+                                    "stat/threshold, under only if "
+                                    "threshold >8 events "
+                                    "(\"NBA overs only\"), "
+                                    "every NBA pick price >35c (\"price \u226435\u00a2\" "
+                                    "passes), NBA winner kept either side under "
+                                    "model>=40% + price>35c, NBA props model "
+                                    "strictly >40% and every eligible NBA prop "
+                                    "is a paper pick; NFL props model>40% "
+                                    "price>35c unders only rec>=5/yards>=40, "
+                                    "CFB team props analogous; every eligible "
+                                    "prop any league is a paper pick (multiple "
+                                    "players/game, one/player, ranked log "
+                                    "growth, logged); >=3pp <=8pp "
                                     "15-85c, ladder-conflict pass, rank by "
                                     "expected log growth at quarter-Kelly; "
                                     "all categories Shadow (unbiased). "

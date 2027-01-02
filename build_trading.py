@@ -119,6 +119,10 @@ META={
    rule='3-10 oscillator Anti turn at close; entry next open, stop at signal-day extreme, exit close of 5th session.'),
  'SOL 80-20 (15m, R10/H24)':dict(family='Selective books',launch='2026-12-31',cost_bp=4.0,
    rule='80-20 setup on 15m bars (R=10), trigger next bar, entry following open, stop at trigger extreme, hold 24 bars (6h).'),
+ 'Smash reclaim + accumulation filter (15 ETFs)':dict(family='Selective books',launch='2027-01-02',cost_bp=2.0,
+   rule='Smash bar closes beyond prior extreme; next session reclaim through its opposite extreme enters opposite (gap fill at open), exit next close. Only when 5-session accumulation/distribution change points in trade direction.'),
+ 'Monday dip, long-only (equity ETFs)':dict(family='Selective books',launch='2027-01-02',cost_bp=2.0,
+   rule='Long-only: Monday opens below Friday close, buy Monday open, exit Tuesday close.'),
  'Daily blend (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-21',cost_bp=2.0,
    rule='Daily long-short paper book. Results only — signals and positions are not shown. Each row is one settled session.'),
  'K1 intraday (alpha, $100k paper)':dict(family='Alpha books',launch='2026-12-21',cost_bp=1.0,
@@ -211,6 +215,16 @@ def main():
             books+=mod.run()
         except Exception as e:
             print('trading: raschke shadow failed, skipping',name,e)
+    # Forward books frozen Jan 1 2027 (Kelly directive): Smash reclaim +
+    # accumulation filter (15 ETFs), Monday dip long-only. Own ledgers;
+    # failure must not kill other books (runner keeps last-good rows).
+    try:
+        spec=importlib.util.spec_from_file_location(
+            'forward_books',H/'workspace/larry-williams/forward_books.py')
+        mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        books+=mod.run()
+    except Exception as e:
+        print('trading: forward books failed, skipping',e)
     try:
         books+=alpha_books()
     except Exception as e:
